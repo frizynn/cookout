@@ -21,7 +21,7 @@ const VersionSchema = Schema.Int.check(Schema.isBetween({ maximum: Number.MAX_SA
 
 const FoldersSchema = Schema.Array(ChannelFolderSchema).check(Schema.isMaxLength(channelLayoutRules.folders));
 
-export const ChannelLayoutSchema = matchesWire<ChannelLayout>()(
+const ChannelLayoutSchema = matchesWire<ChannelLayout>()(
   Schema.Struct({ folders: FoldersSchema, loose: ChannelNamesSchema }),
 );
 
