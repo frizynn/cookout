@@ -1,4 +1,6 @@
 const UNDO_MOVING_OVER: readonly string[] = [
+  "DROP TABLE closed_folders",
+  "DROP TABLE channel_layout",
   "ALTER TABLE channels DROP COLUMN fallback_wake",
   "DROP TABLE board_limits",
   "DROP TABLE message_routes",

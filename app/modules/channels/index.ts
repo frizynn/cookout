@@ -184,7 +184,8 @@ export const channelErrorCodes = ["channel_exists", "channel_not_found"] as cons
  * The codes the routing routes and posting refuse with: an owner or fallback that isn't an active agent (422), an
  * owner beside a router, a fallback without one or a fallback wake without a fallback (422), a fallback wake naming a
  * harness, model or effort the board's wake options don't list (422), an agent's message mentioning more agents than the board
- * allows (422), and an agent's message past the board's agent turns in a thread (422).
+ * allows (422), an agent's message past the board's agent turns in a thread (422), and a channel layout naming a folder ID
+ * or a channel twice (422).
  */
 export const routingErrorCodes = [
   "routing_agent_invalid",
@@ -192,6 +193,7 @@ export const routingErrorCodes = [
   "routing_wake_invalid",
   "agent_mention_limit",
   "agent_turn_limit",
+  "channel_layout_invalid",
 ] as const;
 
 /**
@@ -209,3 +211,63 @@ export interface MessageRoute {
 export interface WithRoute {
   readonly route?: MessageRoute;
 }
+
+/** A folder's ID and name rules, and how many folders and channels a layout holds at most. */
+export const channelLayoutRules = {
+  channels: 2000,
+  folderId: /^[a-z0-9-]{1,40}$/u,
+  folderName: { maximum: 40, minimum: 1 },
+  folders: 100,
+} as const;
+
+/** A folder's ID: 1–40 lowercase letters, digits or `-`, unique in the layout. It never changes; the folder's name may. */
+export type FolderId = string & { readonly [brand]: "FolderId" };
+
+/**
+ * Whether `value` follows the folder-ID rule; if so, it is a `FolderId`.
+ * @param value The text to check.
+ * @returns Whether `value` is a `FolderId`.
+ */
+export function isFolderId(value: string): value is FolderId {
+  return channelLayoutRules.folderId.test(value);
+}
+
+/** A folder of channels in the sidebar, the same for everyone on the board. */
+export interface ChannelFolder {
+  readonly id: FolderId;
+  readonly name: string;
+  readonly channels: readonly ChannelName[];
+}
+
+/**
+ * How the sidebar sorts the board's channels: `loose`, the channels in no folder, in order, then each folder in order.
+ * A channel it doesn't name shows with the loose ones, after them, by name.
+ */
+export interface ChannelLayout {
+  readonly loose: readonly ChannelName[];
+  readonly folders: readonly ChannelFolder[];
+}
+
+/** The body of `PUT /v1/board/channel-layout`: a layout, its channels named as plain strings the server checks. */
+export interface ChannelLayoutRequest {
+  readonly loose: readonly string[];
+  readonly folders: readonly { readonly id: FolderId; readonly name: string; readonly channels: readonly string[] }[];
+}
+
+/** The answer to reading or changing the channel layout: the board's layout and the folders the caller has closed. */
+export interface ChannelLayoutResponse {
+  readonly layout: ChannelLayout;
+  readonly closed: readonly FolderId[];
+}
+
+/** The empty layout: every channel loose, by name, as before folders. */
+export const emptyChannelLayout: ChannelLayout = { folders: [], loose: [] };
+
+/**
+ * `GET /v1/board/channel-layout` shows the layout and the caller's closed folders to anyone; `PUT` replaces the layout,
+ * for anyone, and refuses with 422 `channel_layout_invalid` when a folder ID or a channel is named twice.
+ */
+export const channelLayoutPath = "/v1/board/channel-layout";
+
+/** `PUT /v1/board/channel-layout/closed`: replaces the folders the caller has closed. */
+export const closedFoldersPath = "/v1/board/channel-layout/closed";

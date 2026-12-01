@@ -5,6 +5,8 @@
 import type {
   BoardLimits,
   BoardLimitsResponse,
+  ChannelLayoutRequest,
+  ChannelLayoutResponse,
   ChannelRoutingResponse,
   SetChannelRoutingRequest,
   WakeOptionsResponse,
@@ -28,4 +30,14 @@ export interface ChannelRoutingCalls {
   readonly setBoardLimits: (limits: BoardLimits) => Promise<BoardLimitsResponse>;
   /** `GET /v1/board/wake-options`: the harnesses, models and efforts a channel's fallback may wake in. */
   readonly wakeOptions: () => Promise<WakeOptionsResponse>;
+}
+
+/** Reading and changing how the sidebar sorts channels into folders, and which folders the caller has closed. */
+export interface ChannelLayoutCalls {
+  /** `GET /v1/board/channel-layout`: the board's layout, without channels that no longer exist, and the caller's closed folders. */
+  readonly channelLayout: () => Promise<ChannelLayoutResponse>;
+  /** `PUT /v1/board/channel-layout`: replaces the board's layout. 422 `channel_layout_invalid` when a folder ID or a channel is named twice. */
+  readonly setChannelLayout: (layout: ChannelLayoutRequest) => Promise<ChannelLayoutResponse>;
+  /** `PUT /v1/board/channel-layout/closed`: replaces the folders the caller has closed. */
+  readonly setClosedFolders: (closed: readonly string[]) => Promise<ChannelLayoutResponse>;
 }

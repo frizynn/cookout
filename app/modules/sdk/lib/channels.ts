@@ -1,20 +1,23 @@
+import type { ChannelLayoutCalls, ChannelRoutingCalls } from "../../channels/client.ts";
 import type { ChannelResponse, CreateChannelRequest, ListChannelsResponse } from "../../channels/index.ts";
 import {
   boardLimitsPath,
+  channelLayoutPath,
   channelPath,
   channelRoutingPath,
   channelsPath,
+  closedFoldersPath,
   wakeOptionsPath,
 } from "../../channels/index.ts";
 import { getJson, send } from "./request.ts";
 import {
   isBoardLimitsResponse,
+  isChannelLayoutResponse,
   isChannelResponse,
   isChannelRoutingResponse,
   isListChannelsResponse,
   isWakeOptionsResponse,
 } from "./generated/validators.js";
-import type { ChannelRoutingCalls } from "../../channels/client.ts";
 import type { ClientConnection } from "./request.ts";
 import type { ScheduledMessageCalls } from "../../scheduled-messages/client.ts";
 import { scheduledMessageCalls } from "./scheduled-messages.ts";
@@ -53,8 +56,38 @@ function channelRoutingCalls(server: ClientConnection): ChannelRoutingCalls {
     },
   };
 }
-function channelCalls(server: ClientConnection): ChannelCalls & ScheduledMessageCalls & ChannelRoutingCalls {
+function channelLayoutCalls(server: ClientConnection): ChannelLayoutCalls {
   return {
+    channelLayout: async () => {
+      const found = await getJson(server, channelLayoutPath, isChannelLayoutResponse);
+      return found;
+    },
+    setChannelLayout: async (body) => {
+      const set = await send(server, {
+        body,
+        isExpected: isChannelLayoutResponse,
+        method: "PUT",
+        path: channelLayoutPath,
+      });
+      return set;
+    },
+    setClosedFolders: async (closed) => {
+      const set = await send(server, {
+        body: { closed },
+        isExpected: isChannelLayoutResponse,
+        method: "PUT",
+        path: closedFoldersPath,
+      });
+      return set;
+    },
+  };
+}
+
+function channelCalls(
+  server: ClientConnection,
+): ChannelCalls & ScheduledMessageCalls & ChannelRoutingCalls & ChannelLayoutCalls {
+  return {
+    ...channelLayoutCalls(server),
     ...scheduledMessageCalls(server),
     ...channelRoutingCalls(server),
     createChannel: async (body) => {

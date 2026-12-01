@@ -1,7 +1,9 @@
 import { Array as Arr, Effect, Order, Schema } from "effect";
 import type { Channel, ChannelName } from "../../../channels/index.ts";
+import { memoryLayout, sqlLayout } from "./channel-layout.ts";
 import { memoryRouting, routingFields, sqlRouting } from "./channel-routing.ts";
 import type { AttachmentId } from "../../../attachments/index.ts";
+import type { ChannelLayoutSection } from "./channel-layout.ts";
 import type { ChannelRoutingSection } from "./channel-routing.ts";
 import type { IdentityName } from "../../../identities/index.ts";
 import { IsoTimeSchema } from "../../../time/server.ts";
@@ -15,7 +17,7 @@ import { unreadable } from "./errors.ts";
 
 type Fails<Value> = Effect.Effect<Value, StorageUnavailable>;
 
-interface ChannelsSection extends ChannelRoutingSection {
+interface ChannelsSection extends ChannelRoutingSection, ChannelLayoutSection {
   readonly createChannel: (channel: Channel, creator?: IdentityName) => Fails<"created" | "name_taken">;
   readonly listChannels: () => Fails<readonly Channel[]>;
   readonly findChannel: (name: ChannelName) => Fails<Channel | undefined>;
@@ -64,6 +66,7 @@ function memoryChannels(state: MemoryState): MemoryChannelsSection {
   }
   return {
     ...memoryRouting({ channels, routerSecrets, state }),
+    ...memoryLayout(state),
     createChannel: (channel) => open(() => create(channel)),
     findChannel: (name) => open(() => channels.get(name)),
     forgetChannel: (name) => {
@@ -165,6 +168,7 @@ function sqlChannels(db: SqlDatabase): ChannelsSection {
   }
   return {
     ...sqlRouting({ db, find }),
+    ...sqlLayout(db),
     createChannel: (channel, creator) =>
       db.transaction(
         Effect.gen(function* createChannel() {

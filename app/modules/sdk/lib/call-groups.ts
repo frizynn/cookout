@@ -7,9 +7,9 @@ import type {
   ScheduledMessageCalls,
   SearchCalls,
 } from "../../messages/client.ts";
+import type { ChannelLayoutCalls, ChannelRoutingCalls } from "../../channels/client.ts";
 import type { IdentityMessageCountResponse, IdentityResponse } from "../../identities/index.ts";
 import type { AgentApprovalCalls } from "./agent-sessions.ts";
-import type { ChannelRoutingCalls } from "../../channels/client.ts";
 import type { EventCalls } from "./events.ts";
 import type { IdentityAvatarCalls } from "./avatars.ts";
 import type { LoginCalls } from "./logins.ts";
@@ -28,6 +28,7 @@ export type CallGroups = LoginCalls &
   IdentityDeletionCalls &
   DescriptionCalls<IdentityResponse> &
   ChannelRoutingCalls &
+  ChannelLayoutCalls &
   FeederCalls<IdentityResponse> &
   OfflineAlertsCalls<IdentityResponse> &
   ClosedThreadCalls &

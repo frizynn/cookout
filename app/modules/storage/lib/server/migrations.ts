@@ -13,13 +13,11 @@ import {
   LOGIN_LINKS_MIGRATION,
   LOGIN_REQUEST_KINDS_MIGRATION,
   REQUEST_ORIGINS_MIGRATION,
-  ROUTING_MIGRATION,
   SEARCH_MIGRATION,
   SECRETS_KEY_MIGRATION,
   TRIGGERS_MIGRATION,
   TRIGGER_HEADERS_MIGRATION,
   TRIGGER_SKIPPED_MIGRATION,
-  WAKE_MIGRATION,
 } from "./feature-migrations.ts";
 import { DEACTIVATED_QUIET_AGENTS_MIGRATION, DEACTIVATION_OFFERS_MIGRATION } from "./deactivation-offers-sqlite.ts";
 import { MOVING_OVER_MIGRATION } from "./moving-over.ts";
@@ -28,6 +26,7 @@ import { OFFLINE_ALERTS_MIGRATION } from "./offline-alerts.ts";
 import { REACTIONS_MIGRATION } from "./reactions-sqlite.ts";
 import { READ_RECEIPTS_MIGRATION } from "./read-receipts-sqlite.ts";
 import { SETUP_LINKS_MIGRATION } from "./setup-links.ts";
+import { forkMigrations } from "./fork-migrations.ts";
 
 const migrations: readonly string[] = [
   `CREATE TABLE message_id_sequence (
@@ -271,8 +270,7 @@ const migrations: readonly string[] = [
   SETUP_LINKS_MIGRATION,
   MOVING_OVER_MIGRATION,
   "ALTER TABLE identities ADD COLUMN offline_alerts INTEGER NOT NULL DEFAULT 1 CHECK (offline_alerts IN (0, 1));",
-  ROUTING_MIGRATION,
-  WAKE_MIGRATION,
+  ...forkMigrations,
 ];
 
 export { migrations };

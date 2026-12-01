@@ -163,3 +163,5 @@ function routingRoutes<Service>(
 }
 
 export { type RoutingCalls, type RoutingCallsNeeds, routingCallsOf, routingRoutes };
+export { ChannelLayoutResponseSchema } from "./layout-wire.ts";
+export { type LayoutCalls, layoutCallsOf, layoutRoutes } from "./layout.ts";

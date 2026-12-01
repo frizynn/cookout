@@ -13,17 +13,16 @@ import {
   POSTGRES_LOGIN_LINKS_MIGRATION,
   POSTGRES_LOGIN_REQUEST_KINDS_MIGRATION,
   POSTGRES_REQUEST_ORIGINS_MIGRATION,
-  POSTGRES_ROUTING_MIGRATION,
   POSTGRES_SEARCH_MIGRATION,
   POSTGRES_SECRETS_KEY_MIGRATION,
   POSTGRES_TRIGGERS_MIGRATION,
   POSTGRES_TRIGGER_HEADERS_MIGRATION,
   POSTGRES_TRIGGER_SKIPPED_MIGRATION,
-  POSTGRES_WAKE_MIGRATION,
 } from "./feature-migrations.ts";
 import { POSTGRES_MOVING_OVER_MIGRATION } from "./moving-over.ts";
 import { POSTGRES_SCHEDULED_MESSAGES_MIGRATION } from "./scheduled-messages-sqlite.ts";
 import { POSTGRES_SETUP_LINKS_MIGRATION } from "./setup-links.ts";
+import { forkPostgresMigrations } from "./fork-migrations.ts";
 
 const postgresMigrations: readonly (readonly string[])[] = [
   [
@@ -293,8 +292,7 @@ const postgresMigrations: readonly (readonly string[])[] = [
   POSTGRES_SETUP_LINKS_MIGRATION,
   POSTGRES_MOVING_OVER_MIGRATION,
   ["ALTER TABLE identities ADD COLUMN offline_alerts boolean NOT NULL DEFAULT TRUE"],
-  POSTGRES_ROUTING_MIGRATION,
-  POSTGRES_WAKE_MIGRATION,
+  ...forkPostgresMigrations,
 ];
 
 export { postgresMigrations };

@@ -1,5 +1,5 @@
 import { Array as Arr, Effect, Predicate } from "effect";
-import { ROUTING_MIGRATION, WAKE_MIGRATION } from "./feature-migrations.ts";
+import { ROUTING_MIGRATION, WAKE_MIGRATION } from "./channel-routing.ts";
 import type { SqliteDatabase } from "./adapters/sqlite.ts";
 import type { StorageUnavailable } from "./errors.ts";
 import { migrations } from "./migrations.ts";

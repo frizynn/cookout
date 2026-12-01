@@ -15,11 +15,17 @@ import {
   WakeOptionsResponseSchema,
 } from "./lib/server/wire.ts";
 import { Caller, requireAdmin } from "../identities/server.ts";
+import {
+  ChannelLayoutResponseSchema,
+  layoutCallsOf,
+  layoutRoutes,
+  routingCallsOf,
+  routingRoutes,
+} from "./lib/server/routing.ts";
 import type { DeletedChannel, StorageUnavailable } from "../storage/server.ts";
 import { HttpServerRequest, HttpServerResponse } from "effect/http";
-import type { RoutingCalls, RoutingCallsNeeds } from "./lib/server/routing.ts";
+import type { LayoutCalls, RoutingCalls, RoutingCallsNeeds } from "./lib/server/routing.ts";
 import { channelPath, channelsPath, isChannelName } from "./index.ts";
-import { routingCallsOf, routingRoutes } from "./lib/server/routing.ts";
 import type { Channel } from "./index.ts";
 import type { Refusal } from "../http/index.ts";
 import type { Route } from "../http/server.ts";
@@ -94,7 +100,7 @@ function channelsOn({
   assets,
   publish,
   storage,
-}: ChannelsNeeds): Omit<ChannelsService, "created" | "deleted" | keyof RoutingCalls> {
+}: ChannelsNeeds): Omit<ChannelsService, "created" | "deleted" | keyof RoutingCalls | keyof LayoutCalls> {
   return {
     create: (creator, fields) =>
       Effect.gen(function* createChannel() {
@@ -147,7 +153,7 @@ export const channelNotFound: (name: string) => Refusal = missingChannel;
  * `routing_conflict` and 422 `routing_wake_invalid`; `limits` and `setLimits` read and replace the board's limits on agents
  * talking to agents, and `wakeOptions` are the board's harnesses, models and efforts from `COOKOUT_WAKE_OPTIONS`.
  */
-export interface ChannelsService extends RoutingCalls {
+export interface ChannelsService extends RoutingCalls, LayoutCalls {
   /**
    * Makes a channel, stamped with the current time, and subscribes `creator` to it in the same storage change when
    * `creator` is a person; an agent is never subscribed.
@@ -198,6 +204,7 @@ export const channelsLayer: Layer.Layer<Channels, never, Storage | AssetStore | 
     return {
       ...channelsOn({ assets, publish, storage }),
       ...(yield* routingCallsOf(missingChannel)),
+      ...(yield* layoutCallsOf),
       created: PubSub.subscribe(createdHub),
       deleted: PubSub.subscribe(deletedHub),
     };
@@ -262,6 +269,7 @@ export const channelRoutes: readonly Route<Caller | Channels>[] = [
     path: channelPath,
   },
   ...routingRoutes(Effect.service(Channels)),
+  ...layoutRoutes(Effect.service(Channels)),
 ];
 
 /** The Schemas of a channel and its name, for other modules' answers that hold channels. */
@@ -270,6 +278,7 @@ export { ChannelNameSchema, ChannelSchema } from "./lib/server/wire.ts";
 /** The response Schemas of the channel routes, for the SDK's generated validators. */
 export const channelResponseSchemas = {
   BoardLimitsResponse: BoardLimitsResponseSchema,
+  ChannelLayoutResponse: ChannelLayoutResponseSchema,
   ChannelResponse: ChannelResponseSchema,
   ChannelRoutingResponse: ChannelRoutingResponseSchema,
   ListChannelsResponse: ListChannelsResponseSchema,
