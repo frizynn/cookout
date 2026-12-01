@@ -35,7 +35,7 @@ export function LoginCards(props: LoginCardsProps): ReactNode {
   return (
     <>
       <CardBody>
-        <Button disabled={shown.status === "starting"} focused onClick={handleApprove}>
+        <Button disabled={shown.status === "starting"} focused onClick={handleApprove} tone="solid">
           {TEXT.approve}
         </Button>
         <Muted>{TEXT.approveHow}</Muted>

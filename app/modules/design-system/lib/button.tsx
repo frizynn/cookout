@@ -1,6 +1,6 @@
+import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "./button-look.ts";
 import type { ButtonParts } from "./parts.ts";
 import type { ReactNode } from "react";
-import { SECONDARY_BUTTON } from "./button-look.ts";
 import { menuIcon } from "./menu-icons.ts";
 import { useCallback } from "react";
 import { useFocusOnOpen } from "./focus-on-open.ts";
@@ -16,7 +16,7 @@ const LOOKS: Readonly<Record<ButtonTone, string>> = {
   "outlined-destructive": `${SHAPE} px-3 py-1.5 text-destructive hover:bg-destructive/10`,
   quiet: `${SHAPE} border-transparent px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground`,
   secondary: `self-start ${SECONDARY_BUTTON} aria-disabled:opacity-50`,
-  solid: `${SHAPE} bg-foreground px-3 py-1.5 text-background hover:opacity-90`,
+  solid: `self-start ${PRIMARY_BUTTON} aria-disabled:opacity-50`,
 };
 
 interface TonedButtonParts extends ButtonParts {
