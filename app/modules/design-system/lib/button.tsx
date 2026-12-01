@@ -1,11 +1,12 @@
 import type { ButtonParts } from "./parts.ts";
 import type { ReactNode } from "react";
+import { SECONDARY_BUTTON } from "./button-look.ts";
 import { menuIcon } from "./menu-icons.ts";
 import { useCallback } from "react";
 import { useFocusOnOpen } from "./focus-on-open.ts";
 import { useKeptFocus } from "./use-kept-focus.ts";
 
-type ButtonTone = "solid" | "quiet" | "destructive" | "outlined-destructive";
+type ButtonTone = "solid" | "secondary" | "quiet" | "destructive" | "outlined-destructive";
 
 const SHAPE =
   "self-start rounded-md border text-xs font-medium transition-opacity disabled:opacity-50 aria-disabled:opacity-50";
@@ -14,6 +15,7 @@ const LOOKS: Readonly<Record<ButtonTone, string>> = {
   destructive: `${SHAPE} border-transparent px-2 py-1 text-destructive hover:bg-destructive/10`,
   "outlined-destructive": `${SHAPE} px-3 py-1.5 text-destructive hover:bg-destructive/10`,
   quiet: `${SHAPE} border-transparent px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground`,
+  secondary: `self-start ${SECONDARY_BUTTON}`,
   solid: `${SHAPE} bg-foreground px-3 py-1.5 text-background hover:opacity-90`,
 };
 

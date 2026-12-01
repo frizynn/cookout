@@ -19,6 +19,20 @@ async function pickOwner(agent: string): Promise<void> {
   await inDialog().findByRole("button", { name: `Owner: ${agent}` });
 }
 
+it("a channel's Settings sits in its header as a secondary button, its icon and text on one line, like the bell beside it", {
+  timeout: 5000,
+}, async () => {
+  expect.hasAssertions();
+
+  await adminClient().createChannel({ name: "web-route-look" });
+  const close = openAt({ client: adminClient(), hash: "#/channels/web-route-look" });
+  const settings = await inPane().findByRole("button", { name: "Settings" });
+
+  expect([settings.dataset["tone"], settings.className.includes("inline-flex")]).toStrictEqual(["secondary", true]);
+
+  close();
+});
+
 it("an admin picks a channel's owner in its settings, and the header names it", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 

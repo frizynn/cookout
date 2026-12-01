@@ -28,7 +28,7 @@ export function ChannelHeaderTools(props: ChannelHeaderToolsProps): ReactNode {
   return (
     <span className="flex items-center gap-2">
       {admin && (
-        <Button icon="settings" onClick={handleOpen}>
+        <Button icon="settings" onClick={handleOpen} tone="secondary">
           <span className="max-md:sr-only">{TEXT.settings}</span>
         </Button>
       )}
