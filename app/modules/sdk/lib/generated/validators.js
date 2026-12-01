@@ -1805,7 +1805,7 @@ return errors === 0;
 validate29.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 export const isChannelLayoutResponse = validate30;
-const schema67 = {"type":"object","properties":{"closed":{"type":"array","items":{"$ref":"#/$defs/FolderId"}},"layout":{"type":"object","properties":{"folders":{"type":"array","items":{"type":"object","properties":{"channels":{"type":"array","items":{"$ref":"#/$defs/ChannelName"},"maxItems":2000},"id":{"$ref":"#/$defs/FolderId"},"name":{"type":"string","minLength":1,"maxLength":40,"pattern":"\\S"}},"required":["channels","id","name"],"additionalProperties":true},"maxItems":100},"loose":{"type":"array","items":{"$ref":"#/$defs/ChannelName"},"maxItems":2000}},"required":["folders","loose"],"additionalProperties":true}},"required":["closed","layout"],"additionalProperties":true,"$defs":{"FolderId":{"type":"string","pattern":"^[a-z0-9-]{1,40}$"},"ChannelName":{"type":"string","pattern":"^[a-z0-9-]{1,80}$"}}};
+const schema67 = {"type":"object","properties":{"closed":{"type":"array","items":{"$ref":"#/$defs/FolderId"}},"layout":{"type":"object","properties":{"folders":{"type":"array","items":{"type":"object","properties":{"channels":{"type":"array","items":{"$ref":"#/$defs/ChannelName"},"maxItems":2000},"id":{"$ref":"#/$defs/FolderId"},"name":{"type":"string","minLength":1,"maxLength":40,"pattern":"\\S"}},"required":["channels","id","name"],"additionalProperties":true},"maxItems":100},"loose":{"type":"array","items":{"$ref":"#/$defs/ChannelName"},"maxItems":2000}},"required":["folders","loose"],"additionalProperties":true},"version":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["closed","layout","version"],"additionalProperties":true,"$defs":{"FolderId":{"type":"string","pattern":"^[a-z0-9-]{1,40}$"},"ChannelName":{"type":"string","pattern":"^[a-z0-9-]{1,80}$"}}};
 const schema68 = {"type":"string","pattern":"^[a-z0-9-]{1,40}$"};
 const schema69 = {"type":"string","pattern":"^[a-z0-9-]{1,80}$"};
 const pattern34 = new RegExp("^[a-z0-9-]{1,40}$", "u");
@@ -1825,7 +1825,7 @@ evaluated0.items = undefined;
 if(errors === 0){
 if(data && typeof data == "object" && !Array.isArray(data)){
 let missing0;
-if(((data.closed === undefined) && (missing0 = "closed")) || ((data.layout === undefined) && (missing0 = "layout"))){
+if((((data.closed === undefined) && (missing0 = "closed")) || ((data.layout === undefined) && (missing0 = "layout"))) || ((data.version === undefined) && (missing0 = "version"))){
 validate30.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
 return false;
 }
@@ -2088,6 +2088,34 @@ var valid0 = _errs7 === errors;
 }
 else {
 var valid0 = true;
+}
+if(valid0){
+if(data.version !== undefined){
+let data11 = data.version;
+const _errs30 = errors;
+if(!(((typeof data11 == "number") && (!(data11 % 1) && !isNaN(data11))) && (isFinite(data11)))){
+validate30.errors = [{instancePath:instancePath+"/version",schemaPath:"#/properties/version/type",keyword:"type",params:{type: "integer"},message:"must be integer"}];
+return false;
+}
+if(errors === _errs30){
+if((typeof data11 == "number") && (isFinite(data11))){
+if(data11 > 9007199254740991 || isNaN(data11)){
+validate30.errors = [{instancePath:instancePath+"/version",schemaPath:"#/properties/version/maximum",keyword:"maximum",params:{comparison: "<=", limit: 9007199254740991},message:"must be <= 9007199254740991"}];
+return false;
+}
+else {
+if(data11 < 0 || isNaN(data11)){
+validate30.errors = [{instancePath:instancePath+"/version",schemaPath:"#/properties/version/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"}];
+return false;
+}
+}
+}
+}
+var valid0 = _errs30 === errors;
+}
+else {
+var valid0 = true;
+}
 }
 }
 }

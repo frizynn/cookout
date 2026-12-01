@@ -5,9 +5,20 @@ interface Marking {
   readonly key: string;
 }
 
-function dropMark({ key, shown }: Marking): string {
+interface LineMarking extends Marking {
+  readonly kind: "channel" | "folder";
+}
+
+function draggedKind({ dragged }: DragShown): string {
+  if (dragged === null) {
+    return "";
+  }
+  return dragged.kind;
+}
+
+function dropMark({ key, kind, shown }: LineMarking): string {
   const { over } = shown;
-  if (over === null || over.key !== key) {
+  if (over === null || over.key !== key || draggedKind(shown) !== kind) {
     return "";
   }
   if (over.after) {

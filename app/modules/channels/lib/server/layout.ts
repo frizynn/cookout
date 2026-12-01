@@ -1,6 +1,6 @@
 import { Array as Arr, Effect } from "effect";
 import type { ChannelLayout, ChannelLayoutResponse, ChannelName, FolderId } from "../../index.ts";
-import { ChannelLayoutResponseSchema, ChannelLayoutSchema, ClosedFoldersRequestSchema } from "./layout-wire.ts";
+import { ChannelLayoutChangeSchema, ChannelLayoutResponseSchema, ClosedFoldersRequestSchema } from "./layout-wire.ts";
 import { HttpServerRequest, HttpServerResponse } from "effect/http";
 import { channelLayoutPath, closedFoldersPath } from "../../index.ts";
 import { Caller } from "../../../identities/server.ts";
@@ -11,14 +11,22 @@ import { Storage } from "../../../storage/server.ts";
 import type { StorageUnavailable } from "../../../storage/server.ts";
 
 const UNPROCESSABLE = 422;
+const CONFLICT = 409;
+const FORBIDDEN = 403;
+const NEVER_SET = 0;
 
 type Answer = Effect.Effect<ChannelLayoutResponse, StorageUnavailable>;
+
+interface LayoutChange {
+  readonly layout: ChannelLayout;
+  readonly version: number;
+}
 
 interface LayoutCalls {
   readonly layoutFor: (identity: IdentityName) => Answer;
   readonly setLayout: (
-    identity: IdentityName,
-    layout: ChannelLayout,
+    caller: Caller["Service"],
+    change: LayoutChange,
   ) => Effect.Effect<ChannelLayoutResponse, Refusal | StorageUnavailable>;
   readonly setClosed: (identity: IdentityName, closed: readonly FolderId[]) => Answer;
 }
@@ -27,6 +35,18 @@ const twice: Refusal = {
   code: "channel_layout_invalid",
   message: "A channel layout names each folder ID and each channel once.",
   status: UNPROCESSABLE,
+};
+
+const stale: Refusal = {
+  code: "channel_layout_stale",
+  message: "The channel layout changed since it was read: read it again and make the change on it.",
+  status: CONFLICT,
+};
+
+const forPeople: Refusal = {
+  code: "human_only",
+  message: "Only a person changes a channel layout someone already set; an agent may only set the first one.",
+  status: FORBIDDEN,
 };
 
 function namedOnce(names: readonly string[]): boolean {
@@ -54,6 +74,7 @@ function shown(stored: ChannelLayoutResponse, existing: ReadonlySet<ChannelName>
       folders: Arr.map(layout.folders, (folder) => ({ ...folder, channels: kept(folder.channels) })),
       loose: kept(layout.loose),
     },
+    version: stored.version,
   };
 }
 
@@ -69,11 +90,20 @@ function layoutCallsOn(storage: Storage["Service"]): LayoutCalls {
     layoutFor,
     setClosed: (identity, closed) =>
       Effect.andThen(storage.setClosedFolders(identity, Arr.dedupe(closed)), layoutFor(identity)),
-    setLayout: (identity, layout) => {
-      if (!isValid(layout)) {
+    setLayout: (caller, change) => {
+      if (!isValid(change.layout)) {
         return Effect.fail(twice);
       }
-      return Effect.andThen(storage.setChannelLayout(layout), layoutFor(identity));
+      if (caller.kind === "agent" && change.version !== NEVER_SET) {
+        return Effect.fail(forPeople);
+      }
+      return Effect.gen(function* setLayout() {
+        const outcome = yield* storage.setChannelLayout(change);
+        if (outcome === "stale") {
+          return yield* Effect.fail(stale);
+        }
+        return yield* layoutFor(caller.name);
+      });
     },
   };
 }
@@ -96,8 +126,10 @@ function layoutRoutes<Service>(calls: Effect.Effect<LayoutCalls, never, Service>
       handle: () =>
         Effect.gen(function* setChannelLayoutRoute() {
           const caller = yield* Caller;
-          const asked = yield* HttpServerRequest.schemaBodyJson(ChannelLayoutSchema, { errors: "all" });
-          const answer = yield* (yield* calls).setLayout(caller.name, asked);
+          const { folders, loose, version } = yield* HttpServerRequest.schemaBodyJson(ChannelLayoutChangeSchema, {
+            errors: "all",
+          });
+          const answer = yield* (yield* calls).setLayout(caller, { layout: { folders, loose }, version });
           return yield* HttpServerResponse.schemaJson(ChannelLayoutResponseSchema)(answer);
         }),
       method: "PUT",

@@ -26,6 +26,11 @@ interface Following {
 }
 
 const PRIMARY = 0;
+const NONE_PRESSED = 0;
+
+interface Pressed extends Spot {
+  readonly buttons: number;
+}
 
 interface Drag {
   readonly abort: () => void;
@@ -41,10 +46,18 @@ function follow({ needs, scroller, show, which }: Following): Drag {
   const drag = new AbortController();
   const { signal } = drag;
   let spot: DropSpot | null = null;
+  function cancel(): void {
+    drag.abort();
+    show(null, null);
+  }
   show(which, null);
   globalThis.document.addEventListener(
     "pointermove",
-    (move: Spot) => {
+    (move: Pressed) => {
+      if (move.buttons === NONE_PRESSED) {
+        cancel();
+        return;
+      }
       scroller(move);
       spot = spotAt(move);
       show(which, spot);
@@ -63,14 +76,7 @@ function follow({ needs, scroller, show, which }: Following): Drag {
     },
     { signal },
   );
-  globalThis.document.addEventListener(
-    "pointercancel",
-    () => {
-      drag.abort();
-      show(null, null);
-    },
-    { signal },
-  );
+  globalThis.document.addEventListener("pointercancel", cancel, { signal });
   return drag;
 }
 

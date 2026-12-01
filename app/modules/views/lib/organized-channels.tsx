@@ -1,5 +1,6 @@
 import { folderSections, looseChannels, sectionKey } from "./channel-sections.ts";
 import type { ChannelLayoutView } from "./use-channel-layout.ts";
+import { LayoutLoading } from "./layout-loading.tsx";
 import { LooseDropZone } from "./loose-drop-zone.tsx";
 import { NavList } from "../../design-system/layout.tsx";
 import { NewFolderButton } from "./new-folder-button.tsx";
@@ -17,6 +18,9 @@ interface OrganizedChannelsProps {
 export function OrganizedChannels(props: OrganizedChannelsProps): ReactNode {
   const { view } = props;
   const drag = useChannelDrag(view);
+  if (!view.loaded) {
+    return <LayoutLoading />;
+  }
   return (
     <>
       <NavList label={TEXT.channels}>

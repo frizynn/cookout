@@ -1,4 +1,10 @@
-import type { ChannelFolder, ChannelLayoutResponse, ChannelName, FolderId } from "../../channels/index.ts";
+import type {
+  ChannelFolder,
+  ChannelLayoutRequest,
+  ChannelLayoutResponse,
+  ChannelName,
+  FolderId,
+} from "../../channels/index.ts";
 import { expect, it } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { isChannelName, isFolderId } from "../../channels/index.ts";
@@ -10,6 +16,7 @@ import { openAt } from "./render.tsx";
 const PREFIX = "#/channels/web-folders-";
 const PRIMARY = 0;
 const NONE = 0;
+const PRIMARY_PRESSED = 1;
 
 function folderId(value: string): FolderId {
   if (isFolderId(value)) {
@@ -43,7 +50,15 @@ async function created(client: CookoutClient, name: ChannelName): Promise<void> 
   }
 }
 
-async function openWith(loose: readonly ChannelName[]): Promise<Opened> {
+async function laidOut(client: CookoutClient, layout: Omit<ChannelLayoutRequest, "version">): Promise<void> {
+  const { version } = await client.channelLayout();
+  await client.setChannelLayout({ ...layout, version });
+}
+
+async function openWith(
+  loose: readonly ChannelName[],
+  wrap: (client: CookoutClient) => CookoutClient = (client) => client,
+): Promise<Opened> {
   const client = adminClient();
   await Promise.all(
     [LOOSE, INSIDE, UNPLACED].map(async (name) => {
@@ -51,18 +66,18 @@ async function openWith(loose: readonly ChannelName[]): Promise<Opened> {
     }),
   );
   await client.setClosedFolders([]);
-  await client.setChannelLayout({ folders: [WORK], loose });
-  let unmount = openAt({ client, hash: "#/" });
+  await laidOut(client, { folders: [WORK], loose });
+  let unmount = openAt({ client: wrap(client), hash: "#/" });
   return {
     client,
     close: async () => {
       unmount();
-      await client.setChannelLayout({ folders: [], loose: [] });
+      await laidOut(client, { folders: [], loose: [] });
       await client.setClosedFolders([]);
     },
     reload: () => {
       unmount();
-      unmount = openAt({ client, hash: "#/" });
+      unmount = openAt({ client: wrap(client), hash: "#/" });
     },
   };
 }
@@ -104,7 +119,7 @@ async function dragOnto(handleName: string, targetName: string): Promise<void> {
   const target = inSidebar().getByRole("button", { name: targetName });
   document.elementFromPoint = (): Element => target;
   fireEvent.pointerDown(handle, { button: PRIMARY });
-  fireEvent.pointerMove(document, { clientX: 1, clientY: 1 });
+  fireEvent.pointerMove(document, { buttons: PRIMARY_PRESSED, clientX: 1, clientY: 1 });
   fireEvent.pointerUp(document);
 }
 
@@ -188,6 +203,64 @@ it("dragging a channel's handle onto a folder moves the channel into it", { time
   await dragOnto(`Move #${LOOSE}`, "Move folder Work");
 
   await expect(stored(opened.client, (answer) => workChannels(answer) === `${INSIDE},${LOOSE}`)).resolves.toBe(true);
+
+  await opened.close();
+});
+
+interface Counting {
+  readonly wrap: (client: CookoutClient) => CookoutClient;
+  readonly allow: () => void;
+  readonly writes: () => number;
+}
+
+function failingReads(): Counting {
+  let allowed = false;
+  let writes = NONE;
+  return {
+    allow: () => {
+      allowed = true;
+    },
+    wrap: (client) => ({
+      ...client,
+      channelLayout: async () => {
+        if (!allowed) {
+          throw new TypeError("the board does not answer");
+        }
+        const found = await client.channelLayout();
+        return found;
+      },
+      setChannelLayout: async (layout) => {
+        writes += PRIMARY_PRESSED;
+        const set = await client.setChannelLayout(layout);
+        return set;
+      },
+    }),
+    writes: () => writes,
+  };
+}
+
+async function organizedAgain(counting: Counting): Promise<HTMLElement> {
+  await inSidebar().findByText("Loading folders…");
+  counting.allow();
+  fireEvent.click(inSidebar().getByRole("button", { name: "Done" }));
+  await organizing();
+  const editor = await inSidebar().findByRole("button", { name: "Move folder Work" });
+  return editor;
+}
+
+it("while the layout can't be read, the sidebar shows no folders and Organize waits for it, writing nothing", {
+  timeout: 5000,
+}, async () => {
+  expect.hasAssertions();
+
+  const counting = failingReads();
+  const opened = await openWith([], counting.wrap);
+  await inSidebar().findByRole("link", { name: `#${INSIDE}` });
+  const before = inSidebar().queryByRole("button", { name: "Work" });
+  await organizing();
+  const editor = await organizedAgain(counting);
+
+  expect([before, editor.tagName, counting.writes()]).toStrictEqual([null, "BUTTON", NONE]);
 
   await opened.close();
 });

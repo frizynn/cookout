@@ -194,6 +194,7 @@ export const routingErrorCodes = [
   "agent_mention_limit",
   "agent_turn_limit",
   "channel_layout_invalid",
+  "channel_layout_stale",
 ] as const;
 
 /**
@@ -248,15 +249,23 @@ export interface ChannelLayout {
   readonly folders: readonly ChannelFolder[];
 }
 
-/** The body of `PUT /v1/board/channel-layout`: a layout, its channels named as plain strings the server checks. */
+/**
+ * The body of `PUT /v1/board/channel-layout`: a layout, its channels named as plain strings the server checks, and the
+ * `version` it was made from, as the last read answered it.
+ */
 export interface ChannelLayoutRequest {
+  readonly version: number;
   readonly loose: readonly string[];
   readonly folders: readonly { readonly id: FolderId; readonly name: string; readonly channels: readonly string[] }[];
 }
 
-/** The answer to reading or changing the channel layout: the board's layout and the folders the caller has closed. */
+/**
+ * The answer to reading or changing the channel layout: the board's layout, its version (0 before anyone set one, one
+ * more on each change) and the folders the caller has closed.
+ */
 export interface ChannelLayoutResponse {
   readonly layout: ChannelLayout;
+  readonly version: number;
   readonly closed: readonly FolderId[];
 }
 
@@ -265,7 +274,9 @@ export const emptyChannelLayout: ChannelLayout = { folders: [], loose: [] };
 
 /**
  * `GET /v1/board/channel-layout` shows the layout and the caller's closed folders to anyone; `PUT` replaces the layout,
- * for anyone, and refuses with 422 `channel_layout_invalid` when a folder ID or a channel is named twice.
+ * for a person, or an agent while no layout was set yet. It refuses with 409 `channel_layout_stale` when `version` isn't
+ * the stored one, so a change made from an old read never overwrites a newer layout, and with 422
+ * `channel_layout_invalid` when a folder ID or a channel is named twice.
  */
 export const channelLayoutPath = "/v1/board/channel-layout";
 
