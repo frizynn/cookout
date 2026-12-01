@@ -3,6 +3,7 @@ import { adminClient, newIdentity } from "./people.ts";
 import { test as base, expect } from "@playwright/test";
 import { inPane, inProfile } from "./regions.ts";
 import { logIn, logInToChannels } from "./login.ts";
+import { knownName } from "./ready.ts";
 import { probeFixtures } from "./probe.ts";
 import { unique } from "./names.ts";
 
@@ -49,6 +50,12 @@ async function postedAndOpen(page: Page, channel: string): Promise<Posted> {
 
 function authorOf(page: Page, author: string): Locator {
   return page.getByRole("feed", { exact: true, name: "Messages" }).getByRole("link", { exact: true, name: author });
+}
+
+async function knownMention(page: Page, name: string): Promise<Locator> {
+  const feed = page.getByRole("feed", { exact: true, name: "Messages" });
+  await knownName({ name, within: feed });
+  return feed.getByRole("link", { exact: true, name: `@${name}` });
 }
 
 async function boxHolds(page: Page, name: string): Promise<void> {
@@ -117,9 +124,7 @@ test("m on a focused @name puts it in the message box with the cursor after it, 
 }) => {
   await copiesRecorded(page);
   const { mentioned } = await postedAndOpen(page, unique("browser-person-keys-mention"));
-  const mention = page
-    .getByRole("feed", { exact: true, name: "Messages" })
-    .getByRole("link", { exact: true, name: `@${mentioned}` });
+  const mention = await knownMention(page, mentioned);
   await mention.focus();
   await page.keyboard.press("c");
 
@@ -218,11 +223,24 @@ test("→ in the kind filter chooses Humans", async ({ page }) => {
 
 test("→ in the theme choice chooses Light", async ({ page }) => {
   const reader = await newIdentity({ kind: "human", name: unique("browser-person-keys-themes") });
-  await logIn({ page, token: reader.token, url: "/#/settings/theme" });
+  await logIn({ page, token: reader.token, url: "/#/settings/appearance" });
   const themes = page.getByRole("radiogroup", { exact: true, name: "Theme" });
   await themes.getByRole("radio", { exact: true, name: "System" }).focus();
   await page.keyboard.press("ArrowRight");
 
   await expect(themes.getByRole("radio", { exact: true, name: "Light" })).toBeChecked();
   await expect(themes.getByRole("radio", { exact: true, name: "Light" })).toBeFocused();
+});
+
+test("End focuses the People list's last person and Home its first", async ({ page }) => {
+  const { first, second } = await peopleShown(page, unique("browser-people-ends"));
+  const people = page.getByRole("list", { exact: true, name: "Identities" });
+  await people.getByRole("link", { exact: true, name: `${first}, Online` }).focus();
+  await page.keyboard.press("End");
+
+  await expect(people.getByRole("link", { exact: true, name: `${second}, Offline` })).toBeFocused();
+
+  await page.keyboard.press("Home");
+
+  await expect(people.getByRole("link", { exact: true, name: `${first}, Online` })).toBeFocused();
 });

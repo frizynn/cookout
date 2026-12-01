@@ -1,12 +1,12 @@
 import type { Message, TopLevelMessage } from "../../sdk/index.ts";
 import type { MessageDeletes, ThreadClosing } from "../../board/index.ts";
-import type { ReactionChoice, ThreadChoice } from "../../design-system/messages.tsx";
+import type { ReactionChoice, ThreadChoice, TitleChoice } from "../../design-system/messages.tsx";
+import { copyLinkOf, copyTextOf } from "./message-copying.ts";
 import { useContext, useMemo } from "react";
 import type { Announce } from "./announcer.ts";
-import { Announcer } from "./announcer.ts";
+import { AnnounceContext } from "./announcer.ts";
 import type { MessageMenu } from "../../unread/index.ts";
-import { createCopier } from "./copying.ts";
-import { messageHrefOf } from "./message-href.ts";
+import { titleChoiceOf } from "./title-choice.ts";
 import { useBoardStore } from "./use-board.ts";
 import { useReactionChoices } from "./use-reactions.ts";
 
@@ -14,7 +14,6 @@ const TEXT = {
   close: "Close",
   closeThread: "Close thread",
   closed: "Thread closed",
-  copied: "Link copied",
   markedUnread: "Marked unread",
   reopen: "Reopen",
   reopenThread: "Reopen thread",
@@ -24,8 +23,10 @@ const TEXT = {
 interface MenuParts {
   readonly onMarkUnread: () => void;
   readonly onCopyLink: () => void;
+  readonly onCopyText: () => void;
   readonly reactions: readonly ReactionChoice[];
   readonly thread: ThreadChoice | null;
+  readonly title: TitleChoice | null;
   readonly onDelete: (() => void) | null;
 }
 
@@ -35,6 +36,7 @@ interface MenuOf {
   readonly message: Message;
   readonly closing: ThreadClosing | null;
   readonly threadParent: TopLevelMessage | null;
+  readonly titling: boolean;
 }
 
 type Reply = (name: string | null, message: Message) => void;
@@ -85,27 +87,6 @@ function threadOf(message: Message, threadParent: TopLevelMessage | null): TopLe
   return threadParent;
 }
 
-function linkOf(message: Message): string {
-  return new URL(messageHrefOf(message), globalThis.location.href).href;
-}
-
-interface CopyingLink {
-  readonly announce: Announce;
-  readonly link: () => string;
-}
-
-function copyingLink({ announce, link }: CopyingLink): () => void {
-  const copy = createCopier();
-  return () => {
-    copy(link());
-    announce(TEXT.copied);
-  };
-}
-
-function copyLinkOf(message: Message, announce: Announce): () => void {
-  return copyingLink({ announce, link: () => linkOf(message) });
-}
-
 interface DeleteOf {
   readonly deletes: MessageDeletes;
   readonly me: string;
@@ -121,23 +102,25 @@ function deleteOf({ deletes, me, message }: DeleteOf): (() => void) | null {
   };
 }
 
-function useMessageMenu({ closing, me, menu, message, threadParent }: MenuOf): MenuParts {
+function useMessageMenu({ closing, me, menu, message, threadParent, titling }: MenuOf): MenuParts {
   const messageId = message.id;
-  const announce = useContext(Announcer);
+  const announce = useContext(AnnounceContext);
   const reactions = useReactionChoices({ announce, me, message });
-  const deletes = useBoardStore().calls;
+  const { calls } = useBoardStore();
   return useMemo(
     () => ({
-      onCopyLink: copyLinkOf(message, announce),
-      onDelete: deleteOf({ deletes, me, message }),
+      onCopyLink: copyLinkOf({ announce, message }),
+      onCopyText: copyTextOf({ announce, message }),
+      onDelete: deleteOf({ deletes: calls, me, message }),
       onMarkUnread: () => {
         menu.markUnread(messageId);
         announce(TEXT.markedUnread);
       },
       reactions,
       thread: threadChoice({ announce, closing, message: threadOf(message, threadParent) }),
+      title: titleChoiceOf({ asking: calls, message, titling }),
     }),
-    [announce, closing, deletes, me, menu, message, messageId, reactions, threadParent],
+    [announce, calls, closing, me, menu, message, messageId, reactions, threadParent, titling],
   );
 }
 
@@ -161,4 +144,5 @@ function useReplyAction({ me, message, reply }: ReplyOf): (() => void) | null {
 
 type MenuClosing = ThreadClosing | null;
 
-export { copyingLink, type MenuClosing, type Reply, threadChoice, useMessageMenu, useReplyAction };
+export { copyingLink } from "./message-copying.ts";
+export { type MenuClosing, type Reply, threadChoice, useMessageMenu, useReplyAction };

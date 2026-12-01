@@ -3,7 +3,8 @@
  * zone. `timeOf(iso)` is a message's short time (`2:14 PM`), its full date
  * and time for a hover, and the ISO time itself. `dayLabel(iso)` names the
  * day for a separator: `Today`, `Yesterday`, or the weekday and date
- * (`Monday, 23 November`). `dayOf(iso)` is the local day a time falls on, and
+ * (`Monday, 23 November`). `dateTimeOf(iso)` is a time's short date and time (`30 Nov, 09:06`), such as a
+ * session's in Settings. `dayOf(iso)` is the local day a time falls on, and
  * `millisOf(iso)` its milliseconds, to tell how far apart two times are, and
  * `isPast(iso)` whether the current time has reached it.
  * `timeAgo(iso)` is how long ago a time was (`5 minutes ago`), by the current
@@ -89,6 +90,16 @@ export interface MessageTime {
 export function timeOf(iso: string): MessageTime {
   const at = new Date(iso);
   return { full: full.format(at), iso, short: clock.format(at) };
+}
+
+/**
+ * A time as its short date and time, where a list shows times from different days.
+ * @param iso The ISO time.
+ * @returns Its day, month and 24-hour time, such as `30 Nov, 09:06`, in the local time zone.
+ */
+export function dateTimeOf(iso: string): string {
+  const at = new Date(iso);
+  return `${dayMonth.format(at)}, ${hourMinute.format(at)}`;
 }
 
 /**
@@ -218,6 +229,24 @@ export function runTimeIn(run: RunTime): string {
     month: "short",
     weekday: "short",
     year: "numeric",
+  } as const;
+  return new Intl.DateTimeFormat("en-GB", { ...shape, timeZone }).format(new Date(iso));
+}
+
+/**
+ * A Scheduled message's run as the zone it is scheduled in shows it, without the year, as a schedule's next run.
+ * @param run The run's ISO time, and the IANA time zone to write it in, one the server has accepted.
+ * @returns Its weekday, day, month and 24-hour time, such as `Mon 30 Nov, 09:00`.
+ */
+export function shortRunTimeIn(run: RunTime): string {
+  const { iso, timeZone } = run;
+  const shape = {
+    day: "numeric",
+    hour: "2-digit",
+    hourCycle: "h23",
+    minute: "2-digit",
+    month: "short",
+    weekday: "short",
   } as const;
   return new Intl.DateTimeFormat("en-GB", { ...shape, timeZone }).format(new Date(iso));
 }

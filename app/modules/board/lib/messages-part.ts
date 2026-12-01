@@ -115,10 +115,7 @@ function createMessagesPart({ changed, client, pageSize }: MessagesOptions): Mes
   const before = beforePart({ client, held }, queues);
   return {
     apply: (event) => {
-      const heldBefore = held.current();
       held.heard(event);
-      pages.heard(heldBefore, event);
-      threads.heard(heldBefore, event);
     },
     back: () => {
       pages.back();

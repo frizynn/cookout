@@ -1,11 +1,12 @@
 import type { InboxThreadSelection, LinkedRoute } from "../../paths/index.ts";
 import type { PanelAction, PanelEdgeParts, ShortcutLinkParts } from "../../design-system/layout.tsx";
 import type { Reader, Reading, Unread } from "../../unread/index.ts";
+import type { Scheduling, ThreadMessagesState } from "../../board/index.ts";
 import type { Composer } from "../../composer/index.ts";
 import type { Keymap } from "../../keymap/index.ts";
-import type { ThreadMessagesState } from "../../board/index.ts";
 import { hrefOf } from "../../paths/index.ts";
 import { isThreadDeleted } from "./thread-deleted.ts";
+import { threadHeading } from "./thread-heading.ts";
 
 const TEXT = { markRead: "Mark read", markUnread: "Mark unread", readName: "Mark conversation read" } as const;
 
@@ -19,6 +20,7 @@ interface ConversationProps {
   readonly selected: InboxThreadSelection;
   readonly unread: Unread;
   readonly reading: Reading;
+  readonly scheduling: Scheduling;
   readonly me: string;
   readonly keymap: Keymap;
 }
@@ -57,6 +59,19 @@ function countOf(state: ThreadMessagesState): number {
   return state.replies.length;
 }
 
+interface Headed {
+  readonly selected: InboxThreadSelection;
+  readonly state: ThreadMessagesState;
+}
+
+function titleOf({ selected, state }: Headed): string | null {
+  return threadHeading({ channel: selected.channel, state }).title;
+}
+
+function detailOf({ selected, state }: Headed): string {
+  return threadHeading({ channel: selected.channel, state }).detail;
+}
+
 type ConversationShape = "missing" | "deleted" | "shown";
 
 function shapeOf(state: ThreadMessagesState): ConversationShape {
@@ -69,4 +84,4 @@ function shapeOf(state: ThreadMessagesState): ConversationShape {
   return "shown";
 }
 
-export { type ConversationProps, INBOX_HREF, actionsOf, countOf, openLinkOf, shapeOf };
+export { type ConversationProps, INBOX_HREF, actionsOf, countOf, detailOf, openLinkOf, shapeOf, titleOf };

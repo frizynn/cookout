@@ -1,4 +1,5 @@
-import type { CookoutClient, Identity, IdentityName, SetTriggerRequest, Token, Trigger } from "../../sdk/index.ts";
+import type { AgentKeyView, CreateAgentKeyResponse, PublicId, SessionView } from "../../logins/index.ts";
+import type { CookoutClient, Identity, IdentityName, SetTriggerRequest, Trigger } from "../../sdk/index.ts";
 import type { Identities, IdentityChange } from "./identities-slice.ts";
 import type { Part } from "./slice.ts";
 import type { SessionsPart } from "./agent-sessions-part.ts";
@@ -7,26 +8,36 @@ type IdentityCallsClient = Pick<
   CookoutClient,
   | "clearTrigger"
   | "countMessagesBy"
+  | "createAgentKey"
   | "createIdentity"
+  | "createLoginLink"
   | "deactivateIdentity"
   | "deleteIdentity"
   | "getTrigger"
+  | "listAgentKeys"
+  | "listIdentitySessions"
   | "makeAdmin"
+  | "makeFeeder"
   | "reactivateIdentity"
   | "removeAdmin"
+  | "removeFeeder"
+  | "revokeAgentKey"
   | "revokeAgentSession"
-  | "rotateToken"
+  | "revokeIdentitySession"
   | "setAvatar"
   | "setDescription"
   | "setDisplayName"
   | "setTrigger"
   | "transferAgent"
+  | "turnOffOfflineAlerts"
+  | "turnOnOfflineAlerts"
 >;
 
-interface Created {
-  readonly name: IdentityName;
-  readonly token: Token;
-}
+const KEY_ARGUMENT = 1;
+
+type CreateAgentKeyRequest = Parameters<CookoutClient["createAgentKey"]>[typeof KEY_ARGUMENT];
+
+type LoginLinkResponse = Awaited<ReturnType<CookoutClient["createLoginLink"]>>;
 
 interface NewAgent {
   readonly name: string;
@@ -35,14 +46,21 @@ interface NewAgent {
 
 interface IdentityCalls {
   readonly setAdmin: (name: IdentityName, admin: boolean) => Promise<void>;
+  readonly setFeeder: (name: IdentityName, feeder: boolean) => Promise<void>;
+  readonly setOfflineAlerts: (name: IdentityName, on: boolean) => Promise<void>;
   readonly setDisplayName: (name: IdentityName, text: string | null) => Promise<void>;
   readonly setDescription: (name: IdentityName, text: string | null) => Promise<void>;
   readonly setAvatar: (name: IdentityName, png: Uint8Array) => Promise<void>;
-  readonly createAgent: (agent: NewAgent) => Promise<Created>;
-  readonly rotateToken: (name: IdentityName) => Promise<Token>;
+  readonly createAgent: (agent: NewAgent) => Promise<IdentityName>;
+  readonly listKeys: (name: IdentityName) => Promise<readonly AgentKeyView[]>;
+  readonly makeKey: (name: IdentityName, key: CreateAgentKeyRequest) => Promise<CreateAgentKeyResponse>;
+  readonly revokeKey: (name: IdentityName, key: AgentKeyView["id"]) => Promise<void>;
+  readonly sendLoginLink: (name: IdentityName) => Promise<LoginLinkResponse>;
   readonly revokeSession: (name: IdentityName) => Promise<void>;
+  readonly listPersonSessions: (name: IdentityName) => Promise<readonly SessionView[]>;
+  readonly revokePersonSession: (name: IdentityName, id: PublicId) => Promise<void>;
   readonly deactivate: (name: IdentityName) => Promise<void>;
-  readonly reactivate: (name: IdentityName) => Promise<Token>;
+  readonly reactivate: (name: IdentityName) => Promise<void>;
   readonly delete: (name: IdentityName) => Promise<void>;
   readonly transfer: (name: IdentityName, to: string) => Promise<void>;
   readonly countMessages: (name: IdentityName) => Promise<number>;
@@ -71,12 +89,16 @@ function adminSetter({ client }: IdentityCallsOptions): (name: IdentityName, adm
 function textCalls(
   options: IdentityCallsOptions,
   put: (identity: Identity) => void,
-): Pick<IdentityCalls, "setAdmin" | "setDescription" | "setDisplayName"> {
+): Pick<IdentityCalls, "setAdmin" | "setAvatar" | "setDescription" | "setDisplayName"> {
   const { client } = options;
   const admin = adminSetter(options);
   return {
     setAdmin: async (name, made) => {
       put(await admin(name, made));
+    },
+    setAvatar: async (name, png) => {
+      const { identity } = await client.setAvatar(name, png);
+      put(identity);
     },
     setDescription: async (name, text) => {
       const { identity } = await client.setDescription(name, text);
@@ -89,10 +111,24 @@ function textCalls(
   };
 }
 
+function feederCall(client: IdentityCallsClient, feeder: boolean): IdentityCallsClient["makeFeeder"] {
+  if (feeder) {
+    return client.makeFeeder;
+  }
+  return client.removeFeeder;
+}
+
+function offlineAlertsCall(client: IdentityCallsClient, on: boolean): IdentityCallsClient["turnOnOfflineAlerts"] {
+  if (on) {
+    return client.turnOnOfflineAlerts;
+  }
+  return client.turnOffOfflineAlerts;
+}
+
 function lifeCalls(
   options: IdentityCallsOptions,
   put: (identity: Identity) => void,
-): Pick<IdentityCalls, "deactivate" | "delete" | "reactivate"> {
+): Pick<IdentityCalls, "deactivate" | "delete" | "reactivate" | "setFeeder" | "setOfflineAlerts"> {
   const { client, identities, sessions } = options;
   return {
     deactivate: async (name) => {
@@ -106,9 +142,16 @@ function lifeCalls(
       sessions.put(name, []);
     },
     reactivate: async (name) => {
-      const { identity, token } = await client.reactivateIdentity(name);
+      const { identity } = await client.reactivateIdentity(name);
       put(identity);
-      return token;
+    },
+    setFeeder: async (name, feeder) => {
+      const { identity } = await feederCall(client, feeder)(name);
+      put(identity);
+    },
+    setOfflineAlerts: async (name, on) => {
+      const { identity } = await offlineAlertsCall(client, on)(name);
+      put(identity);
     },
   };
 }
@@ -131,6 +174,36 @@ function triggerCalls({
   };
 }
 
+function keyCalls({ client }: IdentityCallsOptions): Pick<IdentityCalls, "listKeys" | "makeKey" | "revokeKey"> {
+  return {
+    listKeys: async (name) => {
+      const { agentKeys } = await client.listAgentKeys(name);
+      return agentKeys;
+    },
+    makeKey: async (name, key) => {
+      const made = await client.createAgentKey(name, key);
+      return made;
+    },
+    revokeKey: async (name, key) => {
+      await client.revokeAgentKey(name, key);
+    },
+  };
+}
+
+function personSessionCalls({
+  client,
+}: IdentityCallsOptions): Pick<IdentityCalls, "listPersonSessions" | "revokePersonSession"> {
+  return {
+    listPersonSessions: async (name) => {
+      const { sessions } = await client.listIdentitySessions(name);
+      return sessions;
+    },
+    revokePersonSession: async (name, id) => {
+      await client.revokeIdentitySession(name, id);
+    },
+  };
+}
+
 function createIdentityCalls(options: IdentityCallsOptions): IdentityCalls {
   const { client, identities, sessions } = options;
   function put(identity: Identity): void {
@@ -140,23 +213,24 @@ function createIdentityCalls(options: IdentityCallsOptions): IdentityCalls {
     ...textCalls(options, put),
     ...lifeCalls(options, put),
     ...triggerCalls(options),
+    ...keyCalls(options),
+    ...personSessionCalls(options),
     countMessages: async (name) => {
       const { messages } = await client.countMessagesBy(name);
       return messages;
     },
     createAgent: async ({ displayName, name }) => {
-      const { identity, token } = await client.createIdentity({ displayName, kind: "agent", name });
+      const { identity } = await client.createIdentity({ displayName, kind: "agent", name });
       put(identity);
-      return { name: identity.name, token };
+      return identity.name;
     },
     revokeSession: async (name) => {
       await client.revokeAgentSession(name);
       sessions.put(name, []);
     },
-    rotateToken: async (name) => {
-      const { identity, token } = await client.rotateToken(name);
-      put(identity);
-      return token;
+    sendLoginLink: async (name) => {
+      const made = await client.createLoginLink(name);
+      return made;
     },
     setAvatar: async (name, png) => {
       const { identity } = await client.setAvatar(name, png);

@@ -77,7 +77,9 @@ async function joinedOf(name: string): Promise<string> {
   return "never joined";
 }
 
-it("#/people lists every identity, with its kind, owner and tags, and you marked", { timeout: 5000 }, async () => {
+it("#/people lists every identity, with its kind, its owner unless it is you, and tags, and you marked", {
+  timeout: 5000,
+}, async () => {
   expect.hasAssertions();
 
   const human = await crewOf("web-people-list");
@@ -100,7 +102,7 @@ it("#/people lists every identity, with its kind, owner and tags, and you marked
     `${String(everyone)} identities`,
     [
       "web-people-list-bossadminHuman",
-      `${agentShown("web-people-list-bot")}agentAgent · owned by web-people-list-human`,
+      `${agentShown("web-people-list-bot")}agentAgent`,
       "web-people-list-human(you)Human",
       `${agentShown("web-people-list-loner")}agentAgent · owned by admin`,
     ],
@@ -126,7 +128,7 @@ it("the kind filter narrows the list to humans or agents, and count what the nam
   expect([counts, agents, humans, screen.getByText("Nobody matches.").textContent]).toStrictEqual([
     ["All 4", "Humans 2", "Agents 2"],
     [
-      `${agentShown("web-people-chips-bot")}agentAgent · owned by web-people-chips-human`,
+      `${agentShown("web-people-chips-bot")}agentAgent`,
       `${agentShown("web-people-chips-loner")}agentAgent · owned by admin`,
       false,
       true,
@@ -144,8 +146,8 @@ it("following a row opens its profile beside the list, highlighted, and closing 
   expect.hasAssertions();
 
   const close = await openFiltered(await crewOf("web-people-open"), "#/people", "web-people-open");
-  const bot = new RegExp(testAgentDisplayName("web-people-open-bot"), "u");
-  fireEvent.click(within(identityList()).getByRole("link", { name: bot }));
+  const aide = new RegExp(testAgentDisplayName("web-people-open-bot"), "u");
+  fireEvent.click(within(identityList()).getByRole("link", { name: aide }));
   const panel = await profile();
   const opened = [
     globalThis.location.hash,

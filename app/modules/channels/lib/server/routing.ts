@@ -15,7 +15,13 @@ import {
 } from "./wire.ts";
 import { Effect, Option, Predicate } from "effect";
 import { HttpServerRequest, HttpServerResponse } from "effect/http";
-import { boardLimitsPath, channelRoutingPath, isChannelName, wakeOptionsPath } from "../../index.ts";
+import {
+  boardLimitsPath,
+  channelRoutingPath,
+  defaultBoardLimits,
+  isChannelName,
+  wakeOptionsPath,
+} from "../../index.ts";
 import { checkedRouting, present, wakeOptionsOf } from "./routing-checks.ts";
 import type { Caller } from "../../../identities/server.ts";
 import type { Refusal } from "../../../http/index.ts";
@@ -101,7 +107,7 @@ function routingCallsOf(
     const wakeOptions = yield* wakeOptionsOf;
     const needs = { missingChannel, secrets: yield* Secrets, storage: yield* Storage, wakeOptions };
     return {
-      limits: Effect.suspend(() => needs.storage.getBoardLimits()),
+      limits: Effect.suspend(() => needs.storage.getBoardLimits(defaultBoardLimits)),
       setLimits: (limits) => needs.storage.setBoardLimits(limits),
       setRouting: setRoutingWith(needs),
       wakeOptions,

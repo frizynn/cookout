@@ -4,7 +4,6 @@ import type { IdentityName } from "../../../identities/index.ts";
 import type { MemoryState } from "./memory-state.ts";
 import type { SqlDatabase } from "./adapters/sql-database.ts";
 import type { StorageUnavailable } from "./errors.ts";
-import { defaultBoardLimits } from "../../../channels/index.ts";
 
 type Fails<Value> = Effect.Effect<Value, StorageUnavailable>;
 
@@ -16,7 +15,7 @@ interface StoredRouting {
 interface ChannelRoutingSection {
   readonly setChannelRouting: (name: ChannelName, routing: StoredRouting) => Fails<Channel | undefined>;
   readonly findRouterSecret: (name: ChannelName) => Fails<string | undefined>;
-  readonly getBoardLimits: () => Fails<BoardLimits>;
+  readonly getBoardLimits: (unset: BoardLimits) => Fails<BoardLimits>;
   readonly setBoardLimits: (limits: BoardLimits) => Fails<BoardLimits>;
 }
 
@@ -111,7 +110,7 @@ interface MemoryRouting {
 }
 
 function memoryRouting({ channels, routerSecrets, state }: MemoryRouting): ChannelRoutingSection {
-  let limits = defaultBoardLimits;
+  let limits: BoardLimits | null = null;
   function open<Value>(work: () => Value): Fails<Value> {
     return Effect.andThen(state.ensureOpen, Effect.sync(work));
   }
@@ -134,7 +133,7 @@ function memoryRouting({ channels, routerSecrets, state }: MemoryRouting): Chann
   }
   return {
     findRouterSecret: (name) => open(() => routerSecrets.get(name)),
-    getBoardLimits: () => open(() => limits),
+    getBoardLimits: (unset) => open(() => limits ?? unset),
     setBoardLimits: (changed) =>
       open(() => {
         limits = changed;
@@ -144,11 +143,11 @@ function memoryRouting({ channels, routerSecrets, state }: MemoryRouting): Chann
   };
 }
 
-function limitsIn(db: SqlDatabase): Fails<BoardLimits> {
+function limitsIn(db: SqlDatabase, unset: BoardLimits): Fails<BoardLimits> {
   return db.get("SELECT agent_mentions, agent_turns FROM board_limits").pipe(
     Effect.map((row) => {
       if (!Schema.is(LimitsRow)(row)) {
-        return defaultBoardLimits;
+        return unset;
       }
       return { agentMentions: row.agent_mentions, agentTurns: row.agent_turns };
     }),
@@ -200,7 +199,7 @@ function sqlRouting({ db, find }: SqlRouting): ChannelRoutingSection {
   return {
     findRouterSecret: (name) =>
       Effect.map(db.get("SELECT router_secret AS secret FROM channels WHERE name = ?", name), secretIn),
-    getBoardLimits: () => limitsIn(db),
+    getBoardLimits: (unset) => limitsIn(db, unset),
     setBoardLimits: (limits) => replaceLimits(db, limits),
     setChannelRouting: (name, stored) => db.transaction(Effect.andThen(updated({ db, name, stored }), find(name))),
   };

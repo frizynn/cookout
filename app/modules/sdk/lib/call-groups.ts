@@ -1,4 +1,4 @@
-import type { AgentCreationCalls, DescriptionCalls } from "../../identities/client.ts";
+import type { AgentCreationCalls, DescriptionCalls, FeederCalls, OfflineAlertsCalls } from "../../identities/client.ts";
 import type {
   AttachmentCalls,
   ClosedThreadCalls,
@@ -28,11 +28,13 @@ export type CallGroups = LoginCalls &
   IdentityDeletionCalls &
   DescriptionCalls<IdentityResponse> &
   ChannelRoutingCalls &
+  FeederCalls<IdentityResponse> &
+  OfflineAlertsCalls<IdentityResponse> &
   ClosedThreadCalls &
   MessageDeleteCalls &
   OpenThreadCalls &
   SearchCalls &
   ScheduledMessageCalls &
   TriggerCalls &
-  Pick<EventCalls, "presence">;
+  Pick<EventCalls, "presence" | "startWakeRun" | "endWakeRun" | "failWakeRun">;
 export type { IdentityDeletionCalls };

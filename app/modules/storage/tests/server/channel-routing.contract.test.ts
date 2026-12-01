@@ -10,6 +10,7 @@ import {
   storageLayers,
 } from "../../../testing/server.ts";
 import { expect, it } from "@effect/vitest";
+import { defaultBoardLimits } from "../../../channels/index.ts";
 import { tokenHash } from "../../../identities/index.ts";
 
 const HASH_LENGTH = 64;
@@ -70,9 +71,9 @@ it.effect.each(storageLayers)(
   ({ layer }) =>
     Effect.gen(function* limits() {
       const { storage } = yield* openStore(layer);
-      const before = yield* storage.getBoardLimits();
+      const before = yield* storage.getBoardLimits(defaultBoardLimits);
       yield* storage.setBoardLimits({ agentMentions: 3, agentTurns: 9 });
-      const after = yield* storage.getBoardLimits();
+      const after = yield* storage.getBoardLimits(defaultBoardLimits);
 
       expect([before, after]).toStrictEqual([
         { agentMentions: 1, agentTurns: 6 },

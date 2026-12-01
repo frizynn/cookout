@@ -12,17 +12,17 @@ const ONE = 1;
 
 interface Crew {
   readonly human: CookoutClient;
-  readonly bot: CookoutClient;
+  readonly aide: CookoutClient;
   readonly stranger: CookoutClient;
 }
 
 async function crewOf(prefix: string): Promise<Crew> {
   const human = await newIdentity({ kind: "human", name: `${prefix}-human` });
-  const bot = await newIdentity({ kind: "agent", name: `${prefix}-bot`, owner: `${prefix}-human` });
+  const aide = await newIdentity({ kind: "agent", name: `${prefix}-bot`, owner: `${prefix}-human` });
   const stranger = await newIdentity({ kind: "human", name: `${prefix}-stranger` });
   await adminClient().createChannel({ name: prefix });
-  await bot.client.createMessage({ channel: prefix, text: "Deployed" });
-  return { bot: bot.client, human: human.client, stranger: stranger.client };
+  await aide.client.createMessage({ channel: prefix, text: "Deployed" });
+  return { aide: aide.client, human: human.client, stranger: stranger.client };
 }
 
 async function clickAuthor(name: string): Promise<void> {
@@ -36,14 +36,8 @@ async function openedFromAuthor(prefix: string): Promise<readonly string[]> {
   return [globalThis.location.hash, heading.textContent, inPane().getByText("Deployed").textContent];
 }
 
-async function nameFormOpened(): Promise<HTMLElement> {
-  fireEvent.click(await inProfile().findByRole("button", { name: "Edit display name" }));
-  const form = await inProfile().findByRole("form", { name: "Display name" });
-  return form;
-}
-
 async function rename(text: string): Promise<void> {
-  const form = await nameFormOpened();
+  const form = await inProfile().findByRole("form", { name: "Display name" });
   fireEvent.change(within(form).getByRole("textbox"), { target: { value: text } });
   fireEvent.click(within(form).getByRole("button", { name: "Save" }));
 }
@@ -122,7 +116,7 @@ it("an owner renames their agent in the panel and the new name shows on its mess
     expect(within(messages).getByRole("article").textContent).toMatch(/Release Bot@web-panel-rename-bot/u);
   });
 
-  expect(inProfile().getByRole("button", { name: "Rotate token" })).toBeDefined();
+  expect(inProfile().getByRole("button", { name: "Make key" })).toBeDefined();
 
   close();
   await events.close();
@@ -141,66 +135,6 @@ it("you edit your own display name in your panel", { timeout: 5000 }, async () =
   });
 
   close();
-});
-
-function nameForms(): number {
-  return inProfile().queryAllByRole("form", { name: "Display name" }).length;
-}
-
-async function focusedOnOpen(): Promise<boolean> {
-  const form = await nameFormOpened();
-  return within(form).getByRole("textbox") === document.activeElement;
-}
-
-it("an owner's agent shows no display name field until its pencil opens one, and saving closes it", {
-  timeout: 5000,
-}, async () => {
-  expect.hasAssertions();
-
-  const { close, events } = await watchAsOwner("web-panel-pencil");
-  await inProfile().findByRole("heading", { level: 3 });
-  const before = nameForms();
-  const focused = await focusedOnOpen();
-  await rename("Release Bot");
-  await waitFor(() => {
-    expect(nameForms()).toBe(NONE);
-  });
-
-  expect([before, focused, inProfile().getByRole("heading", { level: 3 }).textContent]).toStrictEqual([
-    NONE,
-    true,
-    "Release Bot@web-panel-pencil-botagent",
-  ]);
-
-  close();
-  await events.close();
-});
-
-async function typedInNameForm(): Promise<HTMLElement> {
-  const form = await nameFormOpened();
-  fireEvent.change(within(form).getByRole("textbox"), { target: { value: "Not this" } });
-  return form;
-}
-
-it("pressing Escape or Cancel leaves the display name as it was and the profile open", { timeout: 5000 }, async () => {
-  expect.hasAssertions();
-
-  const { close, events } = await watchAsOwner("web-panel-escape");
-  fireEvent.keyDown(within(await typedInNameForm()).getByRole("textbox"), { key: "Escape" });
-  const afterEscape = nameForms();
-  fireEvent.click(within(await typedInNameForm()).getByRole("button", { name: "Cancel" }));
-  const afterCancel = nameForms();
-  const reopened = within(await nameFormOpened()).getByRole("textbox");
-
-  expect([afterEscape, afterCancel, reopened, profilePanels()]).toStrictEqual([
-    NONE,
-    NONE,
-    expect.objectContaining({ value: testAgentDisplayName("web-panel-escape-bot") }),
-    ONE,
-  ]);
-
-  close();
-  await events.close();
 });
 
 it("someone who doesn't own the agent sees its profile with no edit controls", { timeout: 5000 }, async () => {
@@ -247,6 +181,58 @@ it("a profile open beside the login page closes to the people page", { timeout: 
   const close = openAt({ client: stranger, hash: `#/login?profile=${prefix}-bot` });
 
   await expect(inProfile().findByRole("link", { name: "Close profile" })).resolves.toHaveProperty("hash", "#/people");
+
+  close();
+});
+
+async function escapedInDisplayName(text: string): Promise<readonly unknown[]> {
+  const form = await inProfile().findByRole("form", { name: "Display name" });
+  const field = within(form).getByRole("textbox");
+  fireEvent.change(field, { target: { value: text } });
+  field.focus();
+  fireEvent.keyDown(field, { key: "Escape" });
+  return [
+    profilePanels(),
+    globalThis.document.activeElement === inProfile().element(),
+    within(form).getByDisplayValue(text) === field,
+  ];
+}
+
+it("the first Escape in a field of the panel leaves it for the panel, keeping the text, and the next closes it", {
+  timeout: 5000,
+}, async () => {
+  expect.hasAssertions();
+
+  const prefix = "web-panel-field-escape";
+  const { human } = await crewOf(prefix);
+  const close = openAt({ client: human, hash: `#/channels/${prefix}?profile=${prefix}-human` });
+  const kept = await escapedInDisplayName("Half typed");
+  fireEvent.keyDown(inProfile().element(), { key: "Escape" });
+  await waitFor(() => {
+    expect(profilePanels()).toBe(NONE);
+  });
+
+  expect(kept).toStrictEqual([ONE, true, true]);
+
+  close();
+});
+
+it("an Escape in a field outside the panel, such as the People filter, closes the panel", {
+  timeout: 5000,
+}, async () => {
+  expect.hasAssertions();
+
+  const prefix = "web-panel-filter-escape";
+  const { stranger } = await crewOf(prefix);
+  const close = openAt({ client: stranger, hash: `#/people?profile=${prefix}-bot` });
+  await inProfile().findByRole("heading", { level: 3 });
+  const filter = await screen.findByRole("textbox", { name: "Filter by name" });
+  filter.focus();
+  fireEvent.keyDown(filter, { key: "Escape" });
+
+  await waitFor(() => {
+    expect(profilePanels()).toBe(NONE);
+  });
 
   close();
 });

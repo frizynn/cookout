@@ -1,5 +1,6 @@
 import type { MenuClosing, Reply } from "./use-message-menu.ts";
 import type { Message, ReadReceipt } from "../../sdk/index.ts";
+import { isFresh, useMarkOf } from "./message-marks.ts";
 import { useMessageMenu, useReplyAction } from "./use-message-menu.ts";
 import { MessageContent } from "./message-content.tsx";
 import type { MessageMenu } from "../../unread/index.ts";
@@ -7,13 +8,12 @@ import type { ReactNode } from "react";
 import { StandaloneMessage } from "../../design-system/messages.tsx";
 import { dayLabel } from "../../format/index.ts";
 import { useAuthor } from "./use-author.ts";
-import { useMarkOf } from "./message-marks.ts";
 import { useMessageTime } from "./use-time-ago.ts";
 
 const REPLY = "Reply";
 
 interface StandaloneEntryProps {
-  readonly fresh: boolean;
+  readonly readPosition: number | null;
   readonly message: Message;
   readonly me: string;
   readonly label: string;
@@ -26,7 +26,14 @@ interface StandaloneEntryProps {
 export function StandaloneEntry(props: StandaloneEntryProps): ReactNode {
   const { message } = props;
   const { agent, displayName, note, presence, profileHref } = useAuthor(message.author);
-  const menu = useMessageMenu({ closing: props.closing, me: props.me, menu: props.menu, message, threadParent: null });
+  const menu = useMessageMenu({
+    closing: props.closing,
+    me: props.me,
+    menu: props.menu,
+    message,
+    threadParent: null,
+    titling: false,
+  });
   const handleReply = useReplyAction({ me: props.me, message, reply: props.reply });
   return (
     <StandaloneMessage
@@ -37,7 +44,13 @@ export function StandaloneEntry(props: StandaloneEntryProps): ReactNode {
       day={dayLabel(message.createdAt)}
       grouped={false}
       label={props.label}
-      mark={useMarkOf({ fresh: props.fresh, me: props.me, message, open: null, parent: null })}
+      mark={useMarkOf({
+        fresh: isFresh({ id: message.id, readPosition: props.readPosition }),
+        me: props.me,
+        message,
+        open: null,
+        parent: null,
+      })}
       menu={menu}
       name={message.author.name}
       nameHref={profileHref}
@@ -48,6 +61,8 @@ export function StandaloneEntry(props: StandaloneEntryProps): ReactNode {
       threadHref={null}
       threadOnHover={false}
       time={useMessageTime({ message, parent: null, receipts: props.receipts })}
+      spaced={false}
+      title={null}
       unreadLine={false}
     >
       <MessageContent me={props.me} message={message} opened={false} />

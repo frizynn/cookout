@@ -1,13 +1,11 @@
 import type {
   AppendMessageResult,
-  ChannelPageRequest,
   Deleting,
   Mentioning,
   MessagesSection,
   NewMessage,
   Placement,
   ReplyTarget,
-  StoredPage,
   StoredThread,
 } from "./messages.ts";
 import { Array as Arr, Effect, Option, Predicate, Ref, pipe } from "effect";
@@ -25,13 +23,14 @@ import {
   threadIdOf,
   withKnownMentions,
 } from "./messages.ts";
-import { current, findMessage, memoryThreads, repliesTo, threadChangedBy } from "./threads-memory.ts";
+import { channelPageIn, current, findMessage, memoryThreads, repliesTo, threadChangedBy } from "./threads-memory.ts";
 import type { IdentitiesSection } from "./identities.ts";
 import type { MemoryInbox } from "./inbox-memory-state.ts";
 import type { MemoryInboxSection } from "./inbox-memory.ts";
 import type { MemoryState } from "./memory-state.ts";
 import type { MemoryThreads } from "./threads-memory.ts";
 import type { StorageUnavailable } from "./errors.ts";
+import { isFeeder } from "./identities.ts";
 import { isMessageId } from "../../../messages/index.ts";
 
 interface MemoryMessages extends MemoryThreads {
@@ -135,17 +134,6 @@ function threadIn(messages: readonly Message[], id: MessageId): StoredThread | u
   );
 }
 
-function pageIn(messages: readonly Message[], channel: ChannelName, page: ChannelPageRequest): StoredPage {
-  const { before = Number.MAX_SAFE_INTEGER, limit } = page;
-  const older = Arr.filter(
-    messages,
-    (message): message is TopLevelMessage =>
-      message.kind === "top-level" && message.channel === channel && message.id < before,
-  );
-  const shown = Arr.takeRight(older, limit);
-  return { hasMore: older.length > shown.length, messages: Arr.map(shown, (parent) => current({ messages, parent })) };
-}
-
 interface MemoryDeleting {
   readonly id: MessageId;
   readonly deleting: Deleting;
@@ -240,7 +228,7 @@ function namesAuthor(identity: Author["name"]): (message: Message) => boolean {
 type Listed = Effect.Success<ReturnType<IdentitiesSection["listIdentities"]>>;
 
 function activeNamesOf(listed: Listed): Mentioning["known"] {
-  const active = Arr.filter(listed, (identity) => identity.deactivated !== true);
+  const active = Arr.filter(listed, (identity) => identity.deactivated !== true && !isFeeder(identity));
   return new Set(Arr.map(active, (identity) => identity.name));
 }
 
@@ -287,7 +275,7 @@ function memoryMessages({ channels, identities, state }: MemoryMessagesOptions):
     listChannelMessages: (channel, page) =>
       Effect.flatMap(channelExists(channel), (exists) => {
         if (exists) {
-          return read((messages) => pageIn(messages, channel, page));
+          return read((messages) => channelPageIn({ channel, messages, page }));
         }
         return Effect.undefined;
       }),

@@ -91,3 +91,4 @@ export function inFormDialog(): Region {
 export function inDialog(): Region {
   return regionOf(() => screen.getByRole("alertdialog"));
 }
+export type { Region };

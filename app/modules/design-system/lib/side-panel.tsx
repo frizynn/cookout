@@ -57,6 +57,8 @@ export function SidePanel(parts: SidePanelParts): ReactNode {
         label={parts.label}
         menu={parts.menu}
         onClose={handleClose}
+        title={parts.title}
+        titling={parts.titling}
       />
       <SidePanelBody onFiles={parts.onFiles ?? null}>{parts.children}</SidePanelBody>
     </aside>

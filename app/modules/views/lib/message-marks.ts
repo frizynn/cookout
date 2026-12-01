@@ -104,7 +104,24 @@ function threadSummaryOf(message: Message): ThreadSummaryOf | null {
   return { latestReplyAt: message.latestReplyAt, repliers: message.repliers, replyCount: message.replyCount };
 }
 
+function titleOf(message: Message): string | null {
+  if ("title" in message && typeof message.title === "string") {
+    return message.title;
+  }
+  return null;
+}
+
+interface Freshness {
+  readonly id: MessageId;
+  readonly readPosition: number | null;
+}
+
+function isFresh({ id, readPosition }: Freshness): boolean {
+  return readPosition === null || id > readPosition;
+}
+
 export {
+  isFresh,
   type NewsText,
   type ThreadSummaryOf,
   newsText,
@@ -112,5 +129,6 @@ export {
   replies,
   threadHref,
   threadSummaryOf,
+  titleOf,
   useMarkOf,
 };

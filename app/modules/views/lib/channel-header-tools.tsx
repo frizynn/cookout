@@ -1,9 +1,9 @@
 import type { Channel, ChannelName } from "../../sdk/index.ts";
 import { Button } from "../../design-system/controls.tsx";
+import { ChannelHeaderControls } from "./channel-header-controls.tsx";
 import { ChannelSettingsDialog } from "./channel-settings-dialog.tsx";
 import type { Identities } from "../../composer/index.ts";
 import type { ReactNode } from "react";
-import { SubscriptionToggle } from "./subscription-toggle.tsx";
 import type { SubscriptionsState } from "../../board/index.ts";
 import { isAdmin } from "./is-admin.ts";
 import { useChannelSettings } from "./use-channel-settings.ts";
@@ -32,7 +32,7 @@ export function ChannelHeaderTools(props: ChannelHeaderToolsProps): ReactNode {
           <span className="max-md:sr-only">{TEXT.settings}</span>
         </Button>
       )}
-      {subscribed.status === "loaded" && <SubscriptionToggle channel={channel} state={subscribed} />}
+      <ChannelHeaderControls channel={channel} subscribed={subscribed} />
       {admin && <ChannelSettingsDialog channel={channel} identities={listed} settings={settings} />}
     </span>
   );

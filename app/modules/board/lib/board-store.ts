@@ -4,7 +4,10 @@ import type {
   IdentityCalls,
   IdentityParts,
   IdentityPartsClient,
+  LoginLink,
   SessionState,
+  SetupLink,
+  WebLogin,
 } from "./identity-parts.ts";
 import type { CalledPart, CalledTriggers } from "./triggers-slice.ts";
 import type { FollowedLive, Linked } from "./live-following.ts";
@@ -36,7 +39,7 @@ interface BoardState extends OwnState, InboxHeld {
 
 type Shown =
   | "channels"
-  | "commands"
+  | "webhookCommands"
   | "identities"
   | "inbox"
   | "presence"
@@ -56,15 +59,16 @@ interface BoardStore extends OwnShowing, Linked {
   readonly subscribeShowingSessions: (agent: IdentityName) => Subscribe;
   readonly identityCalls: IdentityCalls;
   readonly inboxCalls: InboxCalls;
-  readonly logIn: (token: string) => void;
   readonly session: Session;
 }
 
 interface Session {
   readonly subscribe: Subscribe;
   readonly snapshot: () => SessionState;
-  readonly logIn: (token: string) => void;
   readonly logOut: () => void;
+  readonly webLogin: WebLogin;
+  readonly loginLink: LoginLink;
+  readonly setupLink: SetupLink;
 }
 
 type BoardStoreClient = OwnClient &
@@ -190,8 +194,15 @@ function followOf(parts: Parts, live: FollowedLive): () => void {
   });
 }
 
-function sessionCalls({ logIn, logOut }: Pick<Session, "logIn" | "logOut">): Pick<Session, "logIn" | "logOut"> {
-  return { logIn, logOut };
+type SessionCalls = Pick<Session, "logOut" | "loginLink" | "setupLink" | "webLogin">;
+
+function sessionCalls(parts: Pick<Parts, "loginLink" | "session" | "setupLink" | "webLogin">): SessionCalls {
+  return {
+    logOut: parts.session.logOut,
+    loginLink: parts.loginLink,
+    setupLink: parts.setupLink,
+    webLogin: parts.webLogin,
+  };
 }
 
 function createBoardStore(options: BoardStoreOptions): BoardStore {
@@ -232,8 +243,7 @@ function createBoardStore(options: BoardStoreOptions): BoardStore {
     ...linkedTo(options.live),
     identityCalls,
     inboxCalls: parts.inboxCalls,
-    logIn: session.logIn,
-    session: { ...sessionCalls(session), snapshot: () => snapshotOf().session, subscribe: subscribers.session },
+    session: { ...sessionCalls(parts), snapshot: () => snapshotOf().session, subscribe: subscribers.session },
     snapshot: snapshotOf,
     subscribe,
     subscribeShowing: (shown) => subscribers[shown],
@@ -244,4 +254,5 @@ function createBoardStore(options: BoardStoreOptions): BoardStore {
 
 export type { IdentityCalls } from "./identity-parts.ts";
 export { type BoardState, type BoardStore, type Session, createBoardStore };
+export type { LoginLinkState, SessionState, SetupLinkState, WebLoginState } from "./identity-parts.ts";
 export type { Presences } from "./presence-slice.ts";

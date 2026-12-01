@@ -1,18 +1,29 @@
-import { Array as Arr, Effect, Option } from "effect";
 import {
+  POSTGRES_ADMIN_SETTING_MIGRATION,
+  POSTGRES_AGENT_KEYS_MIGRATION,
+  POSTGRES_AGENT_SUBSCRIPTIONS_MIGRATION,
   POSTGRES_ATTACHMENTS_MIGRATION,
   POSTGRES_ATTACHMENT_SIZES_MIGRATION,
+  POSTGRES_CALL_TIMES_MIGRATION,
+  POSTGRES_CREDENTIAL_LINEAGE_MIGRATION,
+  POSTGRES_LOGIN_ALERTS_MIGRATION,
+  POSTGRES_LOGIN_ALERT_AGENT_MIGRATION,
+  POSTGRES_LOGIN_ALERT_VIA_MIGRATION,
+  POSTGRES_LOGIN_EXPIRY_MIGRATION,
+  POSTGRES_LOGIN_LINKS_MIGRATION,
+  POSTGRES_LOGIN_REQUEST_KINDS_MIGRATION,
+  POSTGRES_REQUEST_ORIGINS_MIGRATION,
   POSTGRES_ROUTING_MIGRATION,
   POSTGRES_SEARCH_MIGRATION,
+  POSTGRES_SECRETS_KEY_MIGRATION,
   POSTGRES_TRIGGERS_MIGRATION,
   POSTGRES_TRIGGER_HEADERS_MIGRATION,
   POSTGRES_TRIGGER_SKIPPED_MIGRATION,
   POSTGRES_WAKE_MIGRATION,
 } from "./feature-migrations.ts";
+import { POSTGRES_MOVING_OVER_MIGRATION } from "./moving-over.ts";
 import { POSTGRES_SCHEDULED_MESSAGES_MIGRATION } from "./scheduled-messages-sqlite.ts";
-import type { PostgresDatabase } from "./adapters/postgres.ts";
-import { StorageUnavailable } from "./errors.ts";
-import { currentVersion } from "./postgres-schema-version.ts";
+import { POSTGRES_SETUP_LINKS_MIGRATION } from "./setup-links.ts";
 
 const postgresMigrations: readonly (readonly string[])[] = [
   [
@@ -259,41 +270,31 @@ const postgresMigrations: readonly (readonly string[])[] = [
     'ALTER TABLE messages ADD COLUMN deleted_at text COLLATE "C"',
     'ALTER TABLE messages ADD COLUMN deleted_by text COLLATE "C"',
   ],
+  POSTGRES_ADMIN_SETTING_MIGRATION,
+  ['CREATE TABLE avatars_to_remove (id text COLLATE "C" PRIMARY KEY)'],
+  [
+    'ALTER TABLE messages ADD COLUMN title text COLLATE "C"',
+    'ALTER TABLE messages ADD COLUMN title_set_by text COLLATE "C"',
+    'ALTER TABLE messages ADD COLUMN title_set_at text COLLATE "C"',
+  ],
+  POSTGRES_CALL_TIMES_MIGRATION,
+  POSTGRES_LOGIN_EXPIRY_MIGRATION,
+  POSTGRES_SECRETS_KEY_MIGRATION,
+  POSTGRES_REQUEST_ORIGINS_MIGRATION,
+  POSTGRES_CREDENTIAL_LINEAGE_MIGRATION,
+  POSTGRES_LOGIN_REQUEST_KINDS_MIGRATION,
+  POSTGRES_LOGIN_LINKS_MIGRATION,
+  POSTGRES_LOGIN_ALERTS_MIGRATION,
+  POSTGRES_AGENT_SUBSCRIPTIONS_MIGRATION,
+  POSTGRES_LOGIN_ALERT_VIA_MIGRATION,
+  POSTGRES_AGENT_KEYS_MIGRATION,
+  ["ALTER TABLE identities ADD COLUMN feeder boolean NOT NULL DEFAULT FALSE"],
+  POSTGRES_LOGIN_ALERT_AGENT_MIGRATION,
+  POSTGRES_SETUP_LINKS_MIGRATION,
+  POSTGRES_MOVING_OVER_MIGRATION,
+  ["ALTER TABLE identities ADD COLUMN offline_alerts boolean NOT NULL DEFAULT TRUE"],
   POSTGRES_ROUTING_MIGRATION,
   POSTGRES_WAKE_MIGRATION,
 ];
 
-const NEXT_VERSION = 1;
-
-function tooNew(current: number): StorageUnavailable {
-  return StorageUnavailable.make({
-    message: `The database is at schema version ${current}, newer than this cookout (${postgresMigrations.length}). Upgrade cookout.`,
-  });
-}
-
-function applyNext(db: PostgresDatabase): Effect.Effect<boolean, StorageUnavailable> {
-  return db.migrating(
-    Effect.gen(function* applyNextMigration() {
-      const version = yield* currentVersion(db);
-      if (version > postgresMigrations.length) {
-        return yield* tooNew(version);
-      }
-      return yield* Option.match(Arr.get(postgresMigrations, version), {
-        onNone: () => Effect.succeed(false),
-        onSome: (statements) =>
-          Effect.andThen(
-            Effect.forEach(statements, (statement) => db.exec(statement), { concurrency: 1, discard: true }),
-            Effect.as(db.run("UPDATE schema_version SET version = ?", version + NEXT_VERSION), true),
-          ),
-      });
-    }),
-  );
-}
-
-function migratePostgres(db: PostgresDatabase): Effect.Effect<void, StorageUnavailable> {
-  return Effect.flatMap(applyNext(db), (applied) =>
-    Effect.asVoid(Effect.when(migratePostgres(db), Effect.succeed(applied))),
-  );
-}
-
-export { migratePostgres };
+export { postgresMigrations };

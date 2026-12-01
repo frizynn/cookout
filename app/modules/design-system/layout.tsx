@@ -15,20 +15,19 @@
  * - `NavLink` is one link in the sidebar, bold when it has something new (`marked`), highlighted when it is the open item, with an icon and any `Pill` after it; a `menu` is its `ActionMenu`.
  * - `NavHeading` heads a `NavList` of links, with any `HeadingButton` on its line.
  * - `NavList` is a list of links under a `NavHeading`.
- * - `HeadingButton` is a plus named by its label that starts something new, such as a channel.
+ * - `HeadingButton` is a plus named by its label that starts something new, such as a channel. It takes focus while `focused`, and calls any `onFocused` whenever it takes focus.
  * - `FooterLink` is a link in the footer with a gear, such as Settings, highlighted when open.
  * - `Pane` is the main column (given `onFiles`, a drop zone over all of it, lit while files are dragged over it, that hands files dropped on it to `onFiles` and leaves anything else alone), with a `PaneHeader`, a named `Page` or `ScrollArea`, and anything under it, such as a message box in a `BoxFrame` with its keyboard hint.
- * - `PaneHeader` is a pane's title (a level-1 heading that takes focus from a script, not from Tab), description and any action on its right, such as a `PressButton`.
+ * - `PaneHeader` is a pane's title (a level-1 heading that takes focus from a script, not from Tab), description and any action on its right, such as a `BellToggle`; its title is mono, as a channel's name, unless `sans`.
  * - `Page` is named and scrolls a centred column of `PageSection`s.
  * - `PageSection` is headed by a link to itself, its heading focused when `focused` (such as Settings).
  * - `ScrollArea` is named and stays scrolled to the end as what it counts grows, unless scrolled up.
  * - `BoxFrame` holds a message box with its keyboard hint.
  * - `SidePanel` is a named column on the pane's right with a close link (without `onFiles` its body under the header scrolls on its own, since the page never does; given `onFiles`, that body is a drop zone as a `Pane`'s, holding its own scrolling list) (the whole width on a narrow screen), focusable by script and by a click on its own background, so its keys still apply there, its title an `ActionMenu`'s target given a `menu`. Given an `edge`, it is as wide as its edge says on a wide screen (never more than 60% of the space beside it), and its left edge is a `PanelEdge`. Given an `action`, an icon button named by its tooltip sits in its header before the links, such as a thread's Close thread. Given `alone`, a link just before its close link (shown only on a wide screen, where it lands focus on follow) goes to the panel on its own or back; while `alone.alone`, the panel fills the space, has no edge, and its back link is the header's first link, otherwise its close link is.
  * - `PanelEdge` is a focusable vertical separator, a line on hover and focus, that a drag or the arrow keys resize (Left widens), Home and End take to its narrowest and widest, and a drag released past its narrowest closes (`onClose`); it isn't shown on a narrow screen.
- * - `ListPane` is the main column of a split view, such as the inbox's (hidden on a narrow screen while `hiddenWhenNarrow`), beside a `ConversationPanel` or a `ConversationEmpty`.
- * - `ConversationPanel` is a named column (given `onFiles`, its body under the header a drop zone as a `Pane`'s) with a `BackLink` arrow (shown only on a narrow screen, where the panel takes the whole width), its detail, its header's `actions` as small buttons and any `open` link, each naming its `Shortcut` in `aria-keyshortcuts` and a tooltip, its `message` being what an identity card's Message does in it (an `IdentityCardComposer`). Given an `edge`, it is as wide as its edge says on a wide screen (never more than 60% of the space beside it), and its left edge is a `PanelEdge`.
+ * - `ListPane` is the main column of a split view, such as the inbox's (hidden on a narrow screen while `hiddenWhenNarrow`), beside any `ConversationPanel`.
+ * - `ConversationPanel` is a named column (given `onFiles`, its body under the header a drop zone as a `Pane`'s) with a `BackLink` arrow (shown only on a narrow screen, where the panel takes the whole width), its detail, its header's `actions` as small buttons and any `open` link, each naming its `Shortcut` in `aria-keyshortcuts` and a tooltip, its `message` being what an identity card's Message does in it (an `IdentityCardComposer`). Given a `title`, its header is titled as a `SidePanel`'s. Given an `edge`, it is as wide as its edge says on a wide screen (never more than 60% of the space beside it), and its left edge is a `PanelEdge`.
  * - `Shortcut` is a control's keys as the keymap names them.
- * - `ConversationEmpty` is a named column holding only a muted line (hidden on a narrow screen).
  * - `Toolbar` sits under a `PaneHeader` and holds a `FilterField` and `Chip`s.
  * - `ListArea` is named and scrolls from the top, holding `IdentityRow`s.
  * - `AppShell` is the page around the login view, in the same frame pinned to the visible part as `Workspace`.
@@ -48,7 +47,6 @@ export {
   NavList,
   Pane,
   ListPane,
-  ConversationEmpty,
   ConversationPanel,
   PaneHeader,
   Page,
@@ -68,4 +66,11 @@ export {
   SidebarSearch,
   ColumnSearch,
 } from "./lib/layout.ts";
-export type { PanelAction, PanelAloneParts, PanelEdgeParts, PanelIconAction, ShortcutLinkParts } from "./lib/layout.ts";
+export type {
+  PanelAction,
+  PanelAloneParts,
+  PanelEdgeParts,
+  PanelIconAction,
+  PanelTitling,
+  ShortcutLinkParts,
+} from "./lib/layout.ts";

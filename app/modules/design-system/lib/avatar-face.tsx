@@ -30,15 +30,7 @@ export function AvatarFace(parts: AvatarFaceParts): ReactNode {
   const shape = shapeOf(parts.agent);
   const size = SIZES[parts.size];
   if (image === null && parts.agent) {
-    return (
-      <CharacterImage
-        agent
-        frame={`object-cover ${size.box} ${shape}`}
-        look="bot"
-        seed={parts.name}
-        testId={size.testId}
-      />
-    );
+    return <CharacterImage agent frame={`object-cover ${size.box} ${shape}`} seed={parts.name} testId={size.testId} />;
   }
   if (image === null) {
     return (

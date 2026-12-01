@@ -15,15 +15,15 @@
  */
 import {
   DeletedMessageResponseSchema,
-  ListMessagesQuerySchema,
   ListMessagesResponseSchema,
   MessageResponseSchema,
   ReactionsResponseSchema,
+  SetThreadTitleRequestSchema,
   ThreadResponseSchema,
   TopLevelMessageResponseSchema,
 } from "./lib/server/wire.ts";
 import { HttpServerRequest, HttpServerResponse } from "effect/http";
-import { channelMessagesPath, closedPath, messagePath, reactionPath, threadPath } from "./index.ts";
+import { closedPath, messagePath, reactionPath, threadPath, titlePath } from "./index.ts";
 import { listingResponseSchemas, listingRoutes } from "./lib/server/listings.ts";
 import { Caller } from "../identities/server.ts";
 import { Effect } from "effect";
@@ -34,7 +34,6 @@ import { postRoutes } from "./lib/server/routes.ts";
 import { threadIdOf } from "./lib/server/refusals.ts";
 
 const ALL_ERRORS = { errors: "all" } as const;
-const PATH_BASE = "http://cookout.invalid";
 const DIGITS = /^\d+$/u;
 
 const threadRoute: Route<Messages> = {
@@ -68,22 +67,6 @@ function reactionRoute(method: "PUT" | "DELETE", change: ReactionChange): Route<
   };
 }
 
-const pageRoute: Route<Messages> = {
-  handle: (params) =>
-    Effect.gen(function* channelPageRoute() {
-      const request = yield* HttpServerRequest.HttpServerRequest;
-      const search = HttpServerRequest.searchParamsFromURL(new URL(request.url, PATH_BASE));
-      const query = yield* HttpServerRequest.schemaSearchParams(ListMessagesQuerySchema, ALL_ERRORS).pipe(
-        Effect.provideService(HttpServerRequest.ParsedSearchParams, search),
-      );
-      const messages = yield* Messages;
-      const page = yield* messages.page(String(params["name"]), query);
-      return yield* HttpServerResponse.schemaJson(ListMessagesResponseSchema)(page);
-    }),
-  method: "GET",
-  path: channelMessagesPath,
-};
-
 const closeRoute: Route<Caller | Messages> = {
   handle: (params) =>
     Effect.gen(function* closeThreadRoute() {
@@ -95,6 +78,21 @@ const closeRoute: Route<Caller | Messages> = {
     }),
   method: "PUT",
   path: closedPath,
+  segments: { id: (segment) => DIGITS.test(segment) },
+};
+
+const titleRoute: Route<Caller | Messages> = {
+  handle: (params) =>
+    Effect.gen(function* setThreadTitleRoute() {
+      const id = yield* threadIdOf(String(params["id"]));
+      const { title } = yield* HttpServerRequest.schemaBodyJson(SetThreadTitleRequestSchema, ALL_ERRORS);
+      const caller = yield* Caller;
+      const messages = yield* Messages;
+      const answer = yield* messages.setThreadTitle(caller, id, title);
+      return yield* HttpServerResponse.schemaJson(TopLevelMessageResponseSchema)(answer);
+    }),
+  method: "PUT",
+  path: titlePath,
   segments: { id: (segment) => DIGITS.test(segment) },
 };
 
@@ -154,10 +152,10 @@ export { ListMessagesQuerySchema as PageQuerySchema } from "./lib/server/wire.ts
 export const messageRoutes: readonly Route<ListingNeeds>[] = [
   ...postRoutes,
   threadRoute,
-  pageRoute,
   reactionRoute("PUT", (messages) => messages.react),
   reactionRoute("DELETE", (messages) => messages.unreact),
   closeRoute,
+  titleRoute,
   reopenRoute,
   deleteRoute,
   ...listingRoutes,

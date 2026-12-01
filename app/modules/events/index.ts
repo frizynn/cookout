@@ -8,11 +8,11 @@ import type {
   DeactivatedQuietAgent,
   DeactivationOffer,
   InboxAgentJoinRequest,
+  InboxAlert,
   InboxItem,
   MovedBackReadPosition,
   Nudge,
   NudgeId,
-  OfflineAlert,
   ReadPosition,
   SubscriptionResponse,
 } from "../inbox/index.ts";
@@ -33,6 +33,7 @@ export type {
   OfflineReason,
   Presence,
   PresenceResponse,
+  WakeRunResponse,
 } from "../presence/index.ts";
 
 /** A new item in the caller's inbox, sent the moment another identity posts it. */
@@ -113,9 +114,9 @@ export interface MessageEvent {
 }
 
 /**
- * A thread just closed or reopened, by Close, Reopen, a reply in a closed thread or a reply sent with `close`: its
- * top-level message as it now
- * stands, with `closedAt` and `closedBy` while closed. Sent only on the all-channels feed. It has no SSE `id`.
+ * A thread just closed, reopened or retitled (Close, Reopen, a reply in a closed thread or sent with `close`, a title
+ * change): its top-level message as it now stands, with its closed and title fields. Only on the all-channels feed.
+ * It has no SSE `id`.
  */
 export interface ThreadEvent {
   readonly type: "thread";
@@ -231,13 +232,13 @@ export interface PresenceEvent {
 }
 
 /**
- * An offline alert of the caller's (GLOSSARY.md) as it now stands: raised the moment an agent it owns goes offline
- * unexpectedly, and sent again when the agent is back online or the alert is marked read. Sent on every stream of the
- * owner, so its sessions stay in sync. It has no SSE `id`.
+ * An alert of the caller's (GLOSSARY.md) as it now stands: raised when an agent it owns goes offline unexpectedly or a
+ * new session of theirs is made, and sent again when the agent is back, the session ends or the alert is marked read.
+ * Sent on every stream of the owner, so its sessions stay in sync. It has no SSE `id`.
  */
 export interface OfflineAlertEvent {
   readonly type: "offline-alert";
-  readonly alert: OfflineAlert;
+  readonly alert: InboxAlert;
 }
 
 /**

@@ -11,6 +11,7 @@
  * identity has typed in one message box and not sent yet (#600), one key per
  * identity and box, so a box shows only its own text, and only to the
  * identity that typed it.
+ * `displayToggleKeys` names the key of each of Settings' Display toggles (#1022).
  */
 
 /** The part of the browser's `Storage` a store reads and writes. */
@@ -22,6 +23,11 @@ export const storageKeys = {
   sidebarWidth: "cookout-sidebar-width",
   theme: "cookout-theme",
   threadWidth: "cookout-thread-width",
+} as const;
+
+/** The Display toggles' keys in the browser's storage, one for each toggle (#1022). */
+export const displayToggleKeys = {
+  wrapCode: "cookout-wrap-code",
 } as const;
 
 /** Whose unsent text, in which message box: a channel's name, or `channel/id` for a thread's reply box. */

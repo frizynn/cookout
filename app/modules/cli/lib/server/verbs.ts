@@ -1,6 +1,6 @@
 import { Argument, Command, Flag } from "effect/cli";
-import { approveJoinCommand, denyJoinCommand, joinCommand, leaveCommand } from "./join-command.ts";
-import { avatarCommand, identityCommand, keepCommand } from "./identity.ts";
+import { agentKeyCommand, avatarCommand, identityCommand, keepCommand } from "./identity.ts";
+import { approveJoinCommand, denyJoinCommand, joinCommand, leaveCommand, runnerCommand } from "./join-command.ts";
 import {
   beforeFlag,
   channelArgument,
@@ -78,7 +78,7 @@ const unfollowCommand = Command.make("unfollow", { id: messageIdArgument }, ({ i
 
 const subscribeCommand = Command.make("subscribe", { channel: channelArgument }, ({ channel }) =>
   answer((client) => client.subscribe(channel)),
-).pipe(Command.withDescription("Bring a channel's new top-level messages to the inbox."));
+).pipe(Command.withDescription("Bring a channel's new top-level messages to the inbox. Only people can subscribe."));
 
 const unsubscribeCommand = Command.make("unsubscribe", { channel: channelArgument }, ({ channel }) =>
   answer((client) => client.unsubscribe(channel)),
@@ -86,6 +86,7 @@ const unsubscribeCommand = Command.make("unsubscribe", { channel: channelArgumen
 
 export const verbCommands = [
   identityCommand,
+  agentKeyCommand,
   channelCommand,
   boardCommand,
   messageCommand,
@@ -109,5 +110,7 @@ export const verbCommands = [
   unsubscribeCommand,
   scheduleCommand,
   webhookCommandVerb,
+  runnerCommand,
   helpCommand,
 ] as const;
+export { onRunnerHost } from "./join-command.ts";

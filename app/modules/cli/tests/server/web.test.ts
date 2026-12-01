@@ -79,24 +79,26 @@ it.effect("cookout serve serves the web app manifest as one, so a phone can add 
   }).pipe(Effect.provide([NodeServices.layer, secretsLive])),
 );
 
-it.effect("the served page is asked for again on every visit, and a build file named with its hash is kept", () =>
-  Effect.gen(function* cachesByName() {
-    const web = yield* builtWebFolder;
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    yield* fs.writeFileString(path.join(web.folder, "assets", HASHED_SCRIPT), web.scriptText);
-    const database = yield* freshDatabasePath;
-    const server = yield* startServe({ database, webFolder: web.folder });
-    const page = yield* cacheControlOf(`${server.url}/`);
-    const hashed = yield* cacheControlOf(`${server.url}/assets/${HASHED_SCRIPT}`);
-    const unhashed = yield* cacheControlOf(`${server.url}${web.scriptPath}`);
+it.effect(
+  "the served page and its build files are asked for again on every visit, so a phone never keeps an old page",
+  () =>
+    Effect.gen(function* cachesByName() {
+      const web = yield* builtWebFolder;
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      yield* fs.writeFileString(path.join(web.folder, "assets", HASHED_SCRIPT), web.scriptText);
+      const database = yield* freshDatabasePath;
+      const server = yield* startServe({ database, webFolder: web.folder });
+      const page = yield* cacheControlOf(`${server.url}/`);
+      const hashed = yield* cacheControlOf(`${server.url}/assets/${HASHED_SCRIPT}`);
+      const unhashed = yield* cacheControlOf(`${server.url}${web.scriptPath}`);
 
-    expect({ hashed, page, unhashed }).toStrictEqual({
-      hashed: "public, max-age=31536000, immutable",
-      page: "no-cache",
-      unhashed: "no-cache",
-    });
-  }).pipe(Effect.provide([NodeServices.layer, secretsLive])),
+      expect({ hashed, page, unhashed }).toStrictEqual({
+        hashed: "no-cache",
+        page: "no-cache",
+        unhashed: "no-cache",
+      });
+    }).pipe(Effect.provide([NodeServices.layer, secretsLive])),
 );
 
 it.effect("with a public URL, the served page's link preview points at that URL", () =>
@@ -130,6 +132,28 @@ it.effect("on Fly with no public URL set, the public URL is the app's fly.dev ad
 
     expect(flyPage.body).toContain('<meta property="og:url" content="https://new-app.fly.dev/" />');
     expect(setPage.body).toContain('<meta property="og:url" content="https://cookout.example.com/" />');
+  }).pipe(Effect.provide([NodeServices.layer, secretsLive])),
+);
+
+function hstsOverForwardedHttps(url: string): Effect.Effect<string> {
+  return Effect.gen(function* fetchForwarded() {
+    const response = yield* HttpClient.execute(
+      HttpClientRequest.get(`${url}/v1/health`).pipe(HttpClientRequest.setHeader("x-forwarded-proto", "https")),
+    );
+    return response.headers["strict-transport-security"] ?? "";
+  }).pipe(Effect.provide(FetchHttpClient.layer), Effect.orDie);
+}
+
+it.effect("serve trusts X-Forwarded-Proto only on Fly, and answers a request Fly reports as HTTPS with HSTS", () =>
+  Effect.gen(function* flyForwardedProto() {
+    const database = yield* freshDatabasePath;
+    const fly = yield* startServe({ database, env: { FLY_APP_NAME: "new-app" } });
+    const elsewhere = yield* startServe({ database: `${database}-elsewhere` });
+    const answers = yield* Effect.all([hstsOverForwardedHttps(fly.url), hstsOverForwardedHttps(elsewhere.url)], {
+      concurrency: 1,
+    });
+
+    expect(answers).toStrictEqual(["max-age=31536000", ""]);
   }).pipe(Effect.provide([NodeServices.layer, secretsLive])),
 );
 

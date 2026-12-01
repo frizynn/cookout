@@ -24,12 +24,25 @@ type Fails<Value> = Effect.Effect<Value, StorageUnavailable>;
 
 type MessageContent = Omit<
   TopLevelMessage,
-  "id" | "kind" | "latestReplyAt" | "latestReplyId" | "replyCount" | "repliers" | "closedAt" | "closedBy"
+  | "id"
+  | "kind"
+  | "latestReplyAt"
+  | "latestReplyId"
+  | "replyCount"
+  | "repliers"
+  | "closedAt"
+  | "closedBy"
+  | "title"
+  | "titleSetAt"
+  | "titleSetBy"
 >;
+
+type Titling = Required<Pick<TopLevelMessage, "title" | "titleSetAt" | "titleSetBy">>;
 
 type NewMessage = MessageContent & {
   readonly replyTo?: MessageId;
   readonly close?: true;
+  readonly title?: string;
 };
 
 type AppendMessageResult =
@@ -52,10 +65,14 @@ type Placement =
   | { readonly status: "reply_in_other_channel" }
   | { readonly status: "thread_deleted" };
 
-interface ChannelPageRequest {
-  readonly before?: MessageId;
-  readonly limit: number;
+interface ActivityCursor {
+  readonly activityAt: IsoTime;
+  readonly id: MessageId;
 }
+
+type ChannelPageRequest =
+  | { readonly before: MessageId; readonly limit: number }
+  | { readonly after?: ActivityCursor; readonly limit: number };
 
 interface ReplyTarget {
   readonly channel: ChannelName;
@@ -86,7 +103,7 @@ interface Counting {
   readonly replies: readonly Reply[];
 }
 
-type StoredPage = Omit<ListMessagesResponse, "receipts">;
+type StoredPage = Omit<ListMessagesResponse, "cursor" | "receipts">;
 
 type StoredThread = Omit<ThreadResponse, "receipts">;
 
@@ -107,6 +124,8 @@ interface MessagesSection extends OpenThreadsSection, SearchSection, Attachments
   readonly latestMessageId: Effect.Effect<MessageId | undefined, StorageUnavailable>;
   readonly closeThread: (id: MessageId, closing: Closing) => Fails<ThreadStateChange | undefined>;
   readonly reopenThread: (id: MessageId, reopenedAt: IsoTime) => Fails<ThreadStateChange | undefined>;
+  readonly setThreadTitle: (id: MessageId, titling: Titling) => Fails<ThreadStateChange | undefined>;
+  readonly clearThreadTitle: (id: MessageId) => Fails<ThreadStateChange | undefined>;
   readonly deleteMessage: (id: MessageId, deleting: Deleting) => Fails<Message | undefined>;
   readonly findReplyTarget: (id: MessageId) => Fails<ReplyTarget | undefined>;
 }
@@ -152,12 +171,19 @@ function unreplied<Content extends MessageContent>(content: Content): Content & 
   };
 }
 
+function titlingOf({ author, createdAt, title }: NewMessage): Partial<Titling> {
+  if (Predicate.isUndefined(title)) {
+    return {};
+  }
+  return { title, titleSetAt: createdAt, titleSetBy: author.name };
+}
+
 function placed({ id, message, placement }: Placing): Message {
-  const content = Struct.omit(message, ["close"]);
+  const content = Struct.omit(message, ["close", "title"]);
   if (placement.status === "reply") {
     return { ...content, id, kind: "reply", replyTo: placement.parent };
   }
-  return { ...unreplied(content), id };
+  return { ...unreplied(content), ...titlingOf(message), id };
 }
 
 function closingBy(reply: Reply): Closing {
@@ -205,6 +231,7 @@ function counted({ parent, replies }: Counting): TopLevelMessage {
 
 export {
   type AppendMessageResult,
+  type ActivityCursor,
   type ChannelPageRequest,
   type Deleting,
   type Mentioning,
@@ -215,6 +242,7 @@ export {
   type StoredPage,
   type StoredThread,
   type ThreadStateChange,
+  type Titling,
   asMessageId,
   closingBy,
   counted,

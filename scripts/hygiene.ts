@@ -1,3 +1,4 @@
+import { SETTINGS_PAGE, configReads, settingsReferenceFindings } from "./lib/settings-reference.ts";
 import { duplicateNumbers, takenOnV1 } from "./lib/adr-numbers.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { MIGRATION_LISTS } from "./lib/migration-lists.ts";
@@ -6,6 +7,7 @@ import { adrEdits } from "./lib/adr-append-only.ts";
 import { migrationsInserted } from "./lib/migrations-append-only.ts";
 import { mixedLocalActions } from "./lib/workflow-actions.ts";
 import { spawnSync } from "node:child_process";
+import { testResultsUploadFindings } from "./lib/test-results-uploads.ts";
 
 const SELF = "scripts/hygiene.ts";
 const WIKI = "personal-wiki";
@@ -33,14 +35,6 @@ const workspaceFile = () =>
     ? []
     : ["pnpm-workspace.yaml is missing from the repo root. Without it, pnpm in a worktree writes to another checkout."];
 
-const VARIABLE = /["'`]([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*)["'`]|\benv\.([A-Z][A-Z0-9_]*)/g;
-
-const configReads = () => {
-  const files = git(["ls-files", "app/modules/config"]).filter((file) => !file.includes("/tests/"));
-  const source = files.map((file) => readFileSync(file, "utf8")).join("\n");
-  return new Set([...source.matchAll(VARIABLE)].map(([, quoted, member]) => quoted ?? member ?? ""));
-};
-
 const exampleLines = () =>
   new Set(
     readFileSync(".env.example", "utf8")
@@ -66,17 +60,15 @@ const envExample = () => {
   ];
 };
 
-function readmeSettings(): readonly string[] {
-  if (!existsSync("README.md")) {
-    return ["README.md is missing."];
+function settingsPage(): readonly string[] {
+  if (!existsSync(SETTINGS_PAGE)) {
+    return [`${SETTINGS_PAGE} is missing.`];
   }
-  const readme = readFileSync("README.md", "utf8");
-  return [...configReads()]
-    .filter((name) => !readme.includes(`\n- \`${name}\` (`))
-    .map(
-      (name) =>
-        `config reads ${name}, but the README's Settings section has no line for it, such as "- \`${name}\` (default …): …".`,
-    );
+  return settingsReferenceFindings({
+    page: readFileSync(SETTINGS_PAGE, "utf8"),
+    path: SETTINGS_PAGE,
+    reads: configReads(),
+  });
 }
 
 const wikiCitations = () =>
@@ -150,15 +142,15 @@ function headList(file: string): string {
   return readFileSync(file, "utf8");
 }
 
-function deployedList(tag: string, file: string): readonly string[] {
-  if (!git(["ls-tree", "--name-only", tag, "--", file]).includes(file)) {
+function listSince(ref: string, name: string, file: string): readonly string[] {
+  if (!git(["ls-tree", "--name-only", ref, "--", file]).includes(file)) {
     return [];
   }
-  const shown = spawnSync("git", ["show", `${tag}:${file}`], GIT_OUTPUT);
+  const shown = spawnSync("git", ["show", `${ref}:${file}`], GIT_OUTPUT);
   if (failed(shown)) {
-    return [`git show ${tag}:${file} failed: ${shown.stderr}`];
+    return [`git show ${ref}:${file} failed: ${shown.stderr}`];
   }
-  return migrationsInserted({ base: shown.stdout, baseName: tag, file, head: headList(file) });
+  return migrationsInserted({ base: shown.stdout, baseName: name, file, head: headList(file) });
 }
 
 function deployedMigrations(): readonly string[] {
@@ -168,25 +160,42 @@ function deployedMigrations(): readonly string[] {
       "found no deploy/* tag that HEAD contains, so can't check the migrations list against production's. Run git fetch --tags; the Deploy workflow tags each deployed commit deploy/<short-sha>.",
     ];
   }
-  return MIGRATION_LISTS.flatMap((file) => deployedList(tag, file));
+  return MIGRATION_LISTS.flatMap((file) => listSince(tag, tag, file));
+}
+
+function v1Migrations(): readonly string[] {
+  const base = comparedBase();
+  if (base === "") {
+    return [];
+  }
+  return MIGRATION_LISTS.flatMap((file) => listSince(base, "v1", file));
+}
+
+function workflowFiles(): readonly { readonly path: string; readonly text: string }[] {
+  return git(["ls-files", ".github/workflows/*.yml"]).map((file) => ({ path: file, text: readFileSync(file, "utf8") }));
 }
 
 function workflowActions(): readonly string[] {
-  const files = git(["ls-files", ".github/workflows/*.yml"]);
-  return mixedLocalActions(files.map((file) => ({ path: file, text: readFileSync(file, "utf8") })));
+  return mixedLocalActions(workflowFiles());
+}
+
+function testResultsUploads(): readonly string[] {
+  return testResultsUploadFindings(workflowFiles());
 }
 
 const failures = [
   ...gitlinks(),
   ...workspaceFile(),
   ...envExample(),
-  ...readmeSettings(),
+  ...settingsPage(),
   ...wikiCitations(),
   ...adrNumbers(),
   ...appendOnlyAdrs(),
   ...adrsTakenOnV1(),
   ...deployedMigrations(),
+  ...v1Migrations(),
   ...workflowActions(),
+  ...testResultsUploads(),
 ];
 for (const failure of failures) {
   console.error(`hygiene: ${failure}`);

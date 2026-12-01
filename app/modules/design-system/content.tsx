@@ -9,11 +9,12 @@
  * - `Tag` is one such small tag, such as `admin`.
  * - `IdentityLink` is the logged-in identity's avatar and name as a link, highlighted when open.
  * - `IdentityRow` is a link to an identity, with its avatar, name, any tags and a muted detail line, highlighted when open.
- * - `Profile` is one identity's large avatar beside its first part, a `ProfileHead`, with every later part (its fields and actions) below at full width. With an `edit`, the avatar is a button named by its `label` that calls `onEdit`, with a pencil at its corner: on hover or focus with a mouse, always on a touch screen.
- * - `ProfileHead` holds a profile's `ProfileName` and the facts under it.
- * - `ProfileName` is an identity's name and any tags, as a heading. With an `edit`, a pencil button named by its `label` that calls `onEdit` follows the heading, outside it, so the heading's name stays the identity's: shown on hover or focus with a mouse, always on a touch screen.
- * - `ProfileSection` is one group of a profile's fields or actions, ruled off from the group above; with nothing in it, it isn't shown.
- * - `DateText` is a moment as a date, in tabular figures.
+ * - `ProfileFrame` is one identity's whole profile, filling its panel: its `Profile` pinned on top, then its `ProfileSections`.
+ * - `ProfileSections` holds a profile's `ProfileSection`s, with more space between them than inside each, and scrolls them under the `Profile` when they don't fit, so the page itself never scrolls.
+ * - `Profile` is one identity's large avatar beside its `ProfileName`, its details and any control for the avatar, at the top of its `ProfileFrame`.
+ * - `ProfileSection` is a group of a profile's controls under a small muted heading (a level-4 heading naming the section).
+ * - `ProfileName` is an identity's name and any tags, as a heading.
+ * - `DateText` is a moment as a date, in mono.
  * - `QuietLink` is a muted link in such a line, such as a name linking to its profile.
  * - `Heading` is part of the card's title row.
  * - `Muted` is too.
@@ -50,7 +51,8 @@ export {
   DateText,
   IdentityRow,
   Profile,
-  ProfileHead,
+  ProfileFrame,
+  ProfileSections,
   ProfileName,
   ProfileSection,
   AvatarImages,

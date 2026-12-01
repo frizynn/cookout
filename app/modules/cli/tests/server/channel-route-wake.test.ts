@@ -24,7 +24,7 @@ it.effect("cookout channel route --wake-harness, --wake-model and --wake-effort 
     yield* cookout.createIdentity("ada", { kind: "human" });
     yield* cookout.createIdentity("night-shift", { owner: "ada" });
     yield* answer(() => cookout.client.createChannel({ name: "general" }));
-    const env = { COOKOUT_TOKEN: cookout.adminToken, COOKOUT_URL: cookout.url };
+    const env = { COOKOUT_TOKEN: cookout.adminSession, COOKOUT_URL: cookout.url };
     const results = yield* Effect.forEach([woken, harnessOnly], (args) => runCookout({ args, env }), ONE_AT_A_TIME);
     const cleared = yield* runCookout({ args: routed, env });
 

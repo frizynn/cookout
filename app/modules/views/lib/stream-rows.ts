@@ -1,5 +1,6 @@
 import type { Message, MessageId } from "../../sdk/index.ts";
 import { dayLabel, dayOf, millisOf } from "../../format/index.ts";
+import { isFresh } from "./message-marks.ts";
 
 const FIVE_MINUTES = 300_000;
 const NONE = 0;
@@ -56,15 +57,6 @@ function newLineAt({ me, messages, readPosition }: StreamOf): MessageId | null {
   return first.id;
 }
 
-interface Freshness {
-  readonly id: MessageId;
-  readonly readPosition: number | null;
-}
-
-function isFresh({ id, readPosition }: Freshness): boolean {
-  return readPosition === null || id > readPosition;
-}
-
 function rowOf(message: Message, previous: Message | null, stream: StreamOf & Lined): StreamRow {
   const day = dayStarted(previous ?? stream.after, message);
   const unreadLine = message.id === stream.lineAt;
@@ -84,4 +76,4 @@ function streamRows(stream: StreamOf): readonly StreamRow[] {
   return stream.messages.map((message, index) => rowOf(message, stream.messages[index - PREVIOUS] ?? null, lined));
 }
 
-export { type StreamRow, isFresh, streamRows };
+export { type StreamRow, streamRows };

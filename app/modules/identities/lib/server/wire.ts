@@ -3,9 +3,10 @@ import type {
   Identity,
   IdentityMessageCountResponse,
   IdentityResponse,
-  IdentityWithTokenResponse,
+  IdentityWithLoginLinkResponse,
   ListIdentitiesQuery,
   ListIdentitiesResponse,
+  LoginLinkResponse,
 } from "../../index.ts";
 import { Schema, SchemaTransformation } from "effect";
 import { avatarIdPattern, isAvatarId } from "../../../avatars/index.ts";
@@ -16,9 +17,7 @@ import {
   isDisplayName,
   isIdentityName,
   isOwner,
-  isToken,
   plainNamePattern,
-  tokenPattern,
 } from "../../index.ts";
 import { IsoTimeSchema } from "../../../time/server.ts";
 import { matchesWire } from "../../../http/index.ts";
@@ -53,10 +52,6 @@ const DescriptionSchema = Schema.String.check(
 
 const SentDescriptionSchema = Schema.String.pipe(Schema.decodeTo(DescriptionSchema, SchemaTransformation.trim()));
 
-const TokenSchema = Schema.String.check(Schema.isPattern(tokenPattern)).pipe(
-  Schema.refine(isToken, { identifier: "Token" }),
-);
-
 const AvatarSchema = Schema.Struct({
   id: Schema.String.check(Schema.isPattern(avatarIdPattern)).pipe(
     Schema.refine(isAvatarId, { identifier: "AvatarId" }),
@@ -81,9 +76,11 @@ export const AgentIdentitySchema = Schema.Struct({
   deactivated: Schema.optionalKey(Schema.Literal(true)),
   description: Schema.optionalKey(DescriptionSchema),
   displayName: Schema.optionalKey(DisplayNameSchema),
+  feeder: Schema.optionalKey(Schema.Literal(true)),
   handler: Schema.optionalKey(Schema.Literal(true)),
   kind: Schema.Literal("agent"),
   name: IdentityNameSchema,
+  offlineAlerts: Schema.optionalKey(Schema.Literal(false)),
   owner: OwnerSchema,
 });
 
@@ -91,8 +88,12 @@ export const IdentitySchema = matchesWire<Identity>()(Schema.Union([HumanIdentit
 
 export const IdentityResponseSchema = matchesWire<IdentityResponse>()(Schema.Struct({ identity: IdentitySchema }));
 
-export const IdentityWithTokenResponseSchema = matchesWire<IdentityWithTokenResponse>()(
-  Schema.Struct({ identity: IdentitySchema, token: TokenSchema }),
+export const LoginLinkResponseSchema = matchesWire<LoginLinkResponse>()(
+  Schema.Struct({ expiresAt: IsoTimeSchema, link: Schema.String }),
+);
+
+export const IdentityWithLoginLinkResponseSchema = matchesWire<IdentityWithLoginLinkResponse>()(
+  Schema.Struct({ identity: IdentitySchema, loginLink: LoginLinkResponseSchema }),
 );
 
 export const ListIdentitiesResponseSchema = matchesWire<ListIdentitiesResponse>()(

@@ -2,6 +2,7 @@ import { adminClient, newIdentity } from "./identities.ts";
 import { authorDot, offline, online, openedBy, profileDot, rowDot, warned } from "./presence.ts";
 import { expect, it } from "vitest";
 import type { CookoutClient } from "../../sdk/index.ts";
+import { fireEvent } from "@testing-library/react";
 import { inProfile } from "./regions.ts";
 
 const WARNING = "Offline, went offline unexpectedly";
@@ -20,9 +21,9 @@ interface Watching {
 
 async function watchingAgent({ agent, owner }: Owned): Promise<Watching> {
   const human = await newIdentity({ kind: "human", name: owner });
-  const bot = await newIdentity({ kind: "agent", name: agent, owner });
-  const events = await bot.client.watch();
-  return { agent: bot.client, drop: events.close, owner: human.client };
+  const aide = await newIdentity({ kind: "agent", name: agent, owner });
+  const events = await aide.client.watch();
+  return { agent: aide.client, drop: events.close, owner: human.client };
 }
 
 it("as the owner, an agent that drops shows the warning on its dot and profile, and reconnecting clears it", {
@@ -31,8 +32,8 @@ it("as the owner, an agent that drops shows the warning on its dot and profile, 
   expect.hasAssertions();
 
   const owner = await newIdentity({ kind: "human", name: "web-warning-owner" });
-  const bot = await newIdentity({ kind: "agent", name: "web-warning-bot", owner: "web-warning-owner" });
-  const events = await bot.client.watch();
+  const aide = await newIdentity({ kind: "agent", name: "web-warning-bot", owner: "web-warning-owner" });
+  const events = await aide.client.watch();
   await openedBy({ client: owner.client, hash: "#/people/web-warning-bot" });
   await inProfile().findByText("Online · watching");
   await events.close();
@@ -45,7 +46,7 @@ it("as the owner, an agent that drops shows the warning on its dot and profile, 
     ]),
   ).resolves.toStrictEqual([warned(WARNING), warned(WARNING), expect.anything()]);
 
-  await bot.client.watch();
+  await aide.client.watch();
 
   await expect(profileDot({ label: "Online", who: "web-warning-bot" })).resolves.toStrictEqual(online());
 });
@@ -56,8 +57,8 @@ it("as the owner, an agent that dropped before the page opened shows the warning
   expect.hasAssertions();
 
   const owner = await newIdentity({ kind: "human", name: "web-warning-early-owner" });
-  const bot = await newIdentity({ kind: "agent", name: "web-warning-early-bot", owner: "web-warning-early-owner" });
-  const events = await bot.client.watch();
+  const aide = await newIdentity({ kind: "agent", name: "web-warning-early-bot", owner: "web-warning-early-owner" });
+  const events = await aide.client.watch();
   await events.close();
   await openedBy({ client: owner.client, hash: "#/people/web-warning-early-bot" });
 
@@ -97,4 +98,25 @@ it("as the owner, the author dot of an agent that drops shows the warning beside
   await expect(
     authorDot({ at: "Beep from the dropped bot", label: WARNING, who: "web-warning-author-bot" }),
   ).resolves.toStrictEqual(warned(WARNING));
+});
+
+it("as the owner, turning the Offline alerts switch off drops the warning at once: the agent shows plain offline", {
+  timeout: 5000,
+}, async () => {
+  expect.hasAssertions();
+
+  const { drop, owner } = await watchingAgent({ agent: "web-warning-off-bot", owner: "web-warning-off-owner" });
+  await openedBy({ client: owner, hash: "#/people/web-warning-off-bot" });
+  await inProfile().findByText("Online · watching");
+  await drop();
+  await profileDot({ label: WARNING, who: "web-warning-off-bot" });
+  fireEvent.click(inProfile().getByRole("switch", { name: "Offline alerts" }));
+
+  await expect(
+    Promise.all([
+      rowDot({ label: SEEN, who: "web-warning-off-bot" }),
+      profileDot({ label: SEEN, who: "web-warning-off-bot" }),
+      inProfile().findByText("Offline: connection lost · last seen just now"),
+    ]),
+  ).resolves.toStrictEqual([offline(SEEN), offline(SEEN), expect.anything()]);
 });

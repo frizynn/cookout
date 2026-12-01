@@ -1,16 +1,17 @@
 import type { ChannelName, MessageId } from "../../sdk/index.ts";
+import type { ComponentProps, ReactNode } from "react";
 import type { Composer } from "./thread-draft.ts";
 import type { PanelEdgeParts } from "../../design-system/layout.tsx";
-import type { ReactNode } from "react";
 import { SidePanel } from "../../design-system/layout.tsx";
 import { ThreadContent } from "./thread-content.tsx";
 import { ThreadGone } from "./thread-gone.tsx";
-import type { Unread } from "../../unread/index.ts";
+import type { ThreadHeadingOf } from "./use-thread-heading.ts";
+import type { ThreadReading } from "./use-thread-reader.ts";
 import { threadDraft } from "./thread-draft.ts";
 import { useShownThread } from "./use-board.ts";
-import { useSyncExternalStore } from "react";
-import { useThreadClosing } from "./use-thread-closing.ts";
 import { useThreadHeader } from "./use-thread-header.ts";
+import { useThreadHeading } from "./use-thread-heading.ts";
+import { useThreadPanelReading } from "./use-thread-reader.ts";
 
 const TEXT = { close: "Close panel", thread: "Thread" } as const;
 const CLOSE_LINK = `aside[aria-label="${TEXT.thread}"] a[aria-label="${TEXT.close}"]`;
@@ -20,34 +21,43 @@ interface ThreadProps {
   readonly channel: ChannelName;
   readonly composer: Composer;
   readonly edge: PanelEdgeParts;
+  readonly keymap: ThreadHeadingOf["keymap"];
   readonly thread: MessageId;
   readonly linked: MessageId | null;
-  readonly unread: Unread;
+  readonly reading: ThreadReading["reading"];
+  readonly unread: ThreadReading["unread"];
   readonly me: string;
+  readonly scheduling: ComponentProps<typeof ThreadContent>["scheduling"];
 }
 
 export function ThreadView(props: ThreadProps): ReactNode {
   const { channel, thread } = props;
-  const { closing, read: messages, state } = useShownThread({ acking: true, place: { channel, id: thread } });
-  const line = props.unread.newLine(channel, thread);
-  const readPosition = useSyncExternalStore(line.subscribe, line.snapshot);
+  const { closing, read: messages, state } = useShownThread({ place: { channel, id: thread } });
+  const readPosition = useThreadPanelReading({
+    me: props.me,
+    reading: props.reading,
+    selected: { channel, thread },
+    unread: props.unread,
+  });
   const header = useThreadHeader({ alone: props.alone, channel, closing, menu: props.unread.menu, state, thread });
-  const action = useThreadClosing({ closing, gone: header.gone, state });
+  const heading = useThreadHeading({ channel, closing, gone: header.gone, keymap: props.keymap, state });
   const handleClose = header.onClose;
   const draft = threadDraft({ channel, composer: props.composer, me: props.me, messages, thread });
   const handleFiles = draft.attachments.attach;
   return (
     <SidePanel
-      action={action}
+      action={heading.action}
       alone={header.alone}
       closeHref={header.closeHref}
       closeLabel={TEXT.close}
-      detail={`#${channel}`}
+      detail={heading.detail}
       edge={props.edge}
       label={TEXT.thread}
       menu={header.menu}
       onClose={handleClose}
       onFiles={handleFiles}
+      title={heading.title}
+      titling={heading.titling}
     >
       {header.gone && <ThreadGone landing={CLOSE_LINK} />}
       {!header.gone && (
@@ -55,9 +65,11 @@ export function ThreadView(props: ThreadProps): ReactNode {
           channel={channel}
           closing={closing}
           draft={draft}
+          keymap={props.keymap}
           linked={props.linked}
           me={props.me}
           readPosition={readPosition}
+          scheduling={props.scheduling}
           state={state}
           thread={thread}
           unread={props.unread}

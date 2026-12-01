@@ -4,6 +4,7 @@ import type { Message, MessageId } from "../../index.ts";
 import type { NewMessage, Storage, StorageUnavailable } from "../../../storage/server.ts";
 import type { BoardLimits } from "../../../channels/index.ts";
 import type { Refusal } from "../../../http/index.ts";
+import { defaultBoardLimits } from "../../../channels/index.ts";
 
 interface Posted {
   readonly author: Identity;
@@ -97,7 +98,7 @@ function limitRefusal(
   message: NewMessage,
 ): Effect.Effect<Option.Option<Refusal>, StorageUnavailable> {
   return Effect.gen(function* checkLimits() {
-    const limits = yield* storage.getBoardLimits();
+    const limits = yield* storage.getBoardLimits(defaultBoardLimits);
     const agents = yield* mentionedAgents(storage, { author, message });
     if (agents.length > limits.agentMentions) {
       return Option.some(mentionLimitReached(limits, author.owner));

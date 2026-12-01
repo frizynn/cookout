@@ -4,12 +4,15 @@ import { PanelAloneLink } from "./panel-alone-link.tsx";
 import type { PanelAloneParts } from "./panel-alone-parts.ts";
 import type { PanelIconAction } from "./panel-icon-button.tsx";
 import { PanelIconButton } from "./panel-icon-button.tsx";
-import { PanelTitle } from "./panel-title.tsx";
+import { PanelTitleArea } from "./panel-title-area.tsx";
+import type { PanelTitling } from "./panel-titling-parts.ts";
 import type { ReactNode } from "react";
 
 interface SidePanelHeaderParts {
   readonly label: string;
   readonly detail: string;
+  readonly title?: string | null | undefined;
+  readonly titling?: PanelTitling | null | undefined;
   readonly closeHref: string;
   readonly closeLabel: string;
   readonly menu?: ActionMenuParts | null | undefined;
@@ -25,7 +28,7 @@ interface AloneLinks {
 
 const NO_LINKS: AloneLinks = { after: null, before: null };
 
-function aloneLinks(alone: PanelAloneParts | null): AloneLinks {
+function aloneLinks(alone: PanelAloneParts | null = null): AloneLinks {
   if (alone === null) {
     return NO_LINKS;
   }
@@ -36,10 +39,16 @@ function aloneLinks(alone: PanelAloneParts | null): AloneLinks {
 }
 
 export function SidePanelHeader(parts: SidePanelHeaderParts): ReactNode {
-  const { after, before } = aloneLinks(parts.alone ?? null);
+  const { after, before } = aloneLinks(parts.alone);
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b px-5 max-md:px-2.5">
-      <PanelTitle detail={parts.detail} label={parts.label} menu={parts.menu ?? null} />
+      <PanelTitleArea
+        detail={parts.detail}
+        label={parts.label}
+        menu={parts.menu ?? null}
+        title={parts.title ?? null}
+        titling={parts.titling}
+      />
       {parts.action !== null && <PanelIconButton action={parts.action} />}
       <PanelAloneLink link={before} />
       <CloseLink href={parts.closeHref} label={parts.closeLabel} onFollow={parts.onClose ?? null} />

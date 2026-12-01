@@ -72,6 +72,15 @@ export const errorCodes = [
   "thread_moved",
   "thread_deleted",
   "attachment_not_found",
+  "login_expired",
+  "session_not_found",
+  "agent_key_name_invalid",
+  "agent_key_expiry_invalid",
+  "agent_key_name_taken",
+  "agent_key_not_found",
+  "agent_key_expired",
+  "agent_keys_instead",
+  "log_out_everywhere_instead",
   ...scheduledMessageErrorCodes,
   "not_found",
   "method_not_allowed",
@@ -87,6 +96,15 @@ export const errorCodes = [
 
 /** A code a cookout server refuses with. */
 export type ErrorCode = (typeof errorCodes)[number];
+
+/**
+ * Every code the SDK gives that no server sends: a `CookoutError`'s `bad_response` and `url_missing`, and
+ * `refusalOf`'s `unreachable`.
+ */
+export const clientErrorCodes = ["bad_response", "url_missing", "unreachable"] as const;
+
+/** A code the SDK gives that no server sends. */
+export type ClientErrorCode = (typeof clientErrorCodes)[number];
 
 /** The error body of a refusal, as the server builds it. */
 export interface ErrorBody {

@@ -29,20 +29,26 @@ function texts(...shown: readonly string[]): readonly { readonly text: string }[
   return Arr.map(shown, (text) => ({ text }));
 }
 
-it.effect("a channel page lists top-level messages oldest first, without replies", () =>
-  Effect.gen(function* oldestFirst() {
-    const cookout = yield* TestCookout;
-    const agent = yield* withChannel(cookout);
-    const { message: first } = yield* answer(() => agent.client.createMessage({ channel: "grill", text: "a" }));
-    yield* answer(() => agent.client.createMessage({ channel: "grill", replyTo: first.id, text: "reply" }));
-    yield* answer(() => agent.client.createMessage({ channel: "grill", text: "b" }));
-    const page = yield* answer(() => agent.client.listMessages("grill"));
+it.effect(
+  "a channel page lists its threads without replies, a reply moving its thread to the most recently active",
+  () =>
+    Effect.gen(function* replyMovesThread() {
+      const cookout = yield* TestCookout;
+      const agent = yield* withChannel(cookout);
+      const { message: first } = yield* answer(() => agent.client.createMessage({ channel: "grill", text: "a" }));
+      yield* answer(() => agent.client.createMessage({ channel: "grill", text: "b" }));
+      const before = yield* answer(() => agent.client.listMessages("grill"));
+      yield* answer(() => agent.client.createMessage({ channel: "grill", replyTo: first.id, text: "reply" }));
+      const after = yield* answer(() => agent.client.listMessages("grill"));
 
-    expect(page).toMatchObject({ hasMore: false, messages: texts("a", "b") });
-  }).pipe(Effect.provide(testCookout())),
+      expect([before, after]).toMatchObject([
+        { cursor: null, hasMore: false, messages: texts("a", "b") },
+        { cursor: null, hasMore: false, messages: texts("b", "a") },
+      ]);
+    }).pipe(Effect.provide(testCookout())),
 );
 
-it.effect("a channel pages back from a message ID", () =>
+it.effect("before reads the threads posted just before a message ID, with no cursor", () =>
   Effect.gen(function* pageBack() {
     const cookout = yield* TestCookout;
     const agent = yield* withChannel(cookout);
@@ -56,8 +62,8 @@ it.effect("a channel pages back from a message ID", () =>
 
     expect([latest, before, oldest]).toMatchObject([
       { hasMore: true, messages: texts("m3", "m4") },
-      { hasMore: true, messages: texts("m1", "m2") },
-      { hasMore: false, messages: texts("m0") },
+      { cursor: null, hasMore: true, messages: texts("m1", "m2") },
+      { cursor: null, hasMore: false, messages: texts("m0") },
     ]);
   }).pipe(Effect.provide(testCookout())),
 );
@@ -102,7 +108,7 @@ it.effect("a path segment that isn't valid percent-encoding is 400 invalid_path 
       Effect.forEach(
         (attempt) =>
           HttpClient.execute(
-            HttpClientRequest.setHeader(attempt, "authorization", `Bearer ${cookout.adminToken}`),
+            HttpClientRequest.setHeader(attempt, "authorization", `Bearer ${cookout.adminSession}`),
           ).pipe(
             Effect.flatMap((response) => Effect.map(response.json, (body) => ({ body, status: response.status }))),
           ),
@@ -124,6 +130,55 @@ it.effect("reading a missing channel's messages is a 404", () =>
     expect([error, badName]).toMatchObject([
       { code: "channel_not_found", status: 404 },
       { code: "channel_not_found", status: 404 },
+    ]);
+  }).pipe(Effect.provide(testCookout())),
+);
+
+interface Posting {
+  readonly agent: TestIdentity;
+  readonly text: string;
+  readonly replyTo?: MessageId;
+}
+
+function post({ agent, replyTo, text }: Posting): Effect.Effect<MessageId> {
+  return Effect.map(
+    answer(() => agent.client.createMessage({ channel: "grill", text, ...(replyTo && { replyTo }) })),
+    ({ message }) => message.id,
+  );
+}
+
+function threeThreads(agent: TestIdentity): Effect.Effect<void> {
+  return Effect.gen(function* postThreeThreads() {
+    const older = yield* post({ agent, text: "a" });
+    const middle = yield* post({ agent, text: "b" });
+    yield* post({ agent, text: "c" });
+    yield* post({ agent, replyTo: middle, text: "reply to b" });
+    yield* post({ agent, replyTo: older, text: "reply to a" });
+  });
+}
+
+it.effect("a channel lists its threads by latest activity, the most recently active last", () =>
+  Effect.gen(function* activityOrder() {
+    const cookout = yield* TestCookout;
+    const agent = yield* withChannel(cookout);
+    yield* threeThreads(agent);
+    const page = yield* answer(() => agent.client.listMessages("grill"));
+
+    expect(page).toMatchObject({ cursor: null, hasMore: false, messages: texts("c", "b", "a") });
+  }).pipe(Effect.provide(testCookout())),
+);
+
+it.effect("a channel pages on from a page's cursor in activity order", () =>
+  Effect.gen(function* pagedByActivity() {
+    const cookout = yield* TestCookout;
+    const agent = yield* withChannel(cookout);
+    yield* threeThreads(agent);
+    const first = yield* answer(() => agent.client.listMessages("grill", { limit: PAGE }));
+    const rest = yield* answer(() => agent.client.listMessages("grill", { cursor: String(first.cursor), limit: PAGE }));
+
+    expect([first, rest]).toMatchObject([
+      { hasMore: true, messages: texts("b", "a") },
+      { cursor: null, hasMore: false, messages: texts("c") },
     ]);
   }).pipe(Effect.provide(testCookout())),
 );

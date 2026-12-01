@@ -34,11 +34,11 @@ async function summaryShown(count: string): Promise<Summary> {
 
 async function threadRepliedTo(): Promise<Replied> {
   const ada = await newIdentity({ kind: "human", name: "ada-summary" });
-  const bot = await newIdentity({ kind: "agent", name: "bot-summary", owner: "admin" });
+  const aide = await newIdentity({ kind: "agent", name: "bot-summary", owner: "admin" });
   await adminClient().createChannel({ name: CHANNEL });
   const { message: parent } = await adminClient().createMessage({ channel: CHANNEL, text: "The parent" });
   const { message: first } = await ada.client.createMessage({ channel: CHANNEL, replyTo: parent.id, text: "First" });
-  await bot.client.createMessage({ channel: CHANNEL, replyTo: parent.id, seen: first.id, text: "Second" });
+  await aide.client.createMessage({ channel: CHANNEL, replyTo: parent.id, seen: first.id, text: "Second" });
   return { ada, parent };
 }
 
@@ -54,7 +54,7 @@ it("a message with replies shows who replied, how many, how many are new and whe
   await expect(summaryShown("2 replies")).resolves.toStrictEqual({
     name: "2 replies, 2 new replies to you, Last reply just now, View thread",
     repliers: [
-      ["bot:bot-summary", "true"],
+      ["agent:bot-summary", "true"],
       ["AS", "false"],
     ],
     text: "2 replies2 new replies to youLast reply just now →",
@@ -66,7 +66,7 @@ it("a message with replies shows who replied, how many, how many are new and whe
   await expect(summaryShown("3 replies")).resolves.toMatchObject({
     repliers: [
       ["AS", "false"],
-      ["bot:bot-summary", "true"],
+      ["agent:bot-summary", "true"],
     ],
   });
 

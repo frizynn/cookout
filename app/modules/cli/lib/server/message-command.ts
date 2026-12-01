@@ -1,12 +1,12 @@
 import { Argument, Command, Flag } from "effect/cli";
-import type { ListMessagesQuery, MessageId } from "../../../messages/index.ts";
+import type { ListMessagesQuery, PostMessageRequest } from "../../../messages/client.ts";
 import { Option, Schema } from "effect";
 import { answer, answered, refused } from "./output.ts";
 import { attachFlag, postAttaching } from "./attachments.ts";
 import type { AgentSessionStateNeeds } from "./agent-session-state.ts";
 import type { CommandFailed } from "./output.ts";
 import type { Effect } from "effect";
-import type { PostMessageRequest } from "../../../messages/client.ts";
+import type { MessageId } from "../../../messages/index.ts";
 import { isMessageId } from "../../../messages/index.ts";
 
 interface PostFlags {
@@ -17,6 +17,7 @@ interface PostFlags {
   readonly replyTo: Option.Option<number>;
   readonly seen: Option.Option<number>;
   readonly text: string;
+  readonly title: Option.Option<string>;
 }
 
 interface UsageProblem {
@@ -36,9 +37,14 @@ const seenWithoutReplyTo: UsageProblem = {
   message: "--seen says how far you have read the thread you reply in: give it with --reply-to <message-id>.",
 };
 
-function usageProblem({ close, replyTo, seen }: PostFlags): Option.Option<UsageProblem> {
+const titleOnReply: UsageProblem = {
+  code: "usage",
+  message: "--title names a new thread, and a reply joins one: give it without --reply-to.",
+};
+
+function usageProblem({ close, replyTo, seen, title }: PostFlags): Option.Option<UsageProblem> {
   if (Option.isSome(replyTo)) {
-    return Option.none();
+    return Option.map(title, () => titleOnReply);
   }
   if (close) {
     return Option.some(closeWithoutReplyTo);
@@ -53,11 +59,12 @@ function withClose(request: PostMessageRequest, close: boolean): PostMessageRequ
   return request;
 }
 
-function postRequest({ channel, close, data, replyTo, seen, text }: PostFlags): PostMessageRequest {
+function postRequest({ channel, close, data, replyTo, seen, text, title }: PostFlags): PostMessageRequest {
   const withData = Option.match(data, { onNone: () => NOTHING, onSome: (value) => ({ data: value }) });
   const withReplyTo = Option.match(replyTo, { onNone: () => NOTHING, onSome: (value) => ({ replyTo: value }) });
   const withSeen = Option.match(seen, { onNone: () => NOTHING, onSome: (value) => ({ seen: value }) });
-  return withClose({ channel, text, ...withData, ...withReplyTo, ...withSeen }, close);
+  const withTitle = Option.match(title, { onNone: () => NOTHING, onSome: (value) => ({ title: value }) });
+  return withClose({ channel, text, ...withData, ...withReplyTo, ...withSeen, ...withTitle }, close);
 }
 
 function posted(flags: PostFlags): Effect.Effect<void, CommandFailed, AgentSessionStateNeeds> {
@@ -89,6 +96,13 @@ const closeFlag = Flag.Boolean("close").pipe(
   Flag.withDescription("With --reply-to, also close the thread, in the same step as the reply."),
 );
 
+const titleFlag = Flag.String("title").pipe(
+  Flag.optional,
+  Flag.withDescription(
+    "Post a titled thread: its Thread title, one line, at most 100 characters after trimming. Not with --reply-to.",
+  ),
+);
+
 const messagePostCommand = Command.make(
   "post",
   {
@@ -99,6 +113,7 @@ const messagePostCommand = Command.make(
     replyTo: replyToFlag,
     seen: seenFlag,
     text: textArgument,
+    title: titleFlag,
   },
   (flags) =>
     Option.match(usageProblem(flags), {
@@ -107,17 +122,16 @@ const messagePostCommand = Command.make(
     }),
 ).pipe(
   Command.withDescription(
-    "Post a message, or a reply with --reply-to, which --close also closes in one step. --attach adds files.",
+    "Post a message, titled with --title, or a reply with --reply-to, which --close also closes in one step. --attach adds files.",
   ),
 );
 
 interface ListFlags {
   readonly before: Option.Option<number>;
-  readonly channel: string;
   readonly limit: Option.Option<number>;
 }
 
-function pageQuery({ before, limit }: Omit<ListFlags, "channel">): ListMessagesQuery {
+function pageQuery({ before, limit }: ListFlags): ListMessagesQuery {
   const withBefore = Option.match(before, { onNone: () => NOTHING, onSome: (value) => ({ before: value }) });
   const withLimit = Option.match(limit, { onNone: () => NOTHING, onSome: (value) => ({ limit: value }) });
   return { ...withBefore, ...withLimit };
@@ -138,11 +152,33 @@ const beforeFlag = Flag.Int("before").pipe(
 const limitFlag = Flag.Int("limit").pipe(Flag.optional, Flag.withDescription("1-200 messages. Default 50."));
 const messageIdArgument = Argument.Int("message-id").pipe(Argument.filterMap(messageIdOf, notAMessageId));
 
+const cursorFlag = Flag.String("cursor").pipe(
+  Flag.optional,
+  Flag.withDescription("Go on from the previous page: its cursor."),
+);
+
+interface ChannelListFlags {
+  readonly channel: string;
+  readonly cursor: Option.Option<string>;
+  readonly limit: Option.Option<number>;
+}
+
+function listQuery({ cursor, limit }: ChannelListFlags): ListMessagesQuery {
+  const withCursor = Option.match(cursor, { onNone: () => NOTHING, onSome: (value) => ({ cursor: value }) });
+  const withLimit = Option.match(limit, { onNone: () => NOTHING, onSome: (value) => ({ limit: value }) });
+  return { ...withCursor, ...withLimit };
+}
+
 const messageListCommand = Command.make(
   "list",
-  { before: beforeFlag, channel: channelArgument, limit: limitFlag },
-  (flags) => answer((client) => client.listMessages(flags.channel, pageQuery(flags))),
-).pipe(Command.withDescription("List a channel's top-level messages, oldest first: the newest page, or --before."));
+  { channel: channelArgument, cursor: cursorFlag, limit: limitFlag },
+  (flags) => answer((client) => client.listMessages(flags.channel, listQuery(flags))),
+).pipe(
+  Command.withDescription(
+    "List a channel's threads by recent activity, the most recently active last: the first page, then --cursor. A " +
+      "thread's activity is its newest reply, or when it was posted.",
+  ),
+);
 
 const messageDeleteCommand = Command.make("delete", { id: messageIdArgument }, ({ id }) =>
   answer((client) => client.deleteMessage(id)),

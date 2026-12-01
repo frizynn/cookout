@@ -1,8 +1,7 @@
-import type { ChannelName, CookoutEvent, MessageId } from "../../sdk/index.ts";
+import type { ChannelName, MessageId } from "../../sdk/index.ts";
 import type { Held, Queues } from "./messages-held.ts";
 import type { PageOps, PagesClient } from "./page-reads.ts";
-import type { CallRequest } from "./command-call.ts";
-import type { MessagesHeld } from "./messages-table.ts";
+import type { CallRequest } from "./webhook-command-call.ts";
 import type { PostRequest } from "./page-calls.ts";
 import { pageCalls } from "./page-calls.ts";
 import { pageOps } from "./page-reads.ts";
@@ -24,7 +23,7 @@ interface ChannelPages {
   readonly editCallData: (name: ChannelName, data: string) => void;
   readonly loadOlder: (name: ChannelName) => void;
   readonly showClosed: (name: ChannelName, shown: ShownClosed) => void;
-  readonly heard: (before: MessagesHeld, event: CookoutEvent) => void;
+  readonly ack: (name: ChannelName, id: MessageId) => void;
   readonly back: () => void;
 }
 
@@ -89,21 +88,6 @@ function showing(paging: Paging): ChannelPages["show"] {
   };
 }
 
-function hearing(paging: Paging): ChannelPages["heard"] {
-  return (before, event) => {
-    if (event.type !== "message" || event.message.kind !== "top-level") {
-      return;
-    }
-    const { channel, id } = event.message;
-    const changed = before.pages.get(channel) !== paging.options.held.current().pages.get(channel);
-    if (changed && paging.open(channel)) {
-      paging.enqueue(channel, async (ops) => {
-        await ops.ack(id);
-      });
-    }
-  };
-}
-
 function backAgain(paging: Paging): ChannelPages["back"] {
   return () => {
     for (const name of paging.readers.keys()) {
@@ -136,11 +120,15 @@ function createChannelPages(options: PagesOptions): ChannelPages {
   const paging = pagingOf(options);
   return {
     ...calling(paging),
+    ack: (name, id) => {
+      paging.enqueue(name, async (ops) => {
+        await ops.ack(id);
+      });
+    },
     back: backAgain(paging),
     editCallData: (name, callData) => {
       paging.ops(name).update((page) => ({ ...page, callData }));
     },
-    heard: hearing(paging),
     loadOlder: (name) => {
       paging.enqueue(name, async (ops) => {
         await ops.loadOlder();

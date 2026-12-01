@@ -10,13 +10,7 @@ export function IdentityCardFace(parts: IdentityCardShownParts): ReactNode {
   const handleError = onError;
   if (image === null && card.agent) {
     return (
-      <CharacterImage
-        agent
-        frame="absolute inset-0 h-full w-full object-cover"
-        look="bot"
-        seed={card.name}
-        testId="avatar"
-      />
+      <CharacterImage agent frame="absolute inset-0 h-full w-full object-cover" seed={card.name} testId="avatar" />
     );
   }
   if (image === null) {

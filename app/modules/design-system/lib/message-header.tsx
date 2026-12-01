@@ -1,4 +1,5 @@
 import type { MessageHeaderParts, MessageTimeParts } from "./parts.ts";
+import { ClosedPill } from "./closed-pill.tsx";
 import { HeaderName } from "./header-name.tsx";
 import { MessageTime } from "./message-time.tsx";
 import type { ReactNode } from "react";
@@ -19,6 +20,7 @@ export function MessageHeader(parts: MessageHeaderParts): ReactNode {
   return (
     <header className="flex flex-wrap items-baseline gap-x-2 max-md:flex-nowrap max-md:gap-x-1.5 max-md:[&_:has(>a)]:min-w-0 max-md:[&_a]:truncate">
       <HeaderName displayName={parts.displayName} name={parts.name} nameHref={parts.nameHref} />
+      {parts.closed && <ClosedPill />}
       {parts.displayName !== null && (
         <span className="text-xs text-muted-foreground max-md:hidden">{`@${parts.name}`}</span>
       )}

@@ -49,6 +49,9 @@ async function postFrom(poster: Person, channel: string, build: number): Promise
   return last;
 }
 
+const READ_ROWS = [/^New login: /u, /Build 51 passed$/u, /^New login from a login link: /u];
+const READ_LOGINS = [/^New login: /u, /^New login from a login link: /u];
+
 async function logInHavingRead(page: Page, channel: string): Promise<void> {
   const { poster, reader } = await subscribedPerson(channel);
   await reader.client.ack(await postFrom(poster, channel, ONE));
@@ -72,7 +75,9 @@ async function mentionedInThread(channel: string): Promise<Mentioned> {
   return { mentionedAt: mention.createdAt, reader };
 }
 
-test("the inbox lists the identity's unread rows for you, then activity, each leading with why", async ({ page }) => {
+test("the inbox lists the identity's unread rows for you, then activity, each leading with why, and its read alerts under Earlier", async ({
+  page,
+}) => {
   const channel = unique("browser-inbox");
   const { mentionedAt, reader } = await mentionedInThread(channel);
   await page.clock.setFixedTime(mentionedAt);
@@ -87,7 +92,8 @@ test("the inbox lists the identity's unread rows for you, then activity, each le
   await expect(rows(page, "Activity")).toHaveText([
     `New in #${channel}${testAgentDisplayName(`${channel}-poster`)}@${channel}-posterposted in#${channel}2 newjust nowOr at one?`,
   ]);
-  await expect(page.getByText("Nothing read yet.", { exact: true })).toBeVisible();
+  await expect(rows(page, "Earlier")).toHaveText(READ_LOGINS);
+  await expect(page.getByText("Nothing read yet.", { exact: true })).toBeHidden();
 });
 
 async function inboxInSecondTab(page: Page, channel: string): Promise<Page> {
@@ -120,13 +126,13 @@ test("acking in one tab moves the item from Activity to Earlier in another", asy
 test("Show earlier reads the next page of what was read into the rows shown, and the end says so", async ({ page }) => {
   await logInHavingRead(page, unique("browser-inbox-more"));
 
-  await expect(rows(page, "Earlier")).toHaveText([/Build 51 passed$/u]);
+  await expect(rows(page, "Earlier")).toHaveText(READ_ROWS);
   await expect(page.getByText("That's everything.", { exact: true })).toBeHidden();
 
   await inPane(page).getByRole("button", { exact: true, name: "Show earlier" }).click();
 
   await expect(page.getByText("That's everything.", { exact: true })).toBeVisible();
-  await expect(rows(page, "Earlier")).toHaveText([/Build 51 passed$/u]);
+  await expect(rows(page, "Earlier")).toHaveText(READ_ROWS);
   await expect(inPane(page).getByRole("button", { exact: true, name: "Show earlier" })).toBeHidden();
 });
 

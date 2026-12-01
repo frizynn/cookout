@@ -21,16 +21,22 @@ import type {
   ScheduledMessageId,
 } from "../../scheduled-messages/index.ts";
 import type { RoutingCalls, RoutingClient } from "./routing-calls.ts";
+import type { SessionListCalls, SessionsClient } from "./session-calls.ts";
+import type { SetTitle, TitleAsking, TitlingClient } from "./thread-titling.ts";
+import { createTitleAsking, titleRefusal } from "./thread-titling.ts";
 import type { SearchAnswer } from "../../search/web.ts";
 import { createMessageAcks } from "./message-acks.ts";
 import { createMessageDeleting } from "./message-deleting.ts";
 import { createThreadClosing } from "./thread-closing.ts";
 import { refusedAs } from "./subscriptions-slice.ts";
 import { routingCalls } from "./routing-calls.ts";
+import { sessionCalls } from "./session-calls.ts";
 
 type CallsClient = ClosingClient &
+  SessionsClient &
   DeletingClient &
   RoutingClient &
+  TitlingClient &
   SubscriptionsClient &
   Pick<
     CookoutClient,
@@ -47,12 +53,13 @@ type CallsClient = ClosingClient &
 
 type ScheduleChange = "pause" | "resume" | "remove";
 
-interface BoardCalls extends RoutingCalls {
+interface BoardCalls extends RoutingCalls, SessionListCalls, TitleAsking {
   readonly createChannel: (request: CreateChannelRequest) => Promise<Channel>;
   readonly setSubscribed: (channel: ChannelName, subscribed: boolean, from: AskedFrom) => void;
   readonly close: (messageId: MessageId) => void;
   readonly reopen: (messageId: MessageId) => void;
   readonly closingRefusal: () => ClosingRefusal | null;
+  readonly setTitle: SetTitle;
   readonly askDelete: (message: Message) => void;
   readonly cancelDelete: () => void;
   readonly deleteMessage: (messageId: MessageId, answered: Answered) => void;
@@ -149,6 +156,21 @@ function scheduleCalls({ client, heard }: CallsOptions): ScheduleCalls {
   };
 }
 
+function titleCalls(options: CallsOptions): Pick<BoardCalls, "setTitle" | keyof TitleAsking> {
+  return {
+    ...createTitleAsking(options.changed),
+    setTitle: async (messageId, title) => {
+      try {
+        const { message } = await options.client.setThreadTitle(messageId, title);
+        options.heard({ parent: message, type: "thread" });
+        return null;
+      } catch (error: unknown) {
+        return titleRefusal(error);
+      }
+    },
+  };
+}
+
 function createBoardCalls(options: CallsOptions): BoardCalls {
   const { client, heard } = options;
   const closing = createThreadClosing({
@@ -168,6 +190,8 @@ function createBoardCalls(options: CallsOptions): BoardCalls {
   return {
     ...scheduleCalls(options),
     ...routingCalls(options),
+    ...titleCalls(options),
+    ...sessionCalls(client),
     ack: createMessageAcks(client),
     askDelete: deleting.askDelete,
     cancelDelete: deleting.cancelDelete,

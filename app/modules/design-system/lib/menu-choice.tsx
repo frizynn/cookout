@@ -23,16 +23,6 @@ interface MenuChoiceParts {
   readonly onChoose: (action: () => void) => void;
 }
 
-const NO_KEYS = "";
-
-function keysOf(choice: Choice): string {
-  const keys = choice.keys ?? null;
-  if (keys === null) {
-    return NO_KEYS;
-  }
-  return keys.keys;
-}
-
 export function MenuChoice(parts: MenuChoiceParts): ReactNode {
   const { choice, onChoose } = parts;
   const RadixItem = parts.item;
@@ -44,10 +34,15 @@ export function MenuChoice(parts: MenuChoiceParts): ReactNode {
       onChoose(choice.onSelect);
     }
   }, [choice, onChoose]);
+  const handleFollow = useCallback(() => {
+    if (choice.onSelect !== null) {
+      choice.onSelect();
+    }
+  }, [choice]);
   if (choice.href !== null) {
     return (
       <RadixItem asChild onPointerDown={handlePointerDown} onPointerUp={handlePointerUp}>
-        <a aria-keyshortcuts={keysOf(choice)} className={MENU_ITEM} href={choice.href}>
+        <a aria-keyshortcuts={choice.keys.keys} className={MENU_ITEM} href={choice.href} onClick={handleFollow}>
           {createElement(MenuChoiceText, { choice })}
         </a>
       </RadixItem>
@@ -61,7 +56,11 @@ export function MenuChoice(parts: MenuChoiceParts): ReactNode {
       onPointerUp={handlePointerUp}
       onSelect={handleSelect}
     >
-      <div aria-keyshortcuts={keysOf(choice)} className={MENU_ITEM}>
+      <div
+        aria-keyshortcuts={choice.keys.keys}
+        className={MENU_ITEM}
+        data-destructive={String(choice.destructive ?? false)}
+      >
         {createElement(MenuChoiceText, { choice })}
       </div>
     </RadixItem>

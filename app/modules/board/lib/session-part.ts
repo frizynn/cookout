@@ -1,11 +1,10 @@
 import type { CookoutClient, Identity, Refusal } from "../../sdk/index.ts";
-import { createCookoutClient, refusalOf } from "../../sdk/index.ts";
 import type { Identities } from "./identities-slice.ts";
+import { refusalOf } from "../../sdk/index.ts";
 
 type SessionState =
   | { readonly status: "checking" }
   | { readonly status: "logged-out"; readonly refusal: Refusal | null }
-  | { readonly status: "logging-in" }
   | { readonly status: "logged-in"; readonly identity: Identity };
 
 type SessionClient = Pick<CookoutClient, "whoami" | "logout">;
@@ -14,26 +13,25 @@ interface SessionPart {
   readonly show: () => void;
   readonly hide: () => void;
   readonly back: () => void;
-  readonly logIn: (token: string) => void;
+  readonly loggedIn: (identity: Identity) => void;
   readonly logOut: () => void;
   readonly shown: (identities: Identities) => SessionState;
 }
 
 interface SessionPartOptions {
   readonly client: SessionClient;
-  readonly url: string;
   readonly changed: () => void;
 }
 
 interface Answers {
   readonly check: () => Promise<void>;
-  readonly logIn: (token: string) => Promise<void>;
   readonly logOut: () => Promise<void>;
 }
 
 interface Held {
   readonly state: () => SessionState;
   readonly put: (next: SessionState) => void;
+  readonly logins: () => number;
 }
 
 interface Seen {
@@ -63,31 +61,28 @@ async function after(previous: Promise<void> | null, step: () => Promise<void>):
 
 function checkOf(held: Held, client: SessionClient): () => Promise<void> {
   return async () => {
+    const logins = held.logins();
+    function putUnlessLoggedInSince(next: SessionState): void {
+      if (held.logins() === logins) {
+        held.put(next);
+      }
+    }
     try {
       const { identity } = await client.whoami();
-      held.put({ identity, status: "logged-in" });
+      putUnlessLoggedInSince({ identity, status: "logged-in" });
     } catch (error: unknown) {
       const refusal = refusalOf(error);
       if (held.state().status !== "logged-in" || refusal.code !== UNREACHABLE) {
-        held.put({ refusal: shownRefusal(refusal), status: "logged-out" });
+        putUnlessLoggedInSince({ refusal: shownRefusal(refusal), status: "logged-out" });
       }
     }
   };
 }
 
-function answersOf(held: Held, { client, url }: Omit<SessionPartOptions, "changed">): Answers {
+function answersOf(held: Held, client: SessionClient): Answers {
   const check = checkOf(held, client);
   return {
     check,
-    logIn: async (token) => {
-      held.put({ status: "logging-in" });
-      try {
-        const { identity } = await createCookoutClient({ env: {}, token, url }).login();
-        held.put({ identity, status: "logged-in" });
-      } catch (error: unknown) {
-        held.put({ refusal: refusalOf(error), status: "logged-out" });
-      }
-    },
     logOut: async () => {
       try {
         await client.logout();
@@ -127,16 +122,18 @@ function loggedInOf(state: () => SessionState): (identities: Identities) => Sess
 
 function createSessionPart(options: SessionPartOptions): SessionPart {
   let current = CHECKING;
+  let logins = NONE;
   let readers = NONE;
   let queue: Promise<void> | null = null;
   const held: Held = {
+    logins: () => logins,
     put: (next) => {
       current = next;
       options.changed();
     },
     state: () => current,
   };
-  const { check, logIn, logOut } = answersOf(held, options);
+  const { check, logOut } = answersOf(held, options.client);
   return {
     back: () => {
       if (readers > NONE) {
@@ -146,13 +143,12 @@ function createSessionPart(options: SessionPartOptions): SessionPart {
     hide: () => {
       readers -= ONE;
     },
-    logIn: (token) => {
-      queue = after(queue ?? check(), async () => {
-        await logIn(token);
-      });
-    },
     logOut: () => {
       queue = after(queue, logOut);
+    },
+    loggedIn: (identity) => {
+      logins += ONE;
+      held.put({ identity, status: "logged-in" });
     },
     show: () => {
       readers += ONE;

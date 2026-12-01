@@ -2,12 +2,12 @@ import type {
   AttachmentCalls,
   ClosedThreadCalls,
   DeletedMessageResponse,
+  ListMessagesQuery,
   MessageDeleteCalls,
   OpenThreadCalls,
   SearchCalls,
 } from "../../messages/client.ts";
 import type {
-  ListMessagesQuery,
   ListMessagesResponse,
   MessageId,
   MessageResponse,
@@ -24,6 +24,7 @@ import {
   messagesPath,
   reactionPath,
   threadPath,
+  titlePath,
 } from "../../messages/index.ts";
 import {
   isDeletedMessageResponse,
@@ -53,6 +54,21 @@ function closedCall(server: ClientConnection, method: "PUT" | "DELETE") {
   return async (messageId: MessageId): Promise<TopLevelMessageResponse> => {
     const params = { id: String(messageId) };
     const answer = await send(server, { isExpected: isTopLevelMessageResponse, method, params, path: closedPath });
+    return answer;
+  };
+}
+
+function titleCall(server: ClientConnection) {
+  return async (messageId: MessageId, title: string): Promise<TopLevelMessageResponse> => {
+    const params = { id: String(messageId) };
+    const body = { title };
+    const answer = await send(server, {
+      body,
+      isExpected: isTopLevelMessageResponse,
+      method: "PUT",
+      params,
+      path: titlePath,
+    });
     return answer;
   };
 }
@@ -102,13 +118,13 @@ function messageCalls(server: ClientConnection): MessageCalls {
       const thread = await send(server, { isExpected: isThreadResponse, method: "GET", params, path: threadPath });
       return thread;
     },
-    listMessages: async (channel, { before, limit } = {}) => {
+    listMessages: async (channel, { before, cursor, limit } = {}) => {
       const page = await send(server, {
         isExpected: isListMessagesResponse,
         method: "GET",
         params: { name: channel },
         path: channelMessagesPath,
-        query: { before, limit },
+        query: { before, cursor, limit },
       });
       return page;
     },
@@ -132,12 +148,13 @@ function messageCalls(server: ClientConnection): MessageCalls {
       });
       return page;
     },
+    setThreadTitle: titleCall(server),
     unreact: reactionCall(server, "DELETE"),
   };
 }
 
+export type { ListMessagesQuery } from "../../messages/client.ts";
 export type {
-  ListMessagesQuery,
   ListMessagesResponse,
   MessageId,
   MessageResponse,
