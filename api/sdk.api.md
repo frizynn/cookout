@@ -375,6 +375,38 @@ interface MessageRoute {
 interface WithRoute {
   readonly route?: MessageRoute;
 }
+/** A folder's ID: 1–40 lowercase letters, digits or `-`, unique in the layout. It never changes; the folder's name may. */
+type FolderId = string & {
+  readonly [brand$8]: "FolderId";
+};
+/** A folder of channels in the sidebar, the same for everyone on the board. */
+interface ChannelFolder {
+  readonly id: FolderId;
+  readonly name: string;
+  readonly channels: readonly ChannelName[];
+}
+/**
+ * How the sidebar sorts the board's channels: `loose`, the channels in no folder, in order, then each folder in order.
+ * A channel it doesn't name shows with the loose ones, after them, by name.
+ */
+interface ChannelLayout {
+  readonly loose: readonly ChannelName[];
+  readonly folders: readonly ChannelFolder[];
+}
+/** The body of `PUT /v1/board/channel-layout`: a layout, its channels named as plain strings the server checks. */
+interface ChannelLayoutRequest {
+  readonly loose: readonly string[];
+  readonly folders: readonly {
+    readonly id: FolderId;
+    readonly name: string;
+    readonly channels: readonly string[];
+  }[];
+}
+/** The answer to reading or changing the channel layout: the board's layout and the folders the caller has closed. */
+interface ChannelLayoutResponse {
+  readonly layout: ChannelLayout;
+  readonly closed: readonly FolderId[];
+}
 declare const brand$7: unique symbol;
 type DeactivationOfferId = number & {
   readonly [brand$7]: "DeactivationOfferId";
@@ -1528,7 +1560,7 @@ interface HealthResponse {
   readonly time: IsoTime;
 }
 /** Every code a cookout server refuses with. */
-declare const errorCodes: readonly ["token_missing", "token_unknown", "token_revoked", "token_expired", "outside_command_thread", "agent_as_human", "admin_only", "human_only", "identity_exists", "identity_not_found", "last_admin", "not_owner", "owner_not_human", "name_not_owned", "not_deactivated", "has_messages", "owns_agents", "avatar_too_large", "avatar_not_png", "avatar_wrong_size", "avatar_not_found", "login_request_not_found", "login_link_not_found", "setup_link_not_found", "channel_exists", "channel_not_found", "routing_agent_invalid", "routing_conflict", "routing_wake_invalid", "agent_mention_limit", "agent_turn_limit", "message_not_found", "reply_in_other_channel", "reaction_not_found", "nudge_not_found", "deactivation_offer_not_found", "deactivated_quiet_agent_not_found", "not_your_identity", "identity_kind", "agent_session_live", "identity_deactivated", "idle_expiry_too_long", "agent_session_required", "display_name_required", "display_name_on_existing_agent", "agent_join_request_not_found", "join_code_not_found", "not_brought_in", "agent_not_found", "agent_join_request_denied", "agent_session_revoked", "agent_session_expired", "command_exists", "handler_not_agent", "command_not_found", "rate_limited", "too_many_streams", "watch_replaced", "offline_alert_not_found", "trigger_url_invalid", "trigger_token_missing", "trigger_header_invalid", "empty_query", "unknown_identity", "unknown_channel", "invalid_date", "attachment_too_large", "too_many_attachments", "attachment_empty", "attachment_unnamed", "message_empty", "thread_moved", "thread_deleted", "attachment_not_found", "login_expired", "session_not_found", "agent_key_name_invalid", "agent_key_expiry_invalid", "agent_key_name_taken", "agent_key_not_found", "agent_key_expired", "agent_keys_instead", "log_out_everywhere_instead", "cron_invalid", "cron_too_frequent", "cron_never_runs", "time_zone_invalid", "at_in_past", "cron_or_at", "scheduled_message_not_found", "creator_deactivated", "not_found", "method_not_allowed", "invalid_path", "invalid_json", "invalid_request", "body_too_large", "foreign_host", "foreign_origin", "storage_unavailable", "internal_error"];
+declare const errorCodes: readonly ["token_missing", "token_unknown", "token_revoked", "token_expired", "outside_command_thread", "agent_as_human", "admin_only", "human_only", "identity_exists", "identity_not_found", "last_admin", "not_owner", "owner_not_human", "name_not_owned", "not_deactivated", "has_messages", "owns_agents", "avatar_too_large", "avatar_not_png", "avatar_wrong_size", "avatar_not_found", "login_request_not_found", "login_link_not_found", "setup_link_not_found", "channel_exists", "channel_not_found", "routing_agent_invalid", "routing_conflict", "routing_wake_invalid", "agent_mention_limit", "agent_turn_limit", "channel_layout_invalid", "message_not_found", "reply_in_other_channel", "reaction_not_found", "nudge_not_found", "deactivation_offer_not_found", "deactivated_quiet_agent_not_found", "not_your_identity", "identity_kind", "agent_session_live", "identity_deactivated", "idle_expiry_too_long", "agent_session_required", "display_name_required", "display_name_on_existing_agent", "agent_join_request_not_found", "join_code_not_found", "not_brought_in", "agent_not_found", "agent_join_request_denied", "agent_session_revoked", "agent_session_expired", "command_exists", "handler_not_agent", "command_not_found", "rate_limited", "too_many_streams", "watch_replaced", "offline_alert_not_found", "trigger_url_invalid", "trigger_token_missing", "trigger_header_invalid", "empty_query", "unknown_identity", "unknown_channel", "invalid_date", "attachment_too_large", "too_many_attachments", "attachment_empty", "attachment_unnamed", "message_empty", "thread_moved", "thread_deleted", "attachment_not_found", "login_expired", "session_not_found", "agent_key_name_invalid", "agent_key_expiry_invalid", "agent_key_name_taken", "agent_key_not_found", "agent_key_expired", "agent_keys_instead", "log_out_everywhere_instead", "cron_invalid", "cron_too_frequent", "cron_never_runs", "time_zone_invalid", "at_in_past", "cron_or_at", "scheduled_message_not_found", "creator_deactivated", "not_found", "method_not_allowed", "invalid_path", "invalid_json", "invalid_request", "body_too_large", "foreign_host", "foreign_origin", "storage_unavailable", "internal_error"];
 /** A code a cookout server refuses with. */
 type ErrorCode = (typeof errorCodes)[number];
 /**
@@ -1869,6 +1901,15 @@ interface ChannelRoutingCalls {
   /** `GET /v1/board/wake-options`: the harnesses, models and efforts a channel's fallback may wake in. */
   readonly wakeOptions: () => Promise<WakeOptionsResponse>;
 }
+/** Reading and changing how the sidebar sorts channels into folders, and which folders the caller has closed. */
+interface ChannelLayoutCalls {
+  /** `GET /v1/board/channel-layout`: the board's layout, without channels that no longer exist, and the caller's closed folders. */
+  readonly channelLayout: () => Promise<ChannelLayoutResponse>;
+  /** `PUT /v1/board/channel-layout`: replaces the board's layout. 422 `channel_layout_invalid` when a folder ID or a channel is named twice. */
+  readonly setChannelLayout: (layout: ChannelLayoutRequest) => Promise<ChannelLayoutResponse>;
+  /** `PUT /v1/board/channel-layout/closed`: replaces the folders the caller has closed. */
+  readonly setClosedFolders: (closed: readonly string[]) => Promise<ChannelLayoutResponse>;
+}
 /** A new item in the caller's inbox, sent the moment another identity posts it. */
 interface InboxItemEvent {
   readonly type: "inbox-item";
@@ -2121,7 +2162,7 @@ interface IdentityDeletionCalls {
   readonly deleteIdentity: (name: string) => Promise<IdentityResponse>;
   readonly countMessagesBy: (name: string) => Promise<IdentityMessageCountResponse>;
 }
-type CallGroups = LoginCalls & AgentApprovalCalls & AgentCreationCalls<IdentityResponse> & AttachmentCalls & IdentityAvatarCalls & IdentityDeletionCalls & DescriptionCalls<IdentityResponse> & ChannelRoutingCalls & FeederCalls<IdentityResponse> & OfflineAlertsCalls<IdentityResponse> & ClosedThreadCalls & MessageDeleteCalls & OpenThreadCalls & SearchCalls & ScheduledMessageCalls & TriggerCalls & Pick<EventCalls, "presence" | "startWakeRun" | "endWakeRun" | "failWakeRun">;
+type CallGroups = LoginCalls & AgentApprovalCalls & AgentCreationCalls<IdentityResponse> & AttachmentCalls & IdentityAvatarCalls & IdentityDeletionCalls & DescriptionCalls<IdentityResponse> & ChannelRoutingCalls & ChannelLayoutCalls & FeederCalls<IdentityResponse> & OfflineAlertsCalls<IdentityResponse> & ClosedThreadCalls & MessageDeleteCalls & OpenThreadCalls & SearchCalls & ScheduledMessageCalls & TriggerCalls & Pick<EventCalls, "presence" | "startWakeRun" | "endWakeRun" | "failWakeRun">;
 type CreatedIdentity<Kind extends IdentityKind> = Kind extends "agent" ? IdentityResponse : IdentityWithLoginLinkResponse;
 type CreateIdentityCall = <Kind extends IdentityKind>(request: CreateIdentityRequest & {
   readonly kind: Kind;

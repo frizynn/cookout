@@ -118,5 +118,4 @@ export {
   memoryLayout,
   POSTGRES_CHANNEL_LAYOUT_MIGRATION,
   sqlLayout,
-  type StoredChannelLayout,
 };

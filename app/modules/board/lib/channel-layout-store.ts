@@ -123,4 +123,4 @@ function createChannelLayoutStore(client: LayoutClient): ChannelLayoutStore {
   };
 }
 
-export { type ChannelLayoutState, type ChannelLayoutStore, createChannelLayoutStore, type LayoutClient };
+export { type ChannelLayoutStore, createChannelLayoutStore, type LayoutClient };
