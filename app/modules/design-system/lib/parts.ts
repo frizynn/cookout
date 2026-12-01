@@ -155,6 +155,12 @@ interface PaneHeaderParts {
   readonly children?: ReactNode;
 }
 
+interface IconActionButtonParts {
+  readonly label: string;
+  readonly icon: MenuIcon;
+  readonly onClick: () => void;
+}
+
 interface BellToggleParts {
   readonly label: string;
   readonly pressed: boolean;
@@ -269,6 +275,7 @@ export type {
   NavLinkParts,
   PaneHeaderParts,
   BellToggleParts,
+  IconActionButtonParts,
   PillParts,
   SwitchFieldParts,
   SidebarParts,

@@ -19,7 +19,7 @@ async function pickOwner(agent: string): Promise<void> {
   await inDialog().findByRole("button", { name: `Owner: ${agent}` });
 }
 
-it("a channel's Settings sits in its header as a secondary button, its icon and text on one line, like the bell beside it", {
+it("a channel's Settings in its header is an icon button like the bell beside it, named and tooltipped Settings", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -27,8 +27,9 @@ it("a channel's Settings sits in its header as a secondary button, its icon and 
   await adminClient().createChannel({ name: "web-route-look" });
   const close = openAt({ client: adminClient(), hash: "#/channels/web-route-look" });
   const settings = await inPane().findByRole("button", { name: "Settings" });
+  const bell = inPane().getByRole("button", { pressed: true });
 
-  expect([settings.dataset["tone"], settings.className.includes("inline-flex")]).toStrictEqual(["secondary", true]);
+  expect([settings.className, settings.title, settings.textContent]).toStrictEqual([bell.className, "Settings", ""]);
 
   close();
 });

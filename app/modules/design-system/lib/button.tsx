@@ -15,7 +15,7 @@ const LOOKS: Readonly<Record<ButtonTone, string>> = {
   destructive: `${SHAPE} border-transparent px-2 py-1 text-destructive hover:bg-destructive/10`,
   "outlined-destructive": `${SHAPE} px-3 py-1.5 text-destructive hover:bg-destructive/10`,
   quiet: `${SHAPE} border-transparent px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground`,
-  secondary: `self-start ${SECONDARY_BUTTON}`,
+  secondary: `self-start ${SECONDARY_BUTTON} aria-disabled:opacity-50`,
   solid: `${SHAPE} bg-foreground px-3 py-1.5 text-background hover:opacity-90`,
 };
 
@@ -25,7 +25,7 @@ interface TonedButtonParts extends ButtonParts {
 
 export function Button(parts: TonedButtonParts): ReactNode {
   const { onClick, unavailable } = parts;
-  const tone = parts.tone ?? "solid";
+  const tone = parts.tone ?? "secondary";
   const button = useFocusOnOpen<HTMLButtonElement>(parts.focused === true);
   const handleClick = useCallback(() => {
     if (unavailable !== true) {

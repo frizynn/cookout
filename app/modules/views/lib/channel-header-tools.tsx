@@ -1,7 +1,7 @@
 import type { Channel, ChannelName } from "../../sdk/index.ts";
-import { Button } from "../../design-system/controls.tsx";
 import { ChannelHeaderControls } from "./channel-header-controls.tsx";
 import { ChannelSettingsDialog } from "./channel-settings-dialog.tsx";
+import { IconActionButton } from "../../design-system/controls.tsx";
 import type { Identities } from "../../composer/index.ts";
 import type { ReactNode } from "react";
 import type { SubscriptionsState } from "../../board/index.ts";
@@ -27,11 +27,7 @@ export function ChannelHeaderTools(props: ChannelHeaderToolsProps): ReactNode {
   const handleOpen = settings.show;
   return (
     <span className="flex items-center gap-2">
-      {admin && (
-        <Button icon="settings" onClick={handleOpen} tone="secondary">
-          <span className="max-md:sr-only">{TEXT.settings}</span>
-        </Button>
-      )}
+      {admin && <IconActionButton icon="settings" label={TEXT.settings} onClick={handleOpen} />}
       <ChannelHeaderControls channel={channel} subscribed={subscribed} />
       {admin && <ChannelSettingsDialog channel={channel} identities={listed} settings={settings} />}
     </span>

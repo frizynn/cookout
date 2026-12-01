@@ -52,7 +52,7 @@ export function BoardSection(props: BoardSectionProps): ReactNode {
       label={TEXT.label}
     >
       <p className="text-sm text-muted-foreground">{summaryOf(edit)}</p>
-      <Button disabled={edit.limits === null} onClick={handleEdit} tone="secondary">
+      <Button disabled={edit.limits === null} onClick={handleEdit}>
         {TEXT.edit}
       </Button>
       <BoardLimitsDialog edit={edit} />
