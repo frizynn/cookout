@@ -5,9 +5,9 @@ import { InboxLink } from "./inbox-link.tsx";
 import type { Keymap } from "../../keymap/index.ts";
 import type { Looking } from "./use-unread-levels.ts";
 import { NewChannel } from "./new-channel.tsx";
-import { NewChannelButton } from "./new-channel-button.tsx";
 import type { ReactNode } from "react";
 import type { Route } from "../../paths/index.ts";
+import { SidebarHeadingButtons } from "./sidebar-heading-buttons.tsx";
 import { hrefOf } from "../../paths/index.ts";
 import { useMemo } from "react";
 import { useSidebarCounts } from "./use-unread-levels.ts";
@@ -45,7 +45,7 @@ export function SidebarLinks(props: SidebarLinksProps): ReactNode {
         />
       </NavList>
       <NavHeading label={TEXT.channels}>
-        <NewChannelButton creation={props.creation} />
+        <SidebarHeadingButtons creation={props.creation} />
       </NavHeading>
       <ChannelRows actions={actions} route={route} counts={counts.channels} />
       <NewChannel creation={props.creation} keymap={props.keymap} />

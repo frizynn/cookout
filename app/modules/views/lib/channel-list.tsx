@@ -1,15 +1,13 @@
-import { channelOrder, openChannel } from "./channel-order.ts";
 import type { ChannelActions } from "./use-channel-menu.ts";
 import type { ChannelName } from "../../sdk/index.ts";
-import { ChannelRow } from "./channel-row.tsx";
 import type { ChannelsState } from "../../board/index.ts";
-import { NO_COUNTS } from "../../unread/index.ts";
-import { NavList } from "../../design-system/layout.tsx";
+import { FolderList } from "./folder-list.tsx";
+import { OrganizedChannels } from "./organized-channels.tsx";
 import type { ReactNode } from "react";
 import type { Route } from "../../paths/index.ts";
 import type { UnreadCounts } from "../../unread/index.ts";
-
-const TEXT = { channels: "Channels" } as const;
+import { openChannel } from "./channel-order.ts";
+import { useChannelLayout } from "./use-channel-layout.ts";
 
 interface ChannelListProps {
   readonly actions: ChannelActions;
@@ -19,19 +17,9 @@ interface ChannelListProps {
 }
 
 export function ChannelList(props: ChannelListProps): ReactNode {
-  const { counts } = props;
-  const open = openChannel(props.route);
-  return (
-    <NavList label={TEXT.channels}>
-      {channelOrder(props.channels).map((channel) => (
-        <ChannelRow
-          actions={props.actions}
-          channel={channel}
-          counts={counts.get(channel) ?? NO_COUNTS}
-          key={channel}
-          open={open === channel}
-        />
-      ))}
-    </NavList>
-  );
+  const view = useChannelLayout(props.channels);
+  if (view.organizing) {
+    return <OrganizedChannels view={view} />;
+  }
+  return <FolderList actions={props.actions} counts={props.counts} open={openChannel(props.route)} view={view} />;
 }

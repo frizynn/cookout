@@ -6,7 +6,8 @@ import type { ChannelKeys } from "./channel-keys.ts";
 import type { Keymap } from "../../keymap/index.ts";
 import { LandingContext } from "../../landing/index.ts";
 import type { Unread } from "../../unread/index.ts";
-import { channelOrder } from "./channel-order.ts";
+import { shownOrder } from "./channel-sections.ts";
+import { useChannelLayout } from "./use-channel-layout.ts";
 import { useSidebarCounts } from "./use-unread-levels.ts";
 
 interface SidebarKeys {
@@ -19,6 +20,7 @@ function useChannelKeys(props: SidebarKeys, announce: (text: string) => void): C
   const { unread } = props;
   const store = useBoardStore();
   const channels = useChannels();
+  const { sections } = useChannelLayout(channels);
   const counts = useSidebarCounts({ me: props.me }).channels;
   const land = useContext(LandingContext).ask;
   return useMemo(
@@ -26,11 +28,11 @@ function useChannelKeys(props: SidebarKeys, announce: (text: string) => void): C
       announce,
       counts,
       land,
-      order: channelOrder(channels),
+      order: shownOrder(sections),
       store,
       unread,
     }),
-    [announce, channels, counts, land, store, unread],
+    [announce, counts, land, sections, store, unread],
   );
 }
 
