@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChannelLayout } from "../../channels/index.ts";
 import type { ChannelSection } from "./channel-sections.ts";
 import type { MouseEvent } from "react";
+import type { ScrollNear } from "./drag-scroll.ts";
+import { scrollerOf } from "./drag-scroll.ts";
 
 interface ChannelDrag {
   readonly shown: DragShown;
@@ -17,6 +19,7 @@ interface DragNeeds {
 }
 
 interface Following {
+  readonly scroller: ScrollNear;
   readonly which: Dragged;
   readonly needs: () => DragNeeds;
   readonly show: (dragged: Dragged | null, over: DropSpot | null) => void;
@@ -34,7 +37,7 @@ function stopDrag(drag: Drag | null): void {
   }
 }
 
-function follow({ needs, show, which }: Following): Drag {
+function follow({ needs, scroller, show, which }: Following): Drag {
   const drag = new AbortController();
   const { signal } = drag;
   let spot: DropSpot | null = null;
@@ -42,6 +45,7 @@ function follow({ needs, show, which }: Following): Drag {
   globalThis.document.addEventListener(
     "pointermove",
     (move: Spot) => {
+      scroller(move);
       spot = spotAt(move);
       show(which, spot);
     },
@@ -91,6 +95,7 @@ function useChannelDrag(needs: DragNeeds): ChannelDrag {
     stopDrag(stop.current);
     stop.current = follow({
       needs: () => latest.current,
+      scroller: scrollerOf(event),
       show: (dragged, over) => {
         setShown({ dragged, over });
       },
