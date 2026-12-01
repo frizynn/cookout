@@ -5,6 +5,7 @@ import { inPane, inThread } from "./regions.ts";
 import type { CookoutClient } from "../../sdk/index.ts";
 import { adminClient } from "./identities.ts";
 import { openAt } from "./render.tsx";
+import { pickedFirstOfJune } from "./schedule-picks.ts";
 
 const TITLE = "Schedule a message";
 const COMMANDS = { name: "Command suggestions" };
@@ -51,8 +52,7 @@ function scheduleOptions(listed: Listed): readonly (string | null)[] {
 
 async function savedOnce(channel: string): Promise<readonly string[]> {
   const dialog = screen.getByRole("dialog", { name: TITLE });
-  fireEvent.change(within(dialog).getByLabelText("Date"), { target: { value: "2099-06-01" } });
-  fireEvent.change(within(dialog).getByLabelText("Time"), { target: { value: "09:30" } });
+  pickedFirstOfJune(TITLE);
   await within(dialog).findByRole("list", { name: "Next runs" });
   fireEvent.click(within(dialog).getByRole("button", { name: "Schedule" }));
   await inPane().findByText(/^Scheduled\. Its next run is/u);

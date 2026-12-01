@@ -58,4 +58,3 @@ export {
   AvatarImages,
 } from "./lib/content.ts";
 export type { AvatarImage, AvatarImageSource } from "./lib/avatar-parts.ts";
-export type { EditAction } from "./lib/edit-action.ts";

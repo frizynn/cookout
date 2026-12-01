@@ -41,6 +41,7 @@ export function SettingsSections(props: SettingsSectionsProps): ReactNode {
       >
         <AppearanceSection displayToggles={props.displayToggles} layout={props.layout} />
       </PageSection>
+      <BoardSection identities={props.composer.identities} me={props.me} section={section} />
       <PageSection
         focused={section === "session"}
         href={hrefOf({ name: "settings", section: "session" })}
@@ -48,7 +49,6 @@ export function SettingsSections(props: SettingsSectionsProps): ReactNode {
       >
         <SessionsSection keymap={props.keymap} onLogOut={props.onLogOut} sessionList={props.sessionList} />
       </PageSection>
-      <BoardSection identities={props.composer.identities} me={props.me} section={section} />
     </>
   );
 }

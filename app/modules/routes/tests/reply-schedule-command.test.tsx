@@ -9,6 +9,7 @@ import {
 } from "./reply-webhook-commands.ts";
 import { adminClient } from "./identities.ts";
 import { inThread } from "./regions.ts";
+import { pickedFirstOfJune } from "./schedule-picks.ts";
 
 const TITLE = "Schedule a message";
 const FIRST = 0;
@@ -30,8 +31,7 @@ async function dialog(): Promise<HTMLElement> {
 
 async function savedOnce(channel: string): Promise<readonly string[]> {
   const shown = await dialog();
-  fireEvent.change(within(shown).getByLabelText("Date"), { target: { value: "2099-06-01" } });
-  fireEvent.change(within(shown).getByLabelText("Time"), { target: { value: "09:30" } });
+  pickedFirstOfJune(TITLE);
   await within(shown).findByRole("list", { name: "Next runs" });
   fireEvent.click(within(shown).getByRole("button", { name: "Schedule" }));
   await inThread().findByText(/^Scheduled\. Its next run is/u);
