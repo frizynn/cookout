@@ -8,6 +8,7 @@ import type { InboxSelection } from "../../paths/index.ts";
 import type { ReactNode } from "react";
 import type { Unread } from "../../unread/index.ts";
 import { heldKey } from "./use-inbox-rows.ts";
+import { sinceOf } from "./earlier-since.ts";
 import { useSyncExternalStore } from "react";
 
 const TITLE = "Earlier";
@@ -32,7 +33,7 @@ export function InboxEarlier(props: InboxEarlierProps): ReactNode {
   return (
     <>
       <FeedHeading count={null} title={TITLE} />
-      <EarlierNotices unread={unread} />
+      <EarlierNotices since={sinceOf(state)} unread={unread} />
       <EarlierItems
         alerts={unread.alerts}
         hasMore={state.hasMore}

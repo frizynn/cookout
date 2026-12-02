@@ -82,7 +82,7 @@ function forYouRows(): readonly string[] {
 }
 
 function earlierNudges(): readonly string[] {
-  const list = screen.queryByRole("list", { name: "Earlier nudges" });
+  const list = screen.queryByRole("list", { name: "Quiet threads" });
   if (list === null) {
     return [];
   }
@@ -222,7 +222,7 @@ it.effect("deleting the nudged thread's channel takes the nudge row and its coun
     yield* answer(() => cookout.client.deleteChannel("grill"));
     yield* answer(() => screen.findByText("You're all caught up."));
 
-    expect([forYouRows(), inboxCounts(), screen.queryByRole("list", { name: "Earlier nudges" })]).toStrictEqual([
+    expect([forYouRows(), inboxCounts(), screen.queryByRole("list", { name: "Quiet threads" })]).toStrictEqual([
       [],
       [],
       null,

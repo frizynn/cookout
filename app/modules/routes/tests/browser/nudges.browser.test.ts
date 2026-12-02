@@ -68,7 +68,7 @@ test("closing a thread takes its read nudge out of Earlier, live", async ({ ownC
   await ownCookout.daysPass(QUIET_DAYS);
   await everyNudgeRead(started.starter);
   await logInWithStream({ page, token: started.starter.token, url: "/#/inbox" });
-  const earlier = inPane(page).getByRole("list", { exact: true, name: "Earlier nudges" });
+  const earlier = inPane(page).getByRole("list", { exact: true, name: "Quiet threads" });
 
   await expect(earlier.getByText(NUDGE, { exact: true })).toBeVisible();
 

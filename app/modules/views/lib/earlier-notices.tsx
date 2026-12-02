@@ -6,6 +6,7 @@ import type { Unread } from "../../unread/index.ts";
 
 interface EarlierNoticesProps {
   readonly unread: Pick<Unread, "deactivatedQuietAgents" | "deactivationOffers" | "nudges">;
+  readonly since: number;
 }
 
 export function EarlierNotices(props: EarlierNoticesProps): ReactNode {
@@ -14,7 +15,7 @@ export function EarlierNotices(props: EarlierNoticesProps): ReactNode {
     <>
       <EarlierDeactivatedQuietAgents entries={unread.deactivatedQuietAgents} />
       <EarlierOffers offers={unread.deactivationOffers} />
-      <EarlierNudges nudges={unread.nudges} />
+      <EarlierNudges nudges={unread.nudges} since={props.since} />
     </>
   );
 }

@@ -36,7 +36,7 @@ function pagesShowing(name: string): number {
 
 function earlierNudgesPerPage(): readonly number[] {
   const counts: number[] = [];
-  for (const list of screen.getAllByRole("list", { name: "Earlier nudges" })) {
+  for (const list of screen.getAllByRole("list", { name: "Quiet threads" })) {
     counts.push(within(list).getAllByRole("listitem").length);
   }
   return counts;
@@ -79,7 +79,7 @@ it.effect("a nudge marked read in one page leaves For you in the person's other 
     yield* twoPagesNudged;
     yield* answer(() =>
       waitFor(() => {
-        expect([pagesShowing("For you"), pagesShowing("Earlier nudges")]).toStrictEqual([TWO, TWO]);
+        expect([pagesShowing("For you"), pagesShowing("Quiet threads")]).toStrictEqual([TWO, TWO]);
       }),
     );
     clickMarkReadInFirstPage();

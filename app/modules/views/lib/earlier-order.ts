@@ -34,16 +34,23 @@ function newestFirst(first: EarlierEntry, second: EarlierEntry): number {
   return millisOf(timeOf(second)) - millisOf(timeOf(first));
 }
 
-function oldestRowTime(rows: readonly InboxRow[]): number {
-  return Math.min(...rows.map((row) => millisOf(row.latest.message.createdAt)));
+interface Loaded {
+  readonly times: readonly string[];
+  readonly hasMore: boolean;
+}
+
+const EVER = 0;
+
+function shownSince({ hasMore, times }: Loaded): number {
+  if (!hasMore) {
+    return EVER;
+  }
+  return Math.min(...times.map((time) => millisOf(time)));
 }
 
 function alertsShown({ alerts, hasMore, rows }: EarlierLists): readonly InboxAlert[] {
-  if (!hasMore) {
-    return alerts;
-  }
-  const oldest = oldestRowTime(rows);
-  return alerts.filter((alert) => millisOf(alert.raisedAt) >= oldest);
+  const since = shownSince({ hasMore, times: rows.map((row) => row.latest.message.createdAt) });
+  return alerts.filter((alert) => millisOf(alert.raisedAt) >= since);
 }
 
 function withDays(entries: readonly EarlierEntry[]): readonly EarlierEntry[] {
@@ -68,4 +75,4 @@ function earlierEntries(lists: EarlierLists): readonly EarlierEntry[] {
   return withDays(entries.toSorted(newestFirst));
 }
 
-export { type EarlierEntry, earlierEntries, readAlertsOf };
+export { type EarlierEntry, earlierEntries, readAlertsOf, shownSince };

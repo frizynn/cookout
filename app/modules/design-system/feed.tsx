@@ -3,7 +3,7 @@
  *
  * - `Feed` is a named, centred column that scrolls, such as the inbox, read from the top.
  * - `FeedHeading` heads a part of a `Feed` with a small muted label and any count.
- * - `FeedList` is a named list of `FeedRow`s in a raised card.
+ * - `FeedList` is a named list of `FeedRow`s in a raised card, its name shown above it when `titled`.
  * - `FeedAlertRow` is an alert in a `FeedList`: its text, a muted line under it, and its buttons on its right.
  * - `FeedDay` starts a day's part of a `FeedList` with its label (`Today`, `Yesterday` or the date), outside the list's items.
  * - `FeedRow` is a link over the whole row (named by its text) leading with why it is there (`why`), then a message with its author's avatar and name (its own link, to `authorHref`, above the row's), what they did (`action`) and in which channel, a short time, a `Closed` marker when it is `closed` (its thread is closed), any `count` of how many of its messages are new ("3 new") and any `context` line (a reply's thread, or its thread's Thread title), then what it holds: its `FeedText` and any `RowButton`; given a `menu`, it is an `ActionMenu`'s target. A `for-you` row has an accent dot and why, a bold name and bright text; an `activity` row has a muted dot and why, a bold name and bright text; a `read` one is muted. A `current` row, the one whose conversation is shown, is highlighted and its link marked as the current page.
