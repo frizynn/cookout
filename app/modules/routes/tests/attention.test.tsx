@@ -16,7 +16,9 @@ function whysIn(label: string): readonly string[] {
 }
 
 function sidebarLink(name: string): HTMLElement {
-  return inSidebar().getByRole("link", { name: new RegExp(`^${name}(?![a-z-])`, "u") });
+  return inSidebar().getByRole("link", {
+    name: new RegExp(`^${name}(?![a-z-])`, "u"),
+  });
 }
 
 function badgesOn(name: string): readonly string[] {
@@ -29,7 +31,9 @@ function badgesOn(name: string): readonly string[] {
 }
 
 function isBold(name: string): boolean {
-  return within(sidebarLink(name)).getByText(name).className.includes("font-semibold");
+  return within(sidebarLink(`#${name}`))
+    .getByText(name)
+    .className.includes("font-semibold");
 }
 
 it("a mention shows the strong badge in the sidebar and leads its Inbox row with Mentioned you, under For you", {
@@ -39,7 +43,11 @@ it("a mention shows the strong badge in the sidebar and leads its Inbox row with
 
   const channel = "web-attention-mention";
   const { poster, reader } = await people(channel);
-  await post({ by: poster, channel, text: `@${channel}-reader can you check?` });
+  await post({
+    by: poster,
+    channel,
+    text: `@${channel}-reader can you check?`,
+  });
   const close = openAt({ client: reader, hash: "#/inbox" });
   await screen.findByRole("list", { name: "For you" });
 
@@ -71,7 +79,7 @@ it("a followed-thread reply that doesn't mention you is activity only: bold, no 
   expect([
     badgesOn("Inbox"),
     badgesOn(`#${channel}`),
-    isBold(`#${channel}`),
+    isBold(channel),
     whysIn("Activity"),
     inPane().queryByRole("list", { name: "For you" }),
   ]).toStrictEqual([

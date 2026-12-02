@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { fireEvent, waitFor } from "@testing-library/react";
+import { inProfile, showProfileTab } from "./regions.ts";
 import type { CookoutClient } from "../../sdk/index.ts";
-import { inProfile } from "./regions.ts";
 import { newIdentity } from "./identities.ts";
 import { openedBy } from "./presence.ts";
 
@@ -14,7 +14,11 @@ interface Owned {
 
 async function ownedAgent(prefix: string): Promise<Owned> {
   const human = await newIdentity({ kind: "human", name: `${prefix}-owner` });
-  await newIdentity({ kind: "agent", name: `${prefix}-bot`, owner: `${prefix}-owner` });
+  await newIdentity({
+    kind: "agent",
+    name: `${prefix}-bot`,
+    owner: `${prefix}-owner`,
+  });
   return { agent: `${prefix}-bot`, owner: human.client };
 }
 
@@ -24,6 +28,7 @@ async function alertsOn({ agent, owner }: Owned): Promise<boolean> {
 }
 
 async function switched(): Promise<string | null> {
+  await showProfileTab("Settings");
   const control = await inProfile().findByRole("switch", SWITCH);
   fireEvent.click(control);
   return control.getAttribute("aria-checked");

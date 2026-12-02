@@ -8,6 +8,7 @@ import { WhoCard } from "../../design-system/layout.tsx";
 import { createElement } from "react";
 
 const NAME = "ada-lovelace";
+const NO_TAGS: readonly string[] = [];
 const IMAGE: AvatarImage = { alt: "Ada Lovelace", src: "/v1/avatars/ada-face" };
 
 const CARD: IdentityCardParts = {
@@ -32,7 +33,12 @@ function subscribe(listener: () => void): () => void {
 }
 
 const IMAGES: AvatarImageSource = { imageOf: () => IMAGE, subscribe };
-const CARDS: IdentityCardSource = { cardOf: () => CARD, sessionOf: () => null, subscribe, subscribeSession: subscribe };
+const CARDS: IdentityCardSource = {
+  cardOf: () => CARD,
+  sessionOf: () => null,
+  subscribe,
+  subscribeSession: subscribe,
+};
 
 interface Face {
   readonly src: string | null;
@@ -41,7 +47,10 @@ interface Face {
 
 function faceIn(region: () => HTMLElement): Face {
   const face = within(region()).getByTestId("avatar");
-  return { initials: face.dataset["initials"] ?? null, src: face.getAttribute("src") };
+  return {
+    initials: face.dataset["initials"] ?? null,
+    src: face.getAttribute("src"),
+  };
 }
 
 it("an avatar shows its picture, named by the display name, and its initials once the picture fails to load", {
@@ -51,7 +60,7 @@ it("an avatar shows its picture, named by the display name, and its initials onc
 
   const { container, unmount } = render(
     <AvatarImages value={IMAGES}>
-      <WhoCard agent={false} detail="" handle={null} name={NAME} presence={null} title={NAME} />
+      <WhoCard agent={false} detail="" handle={null} name={NAME} presence={null} tags={NO_TAGS} title={NAME} />
     </AvatarImages>,
   );
   const before = faceIn(() => container);

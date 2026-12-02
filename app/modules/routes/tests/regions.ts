@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { expect } from "vitest";
 
 type Name = string | Readonly<RegExp> | ((accessibleName: string) => boolean);
@@ -10,6 +10,8 @@ interface RoleOptions {
 }
 
 type Text = string | Readonly<RegExp>;
+
+type ProfileTab = "Overview" | "Settings" | "Activity";
 
 interface Region {
   readonly element: () => HTMLElement;
@@ -50,6 +52,22 @@ function regionOf(element: () => HTMLElement): Region {
     queryAllByRole: (role, options) => within(element()).queryAllByRole(role, options),
     queryByRole: (role, options) => within(element()).queryByRole(role, options),
   };
+}
+
+interface TabQuery {
+  readonly tab: ProfileTab;
+  readonly role: string;
+  readonly name: Name;
+}
+
+interface TabText {
+  readonly tab: ProfileTab;
+  readonly text: Text;
+}
+
+interface TabButton {
+  readonly tab: ProfileTab;
+  readonly name: string;
 }
 
 export function inSidebar(): Region {
@@ -94,5 +112,30 @@ export function inFormDialog(): Region {
 
 export function inDialog(): Region {
   return regionOf(() => screen.getByRole("alertdialog"));
+}
+export async function showProfileTab(name: ProfileTab): Promise<HTMLElement> {
+  const panel = await screen.findByRole("complementary", { name: "Profile" });
+  const tabs = await within(panel).findByRole("group", {
+    name: "Profile tabs",
+  });
+  fireEvent.click(within(tabs).getByRole("button", { name }));
+  return panel;
+}
+export async function roleInProfileTab({ name, role, tab }: TabQuery): Promise<HTMLElement> {
+  await showProfileTab(tab);
+  const found = await inProfile().findByRole(role, { name });
+  return found;
+}
+
+export async function textInProfileTab({ tab, text }: TabText): Promise<HTMLElement> {
+  await showProfileTab(tab);
+  const found = await inProfile().findByText(text);
+  return found;
+}
+
+export async function enabledInProfileTab({ name, tab }: TabButton): Promise<HTMLElement> {
+  await showProfileTab(tab);
+  const found = await inProfile().findEnabledButton(name);
+  return found;
 }
 export type { Region };

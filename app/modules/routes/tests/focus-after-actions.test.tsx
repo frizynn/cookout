@@ -22,7 +22,10 @@ async function pressed(found: Promise<HTMLElement>): Promise<HTMLElement> {
 }
 
 async function makeAdminHeld(): Promise<Held> {
-  const viewer = await newIdentity({ kind: "human", name: "web-kept-focus-viewer" });
+  const viewer = await newIdentity({
+    kind: "human",
+    name: "web-kept-focus-viewer",
+  });
   await newIdentity({ kind: "human", name: "web-kept-focus-human" });
   await adminClient().makeAdmin("web-kept-focus-viewer");
   const sent = Promise.withResolvers<null>();
@@ -49,10 +52,20 @@ interface Shown {
 }
 
 async function agentCardShown(): Promise<Shown> {
-  const owner = await newIdentity({ kind: "human", name: "web-revoke-focus-owner" });
-  const aide = await newIdentity({ kind: "agent", name: "web-revoke-focus-bot", owner: "web-revoke-focus-owner" });
+  const owner = await newIdentity({
+    kind: "human",
+    name: "web-revoke-focus-owner",
+  });
+  const aide = await newIdentity({
+    kind: "agent",
+    name: "web-revoke-focus-bot",
+    owner: "web-revoke-focus-owner",
+  });
   await aide.client.join({ as: "web-revoke-focus-bot", host: "laptop" });
-  const close = openAt({ client: owner.client, hash: "#/people/web-revoke-focus-bot" });
+  const close = openAt({
+    client: owner.client,
+    hash: "#/people/web-revoke-focus-bot",
+  });
   const card = await screen.findByRole("complementary", { name: "Profile" });
   await within(card).findByRole("button", { name: "Revoke session" });
   return { card, close };
@@ -64,14 +77,19 @@ it("make admin that loses focus while the change is sent takes it back once it i
   expect.hasAssertions();
 
   const { client, release } = await makeAdminHeld();
-  const { close } = await profileOpened({ client, name: "web-kept-focus-human" });
+  const { close } = await profileOpened({
+    client,
+    name: "web-kept-focus-human",
+  });
   const make = await pressed(inProfile().findByRole("button", { name: "Make admin" }));
   await waitFor(() => {
     expect(make.hasAttribute("disabled")).toBe(true);
   });
   make.blur();
   release();
-  const remove = await inProfile().findByRole("button", { name: "Remove admin" });
+  const remove = await inProfile().findByRole("button", {
+    name: "Remove admin",
+  });
 
   await waitFor(() => {
     expect(globalThis.document.activeElement).toBe(remove);
@@ -80,7 +98,7 @@ it("make admin that loses focus while the change is sent takes it back once it i
   close();
 });
 
-it("revoking an agent's session on its profile puts focus on the next control, in its Keys, as Revoke session is gone", {
+it("revoking an agent's session on its profile puts focus on the profile's last tab, the control before it, as Revoke session is gone", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -91,11 +109,9 @@ it("revoking an agent's session on its profile puts focus on the next control, i
   await within(card).findByText("No live session");
 
   await waitFor(() => {
-    const [firstRevoke] = within(within(card).getByRole("region", { name: "Keys" })).getAllByRole("button", {
-      name: "Revoke",
-    });
-
-    expect(globalThis.document.activeElement).toBe(firstRevoke);
+    expect(globalThis.document.activeElement).toBe(
+      within(within(card).getByRole("group", { name: "Profile tabs" })).getByRole("button", { name: "Activity" }),
+    );
   });
 
   close();
@@ -105,7 +121,10 @@ it("deleting an identity from its profile puts focus on the page's heading", { t
   expect.hasAssertions();
 
   await newIdentity({ kind: "agent", name: "web-delete-focus-bot" });
-  const { close } = await profileOpened({ client: adminClient(), name: "web-delete-focus-bot" });
+  const { close } = await profileOpened({
+    client: adminClient(),
+    name: "web-delete-focus-bot",
+  });
   await pressed(inProfile().findByRole("button", { name: "Delete" }));
   await pressed(inDialog().findByRole("button", { name: "Delete @web-delete-focus-bot" }));
   await waitFor(() => {
@@ -122,7 +141,10 @@ it("deleting an identity from its profile puts focus on the page's heading", { t
 it("close profile puts focus back on the person's row that opened it", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
-  const viewer = await newIdentity({ kind: "human", name: "web-close-focus-viewer" });
+  const viewer = await newIdentity({
+    kind: "human",
+    name: "web-close-focus-viewer",
+  });
   const { close } = await profileOpened({
     client: viewer.client,
     name: "web-close-focus-viewer",
@@ -144,14 +166,21 @@ it("close profile puts focus back on the person's row that opened it", { timeout
 it("approving a login puts focus on the page's heading, as Approve is gone", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
-  const human = await newIdentity({ kind: "human", name: "web-approve-focus" });
-  const started = await anonymousClient().startLogin({ host: "focus-laptop" });
+  const human = await newIdentity({
+    kind: "human",
+    name: "web-approve-focus",
+  });
+  const started = await anonymousClient().startLogin({
+    host: "focus-laptop",
+  });
   const close = openAt({
     client: human.client,
     hash: "#/approve",
     loginApprovals: createLoginApprovals(human.client),
   });
-  fireEvent.change(await screen.findByLabelText("Code"), { target: { value: started.userCode } });
+  fireEvent.change(await screen.findByLabelText("Code"), {
+    target: { value: started.userCode },
+  });
   fireEvent.click(inPane().getByRole("button", { name: "Show" }));
   await pressed(inPane().findByRole("button", { name: "Approve" }));
   await screen.findByText(/^Approved\./u);

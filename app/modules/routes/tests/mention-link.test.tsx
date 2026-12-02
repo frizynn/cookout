@@ -10,19 +10,29 @@ const NONE = 0;
 async function profileHeading(): Promise<string> {
   const panel = await screen.findByRole("complementary", { name: "Profile" });
   const heading = await within(panel).findByRole("heading", { level: 3 });
-  return heading.textContent;
+  return `${heading.textContent} ${within(panel).getByText("Deactivated").textContent}`;
 }
 
 async function openMentions(): Promise<() => void> {
-  const reader = await newIdentity({ kind: "human", name: `${CHANNEL}-reader` });
-  await newIdentity({ kind: "agent", name: `${CHANNEL}-gone`, owner: `${CHANNEL}-reader` });
+  const reader = await newIdentity({
+    kind: "human",
+    name: `${CHANNEL}-reader`,
+  });
+  await newIdentity({
+    kind: "agent",
+    name: `${CHANNEL}-gone`,
+    owner: `${CHANNEL}-reader`,
+  });
   await adminClient().createChannel({ name: CHANNEL });
   await adminClient().createMessage({
     channel: CHANNEL,
     text: `Ask **@${CHANNEL}-reader** or @${CHANNEL}-gone, not [@${CHANNEL}-reader](https://example.com)`,
   });
   await adminClient().deactivateIdentity(`${CHANNEL}-gone`);
-  const close = openAt({ client: reader.client, hash: `#/channels/${CHANNEL}` });
+  const close = openAt({
+    client: reader.client,
+    hash: `#/channels/${CHANNEL}`,
+  });
   await inPane().findByRole("link", { name: `@${CHANNEL}-gone` });
   return close;
 }
@@ -49,7 +59,7 @@ it("clicking a mention in a message opens that identity's profile panel, deactiv
 
   fireEvent.click(inPane().getByRole("link", { name: `@${CHANNEL}-gone` }));
   await waitFor(async () => {
-    await expect(profileHeading()).resolves.toMatch(`${CHANNEL}-gone(deactivated)`);
+    await expect(profileHeading()).resolves.toMatch(new RegExp(`@${CHANNEL}-gone.* Deactivated$`, "u"));
   });
 
   close();

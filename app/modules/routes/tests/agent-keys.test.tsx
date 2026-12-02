@@ -1,7 +1,7 @@
 import { adminClient, clientWith, newIdentity } from "./identities.ts";
 import { expect, it } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { inDialog, inSidebar } from "./regions.ts";
+import { inDialog, inSidebar, showProfileTab } from "./regions.ts";
 import type { CookoutClient } from "../../sdk/index.ts";
 import { openAt } from "./render.tsx";
 import { refusalOf } from "../../sdk/index.ts";
@@ -13,7 +13,11 @@ interface Crew {
 
 async function crewOf(prefix: string): Promise<Crew> {
   const human = await newIdentity({ kind: "human", name: `${prefix}-human` });
-  await newIdentity({ kind: "agent", name: `${prefix}-bot`, owner: `${prefix}-human` });
+  await newIdentity({
+    kind: "agent",
+    name: `${prefix}-bot`,
+    owner: `${prefix}-human`,
+  });
   return { agent: `${prefix}-bot`, human: human.client };
 }
 
@@ -35,14 +39,18 @@ async function keysOf(agent: string): Promise<HTMLElement> {
     globalThis.location.hash = `#/people/${agent}`;
   }
   const panel = await screen.findByRole("complementary", { name: "Profile" });
-  await within(panel).findByRole("heading", { level: 3, name: new RegExp(`@${agent}`, "u") });
+  await showProfileTab("Settings");
   const keys = await within(panel).findByRole("region", { name: "Keys" });
   return keys;
 }
 
 async function makeKey(agent: string, name: string): Promise<string> {
-  const form = within(await keysOf(agent)).getByRole("form", { name: `Make a key for @${agent}` });
-  fireEvent.change(within(form).getByRole("textbox", { name: "Key name" }), { target: { value: name } });
+  const form = within(await keysOf(agent)).getByRole("form", {
+    name: `Make a key for @${agent}`,
+  });
+  fireEvent.change(within(form).getByRole("textbox", { name: "Key name" }), {
+    target: { value: name },
+  });
   fireEvent.change(within(form).getByRole("textbox", { name: /^Expires in/u }), { target: { value: "30d" } });
   fireEvent.click(within(form).getByRole("button", { name: "Make key" }));
   const secret = await within(await keysOf(agent)).findByLabelText("New agent key");
@@ -86,7 +94,11 @@ async function madeAndShown(agent: string, name: string): Promise<Shown> {
   const shown = within(await keysOf(agent));
   const warning = shown.getByText(/won't be shown again/u).textContent;
   const row = await shown.findByRole("group", { name });
-  return { detail: within(row).getByText(/ · made /u).textContent, secret, warning };
+  return {
+    detail: within(row).getByText(/ · made /u).textContent,
+    secret,
+    warning,
+  };
 }
 
 async function reopenedKeys(agent: string, name: string): Promise<HTMLElement> {
@@ -139,8 +151,14 @@ async function madeAndDone(agent: string, name: string): Promise<string> {
 
 async function revokedIn(agent: string, name: string): Promise<string> {
   const keys = within(await keysOf(agent));
-  fireEvent.click(within(await keys.findByRole("group", { name })).getByRole("button", { name: "Revoke" }));
-  const { textContent } = await inDialog().findByRole("heading", { name: `Revoke the key ${name}?` });
+  fireEvent.click(
+    within(await keys.findByRole("group", { name })).getByRole("button", {
+      name: "Revoke",
+    }),
+  );
+  const { textContent } = await inDialog().findByRole("heading", {
+    name: `Revoke the key ${name}?`,
+  });
   fireEvent.click(inDialog().getByRole("button", { name: "Revoke key" }));
   await waitFor(() => {
     expect(keys.queryByRole("group", { name })).toBeNull();
@@ -168,7 +186,10 @@ it("revoke on a key asks first, ends it, and the list reloads without it", { tim
 
 async function adminSees(agent: string): Promise<readonly unknown[]> {
   const asAdmin = await openProfile(adminClient(), agent);
-  const keys = await within(asAdmin.panel).findByRole("region", { name: "Keys" });
+  await showProfileTab("Settings");
+  const keys = await within(asAdmin.panel).findByRole("region", {
+    name: "Keys",
+  });
   const row = await within(keys).findByRole("group", { name: "service" });
   const seen = [
     within(row).getByRole("button", { name: "Revoke" }).textContent,
@@ -185,15 +206,18 @@ it("an admin who isn't the owner sees the keys and Revoke but no Make key; anoth
 
   const { agent, human } = await crewOf("web-keys-admin");
   await human.createAgentKey(agent, { name: "service" });
-  const other = await newIdentity({ kind: "human", name: "web-keys-admin-other" });
+  const other = await newIdentity({
+    kind: "human",
+    name: "web-keys-admin-other",
+  });
   const seen = await adminSees(agent);
   const asOther = await openProfile(other.client, agent);
 
-  expect([...seen, within(asOther.panel).queryByRole("region", { name: "Keys" })]).toStrictEqual([
-    "Revoke",
-    null,
-    null,
-  ]);
+  expect([
+    ...seen,
+    within(asOther.panel).queryByRole("group", { name: "Profile tabs" }),
+    within(asOther.panel).queryByRole("region", { name: "Keys" }),
+  ]).toStrictEqual(["Revoke", null, null, null]);
 
   asOther.close();
 });

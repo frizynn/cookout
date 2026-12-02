@@ -4,6 +4,7 @@ import type { Live } from "../../testing/web.ts";
 import { answering } from "./answering.ts";
 import { openAt } from "./render.tsx";
 import { openWithClockStopped } from "./clock.ts";
+import { showProfileTab } from "./regions.ts";
 
 interface ViewOpening {
   readonly client: CookoutClient;
@@ -37,8 +38,18 @@ interface ProfileOpening {
 
 const PROFILE_CALLS: readonly ClientMethod[] = ["listIdentities", "countMessagesBy"];
 
+const SETTINGS_CALL: ClientMethod = "countMessagesBy";
+
 async function profileOpened({ client, name, waitingOn = PROFILE_CALLS }: ProfileOpening): Promise<OpenedView> {
-  const opened = await viewOpened({ client, hash: `#/people/${name}`, waitingOn });
+  const opened = await viewOpened({
+    client,
+    hash: `#/people/${name}`,
+    waitingOn: waitingOn.filter((method) => method !== SETTINGS_CALL),
+  });
+  if (waitingOn.includes(SETTINGS_CALL)) {
+    await showProfileTab("Settings");
+    await opened.answered(SETTINGS_CALL);
+  }
   return opened;
 }
 
@@ -55,7 +66,12 @@ async function conversationOpened({
   hash,
   waitingOn = THREAD_CALLS,
 }: ConversationOpening): Promise<OpenedView> {
-  const opened = await viewOpened({ client, hash, open: openWithClockStopped, waitingOn });
+  const opened = await viewOpened({
+    client,
+    hash,
+    open: openWithClockStopped,
+    waitingOn,
+  });
   return opened;
 }
 

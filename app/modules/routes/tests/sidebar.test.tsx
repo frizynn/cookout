@@ -29,7 +29,10 @@ it("#/ opens the inbox, highlighted in the sidebar", { timeout: 5000 }, async ()
 
   const close = openAt({ client: adminClient(), hash: "#/" });
 
-  const heading = await screen.findByRole("heading", { level: 1, name: "Inbox" });
+  const heading = await screen.findByRole("heading", {
+    level: 1,
+    name: "Inbox",
+  });
 
   expect([heading.textContent, inboxLink().getAttribute("aria-current")]).toStrictEqual(["Inbox", "page"]);
 
@@ -39,8 +42,15 @@ it("#/ opens the inbox, highlighted in the sidebar", { timeout: 5000 }, async ()
 it("a fresh login opens the inbox", { timeout: 8000 }, async () => {
   expect.hasAssertions();
 
-  const { client } = await newIdentity({ kind: "human", name: "web-sidebar-fresh" });
-  const close = openAt({ client, hash: "", session: sessionOf(anonymousClient()) });
+  const { client } = await newIdentity({
+    kind: "human",
+    name: "web-sidebar-fresh",
+  });
+  const close = openAt({
+    client,
+    hash: "",
+    session: sessionOf(anonymousClient()),
+  });
   await approvedFromAnotherDevice(client);
 
   const heading = await waitFor(() => screen.getByRole("heading", { level: 1, name: "Inbox" }), POLLED);
@@ -85,8 +95,14 @@ it("a channel with unread messages is bold in the sidebar, with its count for yo
 
   const { poster, reader } = await subscribedReader("web-sidebar-bold");
   await adminClient().createChannel({ name: "web-sidebar-quiet" });
-  await poster.createMessage({ channel: "web-sidebar-bold", text: "Hi @web-sidebar-bold-reader" });
-  const close = openAt({ client: reader, hash: "#/channels/web-sidebar-quiet" });
+  await poster.createMessage({
+    channel: "web-sidebar-bold",
+    text: "Hi @web-sidebar-bold-reader",
+  });
+  const close = openAt({
+    client: reader,
+    hash: "#/channels/web-sidebar-quiet",
+  });
 
   const bold = await within(await screen.findByRole("navigation", { name: "Sidebar" })).findByRole("link", {
     name: /^#web-sidebar-bold\s*1 for you$/u,
@@ -94,8 +110,8 @@ it("a channel with unread messages is bold in the sidebar, with its count for yo
   const quiet = inSidebar().getByRole("link", { name: "#web-sidebar-quiet" });
 
   expect([
-    within(bold).getByText("#web-sidebar-bold").className.includes("font-semibold"),
-    within(quiet).getByText("#web-sidebar-quiet").className.includes("font-semibold"),
+    within(bold).getByText("web-sidebar-bold").className.includes("font-semibold"),
+    within(quiet).getByText("web-sidebar-quiet").className.includes("font-semibold"),
     quiet.getAttribute("aria-current"),
     bold.getAttribute("aria-current"),
   ]).toStrictEqual([true, false, "page", "false"]);
@@ -113,7 +129,10 @@ it("the People & agents link goes to the directory of identities", { timeout: 50
     }),
   );
 
-  const heading = await screen.findByRole("heading", { level: 1, name: "People & agents" });
+  const heading = await screen.findByRole("heading", {
+    level: 1,
+    name: "People & agents",
+  });
 
   expect([globalThis.location.hash, heading.textContent]).toStrictEqual(["#/people", "People & agents"]);
 
@@ -142,7 +161,10 @@ it.each(["#/threads", "#/threads/all"])(
 
     const close = openAt({ client: adminClient(), hash });
 
-    const heading = await screen.findByRole("heading", { level: 1, name: "Inbox" });
+    const heading = await screen.findByRole("heading", {
+      level: 1,
+      name: "Inbox",
+    });
 
     expect([heading.textContent, inboxLink().getAttribute("aria-current")]).toStrictEqual(["Inbox", "page"]);
 
@@ -154,12 +176,18 @@ it("the cookout name at the top of the sidebar is a link that opens the inbox", 
   expect.hasAssertions();
 
   await adminClient().createChannel({ name: "web-sidebar-home" });
-  const close = openAt({ client: adminClient(), hash: "#/channels/web-sidebar-home" });
+  const close = openAt({
+    client: adminClient(),
+    hash: "#/channels/web-sidebar-home",
+  });
   fireEvent.click(
     await within(await screen.findByRole("navigation", { name: "Sidebar" })).findByRole("link", { name: "cookout" }),
   );
 
-  const heading = await screen.findByRole("heading", { level: 1, name: "Inbox" });
+  const heading = await screen.findByRole("heading", {
+    level: 1,
+    name: "Inbox",
+  });
 
   expect([globalThis.location.hash, heading.textContent, inboxLink().getAttribute("aria-current")]).toStrictEqual([
     "#/inbox",
@@ -175,7 +203,10 @@ it("a hash no page has opens the inbox", { timeout: 5000 }, async () => {
 
   const close = openAt({ client: adminClient(), hash: "#/nowhere" });
 
-  const heading = await screen.findByRole("heading", { level: 1, name: "Inbox" });
+  const heading = await screen.findByRole("heading", {
+    level: 1,
+    name: "Inbox",
+  });
 
   expect([heading.textContent, inboxLink().getAttribute("aria-current")]).toStrictEqual(["Inbox", "page"]);
 

@@ -1,8 +1,8 @@
 import { avatarPng, hillsPng } from "../../testing/index.ts";
 import { expect, it } from "vitest";
 import { fireEvent, waitFor, within } from "@testing-library/react";
+import { inProfile, showProfileTab } from "./regions.ts";
 import type { CookoutClient } from "../../sdk/index.ts";
-import { inProfile } from "./regions.ts";
 import { newIdentity } from "./identities.ts";
 import { openAt } from "./render.tsx";
 import { withNodeForms } from "./attachment-posts.ts";
@@ -16,9 +16,20 @@ interface Crew {
 }
 
 async function crewOf(prefix: string): Promise<Crew> {
-  const human = await newIdentity({ displayName: "Avatar Owner", kind: "human", name: `${prefix}-human` });
-  await newIdentity({ kind: "agent", name: `${prefix}-bot`, owner: `${prefix}-human` });
-  const stranger = await newIdentity({ kind: "human", name: `${prefix}-stranger` });
+  const human = await newIdentity({
+    displayName: "Avatar Owner",
+    kind: "human",
+    name: `${prefix}-human`,
+  });
+  await newIdentity({
+    kind: "agent",
+    name: `${prefix}-bot`,
+    owner: `${prefix}-human`,
+  });
+  const stranger = await newIdentity({
+    kind: "human",
+    name: `${prefix}-stranger`,
+  });
   return { human: human.client, stranger: stranger.client };
 }
 
@@ -47,6 +58,7 @@ async function picked({ file, prefix, whose = "human" }: Picking): Promise<Picke
   const { human } = await crewOf(prefix);
   const name = `${prefix}-${whose}`;
   const close = openAt({ client: human, hash: `#/people/${name}` });
+  await showProfileTab("Settings");
   const group = await inProfile().findByRole("group", { name: "Avatar" });
   fireEvent.change(avatarPicker(), { target: { files: [file] } });
   return { close, group, human, name };
@@ -83,7 +95,10 @@ it("you pick an image on your own profile, see it cropped, and Save shows it as 
 }, async () => {
   expect.hasAssertions();
 
-  const opened = await picked({ file: pngFile(avatarPng()), prefix: "web-avatar-set-own" });
+  const opened = await picked({
+    file: pngFile(avatarPng()),
+    prefix: "web-avatar-set-own",
+  });
 
   await expect(within(opened.group).findByRole("img", { name: "New avatar" })).resolves.toHaveProperty(
     "src",
@@ -91,6 +106,7 @@ it("you pick an image on your own profile, see it cropped, and Save shows it as 
   );
 
   const id = await savedAvatar(opened.human, opened.name);
+  await showProfileTab("Overview");
 
   await expect(inProfile().findByRole("img", { name: "Avatar Owner" })).resolves.toHaveProperty(
     "src",
@@ -104,7 +120,11 @@ it("you pick an image on your own profile, see it cropped, and Save shows it as 
 it("an owner sets their agent's avatar from its profile", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
-  const opened = await picked({ file: pngFile(avatarPng()), prefix: "web-avatar-set-bot", whose: "bot" });
+  const opened = await picked({
+    file: pngFile(avatarPng()),
+    prefix: "web-avatar-set-bot",
+    whose: "bot",
+  });
 
   await expect(savedAvatar(opened.human, opened.name)).resolves.not.toBeNull();
 
@@ -114,6 +134,10 @@ it("an owner sets their agent's avatar from its profile", { timeout: 5000 }, asy
 async function shownTo(client: CookoutClient, name: string): Promise<boolean> {
   const close = openAt({ client, hash: `#/people/${name}` });
   await inProfile().findByRole("heading", { level: 3 });
+  const tabs = inProfile().queryByRole("group", { name: "Profile tabs" });
+  if (tabs !== null) {
+    fireEvent.click(within(tabs).getByRole("button", { name: "Settings" }));
+  }
   const shown = inProfile().queryByRole("group", { name: "Avatar" }) !== null;
   close();
   return shown;
@@ -132,8 +156,13 @@ it("the Set avatar control shows on nobody else's profile, human or agent", { ti
 it("a file over 2 MB is refused at once, in plain words", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
-  const file = new File([new Uint8Array(OVER_TWO_MEGABYTES)], "huge.jpg", { type: "image/jpeg" });
-  const { close, group } = await picked({ file, prefix: "web-avatar-set-large" });
+  const file = new File([new Uint8Array(OVER_TWO_MEGABYTES)], "huge.jpg", {
+    type: "image/jpeg",
+  });
+  const { close, group } = await picked({
+    file,
+    prefix: "web-avatar-set-large",
+  });
 
   await expect(within(group).findByRole("alert")).resolves.toHaveProperty(
     "textContent",
@@ -148,7 +177,10 @@ it("a file that isn't an image is refused, in plain words", { timeout: 5000 }, a
   expect.hasAssertions();
 
   const file = new File(["not an image"], "notes.png", { type: "image/png" });
-  const { close, group } = await picked({ file, prefix: "web-avatar-set-text" });
+  const { close, group } = await picked({
+    file,
+    prefix: "web-avatar-set-text",
+  });
 
   await expect(within(group).findByRole("alert")).resolves.toHaveProperty(
     "textContent",
@@ -161,7 +193,10 @@ it("a file that isn't an image is refused, in plain words", { timeout: 5000 }, a
 it("the server's refusal shows under the picked image, which stays to try again", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
-  const { close, group } = await picked({ file: pngFile(hillsPng()), prefix: "web-avatar-set-refused" });
+  const { close, group } = await picked({
+    file: pngFile(hillsPng()),
+    prefix: "web-avatar-set-refused",
+  });
   await within(group).findByRole("img", { name: "New avatar" });
 
   const alert = await withNodeForms(async () => {
@@ -179,7 +214,10 @@ it("the server's refusal shows under the picked image, which stays to try again"
 it("pressing Cancel drops the picked image and puts focus back on Set avatar", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
-  const { close, group, human, name } = await picked({ file: pngFile(avatarPng()), prefix: "web-avatar-set-cancel" });
+  const { close, group, human, name } = await picked({
+    file: pngFile(avatarPng()),
+    prefix: "web-avatar-set-cancel",
+  });
   await within(group).findByRole("img", { name: "New avatar" });
 
   fireEvent.click(within(group).getByRole("button", { name: "Cancel" }));
@@ -202,6 +240,7 @@ interface Watched {
 async function watchPicker(prefix: string): Promise<Watched> {
   const { human } = await crewOf(prefix);
   const close = openAt({ client: human, hash: `#/people/${prefix}-human` });
+  await showProfileTab("Settings");
   const group = await inProfile().findByRole("group", { name: "Avatar" });
   const picker = avatarPicker();
   let opened = 0;

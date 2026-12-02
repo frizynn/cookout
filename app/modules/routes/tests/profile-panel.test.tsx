@@ -2,7 +2,7 @@ import type { CookoutClient, EventStream } from "../../sdk/index.ts";
 import { adminClient, agentShown, newIdentity } from "./identities.ts";
 import { expect, it } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { inPane, inProfile } from "./regions.ts";
+import { inPane, inProfile, showProfileTab } from "./regions.ts";
 import { openAt } from "./render.tsx";
 import { testAgentDisplayName } from "../../testing/index.ts";
 import { watched } from "./watched.ts";
@@ -18,8 +18,15 @@ interface Crew {
 
 async function crewOf(prefix: string): Promise<Crew> {
   const human = await newIdentity({ kind: "human", name: `${prefix}-human` });
-  const aide = await newIdentity({ kind: "agent", name: `${prefix}-bot`, owner: `${prefix}-human` });
-  const stranger = await newIdentity({ kind: "human", name: `${prefix}-stranger` });
+  const aide = await newIdentity({
+    kind: "agent",
+    name: `${prefix}-bot`,
+    owner: `${prefix}-human`,
+  });
+  const stranger = await newIdentity({
+    kind: "human",
+    name: `${prefix}-stranger`,
+  });
   await adminClient().createChannel({ name: prefix });
   await aide.client.createMessage({ channel: prefix, text: "Deployed" });
   return { aide: aide.client, human: human.client, stranger: stranger.client };
@@ -27,7 +34,11 @@ async function crewOf(prefix: string): Promise<Crew> {
 
 async function clickAuthor(name: string): Promise<void> {
   const messages = await inPane().findByRole("feed", { name: "Messages" });
-  fireEvent.click(await within(messages).findByRole("link", { name: testAgentDisplayName(name) }));
+  fireEvent.click(
+    await within(messages).findByRole("link", {
+      name: testAgentDisplayName(name),
+    }),
+  );
 }
 
 async function openedFromAuthor(prefix: string): Promise<readonly string[]> {
@@ -37,8 +48,11 @@ async function openedFromAuthor(prefix: string): Promise<readonly string[]> {
 }
 
 async function rename(text: string): Promise<void> {
+  await showProfileTab("Settings");
   const form = await inProfile().findByRole("form", { name: "Display name" });
-  fireEvent.change(within(form).getByRole("textbox"), { target: { value: text } });
+  fireEvent.change(within(form).getByRole("textbox"), {
+    target: { value: text },
+  });
   fireEvent.click(within(form).getByRole("button", { name: "Save" }));
 }
 
@@ -55,7 +69,11 @@ interface Watching {
 async function watchAsOwner(prefix: string): Promise<Watching> {
   const { human } = await crewOf(prefix);
   const { live, stream } = watched(human);
-  const close = openAt({ client: human, hash: `#/channels/${prefix}?profile=${prefix}-bot`, live });
+  const close = openAt({
+    client: human,
+    hash: `#/channels/${prefix}?profile=${prefix}-bot`,
+    live,
+  });
   return { close, events: await stream };
 }
 
@@ -91,9 +109,16 @@ it("opening a profile from a thread replaces the thread panel", { timeout: 5000 
   const prefix = "web-panel-thread";
   const { stranger } = await crewOf(prefix);
   const parent = await parentOf(prefix);
-  const close = openAt({ client: stranger, hash: `#/channels/${prefix}/threads/${parent}` });
+  const close = openAt({
+    client: stranger,
+    hash: `#/channels/${prefix}/threads/${parent}`,
+  });
   const thread = await screen.findByRole("complementary", { name: "Thread" });
-  fireEvent.click(await within(thread).findByRole("link", { name: testAgentDisplayName(`${prefix}-bot`) }));
+  fireEvent.click(
+    await within(thread).findByRole("link", {
+      name: testAgentDisplayName(`${prefix}-bot`),
+    }),
+  );
   await inProfile().findByRole("heading", { level: 3 });
 
   expect([globalThis.location.hash, screen.queryAllByRole("complementary", { name: "Thread" })]).toStrictEqual([
@@ -127,7 +152,10 @@ it("you edit your own display name in your panel", { timeout: 5000 }, async () =
 
   const prefix = "web-panel-own";
   const { human } = await crewOf(prefix);
-  const close = openAt({ client: human, hash: `#/inbox?profile=${prefix}-human` });
+  const close = openAt({
+    client: human,
+    hash: `#/inbox?profile=${prefix}-human`,
+  });
   await rename("Ada");
 
   await waitFor(async () => {
@@ -142,7 +170,10 @@ it("someone who doesn't own the agent sees its profile with no edit controls", {
 
   const prefix = "web-panel-readonly";
   const { stranger } = await crewOf(prefix);
-  const close = openAt({ client: stranger, hash: `#/channels/${prefix}?profile=${prefix}-bot` });
+  const close = openAt({
+    client: stranger,
+    hash: `#/channels/${prefix}?profile=${prefix}-bot`,
+  });
   await inProfile().findByRole("heading", { level: 3 });
 
   expect([inProfile().queryAllByRole("form"), inProfile().queryAllByRole("button")]).toStrictEqual([[], []]);
@@ -161,7 +192,10 @@ it("a profile asked for beside the people page opens as the people page's own pr
 
   const prefix = "web-panel-people";
   const { stranger } = await crewOf(prefix);
-  const close = openAt({ client: stranger, hash: `#/people?profile=${prefix}-bot` });
+  const close = openAt({
+    client: stranger,
+    hash: `#/people?profile=${prefix}-bot`,
+  });
   await screen.findByRole("list", { name: "Identities" });
   const heading = await inProfile().findByRole("heading", { level: 3 });
 
@@ -178,7 +212,10 @@ it("a profile open beside the login page closes to the people page", { timeout: 
 
   const prefix = "web-panel-login";
   const { stranger } = await crewOf(prefix);
-  const close = openAt({ client: stranger, hash: `#/login?profile=${prefix}-bot` });
+  const close = openAt({
+    client: stranger,
+    hash: `#/login?profile=${prefix}-bot`,
+  });
 
   await expect(inProfile().findByRole("link", { name: "Close profile" })).resolves.toHaveProperty("hash", "#/people");
 
@@ -186,6 +223,7 @@ it("a profile open beside the login page closes to the people page", { timeout: 
 });
 
 async function escapedInDisplayName(text: string): Promise<readonly unknown[]> {
+  await showProfileTab("Settings");
   const form = await inProfile().findByRole("form", { name: "Display name" });
   const field = within(form).getByRole("textbox");
   fireEvent.change(field, { target: { value: text } });
@@ -205,7 +243,10 @@ it("the first Escape in a field of the panel leaves it for the panel, keeping th
 
   const prefix = "web-panel-field-escape";
   const { human } = await crewOf(prefix);
-  const close = openAt({ client: human, hash: `#/channels/${prefix}?profile=${prefix}-human` });
+  const close = openAt({
+    client: human,
+    hash: `#/channels/${prefix}?profile=${prefix}-human`,
+  });
   const kept = await escapedInDisplayName("Half typed");
   fireEvent.keyDown(inProfile().element(), { key: "Escape" });
   await waitFor(() => {
@@ -224,9 +265,14 @@ it("an Escape in a field outside the panel, such as the People filter, closes th
 
   const prefix = "web-panel-filter-escape";
   const { stranger } = await crewOf(prefix);
-  const close = openAt({ client: stranger, hash: `#/people?profile=${prefix}-bot` });
+  const close = openAt({
+    client: stranger,
+    hash: `#/people?profile=${prefix}-bot`,
+  });
   await inProfile().findByRole("heading", { level: 3 });
-  const filter = await screen.findByRole("textbox", { name: "Filter by name" });
+  const filter = await screen.findByRole("textbox", {
+    name: "Filter by name",
+  });
   filter.focus();
   fireEvent.keyDown(filter, { key: "Escape" });
 

@@ -1,7 +1,7 @@
 import { adminClient, agentShown, newIdentity } from "./identities.ts";
 import { expect, it } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { inPane, inProfile, inSidebar } from "./regions.ts";
+import { inPane, inProfile, inSidebar, showProfileTab } from "./regions.ts";
 import { profileOpened, viewOpened } from "./view-opened.ts";
 import type { CookoutClient } from "../../sdk/index.ts";
 import { testAgentDisplayName } from "../../testing/index.ts";
@@ -14,7 +14,11 @@ const ONLY_IDENTITIES = ["listIdentities"] as const;
 async function crewOf(prefix: string): Promise<CookoutClient> {
   const human = await newIdentity({ kind: "human", name: `${prefix}-human` });
   await newIdentity({ kind: "human", name: `${prefix}-boss` });
-  await newIdentity({ kind: "agent", name: `${prefix}-bot`, owner: `${prefix}-human` });
+  await newIdentity({
+    kind: "agent",
+    name: `${prefix}-bot`,
+    owner: `${prefix}-human`,
+  });
   await newIdentity({ kind: "agent", name: `${prefix}-loner` });
   await adminClient().makeAdmin(`${prefix}-boss`);
   return human.client;
@@ -33,11 +37,15 @@ function rowTexts(): readonly string[] {
 }
 
 function filterBy(text: string): void {
-  fireEvent.change(screen.getByRole("textbox", { name: "Filter by name" }), { target: { value: text } });
+  fireEvent.change(screen.getByRole("textbox", { name: "Filter by name" }), {
+    target: { value: text },
+  });
 }
 
 function kind(label: string): HTMLElement {
-  return inPane().getByRole("radio", { name: (name) => name.startsWith(`${label} `) });
+  return inPane().getByRole("radio", {
+    name: (name) => name.startsWith(`${label} `),
+  });
 }
 
 function kindText(label: string): string {
@@ -49,7 +57,11 @@ function kindText(label: string): string {
 }
 
 async function openFiltered(client: CookoutClient, hash: string, filter: string): Promise<() => void> {
-  const { close } = await viewOpened({ client, hash, waitingOn: ["listIdentities"] });
+  const { close } = await viewOpened({
+    client,
+    hash,
+    waitingOn: ["listIdentities"],
+  });
   filterBy(filter);
   await waitFor(() => {
     expect(rowTexts()).toHaveLength(CREW);
@@ -71,7 +83,7 @@ async function joinedOf(name: string): Promise<string> {
   const { identities } = await adminClient().listIdentities();
   for (const identity of identities) {
     if (identity.name === name) {
-      return `joined ${identity.createdAt.slice(START, DATE_LENGTH)}`;
+      return `Joined ${identity.createdAt.slice(START, DATE_LENGTH)}`;
     }
   }
   return "never joined";
@@ -83,7 +95,11 @@ it("#/people lists every identity, with its kind, its owner unless it is you, an
   expect.hasAssertions();
 
   const human = await crewOf("web-people-list");
-  const { close } = await viewOpened({ client: human, hash: "#/people", waitingOn: ["listIdentities"] });
+  const { close } = await viewOpened({
+    client: human,
+    hash: "#/people",
+    waitingOn: ["listIdentities"],
+  });
   await within(await screen.findByRole("list", { name: "Identities" })).findAllByRole("link");
   const everyone = rowTexts().length;
   filterBy("web-people-list");
@@ -153,9 +169,11 @@ it("following a row opens its profile beside the list, highlighted, and closing 
     globalThis.location.hash,
     within(panel).getByRole("heading", { level: 3 }).textContent,
     within(panel).getByText(/^Agent · owned by/u).textContent,
-    within(panel).getByText(/^joined/u).textContent,
+    within(panel).getByText(/^Joined/u).textContent,
     within(identityList())
-      .getByRole("link", { name: new RegExp(testAgentDisplayName("web-people-open-bot"), "u") })
+      .getByRole("link", {
+        name: new RegExp(testAgentDisplayName("web-people-open-bot"), "u"),
+      })
       .getAttribute("aria-current"),
   ];
   fireEvent.click(within(panel).getByRole("link", { name: "Close profile" }));
@@ -184,7 +202,11 @@ it("a profile's address opens it, with the admin tag and display name, and an un
 
   const human = await crewOf("web-people-link");
   await adminClient().setDisplayName("web-people-link-boss", "The Boss");
-  const { close } = await profileOpened({ client: human, name: "web-people-link-boss", waitingOn: ONLY_IDENTITIES });
+  const { close } = await profileOpened({
+    client: human,
+    name: "web-people-link-boss",
+    waitingOn: ONLY_IDENTITIES,
+  });
   const panel = await profile();
   const shown = [
     await profileName(),
@@ -211,7 +233,11 @@ it("the sidebar's footer opens your own profile", { timeout: 5000 }, async () =>
     waitingOn: ["whoami"],
   });
   const nav = await screen.findByRole("navigation", { name: "Sidebar" });
-  fireEvent.click(await within(nav).findByRole("link", { name: "web-people-self-human, Offline" }));
+  fireEvent.click(
+    await within(nav).findByRole("link", {
+      name: "web-people-self-human, Offline",
+    }),
+  );
   await answered("listIdentities");
   const name = await inProfile().findByRole("heading", { level: 3 });
 
@@ -226,9 +252,16 @@ it("the sidebar's footer opens your own profile", { timeout: 5000 }, async () =>
 it("a profile address with a name no identity could have says there is nothing here", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
-  const { close } = await viewOpened({ client: adminClient(), hash: "#/people/Not_A_Name", waitingOn: ["whoami"] });
+  const { close } = await viewOpened({
+    client: adminClient(),
+    hash: "#/people/Not_A_Name",
+    waitingOn: ["whoami"],
+  });
 
-  const heading = await screen.findByRole("heading", { level: 1, name: "Nothing here" });
+  const heading = await screen.findByRole("heading", {
+    level: 1,
+    name: "Nothing here",
+  });
 
   expect(heading.textContent).toBe("Nothing here");
 
@@ -246,8 +279,13 @@ it("a non-admin sees no admin button, and nor does an admin on an agent's profil
   await profileName();
   const humanButtons = within(await profile()).queryAllByRole("button");
   asHuman.close();
-  const asAdmin = await profileOpened({ client: adminClient(), name: "web-people-nobutton-loner" });
+  const asAdmin = await profileOpened({
+    client: adminClient(),
+    name: "web-people-nobutton-loner",
+    waitingOn: ONLY_IDENTITIES,
+  });
   await profileName();
+  await showProfileTab("Settings");
 
   expect([humanButtons, within(await profile()).queryAllByRole("button", { name: /admin/u })]).toStrictEqual([[], []]);
 

@@ -2,8 +2,8 @@ import type { CookoutClient, EventStream } from "../../sdk/index.ts";
 import { adminClient, newIdentity } from "./identities.ts";
 import { expect, it } from "vitest";
 import { fireEvent, waitFor, within } from "@testing-library/react";
+import { inProfile, showProfileTab } from "./regions.ts";
 import { descriptionLength } from "../../identities/client.ts";
-import { inProfile } from "./regions.ts";
 import { openAt } from "./render.tsx";
 import { watched } from "./watched.ts";
 
@@ -14,8 +14,15 @@ interface Crew {
 
 async function crewOf(prefix: string): Promise<Crew> {
   const human = await newIdentity({ kind: "human", name: `${prefix}-human` });
-  await newIdentity({ kind: "agent", name: `${prefix}-bot`, owner: `${prefix}-human` });
-  const stranger = await newIdentity({ kind: "human", name: `${prefix}-stranger` });
+  await newIdentity({
+    kind: "agent",
+    name: `${prefix}-bot`,
+    owner: `${prefix}-human`,
+  });
+  const stranger = await newIdentity({
+    kind: "human",
+    name: `${prefix}-stranger`,
+  });
   return { human: human.client, stranger: stranger.client };
 }
 
@@ -33,8 +40,11 @@ async function watchProfile(client: CookoutClient, name: string): Promise<Watchi
 }
 
 async function describe(text: string): Promise<void> {
+  await showProfileTab("Settings");
   const form = await inProfile().findByRole("form", { name: "Description" });
-  fireEvent.change(within(form).getByRole("textbox"), { target: { value: text } });
+  fireEvent.change(within(form).getByRole("textbox"), {
+    target: { value: text },
+  });
   fireEvent.click(within(form).getByRole("button", { name: "Save" }));
 }
 
@@ -43,7 +53,10 @@ it("an owner describes their agent in its profile panel", { timeout: 5000 }, asy
 
   const prefix = "web-describe-owner";
   const { human } = await crewOf(prefix);
-  const close = openAt({ client: human, hash: `#/inbox?profile=${prefix}-bot` });
+  const close = openAt({
+    client: human,
+    hash: `#/inbox?profile=${prefix}-bot`,
+  });
 
   await describe("  Ada's to-dos ");
 
@@ -61,7 +74,11 @@ it("an admin edits any agent's description in its profile panel", { timeout: 500
   await crewOf(prefix);
   const admin = adminClient();
   await admin.setDescription(`${prefix}-bot`, "Release notes");
-  const close = openAt({ client: admin, hash: `#/inbox?profile=${prefix}-bot` });
+  const close = openAt({
+    client: admin,
+    hash: `#/inbox?profile=${prefix}-bot`,
+  });
+  await showProfileTab("Settings");
   const form = await inProfile().findByRole("form", { name: "Description" });
 
   await waitFor(() => {
@@ -95,10 +112,14 @@ interface Opened {
 
 async function ownerOpens(prefix: string): Promise<Opened> {
   const { human } = await crewOf(prefix);
-  return { close: openAt({ client: human, hash: `#/inbox?profile=${prefix}-bot` }), human };
+  return {
+    close: openAt({ client: human, hash: `#/inbox?profile=${prefix}-bot` }),
+    human,
+  };
 }
 
 async function typeDescription(text: string): Promise<HTMLElement> {
+  await showProfileTab("Settings");
   const form = await inProfile().findByRole("form", { name: "Description" });
   const box = within(form).getByRole("textbox");
 
@@ -135,7 +156,10 @@ it("someone else sees a description's line breaks on the profile", { timeout: 50
   const prefix = "web-describe-breaks";
   const { human, stranger } = await crewOf(prefix);
   await human.setDescription(`${prefix}-bot`, "To-dos\nLife admin");
-  const close = openAt({ client: stranger, hash: `#/inbox?profile=${prefix}-bot` });
+  const close = openAt({
+    client: stranger,
+    hash: `#/inbox?profile=${prefix}-bot`,
+  });
 
   const shown = await inProfile().findByText("To-dos Life admin");
 

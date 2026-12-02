@@ -2,8 +2,8 @@ import type { ClientMethod, OpenedView } from "./view-opened.ts";
 import { adminClient, newIdentity } from "./identities.ts";
 import { expect, it } from "vitest";
 import { fireEvent, screen, within } from "@testing-library/react";
+import { inProfile, showProfileTab } from "./regions.ts";
 import type { CookoutClient } from "../../sdk/index.ts";
-import { inProfile } from "./regions.ts";
 import { profileOpened } from "./view-opened.ts";
 
 async function adminOf(prefix: string): Promise<CookoutClient> {
@@ -14,6 +14,7 @@ async function adminOf(prefix: string): Promise<CookoutClient> {
 }
 
 async function profileName(): Promise<string> {
+  await showProfileTab("Overview");
   const heading = await inProfile().findByRole("heading", { level: 3 });
   return heading.textContent;
 }
@@ -31,6 +32,7 @@ interface AdminClick {
 }
 
 async function adminClicked({ answered, button, method }: AdminClick): Promise<void> {
+  await showProfileTab("Settings");
   fireEvent.click(await inProfile().findByRole("button", { name: button }));
   await answered(method);
 }
@@ -46,7 +48,11 @@ it("an admin makes a human an admin from their profile and removes it, the tag f
   });
   await adminClicked({ answered, button: "Make admin", method: "makeAdmin" });
   const promoted = [await profileName(), rowOf("web-people-promote-human").textContent];
-  await adminClicked({ answered, button: "Remove admin", method: "removeAdmin" });
+  await adminClicked({
+    answered,
+    button: "Remove admin",
+    method: "removeAdmin",
+  });
   await inProfile().findByRole("button", { name: "Make admin" });
 
   expect([promoted, await profileName(), rowOf("web-people-promote-human").textContent]).toStrictEqual([

@@ -16,9 +16,17 @@ interface Crew {
 
 async function crewOf(prefix: string): Promise<Crew> {
   const human = await newIdentity({ kind: "human", name: `${prefix}-human` });
-  const aide = await newIdentity({ kind: "agent", name: `${prefix}-bot`, owner: `${prefix}-human` });
+  const aide = await newIdentity({
+    kind: "agent",
+    name: `${prefix}-bot`,
+    owner: `${prefix}-human`,
+  });
   await newIdentity({ kind: "human", name: `${prefix}-boss` });
-  await newIdentity({ kind: "agent", name: `${prefix}-other`, owner: `${prefix}-boss` });
+  await newIdentity({
+    kind: "agent",
+    name: `${prefix}-other`,
+    owner: `${prefix}-boss`,
+  });
   return { aide: aide.client, human: human.client };
 }
 
@@ -49,7 +57,9 @@ function fieldIn(label: string): unknown {
 
 async function saveIn(label: string, text: string): Promise<void> {
   const form = await screen.findByRole("form", { name: label });
-  fireEvent.change(within(form).getByRole("textbox"), { target: { value: text } });
+  fireEvent.change(within(form).getByRole("textbox"), {
+    target: { value: text },
+  });
   fireEvent.click(within(form).getByRole("button", { name: "Save" }));
 }
 
@@ -81,7 +91,11 @@ async function watchChannel(prefix: string): Promise<Watching> {
   await adminClient().createChannel({ name: prefix });
   await aide.createMessage({ channel: prefix, text: "Deployed" });
   const { live, stream } = watched(reader.client);
-  const unmount = openAt({ client: reader.client, hash: `#/channels/${prefix}`, live });
+  const unmount = openAt({
+    client: reader.client,
+    hash: `#/channels/${prefix}`,
+    live,
+  });
   await screen.findByText("Deployed");
   await stream;
   return { human, stream, unmount };
@@ -117,11 +131,7 @@ it("settings saves your own display name and shows it at once, with no form for 
     forms,
     rowOf("web-names-save-human"),
     inSidebar().getByRole("link", { name: /Ada Lovelace/u }).textContent,
-  ]).toStrictEqual([
-    ["Your display name"],
-    "Ada Lovelace@web-names-save-human(you)Human",
-    "Ada Lovelace@web-names-save-human",
-  ]);
+  ]).toStrictEqual([["Your display name"], "Ada Lovelace@web-names-save-human(you)Human", "Ada Lovelace"]);
 
   close();
 });
@@ -184,7 +194,10 @@ it("an inbox row shows its author's display name with the name beside it", { tim
   const { aide, human } = await crewOf("web-names-inbox");
   await human.setDisplayName("web-names-inbox-bot", "Release Bot");
   await adminClient().createChannel({ name: "web-names-inbox" });
-  await aide.createMessage({ channel: "web-names-inbox", text: "Ping @web-names-inbox-human" });
+  await aide.createMessage({
+    channel: "web-names-inbox",
+    text: "Ping @web-names-inbox-human",
+  });
   const close = openAt({ client: human, hash: "#/inbox" });
   const unread = await screen.findByRole("list", { name: "For you" });
 
@@ -218,7 +231,10 @@ it("the profile shows the display name with the name beside it", { timeout: 5000
 
   const { human } = await crewOf("web-names-profile");
   await human.setDisplayName("web-names-profile-bot", "Release Bot");
-  const close = openAt({ client: human, hash: "#/people/web-names-profile-bot" });
+  const close = openAt({
+    client: human,
+    hash: "#/people/web-names-profile-bot",
+  });
   const panel = await screen.findByRole("complementary", { name: "Profile" });
   const heading = await within(panel).findByRole("heading", { level: 3 });
 

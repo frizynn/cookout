@@ -1,7 +1,7 @@
 import { adminClient, agentShown, newIdentity } from "./identities.ts";
+import { enabledInProfileTab, inDialog, inPane, inProfile, showProfileTab } from "./regions.ts";
 import { expect, it } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { inDialog, inPane, inProfile } from "./regions.ts";
 import { inboxOpened, rowsOf, subscribedReader } from "./inbox-reader.ts";
 import { profileOpened, viewOpened } from "./view-opened.ts";
 import type { CookoutClient } from "../../sdk/index.ts";
@@ -16,7 +16,11 @@ interface Crew {
 
 async function crewOf(prefix: string): Promise<Crew> {
   const human = await newIdentity({ kind: "human", name: `${prefix}-human` });
-  const aide = await newIdentity({ kind: "agent", name: `${prefix}-bot`, owner: `${prefix}-human` });
+  const aide = await newIdentity({
+    kind: "agent",
+    name: `${prefix}-bot`,
+    owner: `${prefix}-human`,
+  });
   await human.client.setDisplayName(`${prefix}-bot`, "Release Bot");
   return { aide: aide.client, human: human.client };
 }
@@ -34,18 +38,20 @@ function rowNames(): readonly string[] {
 }
 
 async function profileHeading(): Promise<string> {
-  const panel = await screen.findByRole("complementary", { name: "Profile" });
+  const panel = await showProfileTab("Overview");
   const heading = await within(panel).findByRole("heading", { level: 3 });
   return heading.textContent;
 }
 
 async function deactivateFromProfile(name: string, answered: OpenedView["answered"]): Promise<void> {
-  fireEvent.click(await inProfile().findEnabledButton("Deactivate"));
+  fireEvent.click(await enabledInProfileTab({ name: "Deactivate", tab: "Settings" }));
   fireEvent.click(await inDialog().findByRole("button", { name: `Deactivate @${name}` }));
   await answered("deactivateIdentity");
-  await waitFor(async () => {
-    await expect(profileHeading()).resolves.toBe(`${name}(deactivated)`);
-  });
+
+  await expect(profileHeading()).resolves.toBe(name);
+
+  await inProfile().findByText("Deactivated");
+  await showProfileTab("Settings");
 }
 
 async function deactivationAnswered(name: string, answered: OpenedView["answered"]): Promise<void> {
@@ -90,7 +96,10 @@ it("an inbox row marks a deactivated author (deactivated)", { timeout: 5000 }, a
   const { poster, reader } = await subscribedReader("web-off-inbox");
   await poster.createMessage({ channel: "web-off-inbox", text: "Deployed" });
   await adminClient().deactivateIdentity("web-off-inbox-poster");
-  const { unmount: close } = await inboxOpened({ author: "web-off-inbox-poster", reader });
+  const { unmount: close } = await inboxOpened({
+    author: "web-off-inbox-poster",
+    reader,
+  });
 
   await waitFor(() => {
     expect(rowsOf("Activity")).toStrictEqual([
@@ -106,8 +115,14 @@ it("people leaves deactivated identities out until Show deactivated is pressed",
 
   await crewOf("web-off-people");
   await adminClient().deactivateIdentity("web-off-people-bot");
-  const { close } = await viewOpened({ client: adminClient(), hash: "#/people", waitingOn: ["listIdentities"] });
-  fireEvent.change(await screen.findByLabelText("Filter by name"), { target: { value: "web-off-people" } });
+  const { close } = await viewOpened({
+    client: adminClient(),
+    hash: "#/people",
+    waitingOn: ["listIdentities"],
+  });
+  fireEvent.change(await screen.findByLabelText("Filter by name"), {
+    target: { value: "web-off-people" },
+  });
   await waitFor(() => {
     expect(rowNames()).toHaveLength(ONE);
   });
@@ -137,7 +152,9 @@ it("an admin deactivates and reactivates a person from a profile, which shows no
     waitingOn: ["listIdentities"],
   });
   await deactivateFromProfile("web-off-profile-human", answered);
-  const { identities } = await adminClient().listIdentities({ include: "deactivated" });
+  const { identities } = await adminClient().listIdentities({
+    include: "deactivated",
+  });
   await reactivateFromProfile("web-off-profile-human", answered);
   const linkButton = await inProfile().findEnabledButton("Send a login link");
 
@@ -160,12 +177,14 @@ it("deactivating a person asks without mentioning their agents, which stay activ
     name: "web-off-person-human",
     waitingOn: ["listIdentities"],
   });
-  fireEvent.click(await inProfile().findEnabledButton("Deactivate"));
-  const { textContent: asked } = await screen.findByRole("alertdialog", { name: "Deactivate @web-off-person-human?" });
-  await deactivationAnswered("web-off-person-human", answered);
-  await waitFor(async () => {
-    await expect(profileHeading()).resolves.toBe("web-off-person-human(deactivated)");
+  fireEvent.click(await enabledInProfileTab({ name: "Deactivate", tab: "Settings" }));
+  const { textContent: asked } = await screen.findByRole("alertdialog", {
+    name: "Deactivate @web-off-person-human?",
   });
+  await deactivationAnswered("web-off-person-human", answered);
+
+  await expect(profileHeading()).resolves.toBe("web-off-person-human");
+
   const { identity } = await aide.whoami();
 
   expect([asked.includes("agent"), identity.deactivated === true]).toStrictEqual([false, false]);
@@ -184,8 +203,12 @@ it("the @ suggestions leave out deactivated identities", { timeout: 5000 }, asyn
     hash: "#/channels/web-off-suggest",
     waitingOn: ["listMessages", "listIdentities"],
   });
-  fireEvent.change(await screen.findByLabelText("Message"), { target: { value: "@web-off-suggest" } });
-  const list = await screen.findByRole("listbox", { name: "Mention suggestions" });
+  fireEvent.change(await screen.findByLabelText("Message"), {
+    target: { value: "@web-off-suggest" },
+  });
+  const list = await screen.findByRole("listbox", {
+    name: "Mention suggestions",
+  });
 
   expect(textsOf(() => within(list).getAllByRole("option"))).toStrictEqual(["@web-off-suggest-human"]);
 

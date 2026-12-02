@@ -36,13 +36,20 @@ it("a typed @feeder in a message links to its profile, muted, without a mention'
   expect.hasAssertions();
 
   await feederNamed("web-feeder-link-gh");
-  await newIdentity({ kind: "agent", name: "web-feeder-link-bot", owner: "admin" });
+  await newIdentity({
+    kind: "agent",
+    name: "web-feeder-link-bot",
+    owner: "admin",
+  });
   await adminClient().createChannel({ name: "web-feeder-link" });
   await adminClient().createMessage({
     channel: "web-feeder-link",
     text: "From @web-feeder-link-gh to @web-feeder-link-bot",
   });
-  await readerOn({ hash: "#/channels/web-feeder-link", reader: "web-feeder-link-reader" });
+  await readerOn({
+    hash: "#/channels/web-feeder-link",
+    reader: "web-feeder-link-reader",
+  });
 
   await inPane().findByRole("link", { name: "@web-feeder-link-gh" });
 
@@ -56,12 +63,23 @@ it("the @-suggestions never offer a feeder", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
   await feederNamed("web-feeder-suggest-gh");
-  await newIdentity({ kind: "agent", name: "web-feeder-suggest-gbot", owner: "admin" });
+  await newIdentity({
+    kind: "agent",
+    name: "web-feeder-suggest-gbot",
+    owner: "admin",
+  });
   await adminClient().createChannel({ name: "web-feeder-suggest" });
-  await readerOn({ hash: "#/channels/web-feeder-suggest", reader: "web-feeder-suggest-reader" });
+  await readerOn({
+    hash: "#/channels/web-feeder-suggest",
+    reader: "web-feeder-suggest-reader",
+  });
 
-  fireEvent.change(await screen.findByLabelText("Message"), { target: { value: "Hi @web-feeder-suggest-g" } });
-  const list = await screen.findByRole("listbox", { name: "Mention suggestions" });
+  fireEvent.change(await screen.findByLabelText("Message"), {
+    target: { value: "Hi @web-feeder-suggest-g" },
+  });
+  const list = await screen.findByRole("listbox", {
+    name: "Mention suggestions",
+  });
 
   await expect(within(list).findAllByRole("option")).resolves.toHaveLength(ONE);
   expect(within(list).getByRole("option").textContent).toContain("web-feeder-suggest-gbot");
@@ -71,7 +89,11 @@ it("a feeder's profile dot has its own colour and says it only posts", { timeout
   expect.hasAssertions();
 
   await feederNamed("web-feeder-dot-gh");
-  const { close } = await profileOpened({ client: adminClient(), name: "web-feeder-dot-gh" });
+  const { close } = await profileOpened({
+    client: adminClient(),
+    name: "web-feeder-dot-gh",
+    waitingOn: ["listIdentities"],
+  });
 
   await expect(profileDot({ label: FEEDER, who: "web-feeder-dot-gh" })).resolves.toStrictEqual({
     presence: "feeder",
@@ -86,25 +108,46 @@ it("a feeder's message has its author dot in the feeder's colour, saying it only
 }, async () => {
   expect.hasAssertions();
 
-  const { client } = await newIdentity({ kind: "agent", name: "web-feeder-author-gh", owner: "admin" });
+  const { client } = await newIdentity({
+    kind: "agent",
+    name: "web-feeder-author-gh",
+    owner: "admin",
+  });
   await adminClient().makeFeeder("web-feeder-author-gh");
   await adminClient().createChannel({ name: "web-feeder-author" });
-  await client.createMessage({ channel: "web-feeder-author", text: "Fed from GitHub" });
-  await readerOn({ hash: "#/channels/web-feeder-author", reader: "web-feeder-author-reader" });
+  await client.createMessage({
+    channel: "web-feeder-author",
+    text: "Fed from GitHub",
+  });
+  await readerOn({
+    hash: "#/channels/web-feeder-author",
+    reader: "web-feeder-author-reader",
+  });
 
-  await expect(authorDot({ at: "Fed from GitHub", label: FEEDER, who: "web-feeder-author-gh" })).resolves.toStrictEqual(
-    {
-      presence: "feeder",
-      tooltip: FEEDER,
-    },
-  );
+  await expect(
+    authorDot({
+      at: "Fed from GitHub",
+      label: FEEDER,
+      who: "web-feeder-author-gh",
+    }),
+  ).resolves.toStrictEqual({
+    presence: "feeder",
+    tooltip: FEEDER,
+  });
 });
 
 it("the profile makes an agent a feeder after asking, and makes it an agent again", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
-  await newIdentity({ kind: "agent", name: "web-feeder-make-gh", owner: "admin" });
-  const { close } = await profileOpened({ client: adminClient(), name: "web-feeder-make-gh" });
+  await newIdentity({
+    kind: "agent",
+    name: "web-feeder-make-gh",
+    owner: "admin",
+  });
+  const { close } = await profileOpened({
+    client: adminClient(),
+    name: "web-feeder-make-gh",
+  });
 
   await pressAndConfirm("Make feeder", "Make @web-feeder-make-gh a feeder");
   await inProfile().findEnabledButton("Make agent again");

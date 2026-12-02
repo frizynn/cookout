@@ -40,6 +40,7 @@ it("with calls delayed, a test that reads the profile without waiting for its ca
   const { close } = await profileOpened({
     client: heldBack({ client: adminClient(), delay: DELAY_MS }),
     name: "web-slow-calls",
+    waitingOn: ["listIdentities"],
   });
   const waited = await profileHeading();
   close();

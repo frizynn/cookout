@@ -1,7 +1,7 @@
 import { adminClient, newIdentity } from "./identities.ts";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { inDialog, inSidebar } from "./regions.ts";
+import { inDialog, inSidebar, showProfileTab } from "./regions.ts";
 import type { CookoutClient } from "../../sdk/index.ts";
 import { openAt } from "./render.tsx";
 
@@ -12,7 +12,11 @@ interface Crew {
 
 async function crewOf(prefix: string): Promise<Crew> {
   const human = await newIdentity({ kind: "human", name: `${prefix}-human` });
-  await newIdentity({ kind: "agent", name: `${prefix}-bot`, owner: `${prefix}-human` });
+  await newIdentity({
+    kind: "agent",
+    name: `${prefix}-bot`,
+    owner: `${prefix}-human`,
+  });
   return { agent: `${prefix}-bot`, human: human.client };
 }
 
@@ -27,7 +31,7 @@ async function keysOf(agent: string): Promise<HTMLElement> {
     globalThis.location.hash = `#/people/${agent}`;
   }
   const panel = await screen.findByRole("complementary", { name: "Profile" });
-  await within(panel).findByRole("heading", { level: 3, name: new RegExp(`@${agent}`, "u") });
+  await showProfileTab("Settings");
   const keys = await within(panel).findByRole("region", { name: "Keys" });
   return keys;
 }
@@ -39,8 +43,12 @@ interface Asked {
 }
 
 async function askForKey({ agent, expiresIn, name }: Asked): Promise<void> {
-  const form = within(await keysOf(agent)).getByRole("form", { name: `Make a key for @${agent}` });
-  fireEvent.change(within(form).getByRole("textbox", { name: "Key name" }), { target: { value: name } });
+  const form = within(await keysOf(agent)).getByRole("form", {
+    name: `Make a key for @${agent}`,
+  });
+  fireEvent.change(within(form).getByRole("textbox", { name: "Key name" }), {
+    target: { value: name },
+  });
   fireEvent.change(within(form).getByRole("textbox", { name: /^Expires in/u }), { target: { value: expiresIn } });
   fireEvent.click(within(form).getByRole("button", { name: "Make key" }));
 }
@@ -72,7 +80,10 @@ function stubClipboard(): ReturnType<typeof vi.fn<(text: string) => Promise<void
   const writeText = vi.fn<(text: string) => Promise<void>>(async () => {
     await Promise.resolve();
   });
-  Object.defineProperty(globalThis.navigator, "clipboard", { configurable: true, value: { writeText } });
+  Object.defineProperty(globalThis.navigator, "clipboard", {
+    configurable: true,
+    value: { writeText },
+  });
   onTestFinished(() => {
     Reflect.deleteProperty(globalThis.navigator, "clipboard");
   });

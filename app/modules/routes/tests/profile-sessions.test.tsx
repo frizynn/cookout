@@ -1,7 +1,7 @@
 import { adminClient, anonymousClient, clientWith, newIdentity } from "./identities.ts";
 import { expect, it } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { inDialog, inProfile } from "./regions.ts";
+import { inDialog, inProfile, showProfileTab } from "./regions.ts";
 import type { CookoutClient } from "../../sdk/index.ts";
 import { profileOpened } from "./view-opened.ts";
 import { refusalOf } from "../../sdk/index.ts";
@@ -23,11 +23,17 @@ async function approvedLogin(approver: CookoutClient, host: string): Promise<str
 }
 
 async function seenBy(prefix: string, admin: boolean): Promise<Seen> {
-  const { client: viewer } = await newIdentity({ kind: "human", name: `${prefix}-viewer` });
+  const { client: viewer } = await newIdentity({
+    kind: "human",
+    name: `${prefix}-viewer`,
+  });
   if (admin) {
     await adminClient().makeAdmin(`${prefix}-viewer`);
   }
-  const { client: person } = await newIdentity({ kind: "human", name: `${prefix}-person` });
+  const { client: person } = await newIdentity({
+    kind: "human",
+    name: `${prefix}-person`,
+  });
   const laptop = await approvedLogin(person, `${prefix}-laptop`);
   return { laptop, person, viewer };
 }
@@ -52,9 +58,12 @@ async function actsOf(client: CookoutClient): Promise<readonly unknown[]> {
 }
 
 async function revokedOnProfile(where: string): Promise<string | null> {
+  await showProfileTab("Activity");
   const card = await inProfile().findByRole("group", { name: where });
   fireEvent.click(within(card).getByRole("button", { name: "Revoke" }));
-  const { textContent } = await inDialog().findByRole("heading", { name: `Revoke ${where}?` });
+  const { textContent } = await inDialog().findByRole("heading", {
+    name: `Revoke ${where}?`,
+  });
   fireEvent.click(inDialog().getByRole("button", { name: "Revoke" }));
   await waitFor(() => {
     expect(inProfile().queryByRole("group", { name: where })).toBeNull();
@@ -68,12 +77,19 @@ it("an admin sees a person's sessions on their profile, and revoking one asks fi
   expect.hasAssertions();
 
   const { laptop, person, viewer } = await seenBy("web-oversee", true);
-  const { close } = await profileOpened({ client: viewer, name: "web-oversee-person" });
+  const { close } = await profileOpened({
+    client: viewer,
+    name: "web-oversee-person",
+  });
   const question = await revokedOnProfile("web-oversee-laptop");
 
   expect([question, await refusalWith(laptop)]).toStrictEqual(["Revoke web-oversee-laptop?", "token_unknown"]);
   await expect(actsOf(person)).resolves.toMatchObject([
-    { act: "revoked a session", admin: "web-oversee-viewer", kind: "admin act" },
+    {
+      act: "revoked a session",
+      admin: "web-oversee-viewer",
+      kind: "admin act",
+    },
   ]);
 
   close();
