@@ -12,7 +12,7 @@ export function WhoCardLines(parts: WhoCardLinesParts): ReactNode {
   return (
     <span className="flex min-w-0 flex-1 flex-col">
       <h3 className="flex min-w-0 items-center gap-[6px] text-[14px] leading-[1.4] font-semibold">
-        <span className="truncate">{parts.title}</span>
+        <span className="line-clamp-2 break-words">{parts.title}</span>
         {parts.handle !== null && <span className="sr-only">{parts.handle}</span>}
       </h3>
       <span className="flex min-w-0 items-center gap-[6px] text-[12.5px] leading-[1.4] text-muted-foreground">
