@@ -1,3 +1,4 @@
+import { GROUP_LABEL } from "./group-card.ts";
 import type { ReactNode } from "react";
 
 interface FeedHeadingParts {
@@ -5,20 +6,15 @@ interface FeedHeadingParts {
   readonly count: number | null;
 }
 
-const TITLE = "text-[11px] font-semibold tracking-wider text-muted-foreground uppercase";
-
 export function FeedHeading(parts: FeedHeadingParts): ReactNode {
-  if (parts.count === null) {
-    return (
-      <div className="my-4 flex items-center gap-3 px-3">
-        <h2 className={TITLE}>{parts.title}</h2>
-        <span aria-hidden="true" className="h-px flex-1 bg-border" />
-      </div>
-    );
-  }
   return (
-    <h2 className={`px-3 pb-1 ${TITLE}`}>
-      {parts.title} <span className="ml-1 text-foreground tabular-nums">{String(parts.count)}</span>
+    <h2 className={`mt-[14px] flex items-center gap-[8px] first:mt-0 ${GROUP_LABEL}`}>
+      {parts.title}
+      {parts.count !== null && (
+        <span className="rounded-full bg-count px-[7px] py-[1px] text-[11.5px] text-muted-foreground tabular-nums">
+          {String(parts.count)}
+        </span>
+      )}
     </h2>
   );
 }

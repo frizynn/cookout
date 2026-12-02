@@ -22,7 +22,7 @@ function rowLook(parts: RowParts): string {
 }
 
 export function FeedRow(parts: RowParts): ReactNode {
-  const look = `relative flex rounded-lg has-focus-visible:ring-1 transition-colors hover:bg-hover ${rowLook(parts)}`;
+  const look = `relative flex rounded-[10px] has-focus-visible:ring-1 transition-colors hover:bg-hover ${rowLook(parts)}`;
   const { menu } = parts;
   if (menu === null) {
     return (

@@ -41,7 +41,7 @@ export function FeedRowBody(parts: FeedRowParts): ReactNode {
       <a
         aria-current={currentOf(parts.current)}
         aria-labelledby={id}
-        className="flex outline-none after:absolute after:inset-0 after:rounded-lg"
+        className="flex outline-none after:absolute after:inset-0 after:rounded-[10px]"
         data-feed-row=""
         href={parts.href}
       >

@@ -22,7 +22,9 @@ const DOTS = { "for-you": "bg-mention-bar", read: "hidden" } as const;
 
 export function FeedNoticeRow(parts: FeedNoticeRowParts): ReactNode {
   return (
-    <li className={`relative flex gap-3 rounded-lg px-3 py-3 transition-colors hover:bg-hover ${LOOKS[parts.level]}`}>
+    <li
+      className={`relative flex gap-3 rounded-[10px] px-[8px] py-[8px] transition-colors hover:bg-hover ${LOOKS[parts.level]}`}
+    >
       <span
         aria-hidden="true"
         className={`pointer-events-none absolute top-[1.35rem] left-0 h-1.5 w-1.5 rounded-full ${DOTS[parts.level]}`}

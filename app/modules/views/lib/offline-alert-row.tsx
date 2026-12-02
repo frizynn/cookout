@@ -1,6 +1,5 @@
-import { ItemRow, Muted } from "../../design-system/content.tsx";
 import { alertTextOf, backTextOf } from "./alert-text.ts";
-import { ButtonRow } from "../../design-system/controls.tsx";
+import { FeedAlertRow } from "../../design-system/feed.tsx";
 import type { OfflineAlert } from "../../sdk/index.ts";
 import type { ReactNode } from "react";
 import { useTimeAgo } from "./use-time-ago.ts";
@@ -15,10 +14,8 @@ export function OfflineAlertRow(props: OfflineAlertRowProps): ReactNode {
   const raised = useTimeAgo(alert.raisedAt);
   const back = useTimeAgo(alert.backOnlineAt ?? alert.raisedAt);
   return (
-    <ItemRow>
-      <span className="text-sm">{alertTextOf(alert)}</span>
-      <Muted>{`${raised} · ${backTextOf({ ago: back, alert })}`}</Muted>
-      <ButtonRow>{props.children}</ButtonRow>
-    </ItemRow>
+    <FeedAlertRow detail={`${raised} · ${backTextOf({ ago: back, alert })}`} title={alertTextOf(alert)}>
+      {props.children}
+    </FeedAlertRow>
   );
 }
