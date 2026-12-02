@@ -54,4 +54,4 @@ function useChannelAgents({ channel, routed }: ChannelAgentsOf): ChannelAgents {
   return { inChannel, listed };
 }
 
-export { type ChannelAgents, useChannelAgents };
+export { useChannelAgents };

@@ -72,13 +72,4 @@ function sideTabs({ publish, snapshot, storage }: SideTabsOf): SideTabs {
   };
 }
 
-export {
-  type ChannelPanelTab,
-  type SideTabs,
-  type SideTabsState,
-  type SidebarTab,
-  channelPanelTabs,
-  sideTabs,
-  sidebarTabs,
-  storedSideTabs,
-};
+export { type ChannelPanelTab, type SideTabs, type SideTabsState, sideTabs, storedSideTabs };
