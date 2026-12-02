@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { adminClient, newIdentity } from "./people.ts";
 import { test as base, expect } from "@playwright/test";
-import { inPane, inProfile, inSidebar, sidebarLink } from "./regions.ts";
+import { inPane, inProfile, inSidebar, showProfileTab, sidebarLink } from "./regions.ts";
 import type { Person } from "./people.ts";
 import { logInToChannels } from "./login.ts";
 import { probeFixtures } from "./probe.ts";
@@ -52,6 +52,7 @@ async function agentMade(page: Page): Promise<Locator> {
 
   await expect(page).toHaveURL(new RegExp(`#/people/${made}$`, "u"));
 
+  await showProfileTab({ name: "Settings", page });
   return inProfile(page);
 }
 

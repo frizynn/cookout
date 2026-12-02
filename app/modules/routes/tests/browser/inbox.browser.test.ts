@@ -11,8 +11,9 @@ import { unique } from "./names.ts";
 
 const test = base.extend(probeFixtures);
 
+const NONE = 0;
 const ONE = 1;
-const A_PAGE_AND_ONE = 51;
+const A_PAGE_AND_ONE = 21;
 
 interface Reading {
   readonly poster: Person;
@@ -49,7 +50,8 @@ async function postFrom(poster: Person, channel: string, build: number): Promise
   return last;
 }
 
-const READ_ROWS = [/^New login: /u, /Build 51 passed$/u, /^New login from a login link: /u];
+const READ_ROWS = [/^New login: /u, /Build 21 passed$/u, /^New login from a login link: /u];
+const LAST = -1;
 const READ_LOGINS = [/^New login: /u, /^New login from a login link: /u];
 
 async function logInHavingRead(page: Page, channel: string): Promise<void> {
@@ -123,10 +125,12 @@ test("acking in one tab moves the item from Activity to Earlier in another", asy
   await expect(rows(second, "Earlier")).toContainText(["Deploy at noon?"]);
 });
 
-test("Show earlier reads the next page of what was read into the rows shown, and the end says so", async ({ page }) => {
+test("Show earlier reads the next page of what was read, with the alerts older than the rows shown, and the end says so", async ({
+  page,
+}) => {
   await logInHavingRead(page, unique("browser-inbox-more"));
 
-  await expect(rows(page, "Earlier")).toHaveText(READ_ROWS);
+  await expect(rows(page, "Earlier")).toHaveText(READ_ROWS.slice(NONE, LAST));
   await expect(page.getByText("That's everything.", { exact: true })).toBeHidden();
 
   await inPane(page).getByRole("button", { exact: true, name: "Show earlier" }).click();

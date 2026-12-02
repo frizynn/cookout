@@ -17,6 +17,12 @@ function inConfirm(page: Page, name: string): Locator {
   return inDialog(page).getByRole("button", { exact: true, name });
 }
 
+function profileTab(page: Page, name: string): Locator {
+  return inProfile(page)
+    .getByRole("group", { exact: true, name: "Profile tabs" })
+    .getByRole("button", { exact: true, name });
+}
+
 async function personProfileOpen(page: Page): Promise<string> {
   const prefix = unique("browser-walk-person");
   const [viewer, ada] = [`${prefix}-viewer`, `${prefix}-ada`];
@@ -27,7 +33,7 @@ async function personProfileOpen(page: Page): Promise<string> {
   await poster.client.createMessage({ channel: prefix, text: "Here." });
   await logIn({ page, token: me.token, url: `/#/people/${ada}` });
 
-  await Promise.all([expect(button(page, "Deactivate")).toBeVisible(), expect(button(page, "Revoke")).toBeVisible()]);
+  await expect(profileTab(page, "Activity")).toBeVisible();
 
   return ada;
 }
@@ -36,11 +42,16 @@ test("a person's profile by keyboard alone: their login link's session, the admi
   page,
 }) => {
   const ada = await personProfileOpen(page);
-  await inProfile(page).getByRole("link", { exact: true, name: "Close profile" }).focus();
+  await profileTab(page, "Activity").focus();
   await walk({
     page,
     steps: [
+      { focused: profileTab(page, "Activity"), keys: "Enter" },
       { focused: button(page, "Revoke"), keys: "Tab" },
+      { focused: profileTab(page, "Activity"), keys: "Shift+Tab" },
+      { focused: profileTab(page, "Settings"), keys: "Shift+Tab" },
+      { focused: profileTab(page, "Settings"), keys: "Enter" },
+      { focused: profileTab(page, "Activity"), keys: "Tab" },
       { focused: button(page, "Make admin"), keys: "Tab" },
       { focused: button(page, "Remove admin"), keys: "Enter" },
       { focused: button(page, "Make admin"), keys: "Enter" },

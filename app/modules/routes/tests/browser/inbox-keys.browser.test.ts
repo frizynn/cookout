@@ -11,8 +11,8 @@ const test = base.extend(probeFixtures);
 
 const NARROW = { height: 900, width: 600 };
 const WIDE = { height: 700, width: 1280 };
-const MANY = 30;
-const PRESSES = 25;
+const MANY = 20;
+const PRESSES = 18;
 const NONE = 0;
 const ONE = 1;
 

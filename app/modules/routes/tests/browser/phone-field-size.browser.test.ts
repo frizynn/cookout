@@ -34,6 +34,6 @@ test.describe("with a mouse", () => {
     await openChannel(page);
 
     await expect(inPane(page).getByRole("textbox", { exact: true, name: "Message" })).toHaveCSS(FONT_SIZE, "14.5px");
-    await expect(page.getByRole("combobox", { exact: true, name: "Search" })).toHaveCSS(FONT_SIZE, "14px");
+    await expect(page.getByRole("combobox", { exact: true, name: "Search" })).toHaveCSS(FONT_SIZE, "13px");
   });
 });

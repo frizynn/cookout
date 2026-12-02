@@ -1,8 +1,8 @@
 import type { Locator, Page } from "@playwright/test";
 import { test as base, expect } from "@playwright/test";
 import { copiesRecorded, tokenCopied } from "./walk.ts";
+import { inProfile, showProfileTab } from "./regions.ts";
 import { createTestAgent } from "../../../testing/index.ts";
-import { inProfile } from "./regions.ts";
 import { logIn } from "./login.ts";
 import { newIdentity } from "./people.ts";
 import { probeFixtures } from "./probe.ts";
@@ -19,6 +19,7 @@ async function agentCard(page: Page, prefix: string): Promise<Locator> {
   const me = await newIdentity({ kind: "human", name: human });
   await createTestAgent({ by: me.client, name: agent });
   await logIn({ page, token: me.token, url: `/#/people/${agent}` });
+  await showProfileTab({ name: "Settings", page });
   const card = inProfile(page);
 
   await expect(card.getByRole("region", { exact: true, name: "Keys" })).toBeVisible();

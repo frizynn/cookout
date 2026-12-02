@@ -147,6 +147,7 @@ test("the channel header's buttons work by keys alone, its timer opening the Sch
     steps: [
       ["Tab", inSidebar(page).getByRole("button", { exact: true, name: "Collapse sidebar" })],
       ["Control+]", feedMessage({ page, text: "Already here." })],
+      ["Shift+Tab", headerButton(page, "Channel details")],
       ["Shift+Tab", timer],
       ["Shift+Tab", headerButton(page, "Subscribed")],
       ["Tab", timer],

@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { test as base, expect } from "@playwright/test";
-import { inPane, inProfile } from "./regions.ts";
+import { inPane, inProfile, showProfileTab } from "./regions.ts";
 import { createTestAgent } from "../../../testing/index.ts";
 import { logIn } from "./login.ts";
 import { newIdentity } from "./people.ts";
@@ -81,6 +81,9 @@ test("the Create an agent button in the People & agents header makes the agent a
   await expect(page).toHaveURL(new RegExp(`#/people/${made}$`, "u"));
   await expect(formDialog(page)).toHaveCount(NONE);
   await expect(inProfile(page).getByRole("heading", { level: 3 })).toHaveText(`Made bot@${made}agent`);
+
+  await showProfileTab({ name: "Settings", page });
+
   await expect(inProfile(page).getByRole("button", { exact: true, name: "Make key" })).toBeVisible();
 });
 

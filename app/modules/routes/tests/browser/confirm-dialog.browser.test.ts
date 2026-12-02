@@ -1,5 +1,5 @@
 import { test as base, expect } from "@playwright/test";
-import { inDialog, inProfile } from "./regions.ts";
+import { inDialog, inProfile, showProfileTab } from "./regions.ts";
 import type { Page } from "@playwright/test";
 import { logIn } from "./login.ts";
 import { newIdentity } from "./people.ts";
@@ -19,6 +19,7 @@ async function openAgentProfile(page: Page): Promise<void> {
   await newIdentity({ kind: "agent", name: agent, owner });
   await logIn({ page, token });
   await page.goto(`/#/people/${agent}`);
+  await showProfileTab({ name: "Settings", page });
 }
 
 function focusedText(): string {

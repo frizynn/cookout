@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { adminClient, newIdentity } from "./people.ts";
 import { test as base, expect } from "@playwright/test";
-import { inDialog, inProfile } from "./regions.ts";
+import { inDialog, inProfile, showProfileTab } from "./regions.ts";
 import { createTestAgent } from "../../../testing/index.ts";
 import { logIn } from "./login.ts";
 import { probeFixtures } from "./probe.ts";
@@ -44,11 +44,13 @@ async function agentProfileOpen(page: Page): Promise<Opened> {
 
   await expect(inProfile(page).getByRole("button", { exact: true, name: "Revoke session" })).toBeAttached();
 
+  await showProfileTab({ name: "Settings", page });
+
   return { aide, heir };
 }
 
 function header(page: Page): Locator {
-  return inProfile(page).getByRole("heading", { level: 3 });
+  return inProfile(page).locator("header").first();
 }
 
 function transferField(page: Page): Locator {

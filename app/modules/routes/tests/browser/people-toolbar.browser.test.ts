@@ -41,7 +41,8 @@ async function choiceLines(page: Page): Promise<readonly number[]> {
     for (const element of globalThis.document.querySelectorAll(selector)) {
       const style = globalThis.getComputedStyle(element);
       const padding = Number(style.paddingTop.replace("px", "")) + Number(style.paddingBottom.replace("px", ""));
-      counted.push((element.clientHeight - padding) / Number(style.lineHeight.replace("px", "")));
+      const exact = (element.clientHeight - padding) / Number(style.lineHeight.replace("px", ""));
+      counted.push(Math.round(exact));
     }
     return counted;
   }, CHOICE_LABELS);

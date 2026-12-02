@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { adminClient, newIdentity } from "./people.ts";
 import { test as base, expect } from "@playwright/test";
-import { inProfile } from "./regions.ts";
+import { inProfile, showProfileTab } from "./regions.ts";
 import { logInToChannels } from "./login.ts";
 import { probeFixtures } from "./probe.ts";
 import { unique } from "./names.ts";
@@ -23,6 +23,7 @@ async function transferFieldOfAgent(page: Page): Promise<Locator> {
   await newIdentity({ kind: "human", name: owner });
   await newIdentity({ kind: "agent", name: agent, owner });
   await logInToChannels({ page, token: await newAdmin(), url: `/#/people/${agent}` });
+  await showProfileTab({ name: "Settings", page });
   return inProfile(page)
     .getByRole("form", { exact: true, name: `Transfer @${agent}` })
     .getByRole("textbox", { exact: true, name: "Transfer to (a human's name)" });

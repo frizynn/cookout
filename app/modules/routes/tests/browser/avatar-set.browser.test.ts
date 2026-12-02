@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { inProfile, showProfileTab } from "./regions.ts";
 import type { AvatarId } from "../../../avatars/index.ts";
-import { inProfile } from "./regions.ts";
 import { logIn } from "./login.ts";
 import { newIdentity } from "./people.ts";
 import { unique } from "./names.ts";
@@ -47,6 +47,7 @@ async function ownProfile(page: Page, prefix: string): Promise<Opened> {
   const name = unique(prefix);
   const person = await newIdentity({ displayName: "Avatar Setter", kind: "human", name });
   await logIn({ page, token: person.token, url: `/#/people/${name}` });
+  await showProfileTab({ name: "Settings", page });
   const field = inProfile(page).getByRole("group", { exact: true, name: "Avatar" });
 
   await expect(field.getByRole("button", { exact: true, name: "Set avatar" })).toBeVisible();
@@ -135,6 +136,7 @@ test("a 600 by 400 JPEG is cropped to its centred square and stored as a 256 by 
     .not.toBeNull();
 
   const id = await avatarIdOf(opened);
+  await showProfileTab({ name: "Overview", page });
 
   await expect(inProfile(page).getByRole("img", { exact: true, name: "Avatar Setter" })).toHaveAttribute(
     "src",

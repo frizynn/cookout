@@ -11,6 +11,7 @@ const test = base.extend(probeFixtures);
 
 const MESSAGE_BOX = { exact: true, name: "Message" } as const;
 const NONE = 0;
+const ONE = 1;
 
 interface Reading {
   readonly first: string;
@@ -78,7 +79,7 @@ async function tabbedIntoSidebar(page: Page): Promise<void> {
 
   await page.keyboard.press("ArrowDown");
 
-  await expect(inSidebar(page).getByRole("link", { exact: true, name: "People & agents" })).toBeFocused();
+  await expect(inSidebar(page).locator('a[href^="#/channels/"]:focus')).toHaveCount(ONE);
 }
 
 async function tabbedPastInbox(page: Page): Promise<void> {

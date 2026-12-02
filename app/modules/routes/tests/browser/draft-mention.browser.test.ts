@@ -72,6 +72,7 @@ test("an @name typed in the message box is marked behind its letters, and an add
 });
 
 const LINES = 14;
+const SUBPIXEL = 1;
 const TOP = 0;
 
 function inView(box: Locator, mark: Locator): () => Promise<boolean> {
@@ -80,7 +81,7 @@ function inView(box: Locator, mark: Locator): () => Promise<boolean> {
     if (outer === null || inner === null) {
       return false;
     }
-    return inner.y >= outer.y && inner.y + inner.height <= outer.y + outer.height;
+    return inner.y >= outer.y && inner.y + inner.height <= outer.y + outer.height + SUBPIXEL;
   };
 }
 

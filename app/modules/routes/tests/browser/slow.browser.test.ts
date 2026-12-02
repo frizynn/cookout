@@ -14,7 +14,7 @@ test("with the page's calls delayed, a test that reads the screen without waitin
   page,
 }) => {
   const reader = await newIdentity({ kind: "human", name: unique("slow-reader") });
-  const views = page.getByRole("list", { exact: true, name: "Views" });
+  const views = page.getByRole("group", { exact: true, name: "Show in the sidebar" });
   await logIn({ page, token: reader.token, waitUntil: "commit" });
   const missingItsWait = await views.isVisible();
 

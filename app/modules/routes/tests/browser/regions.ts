@@ -7,6 +7,11 @@ interface Labelled {
   readonly label: string;
 }
 
+interface ProfileTabShown {
+  readonly page: Page;
+  readonly name: "Activity" | "Overview" | "Settings";
+}
+
 interface Saying {
   readonly page: Page;
   readonly start: string;
@@ -40,6 +45,13 @@ export function inConversation(page: Page): Locator {
 
 export function inProfile(page: Page): Locator {
   return page.getByRole("complementary", { exact: true, name: "Profile" });
+}
+
+export async function showProfileTab({ name, page }: ProfileTabShown): Promise<void> {
+  await inProfile(page)
+    .getByRole("group", { exact: true, name: "Profile tabs" })
+    .getByRole("button", { exact: true, name })
+    .click();
 }
 
 export function inTopBar(page: Page): Locator {

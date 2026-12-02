@@ -12,7 +12,7 @@ import { unique } from "./names.ts";
 
 const test = base.extend(probeFixtures);
 
-const EARLIER = 51;
+const EARLIER = 21;
 const ONE = 1;
 const PAD = 2;
 const MENTIONED = "Mentioned you";

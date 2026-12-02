@@ -133,7 +133,7 @@ test("the theme switch changes the theme at once, keeps it across a reload, and 
   await page.emulateMedia({ colorScheme: "light" });
 
   expect([systemDark, light, afterReload, await backgroundOf(page)]).toStrictEqual([
-    "rgb(27, 32, 40)",
+    "rgb(22, 23, 26)",
     "rgb(255, 255, 255)",
     "rgb(255, 255, 255)",
     "rgb(255, 255, 255)",

@@ -10,7 +10,7 @@ import { unique } from "./names.ts";
 const test = base.extend(probeFixtures);
 
 const NARROW = { height: 900, width: 600 };
-const ONE_LINE_AND_A_HALF = 30;
+const ONE_LINE_AND_A_HALF = 43;
 
 async function mentionedInThread(channel: string): Promise<Person> {
   await adminClient().createChannel({ name: channel });

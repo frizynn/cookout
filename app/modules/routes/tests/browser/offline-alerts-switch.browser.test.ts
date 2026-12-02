@@ -1,8 +1,8 @@
 import type { Locator, Page } from "@playwright/test";
 import { test as base, expect } from "@playwright/test";
+import { inProfile, showProfileTab } from "./regions.ts";
 import type { CookoutClient } from "../../../sdk/index.ts";
 import { createTestAgent } from "../../../testing/index.ts";
-import { inProfile } from "./regions.ts";
 import { logIn } from "./login.ts";
 import { newIdentity } from "./people.ts";
 import { probeFixtures } from "./probe.ts";
@@ -34,6 +34,7 @@ async function alertsOn({ agent, owner }: Owned): Promise<boolean> {
 
 async function switchIn(page: Page, url: string, token: string): Promise<Locator> {
   await logIn({ page, token, url });
+  await showProfileTab({ name: "Settings", page });
   const card = inProfile(page);
   const control = card.getByRole("switch", SWITCH);
 
