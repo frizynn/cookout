@@ -1,13 +1,15 @@
+import type { Layout, PanelTab } from "../../layout/index.ts";
 import type { ChannelName } from "../../sdk/index.ts";
 import { ChannelPanelBody } from "./channel-panel-body.tsx";
-import { ChannelPanelTabs } from "./channel-panel-tabs.tsx";
-import type { Layout } from "../../layout/index.ts";
 import type { ReactNode } from "react";
 import { SidePanel } from "../../design-system/layout.tsx";
+import { SidePanelTabs } from "./side-panel-tabs.tsx";
 import { hrefOf } from "../../paths/index.ts";
 import { useSyncExternalStore } from "react";
 
-const TEXT = { close: "Close channel details", label: "Channel details" } as const;
+const TEXT = { close: "Close channel details", label: "Channel details", tabs: "Channel details tabs" } as const;
+
+const TABS: readonly PanelTab[] = ["overview", "settings", "activity"];
 
 interface ChannelPanelProps {
   readonly channel: ChannelName;
@@ -17,7 +19,7 @@ interface ChannelPanelProps {
 
 export function ChannelPanel(props: ChannelPanelProps): ReactNode {
   const { channel, layout } = props;
-  const { channelPanelTab } = useSyncExternalStore(layout.subscribe, layout.snapshot);
+  const { panelTab } = useSyncExternalStore(layout.subscribe, layout.snapshot);
   const handleClose = layout.closeChannelPanel;
   return (
     <SidePanel
@@ -28,8 +30,8 @@ export function ChannelPanel(props: ChannelPanelProps): ReactNode {
       label={TEXT.label}
       onClose={handleClose}
     >
-      <ChannelPanelTabs layout={layout} tab={channelPanelTab} />
-      <ChannelPanelBody channel={channel} me={props.me} tab={channelPanelTab} />
+      <SidePanelTabs label={TEXT.tabs} layout={layout} tab={panelTab} tabs={TABS} />
+      <ChannelPanelBody channel={channel} me={props.me} tab={panelTab} />
     </SidePanel>
   );
 }

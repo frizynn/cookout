@@ -1,3 +1,4 @@
+import { GROUP_LABEL } from "./group-card.ts";
 import { PanelCard } from "./panel-card.tsx";
 import type { ReactNode } from "react";
 import { useId } from "react";
@@ -11,7 +12,7 @@ export function PanelGroup(parts: PanelGroupParts): ReactNode {
   const id = useId();
   return (
     <section aria-labelledby={id} className="flex flex-col">
-      <h3 className="mx-[4px] mb-[6px] text-[12.5px] leading-[1.4] font-normal text-muted-foreground" id={id}>
+      <h3 className={GROUP_LABEL} id={id}>
         {parts.label}
       </h3>
       <PanelCard>{parts.children}</PanelCard>

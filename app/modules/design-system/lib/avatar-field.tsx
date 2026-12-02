@@ -1,6 +1,7 @@
 import type { ChangeEvent, ReactNode } from "react";
 import { useCallback, useRef } from "react";
 import { SECONDARY_BUTTON } from "./button-look.ts";
+import { TwoLines } from "./two-lines.tsx";
 
 interface AvatarFieldParts {
   readonly accept: readonly string[];
@@ -29,10 +30,13 @@ export function AvatarField(parts: AvatarFieldParts): ReactNode {
     [onFile],
   );
   return (
-    <fieldset aria-label={parts.label} className="flex flex-col items-start gap-2">
-      <button className={SECONDARY_BUTTON} data-avatar-picker="" onClick={handleClick} type="button">
-        {parts.pick}
-      </button>
+    <fieldset aria-label={parts.label} className="flex flex-col gap-2">
+      <span className="flex items-center gap-[10px]">
+        <TwoLines detail={null} title={parts.label} />
+        <button className={SECONDARY_BUTTON} data-avatar-picker="" onClick={handleClick} type="button">
+          {parts.pick}
+        </button>
+      </span>
       <input
         accept={parts.accept.join(",")}
         aria-hidden="true"

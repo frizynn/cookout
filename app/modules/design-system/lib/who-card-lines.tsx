@@ -1,0 +1,19 @@
+import type { ReactNode } from "react";
+
+interface WhoCardLinesParts {
+  readonly title: string;
+  readonly handle: string | null;
+  readonly detail: string;
+}
+
+export function WhoCardLines(parts: WhoCardLinesParts): ReactNode {
+  return (
+    <span className="flex min-w-0 flex-1 flex-col">
+      <h3 className="truncate text-[14px] leading-[1.4] font-semibold">{parts.title}</h3>
+      <span className="flex min-w-0 gap-[6px] text-[12.5px] leading-[1.4] text-muted-foreground">
+        {parts.handle !== null && <span className="shrink-0">{parts.handle}</span>}
+        <span className="truncate">{parts.detail}</span>
+      </span>
+    </span>
+  );
+}

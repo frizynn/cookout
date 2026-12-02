@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useAvatarImage } from "./use-avatar-image.ts";
 
 const SIZES = {
+  card: { box: "h-11 w-11 text-sm", testId: "avatar" },
   inline: { box: "h-4 w-4 text-[8px]", testId: "avatar" },
   large: { box: "h-14 w-14 text-lg", testId: "avatar" },
   row: { box: "h-6 w-6 text-[10px]", testId: "avatar" },

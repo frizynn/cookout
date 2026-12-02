@@ -1,9 +1,10 @@
 import type { AvatarImage, AvatarImageSource } from "../../design-system/content.tsx";
-import { AvatarImages, Profile } from "../../design-system/content.tsx";
 import { IdentityCard, IdentityCards } from "../../design-system/messages.tsx";
 import type { IdentityCardParts, IdentityCardSource } from "../../design-system/messages.tsx";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it } from "vitest";
+import { AvatarImages } from "../../design-system/content.tsx";
+import { WhoCard } from "../../design-system/layout.tsx";
 import { createElement } from "react";
 
 const NAME = "ada-lovelace";
@@ -50,9 +51,7 @@ it("an avatar shows its picture, named by the display name, and its initials onc
 
   const { container, unmount } = render(
     <AvatarImages value={IMAGES}>
-      <Profile agent={false} name={NAME} presence={null}>
-        {NAME}
-      </Profile>
+      <WhoCard agent={false} detail="" handle={null} name={NAME} presence={null} title={NAME} />
     </AvatarImages>,
   );
   const before = faceIn(() => container);

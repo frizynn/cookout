@@ -3,23 +3,23 @@ import { storageKeys } from "../../browser-storage/index.ts";
 
 const sidebarTabs = ["channels", "agents"] as const;
 
-const channelPanelTabs = ["overview", "settings", "activity"] as const;
+const panelTabs = ["overview", "settings", "activity"] as const;
 
 type SidebarTab = (typeof sidebarTabs)[number];
 
-type ChannelPanelTab = (typeof channelPanelTabs)[number];
+type PanelTab = (typeof panelTabs)[number];
 
 interface SideTabsState {
   readonly sidebarTab: SidebarTab;
   readonly channelPanel: boolean;
-  readonly channelPanelTab: ChannelPanelTab;
+  readonly panelTab: PanelTab;
 }
 
 interface SideTabs {
   readonly showSidebarTab: (tab: string) => void;
   readonly toggleChannelPanel: () => void;
   readonly closeChannelPanel: () => void;
-  readonly showChannelPanelTab: (tab: string) => void;
+  readonly showPanelTab: (tab: string) => void;
 }
 
 const SIDEBAR_TAB_KEY = storageKeys.sidebarTab;
@@ -28,8 +28,8 @@ function isSidebarTab(value: string | null): value is SidebarTab {
   return sidebarTabs.some((tab) => tab === value);
 }
 
-function isChannelPanelTab(value: string): value is ChannelPanelTab {
-  return channelPanelTabs.some((tab) => tab === value);
+function isPanelTab(value: string): value is PanelTab {
+  return panelTabs.some((tab) => tab === value);
 }
 
 function storedTab(storage: BrowserStorage): SidebarTab {
@@ -41,7 +41,7 @@ function storedTab(storage: BrowserStorage): SidebarTab {
 }
 
 function storedSideTabs(storage: BrowserStorage): SideTabsState {
-  return { channelPanel: false, channelPanelTab: "overview", sidebarTab: storedTab(storage) };
+  return { channelPanel: false, panelTab: "overview", sidebarTab: storedTab(storage) };
 }
 
 interface SideTabsOf {
@@ -55,9 +55,9 @@ function sideTabs({ publish, snapshot, storage }: SideTabsOf): SideTabs {
     closeChannelPanel: () => {
       publish({ channelPanel: false });
     },
-    showChannelPanelTab: (tab) => {
-      if (isChannelPanelTab(tab)) {
-        publish({ channelPanelTab: tab });
+    showPanelTab: (tab) => {
+      if (isPanelTab(tab)) {
+        publish({ panelTab: tab });
       }
     },
     showSidebarTab: (tab) => {
@@ -72,4 +72,4 @@ function sideTabs({ publish, snapshot, storage }: SideTabsOf): SideTabs {
   };
 }
 
-export { type ChannelPanelTab, type SideTabs, type SideTabsState, sideTabs, storedSideTabs };
+export { type PanelTab, type SideTabs, type SideTabsState, sideTabs, storedSideTabs };

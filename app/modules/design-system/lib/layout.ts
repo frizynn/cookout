@@ -1,5 +1,7 @@
 export { AppShell } from "./app-shell.tsx";
 export { BoxFrame } from "./box-frame.tsx";
+export { StatusPill } from "./status-pill.tsx";
+export { WhoCard } from "./who-card.tsx";
 export { Card } from "./card.tsx";
 export { CardBody } from "./card-body.tsx";
 export { CardHeader } from "./card-header.tsx";

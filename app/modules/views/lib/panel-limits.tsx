@@ -1,4 +1,4 @@
-import { PanelGroup, PanelItem, PanelRow } from "../../design-system/layout.tsx";
+import { PanelGroup, PanelRow } from "../../design-system/layout.tsx";
 import { BoardLimitsDialog } from "./board-limits-dialog.tsx";
 import type { BoardLimitsEdit } from "./use-board-limits.ts";
 import { Button } from "../../design-system/controls.tsx";
@@ -33,15 +33,14 @@ export function PanelLimits(props: PanelLimitsProps): ReactNode {
   return (
     <PanelGroup label={TEXT.label}>
       <PanelRow detail={shown(edit, "agentMentions")} title={TEXT.mentions} />
-      <PanelRow detail={shown(edit, "agentTurns")} title={TEXT.turns} />
-      {props.admin && (
-        <PanelItem>
+      <PanelRow detail={shown(edit, "agentTurns")} title={TEXT.turns}>
+        {props.admin && (
           <Button disabled={edit.limits === null} onClick={handleEdit}>
             {TEXT.edit}
           </Button>
-          <BoardLimitsDialog edit={edit} />
-        </PanelItem>
-      )}
+        )}
+      </PanelRow>
+      {props.admin && <BoardLimitsDialog edit={edit} />}
     </PanelGroup>
   );
 }

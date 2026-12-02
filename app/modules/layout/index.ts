@@ -23,7 +23,8 @@
  * wide screen while it isn't collapsed; `resizeSidebar` sets it, kept within
  * `sidebarWidths`' `min` and `max`, and keeps it in the browser's storage, so
  * a reload keeps it. `sidebarTab` (kept in the browser's storage),
- * `channelPanel` and `channelPanelTab` are `SideTabs`' (lib/side-tabs.ts).
+ * `channelPanel` and `panelTab` (the tab open in a side panel: a channel's
+ * details or a profile) are `SideTabs`' (lib/side-tabs.ts).
  *
  * `createDisplayToggles` makes Settings' Display store (#1022): `displayToggles`
  * lists each on/off toggle's `name`, `label` and `hint`, its key in
@@ -126,7 +127,7 @@ interface Resizing {
 
 const layoutKeys: readonly (keyof LayoutState)[] = [
   "channelPanel",
-  "channelPanelTab",
+  "panelTab",
   "collapsed",
   "identityFilter",
   "identityKind",
@@ -282,4 +283,4 @@ export function createLayout(options: LayoutOptions): Layout {
 export * from "./lib/display-toggles.ts";
 
 /** Which tab of a channel's details panel shows. */
-export type { ChannelPanelTab } from "./lib/side-tabs.ts";
+export type { PanelTab } from "./lib/side-tabs.ts";

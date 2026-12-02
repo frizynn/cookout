@@ -12,7 +12,6 @@ import { Alert } from "../../design-system/content.tsx";
 import type { IdentityName } from "../../sdk/index.ts";
 import type { ReactNode } from "react";
 import { TriggerHeaderNames } from "./trigger-header-names.tsx";
-import { TriggerResultLine } from "./trigger-result-line.tsx";
 import { savedUrl } from "../../composer/index.ts";
 import { useSyncExternalStore } from "react";
 
@@ -64,7 +63,6 @@ export function TriggerForm(props: TriggerFormProps): ReactNode {
           </Button>
         )}
       </ButtonRow>
-      <TriggerResultLine loaded={state.loaded} />
       {state.save.status === "failed" && (
         <Alert>{`Couldn't save the trigger URL (${state.save.code}): ${state.save.message}`}</Alert>
       )}

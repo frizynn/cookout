@@ -1,6 +1,7 @@
 import type { Composer } from "../../composer/index.ts";
 import type { IdentityName } from "../../sdk/index.ts";
 import type { Keymap } from "../../keymap/index.ts";
+import type { Layout } from "../../layout/index.ts";
 import { ProfileBody } from "./profile-body.tsx";
 import type { ReactNode } from "react";
 import { SidePanel } from "../../design-system/layout.tsx";
@@ -13,6 +14,7 @@ interface ProfileProps {
   readonly closeHref: string;
   readonly composer: Composer;
   readonly keymap: Keymap;
+  readonly layout: Layout;
   readonly me: IdentityName;
   readonly name: IdentityName;
 }
@@ -30,7 +32,7 @@ export function ProfileView(props: ProfileProps): ReactNode {
       label={TEXT.profile}
       onClose={handleClose}
     >
-      <ProfileBody composer={props.composer} me={props.me} name={props.name} />
+      <ProfileBody composer={props.composer} layout={props.layout} me={props.me} name={props.name} />
     </SidePanel>
   );
 }

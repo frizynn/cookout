@@ -41,6 +41,7 @@ export function PeoplePanes(props: PeoplePanesProps): ReactNode {
           closeHref={hrefOf({ name: "people", page })}
           composer={composer}
           keymap={props.keymap}
+          layout={props.layout}
           me={props.me}
           name={open}
         />

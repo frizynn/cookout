@@ -1,3 +1,4 @@
+import { GROUP_CARD, GROUP_LABEL } from "./group-card.ts";
 import { useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 
@@ -19,13 +20,13 @@ export function PageSection(parts: PageSectionParts): ReactNode {
     }
   }, [focused]);
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h2 className="border-b pb-2 text-sm font-semibold outline-none" id={id} ref={heading} tabIndex={-1}>
-        <a className="hover:underline" href={parts.href}>
+    <section aria-labelledby={id} className="flex flex-col">
+      <h2 className={`outline-none ${GROUP_LABEL}`} id={id} ref={heading} tabIndex={-1}>
+        <a className="hover:text-foreground" href={parts.href}>
           {parts.label}
         </a>
       </h2>
-      {parts.children}
+      <div className={GROUP_CARD}>{parts.children}</div>
     </section>
   );
 }

@@ -24,6 +24,7 @@ export function WorkspacePanes(props: WorkspacePanesProps): ReactNode {
           composer={stores.composer}
           key={profile}
           keymap={stores.keymap}
+          layout={stores.layout}
           me={me}
           name={profile}
         />

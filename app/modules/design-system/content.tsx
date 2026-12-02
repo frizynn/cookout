@@ -9,11 +9,7 @@
  * - `Tag` is one such small tag, such as `admin`.
  * - `IdentityLink` is the logged-in identity's small avatar and name (its display name when it has one) as a link that fills the footer row, highlighted when open.
  * - `IdentityRow` is a link to an identity, with its avatar, name, any tags and a muted detail line, highlighted when open.
- * - `ProfileFrame` is one identity's whole profile, filling its panel: its `Profile` pinned on top, then its `ProfileSections`.
- * - `ProfileSections` holds a profile's `ProfileSection`s, with more space between them than inside each, and scrolls them under the `Profile` when they don't fit, so the page itself never scrolls.
- * - `Profile` is one identity's large avatar beside its `ProfileName`, its details and any control for the avatar, at the top of its `ProfileFrame`.
- * - `ProfileSection` is a group of a profile's controls under a small muted heading (a level-4 heading naming the section).
- * - `ProfileName` is an identity's name and any tags, as a heading.
+ * - `ProfileSection` is a group of a profile's controls: a small muted heading (a level-4 heading naming the section) over a raised card of rows, as a `PageSection`'s.
  * - `DateText` is a moment as a date, in mono.
  * - `QuietLink` is a muted link in such a line, such as a name linking to its profile.
  * - `Heading` is part of the card's title row.
@@ -29,7 +25,7 @@
  * - `Notice` is a passing word on what just happened, read out politely.
  * - `Skeleton` stands in while something loads.
  *
- * Wherever an identity has a display name (`IdentityRow`, `ProfileName`, a `Suggestions` option's muted detail) it shows first and the `@name` muted beside it.
+ * Wherever an identity has a display name (`IdentityRow`, a `WhoCard`, a `Suggestions` option's muted detail) it shows first and the `@name` muted beside it.
  */
 export {
   Alert,
@@ -50,10 +46,6 @@ export {
   IdentityLink,
   DateText,
   IdentityRow,
-  Profile,
-  ProfileFrame,
-  ProfileSections,
-  ProfileName,
   ProfileSection,
   AvatarImages,
 } from "./lib/content.ts";
