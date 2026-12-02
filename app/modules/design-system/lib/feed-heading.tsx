@@ -16,6 +16,7 @@ export function FeedHeading(parts: FeedHeadingParts): ReactNode {
           {String(parts.count)}
         </span>
       )}
+      {parts.count === null && <span aria-hidden="true" className="h-px flex-1 bg-border" />}
     </h2>
   );
 }
