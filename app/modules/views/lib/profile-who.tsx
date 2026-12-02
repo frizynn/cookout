@@ -4,6 +4,7 @@ import { shownIn, usePresenceDetail } from "./use-presence.ts";
 import type { Identity } from "../../sdk/index.ts";
 import type { ReactNode } from "react";
 import { kindOf } from "./kind-of.ts";
+import { tagsOf } from "./identity-tag-labels.ts";
 
 const TEXT = { deactivated: "Deactivated", offline: "Offline" } as const;
 
@@ -56,6 +57,7 @@ export function ProfileWho(props: ProfileWhoProps): ReactNode {
       handle={handleOf(identity)}
       name={identity.name}
       presence={presence}
+      tags={tagsOf(identity)}
       title={identity.displayName ?? identity.name}
     >
       <StatusPill label={stateOf(identity, detail)} tone={toneOf(identity, presence)} />

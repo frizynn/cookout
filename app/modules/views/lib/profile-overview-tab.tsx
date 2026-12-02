@@ -24,9 +24,7 @@ export function ProfileOverviewTab(props: ProfileOverviewTabProps): ReactNode {
     <>
       <ProfileWho identity={identity} presences={props.presences} />
       <ProfileDetails description={descriptionOf(identity)} identity={identity} />
-      {sessionShown && (
-        <ProfileSession actions={identities.actions(identity.name)} active={identity.deactivated !== true} />
-      )}
+      {sessionShown && <ProfileSession actions={identities.actions(identity.name)} identity={identity} />}
     </>
   );
 }
