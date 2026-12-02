@@ -41,7 +41,7 @@ it("a handler identity is labelled with its Webhook command on its People row an
     expect.stringContaining("Handler for /web-handler-label"),
   ]);
 
-  await inProfile().findByText("Handler for /web-handler-label");
+  await inProfile().findByRole("heading", { level: 3, name: /Handler for \/web-handler-label$/u });
 
   close();
 });

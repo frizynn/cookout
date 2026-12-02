@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { Tag } from "./tag.tsx";
+import { WhoCardTags } from "./who-card-tags.tsx";
+
+const NONE = 0;
 
 interface WhoCardLinesParts {
   readonly title: string;
@@ -14,11 +16,14 @@ export function WhoCardLines(parts: WhoCardLinesParts): ReactNode {
       <h3 className="flex min-w-0 items-center gap-[6px] text-[14px] leading-[1.4] font-semibold">
         <span className="line-clamp-2 break-words">{parts.title}</span>
         {parts.handle !== null && <span className="sr-only">{parts.handle}</span>}
+        {parts.tags.map((tag) => (
+          <span className="sr-only" key={tag}>
+            {tag}
+          </span>
+        ))}
       </h3>
       <span className="flex min-w-0 items-center gap-[6px] text-[12.5px] leading-[1.4] text-muted-foreground">
-        {parts.tags.map((tag) => (
-          <Tag key={tag} label={tag} />
-        ))}
+        {parts.tags.length > NONE && <WhoCardTags tags={parts.tags} />}
         {parts.handle !== null && (
           <span aria-hidden="true" className="shrink-0">
             {parts.handle}
