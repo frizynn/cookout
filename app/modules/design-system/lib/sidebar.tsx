@@ -41,7 +41,7 @@ export function Sidebar(parts: SidebarParts): ReactNode {
   return (
     <nav
       aria-label={parts.label}
-      className={`${widthStyle(rail)} shrink-0 flex-col border-r bg-card md:border-r-0 ${openStyle(parts.open)}`}
+      className={`${widthStyle(rail)} shrink-0 flex-col border-r bg-card md:m-2 md:rounded-2xl md:border ${openStyle(parts.open)}`}
       style={widthOf(rail, parts.edge.width)}
     >
       <div className={`flex h-14 shrink-0 items-center ${headerStyle(rail)}`}>

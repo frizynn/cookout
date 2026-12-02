@@ -280,3 +280,6 @@ export function createLayout(options: LayoutOptions): Layout {
 }
 
 export * from "./lib/display-toggles.ts";
+
+/** Which tab of a channel's details panel shows. */
+export type { ChannelPanelTab } from "./lib/side-tabs.ts";

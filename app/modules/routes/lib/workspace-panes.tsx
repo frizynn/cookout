@@ -17,7 +17,7 @@ export function WorkspacePanes(props: WorkspacePanesProps): ReactNode {
   const { me, profile, route, stores } = props;
   return (
     <ProfileLinks route={route}>
-      <RoutePanes me={me} route={route} stores={stores} />
+      <RoutePanes besideProfile={profile !== null} me={me} route={route} stores={stores} />
       {profile !== null && (
         <ProfileView
           closeHref={closedHref(route)}

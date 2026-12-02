@@ -14,6 +14,7 @@ interface RoutePanesProps {
   readonly me: IdentityName;
   readonly route: Route;
   readonly stores: Stores;
+  readonly besideProfile: boolean;
 }
 
 type PeopleRoute = Extract<Route, { readonly name: "people" | "profile" }>;
@@ -56,6 +57,7 @@ export function RoutePanes(props: RoutePanesProps): ReactNode {
   if (isChannel(route)) {
     return (
       <ChannelPanes
+        besideProfile={props.besideProfile}
         composer={stores.composer}
         key={route.channel}
         keymap={stores.keymap}

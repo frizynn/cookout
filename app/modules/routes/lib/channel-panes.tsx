@@ -3,7 +3,6 @@ import type { ComponentProps, ReactNode } from "react";
 import type { Reading, Unread } from "../../unread/index.ts";
 import type { Composer } from "../../composer/index.ts";
 import { IdentityCardComposer } from "../../design-system/messages.tsx";
-import type { Layout } from "../../layout/index.ts";
 import type { MessageId } from "../../sdk/index.ts";
 import type { Route } from "../../paths/index.ts";
 import type { Scheduling } from "../../board/index.ts";
@@ -14,11 +13,12 @@ interface ChannelPanesProps {
   readonly scheduling: Scheduling;
   readonly composer: Composer;
   readonly keymap: ComponentProps<typeof ChannelView>["keymap"];
-  readonly layout: Layout;
+  readonly layout: ComponentProps<typeof ChannelView>["layout"];
   readonly route: Extract<Route, { readonly name: "channel" | "thread" }>;
   readonly reading: Reading;
   readonly unread: Unread;
   readonly me: string;
+  readonly besideProfile: boolean;
 }
 
 function openThread(route: ChannelPanesProps["route"]): MessageId | null {
@@ -39,7 +39,9 @@ export function ChannelPanes(props: ChannelPanesProps): ReactNode {
           <ChannelView
             channel={route.channel}
             composer={composer}
+            besideProfile={props.besideProfile}
             keymap={props.keymap}
+            layout={props.layout}
             me={me}
             open={openThread(route)}
             reading={props.reading}

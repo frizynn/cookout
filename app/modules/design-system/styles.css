@@ -18,22 +18,24 @@
  * - background, card, muted, surface, accent, hover, border: neutral surfaces (accent is the selected row, not the
  *   accent colour).
  * - raised: a card that stands up from the sidebar or a side panel, a step lighter than card in both themes.
+ * - page: the page behind the floating sidebar and column on a wide screen, darker than both.
  */
 /*
- * The dark theme is a dimmed slate, after GitHub's dark dimmed theme, rather than near-black: each step is a lighter
- * layer, and muted text keeps 4.5:1 on the selected row.
+ * The dark theme is a near-black neutral, after the board mockup Fran approved (barras v3, 2026-12): a page darker than
+ * the panels floating on it (the sidebar, the column, a side panel), raised cards a step lighter than a panel, and each
+ * step a lighter layer; muted text keeps 4.5:1 on the selected row.
  */
 @theme {
   --font-sans:
     "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  --color-background: #1b2028;
-  --color-foreground: #d1d7e0;
-  --color-card: #212830;
-  --color-muted: #2a313c;
-  --color-muted-foreground: #9ea5ae;
-  --color-border: #3d444d;
-  --color-accent: #2f3742;
+  --color-background: #16171a;
+  --color-foreground: #ececef;
+  --color-card: #16171a;
+  --color-muted: #222327;
+  --color-muted-foreground: #9a9ca3;
+  --color-border: #2b2d33;
+  --color-accent: #26272c;
   --color-destructive: #ff6166;
   --color-mention-bg: rgb(255 178 36 / 0.09);
   --color-mention-bar: #f5a524;
@@ -45,8 +47,9 @@
   --color-online: #3ecf71;
   --color-feeder: #a78bfa;
   --color-hover: rgb(255 255 255 / 0.04);
-  --color-surface: #1c222a;
-  --color-raised: #272e38;
+  --color-surface: #121315;
+  --color-raised: #1c1d21;
+  --color-page: #08090a;
   --color-code-keyword: #ff7b9c;
   --color-code-string: #7ee2a8;
   --color-code-constant: #79c0ff;
@@ -137,6 +140,7 @@
   --color-hover: rgb(0 0 0 / 0.025);
   --color-surface: #ffffff;
   --color-raised: #ffffff;
+  --color-page: #f1f1f2;
   --avatar-lightness: 0.6;
   --color-code-keyword: #c4204f;
   --color-code-string: #19703f;
@@ -172,6 +176,8 @@
     --color-hover: rgb(0 0 0 / 0.025);
     --color-surface: #ffffff;
     --color-raised: #ffffff;
+    --color-page: #f1f1f2;
+    --color-page: #f1f1f2;
     --avatar-lightness: 0.6;
     --color-code-keyword: #c4204f;
     --color-code-string: #19703f;

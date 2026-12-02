@@ -1,9 +1,9 @@
 import type { Channel, ChannelName } from "../../sdk/index.ts";
+import type { ComponentProps, ReactNode } from "react";
 import { ChannelHeaderControls } from "./channel-header-controls.tsx";
 import { ChannelSettingsDialog } from "./channel-settings-dialog.tsx";
 import { IconActionButton } from "../../design-system/controls.tsx";
 import type { Identities } from "../../composer/index.ts";
-import type { ReactNode } from "react";
 import type { SubscriptionsState } from "../../board/index.ts";
 import { isAdmin } from "./is-admin.ts";
 import { useChannelSettings } from "./use-channel-settings.ts";
@@ -17,6 +17,7 @@ interface ChannelHeaderToolsProps {
   readonly identities: Identities;
   readonly me: string;
   readonly subscribed: SubscriptionsState;
+  readonly layout: ComponentProps<typeof ChannelHeaderControls>["layout"];
 }
 
 export function ChannelHeaderTools(props: ChannelHeaderToolsProps): ReactNode {
@@ -28,7 +29,7 @@ export function ChannelHeaderTools(props: ChannelHeaderToolsProps): ReactNode {
   return (
     <span className="flex items-center gap-2">
       {admin && <IconActionButton icon="settings" label={TEXT.settings} onClick={handleOpen} />}
-      <ChannelHeaderControls channel={channel} subscribed={subscribed} />
+      <ChannelHeaderControls channel={channel} layout={props.layout} subscribed={subscribed} />
       {admin && <ChannelSettingsDialog channel={channel} identities={listed} settings={settings} />}
     </span>
   );

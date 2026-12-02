@@ -4,6 +4,7 @@
  * - `IconActionButton` is an icon button that does one thing, named and tooltipped by `label`, the same size as a `BellToggle`, such as a channel's Settings.
  * - `BellToggle` is a bell icon button that is on (a plain bell) or off (a bell struck through), named and tooltipped by `label`, such as a channel's Subscribe.
  * - `PanelToggle` is a panel icon button, pressed while its panel is open, named and tooltipped by `label`, the same size as a `BellToggle`, such as a channel's Channel details.
+ * - `PanelChoices` is `OptionRows` drawn as a side panel's group: a small muted label over a raised card of radio rows, such as who answers in a channel.
  * - `TimerLink` is a timer icon link styled as an icon button, named and tooltipped by `label`, with `count` beside the
  *   icon only when it is above 0, such as a channel's Scheduled messages.
  * - `SwitchField` is a labelled switch, on or off (`on`), with a one-line `hint` read out as its description; a click,
@@ -73,6 +74,7 @@ export {
   DividerButton,
   BellToggle,
   PanelToggle,
+  PanelChoices,
   IconActionButton,
   TimerLink,
   SwitchField,

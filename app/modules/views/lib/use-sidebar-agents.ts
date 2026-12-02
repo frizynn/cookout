@@ -72,7 +72,12 @@ function detailOf(identity: Identity, presence: PresenceShown | null): string {
   return presence.label;
 }
 
-function agentOf(identity: Identity, presences: Presences): SidebarAgent {
+interface AgentAmong {
+  readonly identity: Identity;
+  readonly presences: Presences;
+}
+
+function agentOf({ identity, presences }: AgentAmong): SidebarAgent {
   const presence = shownIn({ identity, presences });
   return {
     detail: detailOf(identity, presence),
@@ -87,7 +92,7 @@ function agentGroups({ listed, presences }: Among): readonly AgentGroup[] {
   return ORDER.flatMap((key) => {
     const shown = agents
       .filter((identity) => groupOf(presences.get(identity.name) ?? null) === key)
-      .map((identity) => agentOf(identity, presences));
+      .map((identity) => agentOf({ identity, presences }));
     if (shown.length === NONE) {
       return [];
     }
@@ -102,4 +107,4 @@ function useSidebarAgents(): readonly AgentGroup[] {
   return useMemo(() => agentGroups({ listed, presences }), [listed, presences]);
 }
 
-export { type AgentGroup, type SidebarAgent, useSidebarAgents };
+export { type AgentGroup, type SidebarAgent, agentOf as sidebarAgentOf, isListedAgent, useSidebarAgents };
