@@ -9,9 +9,16 @@ interface WhoCardLinesParts {
 export function WhoCardLines(parts: WhoCardLinesParts): ReactNode {
   return (
     <span className="flex min-w-0 flex-1 flex-col">
-      <h3 className="truncate text-[14px] leading-[1.4] font-semibold">{parts.title}</h3>
+      <h3 className="truncate text-[14px] leading-[1.4] font-semibold">
+        {parts.title}
+        {parts.handle !== null && <span className="sr-only">{` ${parts.handle}`}</span>}
+      </h3>
       <span className="flex min-w-0 gap-[6px] text-[12.5px] leading-[1.4] text-muted-foreground">
-        {parts.handle !== null && <span className="shrink-0">{parts.handle}</span>}
+        {parts.handle !== null && (
+          <span aria-hidden="true" className="shrink-0">
+            {parts.handle}
+          </span>
+        )}
         <span className="truncate">{parts.detail}</span>
       </span>
     </span>

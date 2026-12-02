@@ -1,4 +1,4 @@
-import { PanelGroup, PanelItem } from "../../design-system/layout.tsx";
+import { ProfileSection } from "../../design-system/content.tsx";
 import type { ReactNode } from "react";
 import { TriggerResultLine } from "./trigger-result-line.tsx";
 import type { TriggerSettings } from "../../composer/index.ts";
@@ -14,10 +14,8 @@ export function ProfileLastCall(props: ProfileLastCallProps): ReactNode {
   const { settings } = props;
   const state = useSyncExternalStore(settings.subscribe, settings.snapshot);
   return (
-    <PanelGroup label={TEXT.label}>
-      <PanelItem>
-        <TriggerResultLine loaded={state.loaded} />
-      </PanelItem>
-    </PanelGroup>
+    <ProfileSection label={TEXT.label}>
+      <TriggerResultLine loaded={state.loaded} />
+    </ProfileSection>
   );
 }
