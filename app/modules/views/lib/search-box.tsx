@@ -21,7 +21,7 @@ const NARROW_LOOK = [
 ].join(" ");
 
 const SIDEBAR_LOOK =
-  "group/search relative shrink-0 px-2 pb-2 [&>div]:right-auto [&>div]:left-2 [&>div]:w-[min(36rem,calc(100vw-1.5rem))]";
+  "group/search relative shrink-0 px-[12px] pb-[10px] [&_input]:bg-transparent [&>div]:right-auto [&>div]:left-2 [&>div]:w-[min(36rem,calc(100vw-1.5rem))]";
 
 const LOOKS = { column: NARROW_LOOK, sidebar: SIDEBAR_LOOK } as const;
 

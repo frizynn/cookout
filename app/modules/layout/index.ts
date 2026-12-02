@@ -68,7 +68,7 @@ const COLLAPSED = "collapsed";
 const THREAD_WIDTH_KEY = storageKeys.threadWidth;
 const threadWidths = { max: 768, min: 320, start: 448, step: 32 } as const;
 const SIDEBAR_WIDTH_KEY = storageKeys.sidebarWidth;
-const sidebarWidths = { max: 448, min: 192, start: 256, step: 32 } as const;
+const sidebarWidths = { max: 448, min: 192, start: 280, step: 32 } as const;
 const THEME_ATTRIBUTE = "data-theme";
 const SYSTEM: ThemeChoice = "system";
 

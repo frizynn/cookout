@@ -20,7 +20,7 @@
  * - `NavIdentityLink` is a link to an identity in the sidebar: its avatar with its presence dot, its name and a muted line under it, such as an agent's description.
  * - `SidebarTabs` is the sidebar's named segmented control under the search box, holding `SegmentButton`s that switch what the sidebar lists and any `SegmentLink`; following a link in it closes the sidebar on a narrow screen, as `SidebarBody` does.
  * - `SegmentButton` is one segment of a segmented control, pressed or not, that calls `onPress` with its `value`, with anything after its label, such as a count.
- * - `SegmentLink` is a segment that is a link, highlighted while its page is open (`current`) and bold when it has something new (`marked`), with anything after its label, such as a `Pill`.
+ * - `SegmentLink` is a segment that is a link, highlighted while its page is open (`current`) with anything after its label, such as a `Pill`, as `SegmentButton`'s.
  * - `PanelTabs` is a side panel's named segmented control at the top of its body, staying in sight as the body scrolls.
  * - `PanelStack` is a side panel's padded column of `PanelGroup`s.
  * - `PanelGroup` is a section headed by a small muted label over a `PanelCard`.
@@ -30,7 +30,7 @@
  * - `PanelItem` is a padded row in a `PanelCard` that holds a control, such as a `SwitchField` or an `AgentField`.
  * - `PanelFooter` is a raised bar stuck to the bottom of a side panel's body, holding its actions, such as Save.
  * - `HeadingButton` is a plus named by its label that starts something new, such as a channel. It takes focus while `focused`, and calls any `onFocused` whenever it takes focus.
- * - `FooterLink` is a link in the footer with a gear, or with two people (`icon` `people`), such as Settings and People & agents, highlighted when open.
+ * - `FooterLink` is an icon link in the footer, a gear or two people (`icon` `people`), named by its `label` (also its tooltip), such as Settings and People & agents, highlighted when open.
  * - `Pane` is the main column (given `onFiles`, a drop zone over all of it, lit while files are dragged over it, that hands files dropped on it to `onFiles` and leaves anything else alone), with a `PaneHeader`, a named `Page` or `ScrollArea`, and anything under it, such as a message box in a `BoxFrame` with its keyboard hint.
  * - `PaneHeader` is a pane's title (a level-1 heading that takes focus from a script, not from Tab), description and any action on its right, such as a `BellToggle`; its title is mono, as a channel's name, unless `sans`.
  * - `Page` is named and scrolls a centred column of `PageSection`s.

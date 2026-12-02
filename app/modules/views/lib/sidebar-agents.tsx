@@ -17,7 +17,7 @@ export function SidebarAgents(props: SidebarAgentsProps): ReactNode {
   const groups = useSidebarAgents();
   return (
     <ProfileLinks route={route}>
-      {groups.length === NONE && <p className="px-5 pt-4 text-xs text-muted-foreground">{TEXT.none}</p>}
+      {groups.length === NONE && <p className="px-[4px] text-[12.5px] text-muted-foreground">{TEXT.none}</p>}
       {groups.map((group) => (
         <AgentGroupView group={group} key={group.key} />
       ))}

@@ -29,9 +29,9 @@ function widthOf(rail: boolean, width: number): CSSProperties {
 
 function headerStyle(rail: boolean): string {
   if (rail) {
-    return "justify-center";
+    return "h-14 justify-center";
   }
-  return "justify-between px-4 max-md:pl-12";
+  return "justify-between px-[16px] pt-[14px] pb-[10px] max-md:h-14 max-md:py-0 max-md:pl-12";
 }
 
 export function Sidebar(parts: SidebarParts): ReactNode {
@@ -41,13 +41,13 @@ export function Sidebar(parts: SidebarParts): ReactNode {
   return (
     <nav
       aria-label={parts.label}
-      className={`${widthStyle(rail)} shrink-0 flex-col border-r bg-card md:m-2 md:rounded-2xl md:border ${openStyle(parts.open)}`}
+      className={`${widthStyle(rail)} shrink-0 flex-col border-r bg-card md:m-2 md:rounded-2xl md:border md:border-edge ${openStyle(parts.open)}`}
       style={widthOf(rail, parts.edge.width)}
     >
-      <div className={`flex h-14 shrink-0 items-center ${headerStyle(rail)}`}>
+      <div className={`flex shrink-0 items-center ${headerStyle(rail)}`}>
         {!rail && (
           <a
-            className="rounded text-[15px] font-semibold tracking-tight hover:text-muted-foreground"
+            className="rounded text-[14px] leading-[1.4] font-[650] hover:text-muted-foreground"
             href={parts.home}
             onClick={handleFollowHome}
           >

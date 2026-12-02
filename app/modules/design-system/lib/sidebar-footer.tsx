@@ -18,7 +18,11 @@ export function SidebarFooter(parts: SidebarFooterParts): ReactNode {
     [onFollow],
   );
   return (
-    <div className="relative flex flex-col gap-2 border-t px-4 py-3" onClickCapture={handleFollow}>
+    <div
+      className="relative flex items-center gap-[4px] border-t border-edge px-[16px] py-[12px]"
+      data-look="me"
+      onClickCapture={handleFollow}
+    >
       {parts.children}
     </div>
   );

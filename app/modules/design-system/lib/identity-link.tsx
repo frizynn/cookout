@@ -1,4 +1,4 @@
-import { Author } from "./author.tsx";
+import { Avatar } from "./avatar.tsx";
 import type { IdentityLinkParts } from "./parts.ts";
 import type { ReactNode } from "react";
 import { presenceNameOf } from "./presence-name.ts";
@@ -16,15 +16,11 @@ export function IdentityLink(parts: IdentityLinkParts): ReactNode {
     <a
       aria-current={currentOf(parts.active)}
       aria-label={presenceNameOf({ name: displayName ?? name, presence: parts.presence })}
-      className="-mx-2 flex rounded-md px-2 py-1 hover:bg-hover"
+      className="-mx-[6px] mr-[6px] flex min-w-0 flex-1 items-center gap-[10px] rounded-[8px] px-[6px] py-[2px] hover:bg-hover"
       href={parts.href}
     >
-      {displayName === null && (
-        <Author agent={parts.agent} handle={null} presence={parts.presence} name={name} shown={name} />
-      )}
-      {displayName !== null && (
-        <Author agent={parts.agent} handle={`@${name}`} presence={parts.presence} name={name} shown={displayName} />
-      )}
+      <Avatar agent={parts.agent} name={name} presence={parts.presence} size="row" />
+      <span className="truncate text-[14px] leading-[1.4]">{displayName ?? name}</span>
     </a>
   );
 }

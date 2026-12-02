@@ -27,7 +27,7 @@ export function CollapseButton(parts: CollapseButtonParts): ReactNode {
     <button
       aria-expanded={!parts.collapsed}
       aria-label={labelOf(parts.collapsed)}
-      className="hidden rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground md:inline-flex"
+      className="-my-1.5 hidden rounded-[7px] p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground md:inline-flex"
       onClick={handleClick}
       title={labelOf(parts.collapsed)}
       type="button"

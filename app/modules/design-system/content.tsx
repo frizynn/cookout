@@ -7,7 +7,7 @@
  * - `PresenceDot` is filled in the online colour while online, a hollow grey ring while offline, a ring in the accent with a dot in its middle for the owner's warning ("Offline, went offline unexpectedly"), named for a screen reader and as a tooltip ("Offline, last seen 5 minutes ago"), as a `Suggestions` option shows it beside the name.
  * - `Author` is a message's avatar and name (a display name, with the `@name` muted beside it), with an `agent` tag for an agent.
  * - `Tag` is one such small tag, such as `admin`.
- * - `IdentityLink` is the logged-in identity's avatar and name as a link, highlighted when open.
+ * - `IdentityLink` is the logged-in identity's small avatar and name (its display name when it has one) as a link that fills the footer row, highlighted when open.
  * - `IdentityRow` is a link to an identity, with its avatar, name, any tags and a muted detail line, highlighted when open.
  * - `ProfileFrame` is one identity's whole profile, filling its panel: its `Profile` pinned on top, then its `ProfileSections`.
  * - `ProfileSections` holds a profile's `ProfileSection`s, with more space between them than inside each, and scrolls them under the `Profile` when they don't fit, so the page itself never scrolls.
@@ -29,7 +29,7 @@
  * - `Notice` is a passing word on what just happened, read out politely.
  * - `Skeleton` stands in while something loads.
  *
- * Wherever an identity has a display name (`IdentityLink`, `IdentityRow`, `ProfileName`, a `Suggestions` option's muted detail) it shows first and the `@name` muted beside it.
+ * Wherever an identity has a display name (`IdentityRow`, `ProfileName`, a `Suggestions` option's muted detail) it shows first and the `@name` muted beside it.
  */
 export {
   Alert,

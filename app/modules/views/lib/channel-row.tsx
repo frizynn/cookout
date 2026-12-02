@@ -31,7 +31,7 @@ function ChannelRowView(props: ChannelRowProps): ReactNode {
       drop={drop}
       href={hrefOf({ channel, name: "channel" })}
       icon="channel"
-      label={`#${channel}`}
+      label={channel}
       marked={hasUnread(counts)}
       menu={menu}
     >

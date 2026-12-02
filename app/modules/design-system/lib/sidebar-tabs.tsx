@@ -20,7 +20,7 @@ export function SidebarTabs(parts: SidebarTabsParts): ReactNode {
     [onFollow],
   );
   return (
-    <div className="shrink-0 px-3 pt-1 pb-1" onClickCapture={handleFollow}>
+    <div className="shrink-0 px-[12px] pb-[12px]" onClickCapture={handleFollow}>
       <Segmented label={parts.label}>{parts.children}</Segmented>
     </div>
   );

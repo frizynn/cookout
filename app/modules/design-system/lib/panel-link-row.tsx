@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { TwoLines } from "./two-lines.tsx";
 
 interface PanelLinkRowParts {
   readonly title: string;
@@ -15,10 +16,7 @@ export function PanelLinkRow(parts: PanelLinkRowParts): ReactNode {
       href={parts.href}
     >
       {parts.children}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[14px] leading-[1.4] text-foreground">{parts.title}</span>
-        <span className="truncate text-[12px] leading-[1.4] text-faint">{parts.detail}</span>
-      </span>
+      <TwoLines detail={parts.detail} title={parts.title} />
     </a>
   );
 }

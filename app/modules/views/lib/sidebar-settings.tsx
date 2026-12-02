@@ -31,12 +31,13 @@ export function SidebarSettings(props: SidebarSettingsProps): ReactNode {
         active={route.name === "people" || route.name === "profile"}
         href={hrefOf({ name: "people" })}
         icon="people"
-      >
-        {TEXT.people}
-      </FooterLink>
-      <FooterLink active={route.name === "settings"} href={hrefOf({ name: "settings", section: null })}>
-        {TEXT.settings}
-      </FooterLink>
+        label={TEXT.people}
+      />
+      <FooterLink
+        active={route.name === "settings"}
+        href={hrefOf({ name: "settings", section: null })}
+        label={TEXT.settings}
+      />
     </>
   );
 }

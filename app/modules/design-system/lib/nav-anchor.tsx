@@ -2,7 +2,7 @@ import type { NavLinkParts } from "./parts.ts";
 import type { ReactNode } from "react";
 
 const ICONS = {
-  channel: null,
+  channel: "#",
   inbox: (
     <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" viewBox="0 0 16 16">
       <path d="M2 9h3l1 2h4l1-2h3M3.5 3h9L14 9v4H2V9z" strokeLinejoin="round" />
@@ -19,14 +19,13 @@ const ICONS = {
   ),
 } as const;
 
+const SPOKEN = { channel: "#", inbox: "", people: "" } as const;
+
 function linkStyle(parts: NavLinkParts): string {
   if (parts.active) {
     return "bg-accent text-foreground";
   }
-  if (parts.marked) {
-    return "text-foreground hover:bg-hover";
-  }
-  return "text-muted-foreground hover:bg-hover hover:text-foreground";
+  return "text-foreground hover:bg-hover";
 }
 
 function textStyle(parts: NavLinkParts): string {
@@ -52,13 +51,16 @@ export function NavAnchor(parts: NavAnchorParts): ReactNode {
   return (
     <a
       aria-current={currentOf(link.active)}
-      className={`flex min-w-0 flex-1 items-center gap-2 rounded-[10px] px-2 py-1.5 text-[13.5px] max-md:min-h-11 max-md:gap-3 max-md:rounded-lg max-md:px-3 max-md:text-[15px] max-md:active:bg-accent ${linkStyle(link)}`}
+      className={`flex min-h-[36px] min-w-0 flex-1 items-center gap-[10px] rounded-[10px] px-[8px] py-[7px] text-[14px] leading-[1.4] max-md:min-h-11 max-md:px-3 max-md:text-[15px] max-md:active:bg-accent ${linkStyle(link)}`}
       href={link.href}
     >
-      <span aria-hidden="true" className="flex w-4 justify-center text-muted-foreground">
+      <span aria-hidden="true" className="flex w-[14px] shrink-0 justify-center text-faint" data-look="hash">
         {ICONS[link.icon]}
       </span>
-      <span className={`flex-1 truncate ${textStyle(link)}`}>{link.label}</span>
+      <span className={`flex-1 truncate ${textStyle(link)}`}>
+        {SPOKEN[link.icon] !== "" && <span className="sr-only">{SPOKEN[link.icon]}</span>}
+        {link.label}
+      </span>
       {link.children}
     </a>
   );

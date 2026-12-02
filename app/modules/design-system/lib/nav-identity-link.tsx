@@ -17,7 +17,8 @@ export function NavIdentityLink(parts: NavIdentityLinkParts): ReactNode {
     <li className="flex">
       <a
         aria-label={presenceNameOf({ name: parts.shown, presence: parts.presence })}
-        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-muted-foreground hover:bg-hover hover:text-foreground max-md:min-h-12"
+        className="flex min-h-[36px] min-w-0 flex-1 items-center gap-[10px] rounded-[10px] px-[8px] py-[7px] hover:bg-hover max-md:min-h-12"
+        data-look="row"
         href={parts.href}
       >
         <Avatar agent name={parts.name} presence={parts.presence} size="row" />

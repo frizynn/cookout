@@ -5,5 +5,9 @@ interface NavCardParts {
 }
 
 export function NavCard(parts: NavCardParts): ReactNode {
-  return <div className="mx-3 rounded-[14px] border bg-raised p-1">{parts.children}</div>;
+  return (
+    <div className="rounded-[14px] border bg-raised p-[4px]" data-look="card">
+      {parts.children}
+    </div>
+  );
 }

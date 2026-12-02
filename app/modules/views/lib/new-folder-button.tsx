@@ -17,7 +17,7 @@ export function NewFolderButton(props: NewFolderButtonProps): ReactNode {
   }, [view]);
   return (
     <button
-      className="mx-3 mt-1 flex items-center gap-2 rounded-[10px] px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-hover hover:text-foreground max-md:min-h-11 max-md:text-[15px]"
+      className="mt-1 flex items-center gap-2 rounded-[10px] px-[8px] py-[7px] text-[13px] text-muted-foreground hover:bg-hover hover:text-foreground max-md:min-h-11 max-md:text-[15px]"
       onClick={handleCreate}
       type="button"
     >
