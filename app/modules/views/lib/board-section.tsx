@@ -1,10 +1,10 @@
+import { PageSection, PanelRow } from "../../design-system/layout.tsx";
 import type { BoardLimits } from "../../channels/index.ts";
 import { BoardLimitsDialog } from "./board-limits-dialog.tsx";
 import type { BoardLimitsEdit } from "./use-board-limits.ts";
 import { Button } from "../../design-system/controls.tsx";
 import type { Identities } from "../../composer/index.ts";
 import type { IdentityName } from "../../sdk/index.ts";
-import { PageSection } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
 import type { SettingsSection } from "../../paths/index.ts";
 import { hrefOf } from "../../paths/index.ts";
@@ -16,6 +16,7 @@ const TEXT = {
   edit: "Edit agent limits",
   failed: "Couldn't load the agent limits.",
   label: "Board",
+  limits: "Agent limits",
   loading: "Loading the agent limits…",
   summary: ({ agentMentions, agentTurns }: BoardLimits) =>
     `An agent's message may mention ${agentMentions} other agent(s), and a thread takes ${agentTurns} agent messages in a row before an agent has to mention its owner.`,
@@ -51,10 +52,11 @@ export function BoardSection(props: BoardSectionProps): ReactNode {
       href={hrefOf({ name: "settings", section: "board" })}
       label={TEXT.label}
     >
-      <p className="text-sm text-muted-foreground">{summaryOf(edit)}</p>
-      <Button disabled={edit.limits === null} onClick={handleEdit}>
-        {TEXT.edit}
-      </Button>
+      <PanelRow detail={summaryOf(edit)} title={TEXT.limits} wraps>
+        <Button disabled={edit.limits === null} onClick={handleEdit}>
+          {TEXT.edit}
+        </Button>
+      </PanelRow>
       <BoardLimitsDialog edit={edit} />
     </PageSection>
   );

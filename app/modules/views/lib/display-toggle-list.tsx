@@ -24,7 +24,7 @@ export function DisplayToggleList(props: DisplayToggleListProps): ReactNode {
     [store],
   );
   return (
-    <div className="flex flex-col gap-3">
+    <>
       {displayToggles.map((toggle) => (
         <SwitchField
           hint={toggle.hint}
@@ -35,6 +35,6 @@ export function DisplayToggleList(props: DisplayToggleListProps): ReactNode {
           value={toggle.name}
         />
       ))}
-    </div>
+    </>
   );
 }

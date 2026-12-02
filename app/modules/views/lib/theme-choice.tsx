@@ -1,10 +1,11 @@
 import type { Layout, ThemeChoice as Theme } from "../../layout/index.ts";
 import { useCallback, useSyncExternalStore } from "react";
 import { ChoiceGroup } from "../../design-system/controls.tsx";
+import { PanelRow } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
 import { themeChoices } from "../../layout/index.ts";
 
-const TEXT = { theme: "Theme" } as const;
+const TEXT = { detail: "System follows this device", theme: "Theme" } as const;
 
 const THEMES = [
   { label: "System", value: "system" },
@@ -31,5 +32,9 @@ export function ThemeChoice(props: ThemeChoiceProps): ReactNode {
     },
     [layout],
   );
-  return <ChoiceGroup choices={THEMES} label={TEXT.theme} onChoose={handleChoose} value={state.theme} />;
+  return (
+    <PanelRow detail={TEXT.detail} title={TEXT.theme}>
+      <ChoiceGroup choices={THEMES} label={TEXT.theme} onChoose={handleChoose} value={state.theme} />
+    </PanelRow>
+  );
 }
