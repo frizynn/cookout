@@ -4,6 +4,7 @@ const PATHS = {
   close: "M4 4l8 8M12 4l-8 8",
   folder: "M2 4.5c0-.6.4-1 1-1h3l1.5 1.5H13c.6 0 1 .4 1 1V12c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1z",
   open: "M4.5 6.5 8 10l3.5-3.5",
+  pencil: "M10.5 3.5l2 2L6 12H4v-2z",
   plus: "M8 3v10M3 8h10",
 } as const;
 

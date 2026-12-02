@@ -10,6 +10,7 @@ import { scrollerOf } from "./drag-scroll.ts";
 interface ChannelDrag {
   readonly shown: DragShown;
   readonly start: (dragged: Dragged, event: MouseEvent<HTMLElement>) => void;
+  readonly press: (dragged: Dragged, event: MouseEvent<HTMLElement>) => void;
 }
 
 interface DragNeeds {
@@ -27,6 +28,8 @@ interface Following {
 
 const PRIMARY = 0;
 const NONE_PRESSED = 0;
+const MOVE_BEFORE_DRAG = 4;
+const FINGER = "touch";
 
 interface Pressed extends Spot {
   readonly buttons: number;
@@ -80,6 +83,64 @@ function follow({ needs, scroller, show, which }: Following): Drag {
   return drag;
 }
 
+interface Waiting {
+  readonly from: Spot;
+  readonly begin: () => void;
+}
+
+function movedFar(from: Spot, to: Spot): boolean {
+  return Math.hypot(to.clientX - from.clientX, to.clientY - from.clientY) >= MOVE_BEFORE_DRAG;
+}
+
+function waitForMove({ begin, from }: Waiting): Drag {
+  const wait = new AbortController();
+  const { signal } = wait;
+  globalThis.document.addEventListener(
+    "pointermove",
+    (move: Spot) => {
+      if (movedFar(from, move)) {
+        wait.abort();
+        begin();
+      }
+    },
+    { signal },
+  );
+  function cancel(): void {
+    wait.abort();
+  }
+  globalThis.document.addEventListener("pointerup", cancel, { signal });
+  globalThis.document.addEventListener("pointercancel", cancel, { signal });
+  return wait;
+}
+
+function byFinger(event: MouseEvent<HTMLElement>): boolean {
+  const { nativeEvent } = event;
+  return "pointerType" in nativeEvent && nativeEvent.pointerType === FINGER;
+}
+
+interface Pressing {
+  readonly which: Dragged;
+  readonly event: MouseEvent<HTMLElement>;
+  readonly replace: (drag: Drag) => void;
+  readonly followed: (which: Dragged, scroller: ScrollNear) => Drag;
+}
+
+function pressed({ event, followed, replace, which }: Pressing): void {
+  if (event.button !== PRIMARY || byFinger(event)) {
+    return;
+  }
+  event.preventDefault();
+  const scroller = scrollerOf(event);
+  replace(
+    waitForMove({
+      begin: () => {
+        replace(followed(which, scroller));
+      },
+      from: event,
+    }),
+  );
+}
+
 function useChannelDrag(needs: DragNeeds): ChannelDrag {
   const [shown, setShown] = useState<DragShown>({ dragged: null, over: null });
   const latest = useRef(needs);
@@ -93,22 +154,38 @@ function useChannelDrag(needs: DragNeeds): ChannelDrag {
     },
     [],
   );
-  const start = useCallback((which: Dragged, event: MouseEvent<HTMLElement>) => {
-    if (event.button !== PRIMARY) {
-      return;
-    }
-    event.preventDefault();
+  const followed = useCallback(
+    (which: Dragged, scroller: ScrollNear): Drag =>
+      follow({
+        needs: () => latest.current,
+        scroller,
+        show: (dragged, over) => {
+          setShown({ dragged, over });
+        },
+        which,
+      }),
+    [],
+  );
+  const replace = useCallback((drag: Drag) => {
     stopDrag(stop.current);
-    stop.current = follow({
-      needs: () => latest.current,
-      scroller: scrollerOf(event),
-      show: (dragged, over) => {
-        setShown({ dragged, over });
-      },
-      which,
-    });
+    stop.current = drag;
   }, []);
-  return { shown, start };
+  const start = useCallback(
+    (which: Dragged, event: MouseEvent<HTMLElement>) => {
+      if (event.button === PRIMARY) {
+        event.preventDefault();
+        replace(followed(which, scrollerOf(event)));
+      }
+    },
+    [followed, replace],
+  );
+  const press = useCallback(
+    (which: Dragged, event: MouseEvent<HTMLElement>) => {
+      pressed({ event, followed, replace, which });
+    },
+    [followed, replace],
+  );
+  return { press, shown, start };
 }
 
 export { type ChannelDrag, useChannelDrag };

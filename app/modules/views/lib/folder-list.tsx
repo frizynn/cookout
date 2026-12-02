@@ -1,31 +1,34 @@
 import { folderSections, looseChannels, sectionKey } from "./channel-sections.ts";
-import type { ChannelActions } from "./use-channel-menu.ts";
 import { ChannelFolderItem } from "./channel-folder.tsx";
-import type { ChannelLayoutView } from "./use-channel-layout.ts";
-import type { ChannelName } from "../../sdk/index.ts";
+import type { ChannelFolderProps } from "./channel-folder.tsx";
 import { FolderRows } from "./folder-rows.tsx";
+import { LooseDropZone } from "./loose-drop-zone.tsx";
 import { NavList } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
-import type { UnreadCounts } from "../../unread/index.ts";
+import { useChannelDrag } from "./use-channel-drag.ts";
 
 const TEXT = { channels: "Channels" } as const;
 
-interface FolderListProps {
-  readonly actions: ChannelActions;
-  readonly view: ChannelLayoutView;
-  readonly open: ChannelName | null;
-  readonly counts: ReadonlyMap<ChannelName, UnreadCounts>;
-}
+type FolderListProps = Omit<ChannelFolderProps, "drag" | "section">;
 
 export function FolderList(props: FolderListProps): ReactNode {
   const { counts, view } = props;
+  const drag = useChannelDrag(view);
   return (
     <NavList label={TEXT.channels}>
-      <FolderRows actions={props.actions} channels={looseChannels(view.sections)} counts={counts} open={props.open} />
+      {drag.shown.dragged !== null && <LooseDropZone drag={drag} />}
+      <FolderRows
+        actions={props.actions}
+        channels={looseChannels(view.sections)}
+        counts={counts}
+        drag={drag}
+        open={props.open}
+      />
       {folderSections(view.sections).map((section) => (
         <ChannelFolderItem
           actions={props.actions}
           counts={counts}
+          drag={drag}
           key={sectionKey(section)}
           open={props.open}
           section={section}

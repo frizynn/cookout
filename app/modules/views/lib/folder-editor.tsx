@@ -26,7 +26,7 @@ export function FolderEditor(props: FolderEditorProps): ReactNode {
       data-drop={key}
     >
       <DragHandle dragged={dragged} label={TEXT.move(folder.name)} start={drag.start} />
-      <FolderNameField folder={folder} key={folder.name} view={props.view} />
+      <FolderNameField focused={false} folder={folder} key={folder.name} view={props.view} />
       <FolderDeleteButton folder={folder} view={props.view} />
     </div>
   );

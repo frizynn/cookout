@@ -1,6 +1,7 @@
 import type { AvatarParts, PresenceShown } from "./avatar-parts.ts";
 import type { ActionMenuParts } from "./menu-parts.ts";
 import type { MenuIcon } from "./menu-icons.ts";
+import type { NavDrop } from "./nav-drop.ts";
 import type { PanelEdgeParts } from "./panel-edge-parts.ts";
 import type { ReactNode } from "react";
 import type { TextRange } from "./text-range.ts";
@@ -139,6 +140,7 @@ interface NavLinkParts {
   readonly marked: boolean;
   readonly icon: "inbox" | "people" | "channel";
   readonly menu?: ActionMenuParts;
+  readonly drop?: NavDrop;
 }
 
 interface PillParts {

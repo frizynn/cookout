@@ -67,6 +67,7 @@ export {
   ColumnSearch,
 } from "./lib/layout.ts";
 export type {
+  NavDrop,
   PanelAction,
   PanelAloneParts,
   PanelEdgeParts,

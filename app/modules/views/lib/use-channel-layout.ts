@@ -13,6 +13,8 @@ interface ChannelLayoutView {
   readonly change: (layout: ChannelLayout) => void;
   readonly toggle: (folder: FolderId) => void;
   readonly organizing: boolean;
+  readonly renaming: FolderId | null;
+  readonly rename: (folder: FolderId | null) => void;
   readonly loaded: boolean;
 }
 
@@ -55,6 +57,8 @@ function useChannelLayout(channels: ChannelsState): ChannelLayoutView {
       layout,
       loaded: state.loaded !== null,
       organizing: state.organizing,
+      rename: store.setRenaming,
+      renaming: state.renaming,
       sections: sectionsOf({ layout, names: namesOf(channels) }),
       toggle: (folder: FolderId) => {
         store.setClosed(toggled(closed, folder));

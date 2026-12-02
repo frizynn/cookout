@@ -9,6 +9,8 @@ interface FolderNaming {
   readonly view: ChannelLayoutView;
 }
 
+type Focusable = Readonly<Pick<HTMLInputElement, "focus">>;
+
 interface FolderName {
   readonly name: string;
   readonly change: (event: ChangeEvent<HTMLInputElement>) => void;
@@ -26,6 +28,7 @@ function useFolderName({ folder, view }: FolderNaming): FolderName {
     if (wanted !== "" && wanted !== folder.name) {
       view.change(renamed({ folder: folder.id, layout: view.layout, name: wanted }));
     }
+    view.rename(null);
   }, [folder, name, view]);
   const key = useCallback((event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") {
@@ -35,4 +38,15 @@ function useFolderName({ folder, view }: FolderNaming): FolderName {
   return { change, keep, key, name };
 }
 
-export { useFolderName };
+function useFocusedField(focused: boolean): (element: Focusable | null) => void {
+  return useCallback(
+    (element: Focusable | null) => {
+      if (focused && element !== null) {
+        element.focus();
+      }
+    },
+    [focused],
+  );
+}
+
+export { useFocusedField, useFolderName };

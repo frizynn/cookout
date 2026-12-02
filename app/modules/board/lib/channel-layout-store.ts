@@ -12,6 +12,7 @@ interface LoadedLayout {
 interface ChannelLayoutState {
   readonly loaded: LoadedLayout | null;
   readonly organizing: boolean;
+  readonly renaming: FolderId | null;
 }
 
 interface ChannelLayoutStore {
@@ -20,6 +21,7 @@ interface ChannelLayoutStore {
   readonly setLayout: (layout: ChannelLayout) => void;
   readonly setClosed: (closed: readonly FolderId[]) => void;
   readonly setOrganizing: (organizing: boolean) => void;
+  readonly setRenaming: (renaming: FolderId | null) => void;
   readonly settled: () => Promise<void>;
 }
 
@@ -41,7 +43,7 @@ interface Sender<Value> {
 }
 
 const STEP = 1;
-const LOADING: ChannelLayoutState = { loaded: null, organizing: false };
+const LOADING: ChannelLayoutState = { loaded: null, organizing: false, renaming: null };
 
 function heldState(): Held {
   let state = LOADING;
@@ -169,6 +171,9 @@ function createChannelLayoutStore(client: LayoutClient): ChannelLayoutStore {
       if (organizing) {
         layout.send(true);
       }
+    },
+    setRenaming: (renaming) => {
+      held.put({ ...held.state(), renaming });
     },
     settled: async () => {
       await Promise.all([layout.settled(), closedOnes.settled()]);
