@@ -20,11 +20,14 @@ export function SidebarTabsView(props: SidebarTabsViewProps): ReactNode {
   const { sidebarTab } = useSyncExternalStore(layout.subscribe, layout.snapshot);
   const handlePress = layout.showSidebarTab;
   const handleFollow = props.onFollow;
+  const onInbox = props.route.name === "inbox";
+  const channels = sidebarTab === "channels" && !onInbox;
+  const agents = sidebarTab === "agents" && !onInbox;
   return (
     <SidebarTabs label={TEXT.tabs} onFollow={handleFollow}>
-      <SegmentButton label={TEXT.channels} onPress={handlePress} pressed={sidebarTab === "channels"} value="channels" />
-      <SegmentButton label={TEXT.agents} onPress={handlePress} pressed={sidebarTab === "agents"} value="agents" />
-      <InboxLink active={props.route.name === "inbox"} counts={props.inbox} />
+      <SegmentButton label={TEXT.channels} onPress={handlePress} pressed={channels} value="channels" />
+      <SegmentButton label={TEXT.agents} onPress={handlePress} pressed={agents} value="agents" />
+      <InboxLink active={onInbox} counts={props.inbox} />
     </SidebarTabs>
   );
 }

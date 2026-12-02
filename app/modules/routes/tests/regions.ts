@@ -7,6 +7,7 @@ interface RoleOptions {
   readonly name?: Name;
   readonly level?: number;
   readonly pressed?: boolean;
+  readonly current?: boolean | string;
 }
 
 type Text = string | Readonly<RegExp>;
