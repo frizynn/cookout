@@ -41,7 +41,7 @@ function aloneLinks(alone: PanelAloneParts | null = null): AloneLinks {
 export function SidePanelHeader(parts: SidePanelHeaderParts): ReactNode {
   const { after, before } = aloneLinks(parts.alone);
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b px-5 max-md:px-2.5">
+    <header className="flex h-14 shrink-0 items-center gap-2 border-b px-[18px] max-md:px-2.5">
       <PanelTitleArea
         detail={parts.detail}
         label={parts.label}

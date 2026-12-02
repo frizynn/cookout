@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
-const SHAPE = "shrink-0 rounded-full px-[10px] py-[3px] text-[12px] leading-[1.4] whitespace-nowrap";
+const SHAPE = "shrink-0 rounded-[99px] px-[10px] py-[3px] text-[12px] leading-[1.4] whitespace-nowrap";
 
 const TONES = {
-  amber: `${SHAPE} bg-mention-bar/12 text-mention-bar`,
+  amber: `${SHAPE} bg-mention-tint text-mention-bar`,
   gray: `${SHAPE} bg-tint text-muted-foreground`,
-  green: `${SHAPE} bg-online/12 text-online`,
+  green: `${SHAPE} bg-online-tint text-online`,
 } as const;
 
 interface StatusPillParts {

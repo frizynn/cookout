@@ -18,7 +18,7 @@ interface ConversationHeaderParts {
 
 export function ConversationHeader(parts: ConversationHeaderParts): ReactNode {
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b px-5">
+    <header className="flex h-14 shrink-0 items-center gap-2 border-b px-[18px]">
       <BackLink href={parts.backHref} label={parts.backLabel} />
       <PanelHeading detail={parts.detail} label={parts.label} title={parts.title} />
       {parts.actions.map((action) => (

@@ -1,7 +1,7 @@
 import type { PillParts } from "./parts.ts";
 import type { ReactNode } from "react";
 
-const SHAPE = "rounded-full px-[7px] py-[1px] text-center text-[11.5px] leading-[1.4] tabular-nums";
+const SHAPE = "rounded-[99px] px-[7px] py-[1px] text-center text-[11.5px] leading-[1.4] tabular-nums";
 
 const TONES = {
   loud: `${SHAPE} bg-mention-bar font-semibold text-mention-ink`,
@@ -9,7 +9,11 @@ const TONES = {
   unseen: "sr-only",
 } as const;
 
-const LOOKS = { loud: "count-hot", quiet: "count", unseen: "count-unseen" } as const;
+const LOOKS = {
+  loud: "count-hot",
+  quiet: "count",
+  unseen: "count-unseen",
+} as const;
 
 export function Pill(parts: PillParts): ReactNode {
   return (

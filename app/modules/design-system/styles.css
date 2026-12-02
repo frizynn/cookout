@@ -22,7 +22,8 @@
  * - edge: the border of a floating panel (the sidebar, the column, a side panel), a hair darker than border.
  * - faint: the quietest text, such as a row's second line or a channel's #.
  * - strong, strong-ink: a solid button and a switch that is on; switch-off: a switch that is off.
- * - count, tint: the grey fill of a count and of a grey pill; lift: the highlight along the top of a pressed segment.
+ * - count, tint: the grey fill of a count and of a grey pill; online-tint, mention-tint: a green or amber pill's fill.
+ * - lift: the highlight along the top of a pressed segment.
  */
 /*
  * The dark theme is a near-black neutral, after the board mockup Fran approved (barras v3, 2026-12): a page darker than
@@ -61,6 +62,8 @@
   --color-switch-off: #3a3c42;
   --color-count: #ffffff0d;
   --color-tint: #ffffff0f;
+  --color-online-tint: #4cb7821f;
+  --color-mention-tint: #e5a43b1f;
   --color-lift: #ffffff10;
   --color-code-keyword: #ff7b9c;
   --color-code-string: #7ee2a8;
@@ -160,6 +163,8 @@
   --color-switch-off: #d4d4d8;
   --color-count: #0000000d;
   --color-tint: #0000000f;
+  --color-online-tint: #1f9d4c1f;
+  --color-mention-tint: #f5a5241f;
   --color-lift: #ffffff;
   --avatar-lightness: 0.6;
   --color-code-keyword: #c4204f;
@@ -204,6 +209,8 @@
     --color-switch-off: #d4d4d8;
     --color-count: #0000000d;
     --color-tint: #0000000f;
+    --color-online-tint: #1f9d4c1f;
+    --color-mention-tint: #f5a5241f;
     --color-lift: #ffffff;
     --avatar-lightness: 0.6;
     --color-code-keyword: #c4204f;
