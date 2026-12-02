@@ -1,7 +1,7 @@
 import type { Browser, Locator, Page } from "@playwright/test";
 import { adminClient, newIdentity } from "./people.ts";
 import { test as base, expect } from "@playwright/test";
-import { inPane, inThread, sidebarLink } from "./regions.ts";
+import { inPane, inThread, inboxLink, sidebarLink } from "./regions.ts";
 import { logIn, logInToChannels, logInWithStream } from "./login.ts";
 import type { MessageId } from "../../../sdk/index.ts";
 import type { Person } from "./people.ts";
@@ -83,7 +83,7 @@ test("the inbox lists the identity's unread rows for you, then activity, each le
   await page.clock.setFixedTime(mentionedAt);
   await logInToChannels({ page, token: reader.token });
 
-  await sidebarLink({ label: "Inbox", page }).click();
+  await inboxLink(page).click();
 
   await expect(page.getByRole("heading", { exact: true, level: 2, name: "For you 1" })).toBeVisible();
   await expect(rows(page, "For you")).toHaveText([

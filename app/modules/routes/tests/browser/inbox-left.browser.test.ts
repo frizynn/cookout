@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { adminClient, newIdentity } from "./people.ts";
 import { test as base, expect } from "@playwright/test";
-import { inConversation, inPane, sidebarLink } from "./regions.ts";
+import { inConversation, inPane, inboxLink } from "./regions.ts";
 import { logInToChannels } from "./login.ts";
 import { probeFixtures } from "./probe.ts";
 import { unique } from "./names.ts";
@@ -67,7 +67,7 @@ test("← on an Inbox row moves to the sidebar, on the Inbox's link", async ({ p
 
   await page.keyboard.press(LEFT);
 
-  await expect(sidebarLink({ label: "Inbox", page })).toBeFocused();
+  await expect(inboxLink(page)).toBeFocused();
 });
 
 test("← on a message in the Inbox's conversation moves to its row", async ({ page }) => {

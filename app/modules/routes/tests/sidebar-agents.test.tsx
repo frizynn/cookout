@@ -86,14 +86,15 @@ it("the sidebar keeps the chosen tab on the next load, with the Inbox link on bo
 function marked(): readonly string[] {
   const tabs = inSidebar().getByRole("group", { name: "Show in the sidebar" });
   const names: string[] = [];
-  for (const tab of [...within(tabs).getAllByRole("button"), ...within(tabs).getAllByRole("link")]) {
-    const on = tab.getAttribute("aria-pressed") === "true" || tab.getAttribute("aria-current") === "page";
-    names.push(`${tab.textContent.replace(/\d+.*$/u, "").trim()}: ${String(on)}`);
+  for (const tab of within(tabs).getAllByRole("button")) {
+    names.push(`${tab.textContent.replace(/\d+.*$/u, "").trim()}: ${String(tab.getAttribute("aria-pressed"))}`);
   }
+  const inbox = inSidebar().getByRole("link", { name: /^Inbox/u });
+  names.push(`Inbox: ${String(inbox.getAttribute("aria-current"))}`);
   return names;
 }
 
-it("the Inbox page marks only the Inbox tab, and leaving it marks the list chosen before", {
+it("the Inbox icon link is the current page on the Inbox while the tabs keep the list chosen before", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -104,10 +105,10 @@ it("the Inbox page marks only the Inbox tab, and leaving it marks the list chose
   await inSidebar().findByRole("link", { current: "page", name: /^Inbox/u });
   const onInbox = marked();
   globalThis.location.hash = "#/people";
-  await inSidebar().findByRole("button", { name: "Agents", pressed: true });
+  await inSidebar().findByRole("link", { current: false, name: /^Inbox/u });
 
   expect([onInbox, marked()]).toStrictEqual([
-    ["Channels: false", "Agents: false", "Inbox: true"],
+    ["Channels: false", "Agents: true", "Inbox: page"],
     ["Channels: false", "Agents: true", "Inbox: false"],
   ]);
 

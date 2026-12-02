@@ -2,7 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { adminClient, newIdentity } from "./people.ts";
 import { test as base, expect } from "@playwright/test";
 import { hidden, walk } from "./key-walk.ts";
-import { inConversation, inPane, inSidebar, inThread, sidebarLink } from "./regions.ts";
+import { inConversation, inPane, inSidebar, inThread, inboxLink } from "./regions.ts";
 import type { CookoutClient } from "../../../sdk/index.ts";
 import type { Step } from "./key-walk.ts";
 import { logInWithStream } from "./login.ts";
@@ -84,6 +84,7 @@ function onRows(page: Page): readonly Step[] {
     async () => {
       await expect(row(page, REPLIED)).toBeVisible();
     },
+    ["Tab", inboxLink(page)],
     ["Tab", inSidebar(page).getByRole("button", { exact: true, name: "Collapse sidebar" })],
     ["Control+]", row(page, MENTIONED)],
     ["Shift+Tab", markAll(page)],
@@ -122,7 +123,7 @@ test("every inbox row action and the conversation's buttons work by keys alone",
     page,
     steps: [
       ...onRows(page),
-      ["ArrowLeft", sidebarLink({ label: "Inbox", page })],
+      ["ArrowLeft", inboxLink(page)],
       ["ArrowRight", row(page, MENTIONED)],
       ["j", row(page, REPLIED)],
       ["k", row(page, MENTIONED)],
@@ -160,6 +161,6 @@ test("show earlier and mark all as read leave focus on a named button, never the
     ],
   });
 
-  await expect(sidebarLink({ label: "Inbox", page })).toHaveAccessibleName("Inbox");
+  await expect(inboxLink(page)).toHaveAccessibleName("Inbox");
   await expect(markAll(page)).toHaveAttribute("aria-disabled", "true");
 });

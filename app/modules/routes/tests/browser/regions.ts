@@ -22,6 +22,10 @@ export function sidebarLink({ label, page }: Labelled): Locator {
     .filter({ has: page.getByText(label, { exact: true }) });
 }
 
+export function inboxLink(page: Page): Locator {
+  return inSidebar(page).locator('a[href="#/inbox"][aria-label^="Inbox"]');
+}
+
 export function inPane(page: Page): Locator {
   return page.getByRole("main");
 }

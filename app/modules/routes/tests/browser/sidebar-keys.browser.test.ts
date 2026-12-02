@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { adminClient, newIdentity } from "./people.ts";
 import { test as base, expect } from "@playwright/test";
-import { inPane, inSidebar, sidebarLink } from "./regions.ts";
+import { inPane, inSidebar, inboxLink, sidebarLink } from "./regions.ts";
 import type { Person } from "./people.ts";
 import { logInWithStream } from "./login.ts";
 import { probeFixtures } from "./probe.ts";
@@ -72,17 +72,21 @@ function subscriptionOf(person: Person, channel: string): () => Promise<boolean>
 
 async function tabbedIntoSidebar(page: Page): Promise<void> {
   await inSidebar(page).getByRole("button", { exact: true, name: "Collapse sidebar" }).focus();
-  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
 
-  await expect(inSidebar(page).getByRole("combobox", { exact: true, name: "Search" })).toBeFocused();
-
-  await page.keyboard.press("Tab");
-
-  await expect(sidebarLink({ label: "Inbox", page })).toBeFocused();
+  await expect(inboxLink(page)).toBeFocused();
 
   await page.keyboard.press("ArrowDown");
 
   await expect(inSidebar(page).getByRole("link", { exact: true, name: "People & agents" })).toBeFocused();
+}
+
+async function tabbedPastInbox(page: Page): Promise<void> {
+  await page.keyboard.press("Tab");
+
+  await expect(inboxLink(page)).toBeFocused();
+
+  await page.keyboard.press("Tab");
 }
 
 async function tabbedOutPastEdge(page: Page): Promise<void> {
@@ -243,9 +247,9 @@ test("the first Tab after load skips the sidebar's resize edge, and Tab still re
   const edge = inSidebar(page).getByRole("separator", { exact: true, name: "Resize the sidebar" });
   await page.reload();
 
-  await expect(sidebarLink({ label: "Inbox", page })).toBeVisible();
+  await expect(inboxLink(page)).toBeVisible();
 
-  await page.keyboard.press("Tab");
+  await tabbedPastInbox(page);
 
   await expect(inSidebar(page).getByRole("button", { exact: true, name: "Collapse sidebar" })).toBeFocused();
 

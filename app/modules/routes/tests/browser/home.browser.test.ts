@@ -1,6 +1,6 @@
 import { adminClient, newIdentity } from "./people.ts";
 import { test as base, expect } from "@playwright/test";
-import { inPane, inSidebar, sidebarLink } from "./regions.ts";
+import { inPane, inSidebar, inboxLink, sidebarLink } from "./regions.ts";
 import type { Page } from "@playwright/test";
 import { logInToChannels } from "./login.ts";
 import { probeFixtures } from "./probe.ts";
@@ -10,7 +10,7 @@ const test = base.extend(probeFixtures);
 
 async function inboxShown(page: Page): Promise<void> {
   await expect(inPane(page).getByRole("heading", { exact: true, level: 1, name: "Inbox" })).toBeVisible();
-  await expect(sidebarLink({ label: "Inbox", page })).toHaveAttribute("aria-current", "page");
+  await expect(inboxLink(page)).toHaveAttribute("aria-current", "page");
 }
 
 test("the cookout name at the top left opens the inbox, as a real link", async ({ page }) => {

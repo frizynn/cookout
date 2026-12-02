@@ -1,10 +1,10 @@
 import type { Locator, Page } from "@playwright/test";
 import { adminClient, newIdentity } from "./people.ts";
 import { test as base, expect } from "@playwright/test";
+import { inboxLink, sidebarLink } from "./regions.ts";
 import type { Person } from "./people.ts";
 import { logInWithStream } from "./login.ts";
 import { probeFixtures } from "./probe.ts";
-import { sidebarLink } from "./regions.ts";
 import { unique } from "./names.ts";
 
 const test = base.extend(probeFixtures);
@@ -53,7 +53,7 @@ async function readAndGoBack(page: Page, { newest, read, row }: Reading): Promis
 
   await expect(row).toHaveAccessibleName(read);
 
-  await sidebarLink({ label: "Inbox", page }).click();
+  await inboxLink(page).click();
 }
 
 test("a channel's unread count goes up when another identity posts, then to zero once it has been on screen for 2 s", async ({

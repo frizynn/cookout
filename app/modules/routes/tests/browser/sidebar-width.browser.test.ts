@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { adminClient, newIdentity } from "./people.ts";
 import { test as base, expect } from "@playwright/test";
-import { inSidebar, inTopBar, sidebarLink } from "./regions.ts";
+import { inSidebar, inTopBar, inboxLink } from "./regions.ts";
 import { logInToChannels } from "./login.ts";
 import { probeFixtures } from "./probe.ts";
 import { unique } from "./names.ts";
@@ -72,7 +72,7 @@ test("dragging the sidebar's edge past its narrowest stops there, with the sideb
 
   await dragEdge(page, -WIDE.width);
 
-  await expect(sidebarLink({ label: "Inbox", page })).toBeVisible();
+  await expect(inboxLink(page)).toBeVisible();
 
   expect(await sidebarWidth(page)).toBe(NARROWEST);
 });
@@ -82,6 +82,6 @@ test("on a narrow screen the sidebar has no edge to drag", async ({ page }) => {
   await page.setViewportSize(NARROW);
   await inTopBar(page).getByRole("button", { exact: true, name: "Open the sidebar" }).click();
 
-  await expect(sidebarLink({ label: "Inbox", page })).toBeVisible();
+  await expect(inboxLink(page)).toBeVisible();
   await expect(edgeOf(page)).toBeHidden();
 });

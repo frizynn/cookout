@@ -88,6 +88,42 @@ it("the Inbox link is bold for activity, and counts what is for you live, in the
   await events.close();
 });
 
+function inboxShown(): readonly (string | null)[] {
+  const link = inboxLink();
+  const badge = link.querySelector(".bg-mention-bar");
+  if (badge === null) {
+    return [link.getAttribute("aria-label"), link.title, null];
+  }
+  return [link.getAttribute("aria-label"), link.title, badge.textContent];
+}
+
+async function mentioned(poster: CookoutClient): Promise<readonly (string | null)[]> {
+  await poster.createMessage({ channel: "web-sidebar-inbox-name", text: "Hi @web-sidebar-inbox-name-reader" });
+  await inSidebar().findByRole("link", { name: "Inbox, 1 for you" });
+  return inboxShown();
+}
+
+it("the Inbox icon link names its counts and shows an amber badge only for what is for you", {
+  timeout: 5000,
+}, async () => {
+  expect.hasAssertions();
+
+  const { poster, reader } = await subscribedReader("web-sidebar-inbox-name");
+  const { live, stream } = watched(reader);
+  const close = openAt({ client: reader, hash: "#/people", live });
+  const events = await stream;
+  const before = inboxShown();
+  const after = await mentioned(poster);
+
+  expect([before, after]).toStrictEqual([
+    ["Inbox", "Inbox", null],
+    ["Inbox, 1 for you", "Inbox, 1 for you", "1 1 for you"],
+  ]);
+
+  close();
+  await events.close();
+});
+
 it("a channel with unread messages is bold in the sidebar, with its count for you, and the open one is highlighted", {
   timeout: 5000,
 }, async () => {

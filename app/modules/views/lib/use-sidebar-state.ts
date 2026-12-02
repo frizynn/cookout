@@ -3,12 +3,14 @@ import { LandingContext } from "../../landing/index.ts";
 import type { Layout } from "../../layout/index.ts";
 import { hrefOf } from "../../paths/index.ts";
 import { isNarrowWindow } from "./narrow-window.ts";
+import { sidebarEdge } from "./sidebar-edge.ts";
 
 const HOME = hrefOf({ name: "inbox", selected: null });
 
 interface SidebarState {
   readonly state: ReturnType<Layout["snapshot"]>;
   readonly handleFollow: () => void;
+  readonly edge: ReturnType<typeof sidebarEdge>;
 }
 
 function useSidebarState(layout: Layout): SidebarState {
@@ -20,7 +22,7 @@ function useSidebarState(layout: Layout): SidebarState {
     }
     layout.closeSidebar();
   }, [land, layout]);
-  return { handleFollow, state };
+  return { edge: sidebarEdge({ layout, width: state.sidebarWidth }), handleFollow, state };
 }
 
 export { HOME, useSidebarState };

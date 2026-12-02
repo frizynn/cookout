@@ -25,4 +25,4 @@ function useSidebarCounts({ me }: Pick<Looking, "me">): SidebarCounts {
   return useMemo(() => ({ channels, inbox: { ...counts, forYou } }), [channels, counts, forYou]);
 }
 
-export { type Looking, useSidebarCounts, useThreadNews };
+export { type Looking, type SidebarCounts, useSidebarCounts, useThreadNews };

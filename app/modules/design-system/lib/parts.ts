@@ -1,5 +1,6 @@
 import type { AvatarParts, PresenceShown } from "./avatar-parts.ts";
 import type { ActionMenuParts } from "./menu-parts.ts";
+import type { InboxShown } from "./inbox-parts.ts";
 import type { MenuIcon } from "./menu-icons.ts";
 import type { NavDrop } from "./nav-drop.ts";
 import type { PanelEdgeParts } from "./panel-edge-parts.ts";
@@ -122,6 +123,7 @@ interface WorkspaceParts extends Parts {
 }
 
 interface SidebarParts extends Parts {
+  readonly inbox: InboxShown;
   readonly label: string;
   readonly title: string;
   readonly home: string;

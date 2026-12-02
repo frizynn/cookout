@@ -1,7 +1,7 @@
 import type { ClockFixtures, ClockOptions, OwnCookout } from "./clock.ts";
 import type { Locator, Page } from "@playwright/test";
 import { test as base, expect } from "@playwright/test";
-import { inSidebar, sidebarLink } from "./regions.ts";
+import { inSidebar, inboxLink, sidebarLink } from "./regions.ts";
 import { said, walk } from "./key-walk.ts";
 import type { Step } from "./key-walk.ts";
 import { clockFixtures } from "./clock.ts";
@@ -46,7 +46,7 @@ async function signedIn({ name, ownCookout, page }: SigningIn): Promise<string> 
   await ownCookout.admin.createMessage({ channel, text: "Something unread." });
   await logInWithStream({ page, token: reader.token, url: "/#/inbox" });
 
-  await expect(sidebarLink({ label: "Inbox", page })).toHaveAttribute("aria-current", "page");
+  await expect(inboxLink(page)).toHaveAttribute("aria-current", "page");
 
   return channel;
 }
@@ -54,7 +54,6 @@ async function signedIn({ name, ownCookout, page }: SigningIn): Promise<string> 
 async function edgeMoved(page: Page): Promise<void> {
   const edge = edgeOf(page);
   const steps: readonly Step[] = [
-    ["Tab", sidebarLink({ label: "Inbox", page })],
     ["Tab", button(page, "New channel")],
     ["Tab", edge],
   ];
@@ -76,10 +75,11 @@ test("every sidebar link, the new channel form and the sidebar's edge work by ke
   await walk({
     page,
     steps: [
+      ["Tab", inboxLink(page)],
       ["Tab", button(page, "Collapse sidebar")],
-      ["Tab", sidebarLink({ label: "Inbox", page })],
+      ["Shift+Tab", inboxLink(page)],
       [UP, named({ name: "cookout", page, role: "link" })],
-      [DOWN, sidebarLink({ label: "Inbox", page })],
+      [DOWN, inboxLink(page)],
       [DOWN, named({ name: "People & agents", page, role: "link" })],
       [DOWN, row],
       [DOWN, person],
@@ -110,8 +110,7 @@ test("every channel row action works by keys alone, its menu gives focus back an
   await walk({
     page,
     steps: [
-      ["Tab", button(page, "Collapse sidebar")],
-      ["Tab", sidebarLink({ label: "Inbox", page })],
+      ["Tab", inboxLink(page)],
       [DOWN, named({ name: "People & agents", page, role: "link" })],
       [DOWN, row],
       ["Shift+F10", menu.getByRole("menuitem").first()],

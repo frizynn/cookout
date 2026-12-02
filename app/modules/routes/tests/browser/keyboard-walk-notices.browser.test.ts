@@ -2,7 +2,7 @@ import type { ClockFixtures, ClockOptions, OwnCookout } from "./clock.ts";
 import type { Locator, Page } from "@playwright/test";
 import { test as base, expect } from "@playwright/test";
 import { createTestAgent, testAgentDisplayName, testClient } from "../../../testing/index.ts";
-import { inDialog, inPane, inSidebar } from "./regions.ts";
+import { inDialog, inPane, inSidebar, inboxLink } from "./regions.ts";
 import { shown, walk } from "./key-walk.ts";
 import type { CookoutClient } from "../../../sdk/index.ts";
 import type { Step } from "./key-walk.ts";
@@ -51,6 +51,7 @@ function button(item: Locator, name: string): Locator {
 function signedIn(page: Page, lands: Locator): readonly Step[] {
   return [
     shown(lands),
+    ["Tab", inboxLink(page)],
     ["Tab", inSidebar(page).getByRole("button", { exact: true, name: "Collapse sidebar" })],
     ["Control+]", lands],
   ];
@@ -161,13 +162,6 @@ test("deactivation offers and deactivated agents are answered by keys alone", as
   await expect(forYou(page)).toBeHidden();
 });
 
-function inboxLink(page: Page): Locator {
-  return page
-    .getByRole("navigation", { exact: true, includeHidden: true, name: "Sidebar" })
-    .getByRole("link", { includeHidden: true })
-    .filter({ hasText: "for you" });
-}
-
 const ANSWERED_AT = { Deactivate: "deactivate", Reactivate: "reactivate" } as const;
 
 async function answerHeld(page: Page, action: keyof typeof ANSWERED_AT): Promise<() => void> {
@@ -188,15 +182,22 @@ interface Answering {
   readonly action: "Deactivate" | "Reactivate";
 }
 
+function countedInbox(page: Page): Locator {
+  return page
+    .getByRole("navigation", { exact: true, includeHidden: true, name: "Sidebar" })
+    .getByRole("link", { includeHidden: true })
+    .filter({ hasText: "for you" });
+}
+
 async function confirmedBeforeTheAnswer({ action, page, row }: Answering): Promise<void> {
-  const counted = await inboxLink(page).textContent();
+  const counted = await countedInbox(page).textContent();
   const release = await answerHeld(page, action);
   await button(row, action).focus();
   await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
 
-  await expect(inboxLink(page)).not.toHaveText(counted ?? "");
+  await expect(countedInbox(page)).not.toHaveText(counted ?? "");
 
   release();
 }

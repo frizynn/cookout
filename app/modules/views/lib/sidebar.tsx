@@ -7,7 +7,7 @@ import { SIDEBAR } from "./sidebar-roving.ts";
 import { SidebarContent } from "./sidebar-content.tsx";
 import { SidebarSearchBox } from "./sidebar-search-box.tsx";
 import { SidebarSettings } from "./sidebar-settings.tsx";
-import { sidebarEdge } from "./sidebar-edge.ts";
+import { useSidebarInbox } from "./use-sidebar-inbox.ts";
 
 const TEXT = { name: "cookout" } as const;
 
@@ -20,13 +20,15 @@ interface SidebarProps
 
 export function SidebarView(props: SidebarProps): ReactNode {
   const { layout } = props;
-  const { handleFollow, state } = useSidebarState(layout);
+  const { edge, handleFollow, state } = useSidebarState(layout);
   const handleToggleCollapsed = layout.toggleCollapsed;
+  const { channels, inbox } = useSidebarInbox({ me: props.identity.name, route: props.route });
   return (
     <Sidebar
       collapsed={state.collapsed}
-      edge={sidebarEdge({ layout, width: state.sidebarWidth })}
+      edge={edge}
       home={HOME}
+      inbox={inbox}
       label={SIDEBAR}
       onFollowHome={handleFollow}
       onToggleCollapsed={handleToggleCollapsed}
@@ -35,6 +37,7 @@ export function SidebarView(props: SidebarProps): ReactNode {
     >
       <SidebarSearchBox identities={props.identities} keymap={props.keymap} search={props.search} />
       <SidebarContent
+        counts={channels}
         creation={props.creation}
         keymap={props.keymap}
         layout={layout}

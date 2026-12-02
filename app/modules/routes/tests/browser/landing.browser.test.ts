@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { adminClient, newIdentity } from "./people.ts";
 import { test as base, expect } from "@playwright/test";
-import { inPane, inProfile, inSidebar, inTopBar, sidebarLink } from "./regions.ts";
+import { inPane, inProfile, inSidebar, inTopBar, inboxLink, sidebarLink } from "./regions.ts";
 import type { Person } from "./people.ts";
 import { logInWithStream } from "./login.ts";
 import { probeFixtures } from "./probe.ts";
@@ -146,7 +146,7 @@ test("on a narrow screen, a sidebar link closes the sidebar and lands focus on t
   await page.goto(`/#/channels/${first}`);
   await page.setViewportSize(NARROW);
   await inTopBar(page).getByRole("button", { exact: true, name: "Open the sidebar" }).press("Enter");
-  await sidebarLink({ label: "Inbox", page }).press("Enter");
+  await inboxLink(page).press("Enter");
 
   await expect(inSidebar(page)).toBeHidden();
   await expect(heading(page)).toHaveText("Inbox");

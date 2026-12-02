@@ -4,7 +4,7 @@
  * This entry point is its layout: the page, its panes and panels, and the sidebar. `messages.tsx`, `feed.tsx`, `controls.tsx` and `content.tsx` are its other parts.
  *
  * - `Workspace` is the page around every route once logged in: a `Sidebar` on the left, and a `WorkspaceMain` of the route's panes on the right, in a `WorkspaceColumn` under any `StatusBar`. On a narrow screen it is pinned to the visual viewport, the part of the screen left visible, since iOS Safari pans that part over the page when the keyboard opens instead of shrinking the page; the page itself never scrolls. iOS tells of that pan late or never (a resize lost as the keyboard goes down, a return from the background, a turn of the phone), so `useVisibleArea` reads it on every frame for a second after each moment it may have changed, and writes it to CSS variables the frame reads: the height only while a text field holds the keyboard up, and nothing under a pinch zoom.
- * - `Sidebar` is on the left (on a narrow screen, behind a button that opens and closes it), which a button at its top collapses to a narrow rail holding only that button on a wide screen (`collapsed`), and, given an `edge`, is as wide as it says, its right edge a `PanelEdge` (`side` `right`; no `onClose`, so a drag stops at its narrowest), with any `SidebarSearch` under its header, its `SidebarBody` and its `SidebarFooter`.
+ * - `Sidebar` is on the left (on a narrow screen, behind a button that opens and closes it), with an `inbox` icon link at its top right (pressed while its page is open, its count of what is for you in an amber badge on its corner, its unread count only in its name), beside a button that collapses it to a narrow rail holding only that button on a wide screen (`collapsed`), and, given an `edge`, is as wide as it says, its right edge a `PanelEdge` (`side` `right`; no `onClose`, so a drag stops at its narrowest), with any `SidebarSearch` under its header, its `SidebarBody` and its `SidebarFooter`.
  * - `SidebarSearch` holds the search box in the sidebar, shown only on a wide screen (the sidebar shows nothing but its button as a rail).
  * - `ColumnSearch` holds the search box atop the `WorkspaceColumn`, shown only where the sidebar can't show it: on a narrow screen, or while the sidebar is a rail.
  * - `SidebarBody` is the sidebar's body of links (following one, but not pressing a button, closes it on a narrow screen).
@@ -18,9 +18,8 @@
  * - `NavCard` raises the sidebar's lists into one card, a step lighter than the sidebar, as the channels are.
  * - `NavCardList` is a named list of links in a `NavCard`, such as the agents of one presence.
  * - `NavIdentityLink` is a link to an identity in the sidebar: its avatar with its presence dot, its name and a muted line under it, such as an agent's description.
- * - `SidebarTabs` is the sidebar's named segmented control under the search box, holding `SegmentButton`s that switch what the sidebar lists and any `SegmentLink`; following a link in it closes the sidebar on a narrow screen, as `SidebarBody` does.
+ * - `SidebarTabs` is the sidebar's named segmented control under the search box, holding `SegmentButton`s that switch what the sidebar lists.
  * - `SegmentButton` is one segment of a segmented control, pressed or not, that calls `onPress` with its `value`, with anything after its label, such as a count.
- * - `SegmentLink` is a segment that is a link, highlighted while its page is open (`current`) with anything after its label, such as a `Pill`, as `SegmentButton`'s.
  * - `PanelTabs` is a side panel's named segmented control at the top of its body, staying in sight as the body scrolls.
  * - `PanelStack` is a side panel's padded column of `PanelGroup`s.
  * - `PanelGroup` is a section headed by a small muted label over a `PanelCard`.
@@ -66,7 +65,6 @@ export {
   NavIdentityLink,
   SidebarTabs,
   SegmentButton,
-  SegmentLink,
   PanelTabs,
   PanelStack,
   PanelGroup,
@@ -99,6 +97,7 @@ export {
   ColumnSearch,
 } from "./lib/layout.ts";
 export type {
+  InboxShown,
   NavDrop,
   PanelAction,
   PanelAloneParts,

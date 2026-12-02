@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { adminClient, newIdentity } from "./people.ts";
 import { test as base, expect } from "@playwright/test";
-import { inConversation, inPane, sidebarLink } from "./regions.ts";
+import { inConversation, inPane, inboxLink } from "./regions.ts";
 import type { CookoutClient } from "../../../sdk/index.ts";
 import { logInToChannels } from "./login.ts";
 import { probeFixtures } from "./probe.ts";
@@ -15,7 +15,6 @@ const RIGHT = "ArrowRight";
 const DOWN = "ArrowDown";
 const NEXT_COLUMN = "Control+]";
 const PREVIOUS_COLUMN = "Control+[";
-const INBOX = "Inbox";
 const ONE = 1;
 const REPLY_BOX = { exact: true, name: "Reply" } as const;
 
@@ -65,10 +64,6 @@ async function opened(page: Page, { path, row }: { readonly path: string; readon
   await page.goto(`/${path}`);
 
   await expect(rowAt(page, row)).toBeVisible();
-}
-
-function inboxLink(page: Page): Locator {
-  return sidebarLink({ label: INBOX, page });
 }
 
 test("← on an Inbox row moves focus to the sidebar, on the Inbox's link", async ({ page }) => {

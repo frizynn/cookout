@@ -2,7 +2,7 @@ import type { CookoutClient, Identity, MessageId } from "../../../sdk/index.ts";
 import type { Locator, Page } from "@playwright/test";
 import { adminClient, newIdentity } from "./people.ts";
 import { test as base, expect } from "@playwright/test";
-import { inConversation, inPane, sidebarLink } from "./regions.ts";
+import { inConversation, inPane, inboxLink } from "./regions.ts";
 import { createTestAgent } from "../../../testing/index.ts";
 import { logIn } from "./login.ts";
 import { probeFixtures } from "./probe.ts";
@@ -131,7 +131,7 @@ async function tabbedTo(page: Page, target: Locator, left = MOST_TABS): Promise<
 }
 
 async function tabbedFromInbox(page: Page, target: Locator): Promise<void> {
-  await sidebarLink({ label: "Inbox", page }).focus();
+  await inboxLink(page).focus();
   await tabbedTo(page, target);
 
   await expect(target).toBeFocused();
