@@ -7,6 +7,7 @@ import type { Looking } from "./use-unread-levels.ts";
 import { NewChannel } from "./new-channel.tsx";
 import type { Route } from "../../paths/index.ts";
 import { SidebarHeadingButtons } from "./sidebar-heading-buttons.tsx";
+import { useIsAdmin } from "./use-is-admin.ts";
 import { useMemo } from "react";
 
 const TEXT = { channels: "Channels" } as const;
@@ -14,6 +15,7 @@ const TEXT = { channels: "Channels" } as const;
 interface SidebarLinksProps {
   readonly creation: ChannelCreation;
   readonly keymap: Keymap;
+  readonly me: string;
   readonly route: Route;
   readonly unread: Looking["unread"];
   readonly counts: ComponentProps<typeof ChannelRows>["counts"];
@@ -22,7 +24,11 @@ interface SidebarLinksProps {
 export type { SidebarLinksProps };
 
 export function SidebarLinks(props: SidebarLinksProps): ReactNode {
-  const actions = useMemo(() => ({ keymap: props.keymap, unread: props.unread }), [props.keymap, props.unread]);
+  const admin = useIsAdmin(props.me);
+  const actions = useMemo(
+    () => ({ admin, keymap: props.keymap, unread: props.unread }),
+    [admin, props.keymap, props.unread],
+  );
   return (
     <>
       <NavHeading label={TEXT.channels}>

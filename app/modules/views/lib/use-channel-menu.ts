@@ -9,6 +9,7 @@ import { hrefOf } from "../../paths/index.ts";
 import { useMemo } from "react";
 
 const TEXT = {
+  delete: "Delete channel",
   markRead: "Mark all as read",
   schedules: "Scheduled messages",
   subscribe: "Subscribe",
@@ -16,6 +17,7 @@ const TEXT = {
 } as const;
 
 interface ChannelActions {
+  readonly admin: boolean;
   readonly keymap: Keymap;
   readonly unread: Unread;
 }
@@ -53,8 +55,26 @@ function subscriptionChoices({ channel, keymap, setSubscribed, state }: Subscrip
   ];
 }
 
-function useChannelMenu({ channel, counts, keymap, unread }: ChannelMenuOf): ActionMenuParts {
-  const { setSubscribed } = useBoardStore().calls;
+const NO_KEYS = { keys: "", label: "" } as const;
+
+interface DeleteOf {
+  readonly admin: boolean;
+  readonly channel: ChannelName;
+  readonly askDeleteChannel: BoardCalls["askDeleteChannel"];
+}
+
+function deleteChoices({ admin, askDeleteChannel, channel }: DeleteOf): readonly MenuChoice[] {
+  if (!admin) {
+    return [];
+  }
+  function ask(): void {
+    askDeleteChannel(channel);
+  }
+  return [{ destructive: true, href: null, icon: "delete", keys: NO_KEYS, label: TEXT.delete, onSelect: ask }];
+}
+
+function useChannelMenu({ admin, channel, counts, keymap, unread }: ChannelMenuOf): ActionMenuParts {
+  const { askDeleteChannel, setSubscribed } = useBoardStore().calls;
   const state = useSubscriptions();
   const unseen = hasUnread(counts);
   return useMemo(() => {
@@ -79,10 +99,11 @@ function useChannelMenu({ channel, counts, keymap, unread }: ChannelMenuOf): Act
           label: TEXT.schedules,
           onSelect: null,
         },
+        ...deleteChoices({ admin, askDeleteChannel, channel }),
       ],
       label: `#${channel} actions`,
     };
-  }, [channel, keymap, setSubscribed, state, unread, unseen]);
+  }, [admin, askDeleteChannel, channel, keymap, setSubscribed, state, unread, unseen]);
 }
 
 export { type ChannelActions, useChannelMenu };

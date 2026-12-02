@@ -28,6 +28,7 @@ export function SidebarContent(props: SidebarContentProps): ReactNode {
             counts={counts.channels}
             creation={props.creation}
             keymap={props.keymap}
+            me={props.me}
             route={route}
             unread={props.unread}
           />

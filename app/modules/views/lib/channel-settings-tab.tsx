@@ -1,4 +1,5 @@
 import type { ChannelPanelState } from "./use-channel-panel.ts";
+import { PanelDelete } from "./panel-delete.tsx";
 import { PanelGeneral } from "./panel-general.tsx";
 import { PanelLimits } from "./panel-limits.tsx";
 import { PanelNotices } from "./panel-notices.tsx";
@@ -17,6 +18,7 @@ export function ChannelSettingsTab(props: ChannelSettingsTabProps): ReactNode {
       <PanelRoutingCard panel={panel} />
       <PanelNotices channel={panel.channel} />
       <PanelLimits admin={panel.admin} />
+      {panel.admin && <PanelDelete channel={panel.channel} />}
     </>
   );
 }

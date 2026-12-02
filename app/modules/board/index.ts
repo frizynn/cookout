@@ -246,6 +246,7 @@ export {
 export { type InboxRow, rowKey, rowsOf } from "./lib/inbox-rows.ts";
 export { calledTrigger } from "./lib/triggers-slice.ts";
 export {
+  channelDeleting,
   channelList,
   channelPage,
   closingRefusal,

@@ -55,6 +55,10 @@ function messageDeleting(state: BoardState): MessageDeleting {
   return state.messageDeleting;
 }
 
+function channelDeleting(state: BoardState): BoardState["channelDeleting"] {
+  return state.channelDeleting;
+}
+
 function titleAsked(state: BoardState): MessageId | null {
   return state.titleAsked;
 }
@@ -75,6 +79,7 @@ function messageBeforeOf(place: ThreadPlace): (state: BoardState) => MessageBefo
 }
 
 export {
+  channelDeleting,
   channelList,
   channelPage,
   closingRefusal,

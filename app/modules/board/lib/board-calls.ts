@@ -1,4 +1,4 @@
-import type { Answered, DeletingClient, MessageDeleting } from "./message-deleting.ts";
+import type { Answered, ChannelDeletes, ChannelDeletingClient, DeletingClient, MessageDeleting } from "./deletes.ts";
 import type { AskedFrom, SubscriptionChange, SubscriptionsClient } from "./subscriptions-slice.ts";
 import type {
   Channel,
@@ -23,16 +23,17 @@ import type {
 import type { RoutingCalls, RoutingClient } from "./routing-calls.ts";
 import type { SessionListCalls, SessionsClient } from "./session-calls.ts";
 import type { SetTitle, TitleAsking, TitlingClient } from "./thread-titling.ts";
+import { channelDeletingCalls, createMessageDeleting } from "./deletes.ts";
 import { createTitleAsking, titleRefusal } from "./thread-titling.ts";
 import type { SearchAnswer } from "../../search/web.ts";
 import { createMessageAcks } from "./message-acks.ts";
-import { createMessageDeleting } from "./message-deleting.ts";
 import { createThreadClosing } from "./thread-closing.ts";
 import { refusedAs } from "./subscriptions-slice.ts";
 import { routingCalls } from "./routing-calls.ts";
 import { sessionCalls } from "./session-calls.ts";
 
 type CallsClient = ClosingClient &
+  ChannelDeletingClient &
   SessionsClient &
   DeletingClient &
   RoutingClient &
@@ -53,7 +54,7 @@ type CallsClient = ClosingClient &
 
 type ScheduleChange = "pause" | "resume" | "remove";
 
-interface BoardCalls extends RoutingCalls, SessionListCalls, TitleAsking {
+interface BoardCalls extends RoutingCalls, SessionListCalls, TitleAsking, ChannelDeletes {
   readonly createChannel: (request: CreateChannelRequest) => Promise<Channel>;
   readonly setSubscribed: (channel: ChannelName, subscribed: boolean, from: AskedFrom) => void;
   readonly close: (messageId: MessageId) => void;
@@ -192,6 +193,7 @@ function createBoardCalls(options: CallsOptions): BoardCalls {
     ...routingCalls(options),
     ...titleCalls(options),
     ...sessionCalls(client),
+    ...channelDeletingCalls(options),
     ack: createMessageAcks(client),
     askDelete: deleting.askDelete,
     cancelDelete: deleting.cancelDelete,
