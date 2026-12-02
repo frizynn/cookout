@@ -12,7 +12,7 @@ interface LooseDropZoneProps {
 export function LooseDropZone(props: LooseDropZoneProps): ReactNode {
   return (
     <li
-      className={`mx-2 rounded-md px-2 py-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase ${intoMark({ key: KEY, shown: props.drag.shown })}`}
+      className={`rounded-[10px] px-2 py-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase ${intoMark({ key: KEY, shown: props.drag.shown })}`}
       data-drop={KEY}
     >
       {TEXT.loose}

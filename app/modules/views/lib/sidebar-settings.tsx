@@ -7,7 +7,7 @@ import { hrefOf } from "../../paths/index.ts";
 import { useListed } from "./use-author.ts";
 import { usePresence } from "./use-presence.ts";
 
-const TEXT = { settings: "Settings" } as const;
+const TEXT = { people: "People & agents", settings: "Settings" } as const;
 
 interface SidebarSettingsProps {
   readonly identity: Identity;
@@ -27,6 +27,13 @@ export function SidebarSettings(props: SidebarSettingsProps): ReactNode {
         name={identity.name}
         presence={usePresence(identity.name)}
       />
+      <FooterLink
+        active={route.name === "people" || route.name === "profile"}
+        href={hrefOf({ name: "people" })}
+        icon="people"
+      >
+        {TEXT.people}
+      </FooterLink>
       <FooterLink active={route.name === "settings"} href={hrefOf({ name: "settings", section: null })}>
         {TEXT.settings}
       </FooterLink>

@@ -1,0 +1,105 @@
+import type { Identity, Presence } from "../../sdk/index.ts";
+import { shownIn, usePresences } from "./use-presence.ts";
+import { useMemo, useSyncExternalStore } from "react";
+import type { PresenceShown } from "./use-presence.ts";
+import type { Presences } from "../../board/index.ts";
+import { identityList } from "../../board/index.ts";
+import { isUnreachable } from "./trigger-presence.ts";
+import { useBoardStore } from "./use-board.ts";
+
+const TEXT = {
+  offline: "Offline",
+  online: "Online",
+  unreachable: "Unreachable",
+  wakes: "Wakes on mention",
+} as const;
+
+type AgentGroupKey = keyof typeof TEXT;
+
+const ORDER: readonly AgentGroupKey[] = ["online", "wakes", "unreachable", "offline"];
+
+interface SidebarAgent {
+  readonly name: Identity["name"];
+  readonly shown: string;
+  readonly detail: string;
+  readonly presence: PresenceShown | null;
+}
+
+interface AgentGroup {
+  readonly key: AgentGroupKey;
+  readonly label: string;
+  readonly agents: readonly SidebarAgent[];
+}
+
+const NONE = 0;
+
+interface Among {
+  readonly listed: readonly Identity[];
+  readonly presences: Presences;
+}
+
+function onlineGroup(presence: Presence): AgentGroupKey {
+  if (presence.wakesOnMention === true) {
+    return "wakes";
+  }
+  return "online";
+}
+
+function groupOf(presence: Presence | null): AgentGroupKey {
+  if (presence === null) {
+    return "offline";
+  }
+  if (presence.online) {
+    return onlineGroup(presence);
+  }
+  if (isUnreachable(presence)) {
+    return "unreachable";
+  }
+  return "offline";
+}
+
+function isListedAgent(identity: Identity): boolean {
+  return identity.kind === "agent" && identity.deactivated !== true && identity.handler !== true;
+}
+
+function detailOf(identity: Identity, presence: PresenceShown | null): string {
+  if (identity.kind === "agent" && typeof identity.description === "string") {
+    return identity.description;
+  }
+  if (presence === null) {
+    return TEXT.offline;
+  }
+  return presence.label;
+}
+
+function agentOf(identity: Identity, presences: Presences): SidebarAgent {
+  const presence = shownIn({ identity, presences });
+  return {
+    detail: detailOf(identity, presence),
+    name: identity.name,
+    presence,
+    shown: identity.displayName ?? identity.name,
+  };
+}
+
+function agentGroups({ listed, presences }: Among): readonly AgentGroup[] {
+  const agents = listed.filter((identity) => isListedAgent(identity));
+  return ORDER.flatMap((key) => {
+    const shown = agents
+      .filter((identity) => groupOf(presences.get(identity.name) ?? null) === key)
+      .map((identity) => agentOf(identity, presences));
+    if (shown.length === NONE) {
+      return [];
+    }
+    return [{ agents: shown, key, label: TEXT[key] }];
+  });
+}
+
+function useSidebarAgents(): readonly AgentGroup[] {
+  const store = useBoardStore();
+  const listed = useSyncExternalStore(store.subscribeShowing("identities"), () => identityList(store.snapshot()));
+  const presences = usePresences();
+  return useMemo(() => agentGroups({ listed, presences }), [listed, presences]);
+}
+
+export { type AgentGroup, type SidebarAgent, useSidebarAgents };

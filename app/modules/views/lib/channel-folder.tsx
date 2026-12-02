@@ -22,10 +22,12 @@ export function ChannelFolderItem(props: ChannelFolderProps): ReactNode {
   const closed = view.closed.has(folder.id);
   const marked = section.channels.some((channel) => hasUnread(counts.get(channel) ?? NO_COUNTS));
   return (
-    <li className={`flex flex-col gap-0.5 ${fadedMark({ key: `folder:${folder.id}`, shown: drag.shown })}`}>
+    <li
+      className={`flex flex-col gap-0.5 not-first:mt-1 not-first:border-t not-first:pt-1 ${fadedMark({ key: `folder:${folder.id}`, shown: drag.shown })}`}
+    >
       <FolderHeader drag={drag} folder={folder} marked={marked} view={view} />
       {!closed && (
-        <ul aria-label={folder.name} className="ml-3 flex flex-col gap-0.5">
+        <ul aria-label={folder.name} className="flex flex-col gap-0.5">
           <FolderRows
             actions={props.actions}
             channels={section.channels}

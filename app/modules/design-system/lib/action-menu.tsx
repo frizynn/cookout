@@ -34,7 +34,7 @@ export function ActionMenu(parts: ActionMenuFrame): ReactNode {
   }
   return (
     <ActionContextMenu choices={choices} label={parts.label}>
-      <div className="group/actions relative flex flex-1">
+      <div className="group/actions relative flex min-w-0 flex-1">
         {parts.children}
         {more}
       </div>

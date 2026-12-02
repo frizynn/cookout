@@ -140,13 +140,21 @@ function focusCollapse(): void {
   inSidebar().getByRole("button", { name: "Collapse sidebar" }).focus();
 }
 
+function firstChannelName(): string | null {
+  const link = inSidebar().getByRole("list", { name: "Channels" }).querySelector("a[href]");
+  if (link === null) {
+    return null;
+  }
+  return link.textContent;
+}
+
 function arrowedToTop(): readonly string[] {
   pressed({ key: "ArrowDown" });
-  const people = focusedName();
+  const next = focusedName();
   pressed({ key: "ArrowUp" });
   pressed({ key: "ArrowUp" });
   pressed({ key: "ArrowUp" });
-  return [people, focusedName()];
+  return [next, focusedName()];
 }
 
 function rowButtonsInTabOrder(): number {
@@ -187,6 +195,7 @@ async function tabIndexes(channel: string): Promise<readonly number[]> {
 
 export {
   IN_TAB_ORDER,
+  firstChannelName,
   NONE,
   ONCE,
   OUT_OF_TAB_ORDER,

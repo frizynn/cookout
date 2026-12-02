@@ -1,9 +1,11 @@
 import { GearIcon } from "./gear-icon.tsx";
+import { PeopleIcon } from "./people-icon.tsx";
 import type { ReactNode } from "react";
 
 interface FooterLinkParts {
   readonly href: string;
   readonly active: boolean;
+  readonly icon?: "gear" | "people";
   readonly children: ReactNode;
 }
 
@@ -28,7 +30,8 @@ export function FooterLink(parts: FooterLinkParts): ReactNode {
       className={`-mx-2 flex items-center gap-2 rounded-md px-2 py-1.5 text-[13.5px] [&>svg]:h-3.5 [&>svg]:w-3.5 ${linkStyle(parts.active)}`}
       href={parts.href}
     >
-      <GearIcon />
+      {parts.icon !== "people" && <GearIcon />}
+      {parts.icon === "people" && <PeopleIcon />}
       {parts.children}
     </a>
   );

@@ -30,7 +30,7 @@ export function FolderToggle(props: FolderToggleProps): ReactNode {
   return (
     <button
       aria-expanded={props.open}
-      className={`mx-2 flex flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-[13px] font-semibold hover:bg-hover hover:text-foreground max-md:min-h-11 max-md:gap-3 max-md:rounded-lg max-md:px-3 max-md:text-[15px] ${textOf(props.marked)}`}
+      className={`flex flex-1 items-center gap-2 rounded-[10px] px-2 py-1.5 text-[13px] font-medium hover:bg-hover hover:text-foreground max-md:min-h-11 max-md:gap-3 max-md:rounded-lg max-md:px-3 max-md:text-[15px] ${textOf(props.marked)}`}
       onClick={handleToggle}
       onPointerDown={handlePointerDown}
       type="button"

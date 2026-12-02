@@ -6,6 +6,7 @@ import {
   announced,
   arrowedToTop,
   channelsOf,
+  firstChannelName,
   focusCollapse,
   focusInbox,
   focusedName,
@@ -58,11 +59,12 @@ it("↑ and ↓ move between the sidebar's links, stopping at the ends, and do n
 
   const close = openAt({ client: await readerOf(channelsOf("web-sidebar-keys-arrows")), hash: "#/inbox" });
   await focusInbox();
+  const firstChannel = firstChannelName();
   const moved = arrowedToTop();
   focusCollapse();
   pressed({ key: "ArrowDown" });
 
-  expect([...moved, focusedName()]).toStrictEqual(["People & agents", "cookout", "Collapse sidebar"]);
+  expect([...moved, focusedName()]).toStrictEqual([firstChannel, "cookout", "Collapse sidebar"]);
 
   close();
 });

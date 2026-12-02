@@ -18,7 +18,7 @@ export function FolderActions(props: FolderActionsProps): ReactNode {
     view.rename(folder.id);
   }, [folder, view]);
   return (
-    <span className="mr-2 flex shrink-0 items-center opacity-0 group-hover/folder:opacity-100 focus-within:opacity-100 max-md:hidden">
+    <span className="mr-1 flex shrink-0 items-center opacity-0 group-hover/folder:opacity-100 focus-within:opacity-100 max-md:hidden">
       <button
         aria-label={TEXT.rename(folder.name)}
         className="flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-foreground"

@@ -7,8 +7,8 @@ interface NavHeadingParts {
 
 export function NavHeading(parts: NavHeadingParts): ReactNode {
   return (
-    <div className="sticky -top-1 z-10 flex items-center justify-between bg-card pt-5 pr-3 pb-1.5 pl-4">
-      <h2 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{parts.label}</h2>
+    <div className="sticky -top-1 z-10 flex items-center justify-between gap-2 bg-card pt-4 pr-4 pb-1.5 pl-5">
+      <h2 className="text-[12.5px] font-medium text-muted-foreground">{parts.label}</h2>
       {parts.children}
     </div>
   );

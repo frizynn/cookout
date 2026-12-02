@@ -22,22 +22,24 @@
  * opens at it. `sidebarWidth` is the width, in pixels, of the sidebar on a
  * wide screen while it isn't collapsed; `resizeSidebar` sets it, kept within
  * `sidebarWidths`' `min` and `max`, and keeps it in the browser's storage, so
- * a reload keeps it.
+ * a reload keeps it. `sidebarTab` (kept in the browser's storage),
+ * `channelPanel` and `channelPanelTab` are `SideTabs`' (lib/side-tabs.ts).
  *
  * `createDisplayToggles` makes Settings' Display store (#1022): `displayToggles`
  * lists each on/off toggle's `name`, `label` and `hint`, its key in
  * browser-storage's `displayToggleKeys`; `turn(name, on)` keeps it while on and
  * marks the root with its attribute (`data-wrap-code`), which the CSS follows.
  */
+import type { DirectoryControls, KindChoice } from "./lib/directory-controls.ts";
+import type { SideTabs, SideTabsState } from "./lib/side-tabs.ts";
+import { sideTabs, storedSideTabs } from "./lib/side-tabs.ts";
 import type { BrowserStorage } from "../browser-storage/index.ts";
-import type { IdentityKind } from "../sdk/index.ts";
+import { directoryControls } from "./lib/directory-controls.ts";
 import { storageKeys } from "../browser-storage/index.ts";
 
 const themeChoices = ["system", "light", "dark"] as const;
 
-type KindChoice = "all" | IdentityKind | "mine";
-
-interface LayoutState {
+interface LayoutState extends SideTabsState {
   readonly theme: ThemeChoice;
   readonly sidebar: boolean;
   readonly collapsed: boolean;
@@ -123,11 +125,14 @@ interface Resizing {
 }
 
 const layoutKeys: readonly (keyof LayoutState)[] = [
+  "channelPanel",
+  "channelPanelTab",
   "collapsed",
   "identityFilter",
   "identityKind",
   "showDeactivated",
   "sidebar",
+  "sidebarTab",
   "sidebarWidth",
   "theme",
   "threadWidth",
@@ -135,6 +140,7 @@ const layoutKeys: readonly (keyof LayoutState)[] = [
 
 function storedLayout(storage: LayoutOptions["storage"]): LayoutState {
   return {
+    ...storedSideTabs(storage),
     collapsed: storage.getItem(COLLAPSED_KEY) === COLLAPSED,
     identityFilter: "",
     identityKind: "all",
@@ -188,25 +194,6 @@ function resizers(
   };
 }
 
-type DirectoryControls = Pick<Layout, "filterIdentities" | "showKind" | "toggleDeactivated">;
-
-function directoryControls(
-  publish: (next: Partial<LayoutState>) => void,
-  snapshot: () => LayoutState,
-): DirectoryControls {
-  return {
-    filterIdentities: (identityFilter) => {
-      publish({ identityFilter });
-    },
-    showKind: (identityKind) => {
-      publish({ identityKind });
-    },
-    toggleDeactivated: () => {
-      publish({ showDeactivated: !snapshot().showDeactivated });
-    },
-  };
-}
-
 /** The themes a person can choose: `system` follows the operating system's setting. */
 export { themeChoices };
 
@@ -220,10 +207,10 @@ export { sidebarWidths };
 export type ThemeChoice = (typeof themeChoices)[number];
 
 /** Which kind of identity the directory shows: every identity, one kind, or the agents the person owns. */
-export type { KindChoice };
+export type { KindChoice } from "./lib/directory-controls.ts";
 
 /** The layout store. `subscribe` and `snapshot` are the two halves `useSyncExternalStore` takes. */
-export interface Layout {
+export interface Layout extends SideTabs, DirectoryControls {
   /** Calls `listener` after every change, until the returned function is called. */
   readonly subscribe: (listener: () => void) => () => void;
   /** The current snapshot: a new object whenever it changes, the same one until then. */
@@ -240,12 +227,6 @@ export interface Layout {
   readonly resizeThread: (width: number) => void;
   /** Sets the sidebar's width on a wide screen, kept within `sidebarWidths`, and keeps it in the browser's storage. */
   readonly resizeSidebar: (width: number) => void;
-  /** Sets the text the directory filters identity names by. */
-  readonly filterIdentities: (text: string) => void;
-  /** Shows only identities of this kind, or every identity. */
-  readonly showKind: (kind: KindChoice) => void;
-  /** Lists Deactivated identities in the directory too, or stops. */
-  readonly toggleDeactivated: () => void;
 }
 
 /**
@@ -278,8 +259,9 @@ export function createLayout(options: LayoutOptions): Layout {
         publish({ sidebar: false });
       }
     },
-    ...directoryControls(publish, () => current),
+    ...directoryControls({ publish, snapshot: () => current }),
     ...resizers(options.storage, publish, () => current),
+    ...sideTabs({ publish, snapshot: () => current, storage: options.storage }),
     snapshot: () => current,
     subscribe: (listener) => {
       listeners.add(listener);

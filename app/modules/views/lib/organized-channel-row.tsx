@@ -18,7 +18,7 @@ export function OrganizedChannelRow(props: OrganizedChannelRowProps): ReactNode 
   const dragged = useMemo(() => ({ channel, kind: "channel" as const }), [channel]);
   return (
     <li
-      className={`mx-2 flex items-center gap-1 rounded-md pr-2 text-[13.5px] text-muted-foreground max-md:text-[15px] ${dropMark({ key, kind: "channel", shown: drag.shown })} ${fadedMark({ key, shown: drag.shown })}`}
+      className={`flex items-center gap-1 rounded-[10px] pr-2 text-[13.5px] text-muted-foreground max-md:text-[15px] ${dropMark({ key, kind: "channel", shown: drag.shown })} ${fadedMark({ key, shown: drag.shown })}`}
       data-drop={key}
     >
       <DragHandle dragged={dragged} label={TEXT.move(channel)} start={drag.start} />

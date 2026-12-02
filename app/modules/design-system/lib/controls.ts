@@ -18,6 +18,7 @@ export { AreaForm } from "./area-form.tsx";
 export { InputField } from "./input-field.tsx";
 export { DividerButton } from "./divider-button.tsx";
 export { BellToggle } from "./bell-toggle.tsx";
+export { PanelToggle } from "./panel-toggle.tsx";
 export { IconActionButton } from "./icon-action-button.tsx";
 export { TimerLink } from "./timer-link.tsx";
 export { SwitchField } from "./switch-field.tsx";

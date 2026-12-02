@@ -22,7 +22,7 @@ export function FolderEditor(props: FolderEditorProps): ReactNode {
   const dragged = useMemo(() => ({ folder: folder.id, kind: "folder" as const }), [folder]);
   return (
     <div
-      className={`mx-2 flex items-center gap-1 rounded-md py-0.5 pr-1 ${intoMark({ key, shown: drag.shown })} ${dropMark({ key, kind: "folder", shown: drag.shown })}`}
+      className={`flex items-center gap-1 rounded-[10px] py-0.5 pr-1 ${intoMark({ key, shown: drag.shown })} ${dropMark({ key, kind: "folder", shown: drag.shown })}`}
       data-drop={key}
     >
       <DragHandle dragged={dragged} label={TEXT.move(folder.name)} start={drag.start} />

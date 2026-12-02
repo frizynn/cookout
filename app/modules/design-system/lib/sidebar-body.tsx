@@ -1,13 +1,10 @@
 import type { MouseEventHandler, ReactNode } from "react";
+import { isLink } from "./is-link.ts";
 import { useCallback } from "react";
 
 interface SidebarBodyParts {
   readonly children: ReactNode;
   readonly onFollow: () => void;
-}
-
-function isLink(target: EventTarget): boolean {
-  return target instanceof Element && target.closest("a") !== null;
 }
 
 export function SidebarBody(parts: SidebarBodyParts): ReactNode {

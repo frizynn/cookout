@@ -32,7 +32,7 @@ export function FolderHeader(props: FolderHeaderProps): ReactNode {
       data-drop={key}
     >
       {renaming && (
-        <span className="mx-2 flex flex-1 py-0.5">
+        <span className="flex flex-1 py-0.5">
           <FolderNameField focused folder={folder} view={view} />
         </span>
       )}

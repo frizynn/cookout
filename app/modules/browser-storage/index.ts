@@ -6,8 +6,8 @@
  * `Storage` a store is given ([web.tsx](../../web.tsx) passes
  * `localStorage`); `storageKeys` names the layout's keys: the theme (which
  * `public/assets/theme.js` also reads before the first paint, so the two must
- * agree), whether the sidebar is collapsed, and the thread panel's and the
- * sidebar's widths. `keptTextKey({ identity, box })` is the key for the text an
+ * agree), whether the sidebar is collapsed, which of its tabs is shown, and the
+ * thread panel's and the sidebar's widths. `keptTextKey({ identity, box })` is the key for the text an
  * identity has typed in one message box and not sent yet (#600), one key per
  * identity and box, so a box shows only its own text, and only to the
  * identity that typed it.
@@ -20,6 +20,7 @@ export type BrowserStorage = Pick<Storage, "getItem" | "removeItem" | "setItem">
 /** The layout's keys in the browser's storage. */
 export const storageKeys = {
   sidebarCollapsed: "cookout-sidebar-collapsed",
+  sidebarTab: "cookout-sidebar-tab",
   sidebarWidth: "cookout-sidebar-width",
   theme: "cookout-theme",
   threadWidth: "cookout-thread-width",
