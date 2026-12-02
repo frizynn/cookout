@@ -1,3 +1,4 @@
+import { FLOATING, panelWidth } from "./panel-width.ts";
 import { ConversationHeader } from "./conversation-header.tsx";
 import { FileDrop } from "./file-drop.tsx";
 import type { FilesHandler } from "./drop-zone.tsx";
@@ -8,7 +9,6 @@ import { PanelEdge } from "./panel-edge.tsx";
 import type { PanelEdgeParts } from "./panel-edge-parts.ts";
 import type { ReactNode } from "react";
 import type { ShortcutLinkParts } from "./shortcut-link.tsx";
-import { panelWidth } from "./panel-width.ts";
 
 const NO_ACTIONS: readonly PanelAction[] = [];
 
@@ -32,7 +32,7 @@ export function ConversationPanel(parts: ConversationPanelParts): ReactNode {
   return (
     <aside
       aria-label={parts.label}
-      className={`@container relative flex w-full min-w-0 flex-col bg-card md:shrink-0 md:border-l ${look.width}`}
+      className={`@container relative flex w-full min-w-0 flex-col bg-card md:shrink-0 ${FLOATING} ${look.width}`}
       style={look.style}
     >
       {edge !== null && <PanelEdge edge={edge} />}

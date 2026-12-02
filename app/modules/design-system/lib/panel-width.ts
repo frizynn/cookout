@@ -13,6 +13,8 @@ interface PanelWidth {
 
 const NO_STYLE: CSSProperties = {};
 
+const FLOATING = "md:rounded-2xl md:border md:border-edge";
+
 function panelWidth(look: PanelLook): PanelWidth {
   if (look.edge === null) {
     return { style: NO_STYLE, width: look.fixed };
@@ -21,4 +23,4 @@ function panelWidth(look: PanelLook): PanelWidth {
   return { style, width: "md:w-(--panel-width) md:max-w-[60%]" };
 }
 
-export { panelWidth };
+export { FLOATING, panelWidth };

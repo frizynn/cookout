@@ -12,7 +12,7 @@ export function TimerLink(parts: TimerLinkParts): ReactNode {
   return (
     <a
       aria-label={parts.label}
-      className={`${ICON_BUTTON} flex items-center gap-1`}
+      className={`${ICON_BUTTON} gap-1 px-[7px]`}
       href={parts.href}
       onClick={handleClick}
       title={parts.label}

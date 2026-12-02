@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { FLOATING, panelWidth } from "./panel-width.ts";
 import type { FilesHandler } from "./drop-zone.tsx";
 import type { PanelAloneParts } from "./panel-alone-parts.ts";
 import { PanelEdge } from "./panel-edge.tsx";
@@ -8,7 +9,6 @@ import type { Parts } from "./parts.ts";
 import { SidePanelBody } from "./side-panel-body.tsx";
 import { SidePanelHeader } from "./side-panel-header.tsx";
 import type { SidePanelHeaderParts } from "./side-panel-header.tsx";
-import { panelWidth } from "./panel-width.ts";
 
 interface SidePanelParts extends Parts, Omit<SidePanelHeaderParts, "action"> {
   readonly action?: PanelIconAction | null;
@@ -25,7 +25,7 @@ interface SideLook {
 const FILLING: SideLook = { edge: null, style: {}, width: "md:flex-1" };
 
 function sideLook(alone: PanelAloneParts | null, edge: PanelEdgeParts | null): SideLook {
-  const fitted = { edge, ...panelWidth({ edge, fixed: "md:w-md" }) };
+  const fitted = { edge, ...panelWidth({ edge, fixed: "md:w-[370px]" }) };
   if (alone === null) {
     return fitted;
   }
@@ -43,7 +43,7 @@ export function SidePanel(parts: SidePanelParts): ReactNode {
   return (
     <aside
       aria-label={parts.label}
-      className={`absolute inset-0 z-20 flex w-full flex-col bg-card outline-none md:relative md:shrink-0 md:border-l motion-safe:animate-push-in ${look.width}`}
+      className={`absolute inset-0 z-20 flex w-full flex-col bg-card outline-none md:relative md:shrink-0 ${FLOATING} motion-safe:animate-push-in ${look.width}`}
       style={look.style}
       tabIndex={-1}
     >

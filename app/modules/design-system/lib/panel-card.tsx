@@ -5,5 +5,9 @@ interface PanelCardParts {
 }
 
 export function PanelCard(parts: PanelCardParts): ReactNode {
-  return <div className="flex flex-col gap-0.5 rounded-[14px] border bg-raised p-1">{parts.children}</div>;
+  return (
+    <div className="flex flex-col rounded-[14px] border bg-raised p-[4px]" data-look="card">
+      {parts.children}
+    </div>
+  );
 }

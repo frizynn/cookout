@@ -7,7 +7,7 @@ interface SegmentedParts {
 
 export function Segmented(parts: SegmentedParts): ReactNode {
   return (
-    <fieldset aria-label={parts.label} className="flex min-w-0 gap-0.5 rounded-[10px] border bg-raised p-[3px]">
+    <fieldset aria-label={parts.label} className="flex min-w-0 gap-[2px] rounded-[10px] border bg-raised p-[3px]">
       {parts.children}
     </fieldset>
   );

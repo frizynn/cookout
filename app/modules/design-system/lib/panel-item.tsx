@@ -5,5 +5,12 @@ interface PanelItemParts {
 }
 
 export function PanelItem(parts: PanelItemParts): ReactNode {
-  return <div className="flex flex-col gap-2 px-2.5 py-2">{parts.children}</div>;
+  return (
+    <div
+      className="flex min-h-[36px] flex-col justify-center gap-[8px] rounded-[10px] px-[8px] py-[7px]"
+      data-look="row"
+    >
+      {parts.children}
+    </div>
+  );
 }

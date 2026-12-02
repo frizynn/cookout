@@ -1,5 +1,6 @@
 import { useCallback, useRef } from "react";
 import type { DataAreaParts } from "./parts.ts";
+import { FIELD } from "./field-look.ts";
 import type { ReactNode } from "react";
 
 const ROWS = 2;
@@ -17,7 +18,7 @@ export function LinesArea(parts: DataAreaParts): ReactNode {
       {parts.label}
       <textarea
         autoComplete="off"
-        className="rounded-md border bg-surface px-3 py-2 font-mono text-sm font-normal text-foreground outline-none focus:border-muted-foreground max-md:rounded-[10px]"
+        className={`font-mono font-normal ${FIELD}`}
         name={parts.name}
         onChange={handleEdit}
         ref={box}

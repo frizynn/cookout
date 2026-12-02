@@ -1,3 +1,4 @@
+import { FLOATING } from "./panel-width.ts";
 import type { Parts } from "./parts.ts";
 import type { ReactNode } from "react";
 
@@ -13,5 +14,11 @@ function lookOf(hiddenWhenNarrow: boolean): string {
 }
 
 export function ListPane(parts: ListPaneParts): ReactNode {
-  return <section className={`min-w-0 flex-1 flex-col ${lookOf(parts.hiddenWhenNarrow)}`}>{parts.children}</section>;
+  return (
+    <section
+      className={`min-w-0 flex-1 flex-col md:overflow-hidden md:bg-background ${FLOATING} ${lookOf(parts.hiddenWhenNarrow)}`}
+    >
+      {parts.children}
+    </section>
+  );
 }

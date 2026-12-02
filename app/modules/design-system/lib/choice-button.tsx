@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { segmentLook } from "./segment-look.ts";
 import { useCallback } from "react";
 
 interface ChoiceButtonParts {
@@ -9,22 +10,13 @@ interface ChoiceButtonParts {
   readonly onChoose: (value: string) => void;
 }
 
-function choiceStyle(chosen: boolean): string {
-  if (chosen) {
-    return "bg-accent text-foreground max-md:bg-background max-md:shadow-sm";
-  }
-  return "text-muted-foreground hover:text-foreground";
-}
-
 export function ChoiceButton(parts: ChoiceButtonParts): ReactNode {
   const { onChoose, value } = parts;
   const handleChange = useCallback(() => {
     onChoose(value);
   }, [onChoose, value]);
   return (
-    <label
-      className={`flex-1 cursor-pointer rounded px-2 py-1 text-center max-md:rounded-lg max-md:px-1 max-md:py-2 whitespace-nowrap transition-colors has-focus-visible:ring-1 ${choiceStyle(parts.chosen)}`}
-    >
+    <label className={`cursor-pointer has-focus-visible:ring-1 ${segmentLook(parts.chosen)}`}>
       <input
         checked={parts.chosen}
         className="sr-only"

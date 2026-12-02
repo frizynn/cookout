@@ -1,5 +1,6 @@
 import type { ChangeEvent, ReactNode } from "react";
 import { useCallback, useId } from "react";
+import { FIELD } from "./field-look.ts";
 import { LineFormSave } from "./line-form-save.tsx";
 import { SECONDARY_BUTTON } from "./button-look.ts";
 import { useFocusOnOpen } from "./focus-on-open.ts";
@@ -44,7 +45,7 @@ export function LineForm(parts: LineFormParts): ReactNode {
       <span className="flex gap-2">
         <input
           autoComplete="off"
-          className="h-8 min-w-0 flex-1 rounded-md border bg-surface px-3 text-sm text-foreground outline-none focus:border-muted-foreground max-md:h-11 max-md:rounded-[10px]"
+          className={`min-w-0 flex-1 ${FIELD}`}
           id={id}
           onChange={handleChange}
           ref={box}

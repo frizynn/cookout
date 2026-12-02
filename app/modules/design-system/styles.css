@@ -19,6 +19,10 @@
  *   accent colour).
  * - raised: a card that stands up from the sidebar or a side panel, a step lighter than card in both themes.
  * - page: the page behind the floating sidebar and column on a wide screen, darker than both.
+ * - edge: the border of a floating panel (the sidebar, the column, a side panel), a hair darker than border.
+ * - faint: the quietest text, such as a row's second line or a channel's #.
+ * - strong, strong-ink: a solid button and a switch that is on; switch-off: a switch that is off.
+ * - count, tint: the grey fill of a count and of a grey pill; lift: the highlight along the top of a pressed segment.
  */
 /*
  * The dark theme is a near-black neutral, after the board mockup Fran approved (barras v3, 2026-12): a page darker than
@@ -27,7 +31,7 @@
  */
 @theme {
   --font-sans:
-    "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    Inter, "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --color-background: #16171a;
   --color-foreground: #ececef;
@@ -36,20 +40,28 @@
   --color-muted-foreground: #9a9ca3;
   --color-border: #2b2d33;
   --color-accent: #26272c;
-  --color-destructive: #ff6166;
+  --color-destructive: #e5636b;
   --color-mention-bg: rgb(255 178 36 / 0.09);
-  --color-mention-bar: #f5a524;
+  --color-mention-bar: #e5a43b;
   --color-mention-fg: #ffc96b;
-  --color-mention-ink: #1f1300;
+  --color-mention-ink: #1b1300;
   --color-unread: #ff6166;
   --color-link: #52a8ff;
   --color-draft-mention: #52a8ff;
-  --color-online: #3ecf71;
+  --color-online: #4cb782;
   --color-feeder: #a78bfa;
-  --color-hover: rgb(255 255 255 / 0.04);
+  --color-hover: #ffffff08;
   --color-surface: #121315;
   --color-raised: #1c1d21;
   --color-page: #08090a;
+  --color-edge: #1f2024;
+  --color-faint: #6b6d74;
+  --color-strong: #f2f2f4;
+  --color-strong-ink: #111111;
+  --color-switch-off: #3a3c42;
+  --color-count: #ffffff0d;
+  --color-tint: #ffffff0f;
+  --color-lift: #ffffff10;
   --color-code-keyword: #ff7b9c;
   --color-code-string: #7ee2a8;
   --color-code-constant: #79c0ff;
@@ -141,6 +153,14 @@
   --color-surface: #ffffff;
   --color-raised: #ffffff;
   --color-page: #f1f1f2;
+  --color-edge: #e8e8e8;
+  --color-faint: #8b8b90;
+  --color-strong: #171717;
+  --color-strong-ink: #ffffff;
+  --color-switch-off: #d4d4d8;
+  --color-count: #0000000d;
+  --color-tint: #0000000f;
+  --color-lift: #ffffff;
   --avatar-lightness: 0.6;
   --color-code-keyword: #c4204f;
   --color-code-string: #19703f;
@@ -177,7 +197,14 @@
     --color-surface: #ffffff;
     --color-raised: #ffffff;
     --color-page: #f1f1f2;
-    --color-page: #f1f1f2;
+    --color-edge: #e8e8e8;
+    --color-faint: #8b8b90;
+    --color-strong: #171717;
+    --color-strong-ink: #ffffff;
+    --color-switch-off: #d4d4d8;
+    --color-count: #0000000d;
+    --color-tint: #0000000f;
+    --color-lift: #ffffff;
     --avatar-lightness: 0.6;
     --color-code-keyword: #c4204f;
     --color-code-string: #19703f;
@@ -284,6 +311,8 @@
     background: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.4;
     -webkit-font-smoothing: antialiased;
   }
 }

@@ -1,5 +1,6 @@
 import type { PanelTitleEdit } from "./panel-titling-parts.ts";
 import type { ReactNode } from "react";
+import { SECONDARY_BUTTON } from "./button-look.ts";
 import { useFocusOnOpen } from "./focus-on-open.ts";
 
 interface PanelTitleEditButtonParts {
@@ -10,12 +11,7 @@ export function PanelTitleEditButton(parts: PanelTitleEditButtonParts): ReactNod
   const { focused, label, onEdit: handleClick } = parts.edit;
   const button = useFocusOnOpen<HTMLButtonElement>(focused);
   return (
-    <button
-      className="shrink-0 rounded-md border px-2 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
-      onClick={handleClick}
-      ref={button}
-      type="button"
-    >
+    <button className={`shrink-0 ${SECONDARY_BUTTON}`} onClick={handleClick} ref={button} type="button">
       {label}
     </button>
   );

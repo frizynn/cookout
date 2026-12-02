@@ -1,8 +1,8 @@
 import type { FieldIds, PromptFieldParts } from "./prompt-parts.ts";
+import { FIELD } from "./field-look.ts";
 import { useId } from "react";
 
-const CONTROL =
-  "h-8 rounded-md border bg-surface px-3 text-sm text-foreground outline-none focus:border-muted-foreground aria-invalid:border-destructive max-md:h-11 max-md:rounded-[10px]";
+const CONTROL = `${FIELD} aria-invalid:border-destructive`;
 
 function useFieldIds(parts: PromptFieldParts): FieldIds {
   const control = useId();

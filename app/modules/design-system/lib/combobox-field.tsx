@@ -1,3 +1,4 @@
+import { FIELD } from "./field-look.ts";
 import type { ReactNode } from "react";
 import { optionIdOf } from "./option-id.ts";
 
@@ -34,7 +35,7 @@ export function ComboboxField(parts: ComboboxFieldParts): ReactNode {
       aria-keyshortcuts={parts.keys}
       aria-label={parts.label}
       autoComplete="off"
-      className="h-8 w-full rounded-md border bg-surface px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-muted-foreground"
+      className={`w-full ${FIELD}`}
       defaultValue={parts.defaultValue}
       id={parts.box}
       placeholder={parts.placeholder}

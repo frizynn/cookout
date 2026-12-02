@@ -1,3 +1,4 @@
+import { FIELD } from "./field-look.ts";
 import type { ReactNode } from "react";
 import type { TextFieldParts } from "./parts.ts";
 import { useFocusOnOpen } from "./focus-on-open.ts";
@@ -11,7 +12,7 @@ export function TextField(parts: TextFieldParts): ReactNode {
       {parts.label}
       <input
         autoComplete="off"
-        className="h-8 rounded-md border bg-surface px-3 text-sm font-normal text-foreground outline-none focus:border-muted-foreground max-md:h-11 max-md:rounded-[10px]"
+        className={`font-normal ${FIELD}`}
         name={parts.name}
         ref={box}
         required

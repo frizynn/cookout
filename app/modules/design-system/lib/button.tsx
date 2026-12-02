@@ -1,4 +1,4 @@
-import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "./button-look.ts";
+import { DANGER_BUTTON, PRIMARY_BUTTON, QUIET_BUTTON, SECONDARY_BUTTON } from "./button-look.ts";
 import type { ButtonParts } from "./parts.ts";
 import type { ReactNode } from "react";
 import { menuIcon } from "./menu-icons.ts";
@@ -8,13 +8,10 @@ import { useKeptFocus } from "./use-kept-focus.ts";
 
 type ButtonTone = "solid" | "secondary" | "quiet" | "destructive" | "outlined-destructive";
 
-const SHAPE =
-  "self-start rounded-md border text-xs font-medium transition-opacity disabled:opacity-50 aria-disabled:opacity-50";
-
 const LOOKS: Readonly<Record<ButtonTone, string>> = {
-  destructive: `${SHAPE} border-transparent px-2 py-1 text-destructive hover:bg-destructive/10`,
-  "outlined-destructive": `${SHAPE} px-3 py-1.5 text-destructive hover:bg-destructive/10`,
-  quiet: `${SHAPE} border-transparent px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground`,
+  destructive: `self-start ${DANGER_BUTTON} aria-disabled:opacity-50`,
+  "outlined-destructive": `self-start ${DANGER_BUTTON} aria-disabled:opacity-50`,
+  quiet: `self-start ${QUIET_BUTTON} aria-disabled:opacity-50`,
   secondary: `self-start ${SECONDARY_BUTTON} aria-disabled:opacity-50`,
   solid: `self-start ${PRIMARY_BUTTON} aria-disabled:opacity-50`,
 };

@@ -10,8 +10,8 @@ interface PanelGroupParts {
 export function PanelGroup(parts: PanelGroupParts): ReactNode {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-1.5">
-      <h3 className="px-1 text-[12.5px] font-medium text-muted-foreground" id={id}>
+    <section aria-labelledby={id} className="flex flex-col">
+      <h3 className="mx-[4px] mb-[6px] text-[12.5px] leading-[1.4] font-normal text-muted-foreground" id={id}>
         {parts.label}
       </h3>
       <PanelCard>{parts.children}</PanelCard>

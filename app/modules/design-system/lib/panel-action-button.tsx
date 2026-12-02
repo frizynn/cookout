@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SECONDARY_BUTTON } from "./button-look.ts";
 import type { Shortcut } from "./shortcut.ts";
 import { Tooltip } from "./tooltip.tsx";
 import { useMemo } from "react";
@@ -22,7 +23,7 @@ export function PanelActionButton(parts: PanelActionButtonParts): ReactNode {
       <button
         aria-keyshortcuts={shortcut.keys}
         aria-label={parts.action.name}
-        className="shrink-0 rounded-md border px-2 py-1 text-xs whitespace-nowrap text-muted-foreground hover:bg-accent hover:text-foreground"
+        className={`shrink-0 ${SECONDARY_BUTTON}`}
         onClick={handleClick}
         type="button"
       >

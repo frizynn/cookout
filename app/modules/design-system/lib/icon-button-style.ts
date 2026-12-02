@@ -1,2 +1,2 @@
 export const ICON_BUTTON =
-  "rounded-md border p-1 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:text-foreground disabled:opacity-50";
+  "inline-flex h-8 min-w-8 items-center justify-center rounded-[9px] border text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:text-foreground disabled:opacity-50";

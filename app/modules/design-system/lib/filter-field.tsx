@@ -1,4 +1,5 @@
 import { useCallback, useRef } from "react";
+import { FIELD } from "./field-look.ts";
 import type { FilterFieldParts } from "./parts.ts";
 import type { ReactNode } from "react";
 
@@ -14,7 +15,7 @@ export function FilterField(parts: FilterFieldParts): ReactNode {
     <input
       aria-label={parts.label}
       autoComplete="off"
-      className="h-8 w-64 max-w-full rounded-md max-md:h-11 max-md:w-full max-md:basis-full max-md:rounded-[10px] max-md:text-base border bg-surface px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-muted-foreground"
+      className={`w-64 max-w-full max-md:w-full max-md:basis-full ${FIELD}`}
       onChange={handleChange}
       placeholder={`${parts.label}…`}
       ref={box}

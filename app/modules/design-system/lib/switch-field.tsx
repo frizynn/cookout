@@ -4,16 +4,16 @@ import type { SwitchFieldParts } from "./parts.ts";
 
 function trackStyle(on: boolean): string {
   if (on) {
-    return "border-foreground bg-foreground";
+    return "bg-strong";
   }
-  return "bg-muted";
+  return "bg-switch-off";
 }
 
 function knobStyle(on: boolean): string {
   if (on) {
-    return "translate-x-4 bg-background";
+    return "translate-x-[14px] bg-strong-ink";
   }
-  return "translate-x-0 bg-muted-foreground";
+  return "translate-x-0 bg-white";
 }
 
 export function SwitchField(parts: SwitchFieldParts): ReactNode {
@@ -25,12 +25,12 @@ export function SwitchField(parts: SwitchFieldParts): ReactNode {
     onTurn(value, !on);
   }, [on, onTurn, value]);
   return (
-    <div className="flex items-center justify-between gap-4">
-      <span className="flex flex-col gap-0.5">
-        <label className="text-sm font-medium" htmlFor={control} id={label}>
+    <div className="flex items-center justify-between gap-[10px]">
+      <span className="flex min-w-0 flex-col">
+        <label className="text-[14px] leading-[1.4]" htmlFor={control} id={label}>
           {parts.label}
         </label>
-        <span className="text-xs text-muted-foreground" id={hint}>
+        <span className="text-[12px] leading-[1.4] text-faint" id={hint}>
           {parts.hint}
         </span>
       </span>
@@ -38,13 +38,15 @@ export function SwitchField(parts: SwitchFieldParts): ReactNode {
         aria-checked={on}
         aria-describedby={hint}
         aria-labelledby={label}
-        className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full border p-0.5 transition-colors focus-visible:ring-1 focus-visible:outline-none ${trackStyle(on)}`}
+        className={`relative h-[20px] w-[34px] shrink-0 rounded-full transition-colors focus-visible:ring-1 focus-visible:outline-none ${trackStyle(on)}`}
         id={control}
         onClick={handleClick}
         role="switch"
         type="button"
       >
-        <span className={`size-3.5 rounded-full transition-transform ${knobStyle(on)}`} />
+        <span
+          className={`absolute top-[3px] left-[3px] size-[14px] rounded-full transition-transform ${knobStyle(on)}`}
+        />
       </button>
     </div>
   );

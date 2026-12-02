@@ -1,6 +1,7 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import { useCallback, useId, useRef } from "react";
 import { AreaSave } from "./area-save.tsx";
+import { FIELD } from "./field-look.ts";
 
 interface AreaFormParts {
   readonly label: string;
@@ -45,7 +46,7 @@ export function AreaForm(parts: AreaFormParts): ReactNode {
         {parts.field}
       </label>
       <textarea
-        className="field-sizing-content min-w-0 resize-none rounded-md border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-muted-foreground"
+        className={`field-sizing-content min-w-0 resize-none ${FIELD}`}
         id={id}
         maxLength={parts.limit}
         onChange={handleChange}
