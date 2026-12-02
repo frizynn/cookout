@@ -1,7 +1,7 @@
 import type { CookoutClient, MessageId } from "../../sdk/index.ts";
 import { agentShown, anonymousClient, newIdentity } from "./identities.ts";
 import { expect, it } from "vitest";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { rowsOf, subscribedReader } from "./inbox-reader.ts";
 import type { Answering } from "./answering.ts";
 import { alertSaying } from "./alerts.ts";
@@ -175,6 +175,47 @@ it("an item read in another session after the inbox loaded stays in Activity, no
   await inPane().findByRole("link", { name: testAgentDisplayName(`${channel}-poster`) });
 
   expect([rowsOf("Activity"), rowsOf("Earlier")]).toStrictEqual([[postedRow(channel, "One")], []]);
+
+  unmount();
+});
+
+interface Asking {
+  readonly client: CookoutClient;
+  readonly queries: readonly unknown[];
+}
+
+function queriesAsked(reader: CookoutClient): Asking {
+  const queries: unknown[] = [];
+  const client: CookoutClient = {
+    ...reader,
+    inboxHistory: async (query) => {
+      queries.push(query);
+      const page = await reader.inboxHistory(query);
+      return page;
+    },
+  };
+  return { client, queries };
+}
+
+function dayHeadings(list: () => HTMLElement): readonly string[] {
+  const texts: string[] = [];
+  for (const heading of within(list()).getAllByRole("heading", { level: 3 })) {
+    texts.push(heading.textContent);
+  }
+  return texts;
+}
+
+it("earlier asks for 20 read rows at a time and heads each day's rows with its day", { timeout: 5000 }, async () => {
+  expect.hasAssertions();
+
+  const { client, queries } = queriesAsked(await readThenUnread("web-inbox-earlier-days"));
+  const unmount = openWithClockStopped({ client, hash: "#/inbox" });
+  await screen.findByRole("list", { name: "Earlier" });
+
+  expect([queries, dayHeadings(() => screen.getByRole("list", { name: "Earlier" }))]).toStrictEqual([
+    [{ limit: 20 }],
+    ["Today"],
+  ]);
 
   unmount();
 });

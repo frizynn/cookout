@@ -1,5 +1,6 @@
 import { AlertRow } from "./alert-row.tsx";
 import type { EarlierEntry } from "./earlier-order.ts";
+import { FeedDay } from "../../design-system/feed.tsx";
 import { InboxRowView } from "./inbox-row-view.tsx";
 import type { InboxSelection } from "../../paths/index.ts";
 import type { ReactNode } from "react";
@@ -15,6 +16,9 @@ export function EarlierEntryView(props: EarlierEntryProps): ReactNode {
   const { entry } = props;
   if (entry.kind === "alert") {
     return <AlertRow alert={entry.alert} />;
+  }
+  if (entry.kind === "day") {
+    return <FeedDay label={entry.label} />;
   }
   return (
     <InboxRowView

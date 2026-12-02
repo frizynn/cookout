@@ -27,8 +27,8 @@ export function EarlierItems(props: EarlierItemsProps): ReactNode {
   const alerts = useMemo(() => readAlertsOf(alertsState), [alertsState]);
   const all = useMemo(() => rowsOf({ items, me }), [items, me]);
   const entries = useMemo(
-    () => earlierEntries({ alerts, rows: all.filter((row) => row.key !== hidden) }),
-    [alerts, all, hidden],
+    () => earlierEntries({ alerts, hasMore: props.hasMore, rows: all.filter((row) => row.key !== hidden) }),
+    [alerts, all, hidden, props.hasMore],
   );
   return (
     <>

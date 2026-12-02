@@ -1,14 +1,16 @@
 import type { AlertsState, InboxRow } from "../../unread/index.ts";
+import { dayLabel, dayOf, millisOf } from "../../format/index.ts";
 import type { InboxAlert } from "../../sdk/index.ts";
-import { millisOf } from "../../format/index.ts";
 
 type EarlierEntry =
   | { readonly kind: "alert"; readonly key: string; readonly alert: InboxAlert }
-  | { readonly kind: "row"; readonly key: string; readonly row: InboxRow };
+  | { readonly kind: "row"; readonly key: string; readonly row: InboxRow }
+  | { readonly kind: "day"; readonly key: string; readonly label: string };
 
 interface EarlierLists {
   readonly alerts: readonly InboxAlert[];
   readonly rows: readonly InboxRow[];
+  readonly hasMore: boolean;
 }
 
 function readAlertsOf(state: AlertsState): readonly InboxAlert[] {
@@ -22,19 +24,48 @@ function timeOf(entry: EarlierEntry): string {
   if (entry.kind === "alert") {
     return entry.alert.raisedAt;
   }
-  return entry.row.latest.message.createdAt;
+  if (entry.kind === "row") {
+    return entry.row.latest.message.createdAt;
+  }
+  return "";
 }
 
 function newestFirst(first: EarlierEntry, second: EarlierEntry): number {
   return millisOf(timeOf(second)) - millisOf(timeOf(first));
 }
 
-function earlierEntries({ alerts, rows }: EarlierLists): readonly EarlierEntry[] {
+function oldestRowTime(rows: readonly InboxRow[]): number {
+  return Math.min(...rows.map((row) => millisOf(row.latest.message.createdAt)));
+}
+
+function alertsShown({ alerts, hasMore, rows }: EarlierLists): readonly InboxAlert[] {
+  if (!hasMore) {
+    return alerts;
+  }
+  const oldest = oldestRowTime(rows);
+  return alerts.filter((alert) => millisOf(alert.raisedAt) >= oldest);
+}
+
+function withDays(entries: readonly EarlierEntry[]): readonly EarlierEntry[] {
+  const out: EarlierEntry[] = [];
+  let shownDay = "";
+  for (const entry of entries) {
+    const day = dayOf(timeOf(entry));
+    if (day !== shownDay) {
+      out.push({ key: `day ${day}`, kind: "day", label: dayLabel(timeOf(entry)) });
+      shownDay = day;
+    }
+    out.push(entry);
+  }
+  return out;
+}
+
+function earlierEntries(lists: EarlierLists): readonly EarlierEntry[] {
   const entries: EarlierEntry[] = [
-    ...rows.map((row): EarlierEntry => ({ key: row.key, kind: "row", row })),
-    ...alerts.map((alert): EarlierEntry => ({ alert, key: `alert ${String(alert.id)}`, kind: "alert" })),
+    ...lists.rows.map((row): EarlierEntry => ({ key: row.key, kind: "row", row })),
+    ...alertsShown(lists).map((alert): EarlierEntry => ({ alert, key: `alert ${String(alert.id)}`, kind: "alert" })),
   ];
-  return entries.toSorted(newestFirst);
+  return withDays(entries.toSorted(newestFirst));
 }
 
 export { type EarlierEntry, earlierEntries, readAlertsOf };

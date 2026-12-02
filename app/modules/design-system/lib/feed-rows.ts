@@ -4,6 +4,7 @@ export { Feed } from "./feed.tsx";
 export { FeedHeading } from "./feed-heading.tsx";
 export { FeedList } from "./feed-list.tsx";
 export { FeedAlertRow } from "./feed-alert-row.tsx";
+export { FeedDay } from "./feed-day.tsx";
 export { FeedNote } from "./feed-note.tsx";
 export { FeedNoticeRow } from "./feed-notice-row.tsx";
 export { FeedRow } from "./feed-row.tsx";

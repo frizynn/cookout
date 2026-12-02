@@ -87,6 +87,8 @@ interface BoardStoreOptions {
 
 const PAGE_SIZE = 50;
 
+const INBOX_PAGE_SIZE = 20;
+
 interface Showing {
   readonly part: Pick<Part<unknown>, "hide" | "show">;
   readonly follow: () => void;
@@ -173,7 +175,12 @@ function partsOf(changed: () => void, options: BoardStoreOptions): Parts {
     }),
     pageSize,
   });
-  const inbox = inboxPartsOf({ changed, client, keepItems: own.parts.messages.keepItems, pageSize });
+  const inbox = inboxPartsOf({
+    changed,
+    client,
+    keepItems: own.parts.messages.keepItems,
+    pageSize: Math.min(pageSize, INBOX_PAGE_SIZE),
+  });
   inboxRead.resolve(inbox.inbox.settled);
   return {
     ...reactionPartsOf({ changed, client }),
