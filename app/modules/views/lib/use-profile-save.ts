@@ -1,4 +1,4 @@
-import type { Composer, DisplayNameDraft, TriggerSettings } from "../../composer/index.ts";
+import type { Composer, DisplayNameDraft, TriggerSettings, TriggerSnapshot } from "../../composer/index.ts";
 import type { Identity, IdentityName } from "../../sdk/index.ts";
 import { descriptionEditableBy, descriptionOf, namesEditableBy, triggerEditableBy } from "./profile-rights.ts";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
@@ -65,12 +65,35 @@ function useDraft(draft: Draft): Step {
   };
 }
 
-function useTrigger(trigger: TriggerSettings, editable: boolean): Step {
-  const state = useSyncExternalStore(trigger.subscribe, trigger.snapshot);
+type Watched = Pick<TriggerSettings, "snapshot" | "subscribe">;
+
+const UNSEEN: TriggerSnapshot = {
+  headers: "",
+  loaded: { status: "loaded", trigger: null },
+  save: { status: "idle" },
+  token: "",
+  url: null,
+};
+
+function unseen(): TriggerSnapshot {
+  return UNSEEN;
+}
+
+function watchedOf(trigger: TriggerSettings, editable: boolean, quiet: Watched["subscribe"]): Watched {
+  if (editable) {
+    return trigger;
+  }
+  return { snapshot: unseen, subscribe: quiet };
+}
+
+function useTrigger(trigger: TriggerSettings, editable: boolean, quiet: Watched["subscribe"]): Step {
+  const watched = watchedOf(trigger, editable, quiet);
+  const state = useSyncExternalStore(watched.subscribe, watched.snapshot);
+  const edited = editedTrigger(state);
   return {
-    edited: editable && editedTrigger(state),
-    refused: state.save.status === "failed",
-    saving: state.save.status === "saving",
+    edited,
+    refused: edited && state.save.status === "failed",
+    saving: edited && state.save.status === "saving",
   };
 }
 
@@ -87,7 +110,11 @@ function useProfileSave(of: ProfileSaveOf): ProfileSave {
   const drafts = useMemo(() => draftsOf({ composer, identity, me }, listed), [composer, identity, listed, me]);
   const trigger = composer.trigger(identity.name);
   const triggered = triggerEditableBy({ identity, me });
-  const steps = [useDraft(drafts.name), useDraft(drafts.description), useTrigger(trigger, triggered)];
+  const steps = [
+    useDraft(drafts.name),
+    useDraft(drafts.description),
+    useTrigger(trigger, triggered, composer.identities.subscribe),
+  ];
   const save = useCallback(() => {
     saveText(drafts.name);
     saveText(drafts.description);
