@@ -46,11 +46,11 @@ test("a person's profile by keyboard alone: their login link's session, the admi
   await walk({
     page,
     steps: [
-      { focused: profileTab(page, "Activity"), keys: "Enter" },
+      { focused: profileTab(page, "Activity"), keys: "Enter", shows: [button(page, "Revoke")] },
       { focused: button(page, "Revoke"), keys: "Tab" },
       { focused: profileTab(page, "Activity"), keys: "Shift+Tab" },
       { focused: profileTab(page, "Settings"), keys: "Shift+Tab" },
-      { focused: profileTab(page, "Settings"), keys: "Enter" },
+      { focused: profileTab(page, "Settings"), keys: "Enter", shows: [button(page, "Make admin")] },
       { focused: profileTab(page, "Activity"), keys: "Tab" },
       { focused: button(page, "Make admin"), keys: "Tab" },
       { focused: button(page, "Remove admin"), keys: "Enter" },

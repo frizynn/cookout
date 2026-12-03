@@ -13,13 +13,16 @@ function pageScrollTop(): number {
 
 test.use(PHONE_USE);
 
-test("on a phone the login page waits for a tap before it opens the keyboard", async ({ page }) => {
-  await page.goto("/");
-  const field = page.getByLabel("Token", { exact: true });
+function typingFocused(): boolean {
+  const focused = globalThis.document.activeElement;
+  return focused instanceof HTMLInputElement || focused instanceof HTMLTextAreaElement;
+}
 
-  await expect(field).toBeVisible();
-  await expect(field).not.toBeFocused();
-  expect(await page.evaluate(pageScrollTop)).toBe(NONE);
+test("on a phone the login page opens no keyboard by itself", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { exact: true, name: "Log in" })).toBeVisible();
+  expect([await page.evaluate(typingFocused), await page.evaluate(pageScrollTop)]).toStrictEqual([false, NONE]);
 });
 
 test("on a phone opening a channel lands on its title, not in the message box", async ({ page }) => {

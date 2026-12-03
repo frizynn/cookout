@@ -30,7 +30,7 @@ async function panelWidth(page: Page): Promise<number> {
   if (box === null) {
     return NONE;
   }
-  return box.width;
+  return Math.round(box.width);
 }
 
 async function dragEdge(page: Page, by: number): Promise<void> {
