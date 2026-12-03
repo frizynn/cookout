@@ -19,6 +19,7 @@ export function ProfileDisplayName(props: ProfileDisplayNameProps): ReactNode {
   }
   return (
     <DisplayNameField
+      bare
       draft={props.composer.displayName(identity.name)}
       field={TEXT.displayName}
       label={TEXT.displayName}

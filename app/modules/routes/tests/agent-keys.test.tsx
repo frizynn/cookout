@@ -95,7 +95,7 @@ async function madeAndShown(agent: string, name: string): Promise<Shown> {
   const warning = shown.getByText(/won't be shown again/u).textContent;
   const row = await shown.findByRole("group", { name });
   return {
-    detail: within(row).getByText(/ · made /u).textContent,
+    detail: within(row).getByText(/^made /u).textContent,
     secret,
     warning,
   };
@@ -121,7 +121,7 @@ it("the owner makes a key and sees its secret once, the list shows it, and reope
   expect([await nameWith(secret), warning, detail, within(reopened).queryByLabelText("New agent key")]).toStrictEqual([
     agent,
     "Copy it now: it won't be shown again.",
-    expect.stringMatching(/^github-actions · made .+ · never used · expires .+/u),
+    expect.stringMatching(/^made .+ · never used · expires .+/u),
     null,
   ]);
 

@@ -10,6 +10,7 @@ interface DisplayNameFieldProps {
   readonly label: string;
   readonly saved: string | null;
   readonly focused?: boolean;
+  readonly bare?: boolean;
   readonly onCancel?: () => void;
 }
 
@@ -24,6 +25,7 @@ export function DisplayNameField(props: DisplayNameFieldProps): ReactNode {
   }, [draft, value]);
   return (
     <LineForm
+      bare={props.bare === true}
       field={props.field}
       focused={props.focused}
       label={props.label}

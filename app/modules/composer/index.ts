@@ -287,7 +287,7 @@ export type { AvatarChoice, DisplayNameDraft } from "./lib/profile-stores.ts";
 export type { Command, CommandRun } from "./lib/snapshot.ts";
 export { type Prompt, type PromptField, fieldsOf, promptOf } from "./lib/schema-fields.ts";
 export { canvasAvatarCrop } from "./lib/canvas-crop.ts";
-export { type TriggerSettings, type TriggerSnapshot, savedUrl } from "./lib/trigger-settings.ts";
+export { type TriggerSettings, type TriggerSnapshot, editedTrigger, savedUrl } from "./lib/trigger-settings.ts";
 export type { AgentCreation, AgentKeys, AgentKeysSnapshot } from "./lib/owner-powers.ts";
 export type { PendingAttachment, PendingAttachments } from "./lib/pending-attachments.ts";
 export type { IdentityAction, IdentityActions, MessageCount } from "./lib/identity-actions.ts";

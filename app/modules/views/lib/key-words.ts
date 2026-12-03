@@ -1,13 +1,13 @@
 import type { AgentKeyView } from "../../logins/index.ts";
 import type { AgentKeysSnapshot } from "../../composer/index.ts";
-import { timeOf } from "../../format/index.ts";
+import { dateTimeOf } from "../../format/index.ts";
 
 function lastUsedOf(key: AgentKeyView): string {
   const at = key.lastUsedAt ?? null;
   if (at === null) {
     return "never used";
   }
-  return `last used ${timeOf(at).full}`;
+  return `last used ${dateTimeOf(at)}`;
 }
 
 function expiryOf(key: AgentKeyView): string {
@@ -15,11 +15,11 @@ function expiryOf(key: AgentKeyView): string {
   if (at === null) {
     return "never expires";
   }
-  return `expires ${timeOf(at).full}`;
+  return `expires ${dateTimeOf(at)}`;
 }
 
 function keyDetail(key: AgentKeyView): string {
-  return [key.name, `made ${timeOf(key.madeAt).full}`, lastUsedOf(key), expiryOf(key)].join(" · ");
+  return [`made ${dateTimeOf(key.madeAt)}`, lastUsedOf(key), expiryOf(key)].join(" · ");
 }
 
 function refusalWords(verb: string, step: AgentKeysSnapshot["making"]): string | null {

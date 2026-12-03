@@ -35,6 +35,7 @@ export { PendingList } from "./pending-list.tsx";
 export { SubmitButton } from "./submit-button.tsx";
 export { TextArea } from "./text-area.tsx";
 export { TextField } from "./text-field.tsx";
+export { SecretField } from "./secret-field.tsx";
 export { Chip } from "./chip.tsx";
 export { FilterField } from "./filter-field.tsx";
 export { ComboboxField } from "./combobox-field.tsx";

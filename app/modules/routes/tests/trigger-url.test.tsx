@@ -108,7 +108,7 @@ it("the owner sets a trigger URL with a write-only token on the agent's profile,
   fireEvent.change(within(form).getByLabelText("Token (write-only: never shown again)"), {
     target: { value: "routine-secret" },
   });
-  fireEvent.click(within(form).getByRole("button", { name: "Save trigger URL" }));
+  fireEvent.click(inProfile().getByRole("button", { name: "Save" }));
 
   await expect(lastCallThenOverview("Not called yet.")).resolves.toBeDefined();
 
@@ -134,7 +134,7 @@ it("an agent whose trigger call fails shows Unreachable, and the owner's Clear t
   await expect(lastCallSays("Last call failed: the trigger URL couldn't be reached, just now")).resolves.toBeDefined();
 
   await formOpen();
-  fireEvent.click(within(triggerForm(aide)).getByRole("button", { name: "Clear" }));
+  fireEvent.click(inProfile().getByRole("button", { name: "Clear" }));
 
   await expect(lastCallSays("No trigger URL: a mention calls nothing.")).resolves.toBeDefined();
 
@@ -178,11 +178,7 @@ it("the owner adds extra headers with the trigger URL, and the form shows only t
   await openedBy({ client: owner, hash: `#/people/${aide}` });
   await formAfterNoTrigger(aide);
   const headers = filledWithHeaders(aide);
-  fireEvent.click(
-    within(triggerForm(aide)).getByRole("button", {
-      name: "Save trigger URL",
-    }),
-  );
+  fireEvent.click(inProfile().getByRole("button", { name: "Save" }));
 
   await expect(inProfile().findByText("Sends headers: anthropic-version, x-key")).resolves.toBeDefined();
   expect(headers).toHaveProperty("value", "");
@@ -208,7 +204,7 @@ function savedAgain(aide: string): void {
       target: { value: "anthropic-beta: experimental" },
     },
   );
-  fireEvent.click(within(form).getByRole("button", { name: "Save trigger URL" }));
+  fireEvent.click(inProfile().getByRole("button", { name: "Save" }));
 }
 
 it("saving again without editing the URL keeps it, and replaces every header", { timeout: 5000 }, async () => {

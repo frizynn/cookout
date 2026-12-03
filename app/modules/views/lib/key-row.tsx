@@ -1,7 +1,7 @@
-import { ActionGroup, Button } from "../../design-system/controls.tsx";
 import type { AgentKeyView } from "../../logins/index.ts";
 import type { AgentKeys } from "../../composer/index.ts";
-import { Muted } from "../../design-system/content.tsx";
+import { Button } from "../../design-system/controls.tsx";
+import { PanelRow } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
 import { keyDetail } from "./key-words.ts";
 import { useCallback } from "react";
@@ -20,11 +20,10 @@ export function KeyRow(props: KeyRowProps): ReactNode {
     keys.askRevoke(agentKey);
   }, [agentKey, keys]);
   return (
-    <ActionGroup label={agentKey.name}>
-      <Muted>{keyDetail(agentKey)}</Muted>
+    <PanelRow detail={keyDetail(agentKey)} group={agentKey.name} title={agentKey.name} wraps>
       <Button focused={props.focused} onClick={handleRevoke}>
         {TEXT.revoke}
       </Button>
-    </ActionGroup>
+    </PanelRow>
   );
 }

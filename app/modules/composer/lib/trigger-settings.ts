@@ -1,5 +1,5 @@
 import type { BoardStore, IdentityCalls } from "../../board/index.ts";
-import type { IdentityName, Refusal, Trigger, TriggerHeader } from "../../sdk/index.ts";
+import type { IdentityName, Refusal, SetTriggerRequest, Trigger, TriggerHeader } from "../../sdk/index.ts";
 import { calledTrigger } from "../../board/index.ts";
 import { listenersOf } from "./listeners.ts";
 import { refusalOf } from "../../sdk/index.ts";
@@ -15,6 +15,7 @@ interface TriggerSnapshot {
   readonly loaded: Loaded;
   readonly url: string | null;
   readonly headers: string;
+  readonly token: string;
   readonly save: SaveState;
 }
 
@@ -23,8 +24,10 @@ interface TriggerSettings {
   readonly snapshot: () => TriggerSnapshot;
   readonly editUrl: (url: string) => void;
   readonly editHeaders: (headers: string) => void;
-  readonly save: (token: string) => void;
+  readonly editToken: (token: string) => void;
+  readonly save: () => void;
   readonly clear: () => void;
+  readonly discard: () => void;
 }
 
 interface TriggerOptions {
@@ -38,6 +41,7 @@ type Hearing = (stopListening: () => void) => () => void;
 
 const IDLE: SaveState = { status: "idle" };
 const NO_HEADERS = "";
+const NO_TOKEN = "";
 const NAME_AND_VALUE = 2;
 
 function headerOf(line: string): TriggerHeader {
@@ -52,11 +56,15 @@ function headersOf(text: string): readonly TriggerHeader[] {
     .map((line) => headerOf(line));
 }
 
-function keptEdits(current: TriggerSnapshot, edit: "kept" | "dropped"): Pick<TriggerSnapshot, "headers" | "url"> {
+type Edits = Pick<TriggerSnapshot, "headers" | "token" | "url">;
+
+const NO_EDITS: Edits = { headers: NO_HEADERS, token: NO_TOKEN, url: null };
+
+function keptEdits(current: TriggerSnapshot, edit: "kept" | "dropped"): Edits {
   if (edit === "kept") {
-    return { headers: current.headers, url: current.url };
+    return { headers: current.headers, token: current.token, url: current.url };
   }
-  return { headers: NO_HEADERS, url: null };
+  return NO_EDITS;
 }
 
 function savedUrl(loaded: Loaded): string {
@@ -64,6 +72,15 @@ function savedUrl(loaded: Loaded): string {
     return "";
   }
   return loaded.trigger.url;
+}
+
+function editedTrigger(state: TriggerSnapshot): boolean {
+  const url = state.url ?? savedUrl(state.loaded);
+  return url !== savedUrl(state.loaded) || state.headers !== NO_HEADERS || state.token !== NO_TOKEN;
+}
+
+function requestOf(current: TriggerSnapshot): SetTriggerRequest {
+  return { headers: headersOf(current.headers), token: current.token, url: current.url ?? savedUrl(current.loaded) };
 }
 
 async function cleared({ calls, name }: TriggerOptions): Promise<null> {
@@ -93,14 +110,12 @@ function hearingCalls({ name, store }: TriggerOptions, heard: (trigger: Trigger)
 function createTriggerSettings(options: TriggerOptions): TriggerSettings {
   const { calls, name } = options;
   const listeners = listenersOf(options.show);
-  let current: TriggerSnapshot = { headers: NO_HEADERS, loaded: { status: "loading" }, save: IDLE, url: null };
+  let current: TriggerSnapshot = { ...NO_EDITS, loaded: { status: "loading" }, save: IDLE };
   let pending: Promise<void> | null = null;
-
   function publish(next: TriggerSnapshot): void {
     current = next;
     listeners.notify();
   }
-
   const hearCalls = hearingCalls(options, (trigger) => {
     publish({ ...current, loaded: { status: "loaded", trigger } });
   });
@@ -119,15 +134,20 @@ function createTriggerSettings(options: TriggerOptions): TriggerSettings {
     clear: () => {
       pending = sent(cleared(options), "dropped");
     },
+    discard: () => {
+      publish({ ...current, ...NO_EDITS, save: IDLE });
+    },
     editHeaders: (headers) => {
       publish({ ...current, headers });
+    },
+    editToken: (token) => {
+      publish({ ...current, token });
     },
     editUrl: (url) => {
       publish({ ...current, url });
     },
-    save: (token) => {
-      const request = { headers: headersOf(current.headers), token, url: current.url ?? savedUrl(current.loaded) };
-      pending = sent(calls.setTrigger(name, request), "dropped");
+    save: () => {
+      pending = sent(calls.setTrigger(name, requestOf(current)), "dropped");
     },
     snapshot: () => current,
     subscribe: (listener) => {
@@ -137,4 +157,4 @@ function createTriggerSettings(options: TriggerOptions): TriggerSettings {
   };
 }
 
-export { type TriggerSettings, type TriggerSnapshot, createTriggerSettings, savedUrl };
+export { type TriggerSettings, type TriggerSnapshot, createTriggerSettings, editedTrigger, savedUrl };

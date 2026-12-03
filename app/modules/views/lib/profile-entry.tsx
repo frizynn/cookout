@@ -2,7 +2,6 @@ import type { Identity, IdentityName } from "../../sdk/index.ts";
 import { profileTabs, shownTab } from "./profile-tabs.ts";
 import type { Composer } from "../../composer/index.ts";
 import type { Layout } from "../../layout/index.ts";
-import { PanelStack } from "../../design-system/layout.tsx";
 import { ProfileTab } from "./profile-tab.tsx";
 import type { ReactNode } from "react";
 import { SidePanelTabs } from "./side-panel-tabs.tsx";
@@ -30,9 +29,7 @@ export function ProfileEntry(props: ProfileEntryProps): ReactNode {
   return (
     <>
       {tabs.length > ONE && <SidePanelTabs label={TEXT.tabs} layout={layout} tab={tab} tabs={tabs} />}
-      <PanelStack>
-        <ProfileTab composer={composer} identity={identity} me={me} presences={props.presences} tab={tab} />
-      </PanelStack>
+      <ProfileTab composer={composer} identity={identity} me={me} presences={props.presences} tab={tab} />
     </>
   );
 }

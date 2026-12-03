@@ -24,7 +24,7 @@
  * - `PanelStack` is a side panel's padded column of `PanelGroup`s.
  * - `PanelGroup` is a section headed by a small muted label over a `PanelCard`.
  * - `PanelCard` is a raised card of rows in a side panel, a step lighter than the panel.
- * - `PanelRow` is a row in a `PanelCard`: a title, any muted detail under it (on one line, unless it `wraps`), and anything on its right, such as a switch or a button.
+ * - `PanelRow` is a row in a `PanelCard`: a title, any muted detail under it (on one line, unless it `wraps`), and anything on its right, such as a switch or a button; given a `group`, it is a group by that name.
  * - `PanelLinkRow` is a `PanelRow` that is a link, with anything before its title, such as an avatar.
  * - `PanelItem` is a padded row in a `PanelCard` that holds a control, such as a `SwitchField` or an `AgentField`.
  * - `PanelFooter` is a raised bar stuck to the bottom of a side panel's body, holding its actions, such as Save.

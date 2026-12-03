@@ -53,7 +53,7 @@ async function rename(text: string): Promise<void> {
   fireEvent.change(within(form).getByRole("textbox"), {
     target: { value: text },
   });
-  fireEvent.click(within(form).getByRole("button", { name: "Save" }));
+  fireEvent.click(inProfile().getByRole("button", { name: "Save" }));
 }
 
 async function parentOf(channel: string): Promise<string> {

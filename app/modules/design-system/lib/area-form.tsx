@@ -11,6 +11,7 @@ interface AreaFormParts {
   readonly saving: boolean;
   readonly onEdit: (text: string) => void;
   readonly onSubmit: () => void;
+  readonly bare?: boolean;
   readonly children?: ReactNode;
 }
 
@@ -42,7 +43,7 @@ export function AreaForm(parts: AreaFormParts): ReactNode {
   }, [onSubmit]);
   return (
     <form action={submitted} aria-label={parts.label} className="flex flex-col gap-1.5">
-      <label className="text-xs text-muted-foreground" htmlFor={id}>
+      <label className="text-xs font-medium text-foreground max-md:text-[13px]" htmlFor={id}>
         {parts.field}
       </label>
       <textarea
@@ -57,7 +58,7 @@ export function AreaForm(parts: AreaFormParts): ReactNode {
       />
       <span className="flex items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground tabular-nums">{`${String(parts.value.length)}/${String(parts.limit)}`}</span>
-        <AreaSave saving={parts.saving} />
+        {parts.bare !== true && <AreaSave saving={parts.saving} />}
       </span>
       {parts.children}
     </form>

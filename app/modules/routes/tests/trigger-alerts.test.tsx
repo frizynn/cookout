@@ -87,7 +87,7 @@ function filledTrigger(name: string): HTMLElement {
   fireEvent.change(within(form).getByLabelText("Token (write-only: never shown again)"), {
     target: { value: TOKEN },
   });
-  fireEvent.click(within(form).getByRole("button", { name: "Save trigger URL" }));
+  fireEvent.click(inProfile().getByRole("button", { name: "Save" }));
   return form;
 }
 

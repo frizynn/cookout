@@ -23,6 +23,7 @@ export function DescriptionField(props: DescriptionFieldProps): ReactNode {
   }, [draft, value]);
   return (
     <AreaForm
+      bare
       field={TEXT.description}
       label={TEXT.description}
       limit={descriptionLength.maximum}

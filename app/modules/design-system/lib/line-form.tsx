@@ -14,6 +14,7 @@ interface LineFormParts {
   readonly onSubmit: () => void;
   readonly submit?: string;
   readonly submitLast?: boolean;
+  readonly bare?: boolean;
   readonly focused?: boolean | undefined;
   readonly onCancel?: (() => void) | undefined;
   readonly children?: ReactNode;
@@ -22,11 +23,16 @@ interface LineFormParts {
 const SAVE = "Save";
 const CANCEL = "Cancel";
 
+function savesInline(parts: LineFormParts): boolean {
+  return parts.submitLast !== true && parts.bare !== true;
+}
+
 export function LineForm(parts: LineFormParts): ReactNode {
   const { onEdit, onSubmit } = parts;
   const handleCancel = parts.onCancel;
   const id = useId();
   const submit = parts.submit ?? SAVE;
+  const inline = savesInline(parts);
   const box = useFocusOnOpen<HTMLInputElement>(parts.focused === true);
   const handleChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
@@ -53,7 +59,7 @@ export function LineForm(parts: LineFormParts): ReactNode {
           type="text"
           value={parts.value}
         />
-        {parts.submitLast !== true && <LineFormSave below={false} saving={parts.saving} submit={submit} />}
+        {inline && <LineFormSave below={false} saving={parts.saving} submit={submit} />}
         {typeof handleCancel === "function" && (
           <button className={SECONDARY_BUTTON} onClick={handleCancel} type="button">
             {CANCEL}

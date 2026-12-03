@@ -13,8 +13,8 @@
  * - `ChoiceField` is a `ChoiceGroup` under its label, with any help text under it.
  * - `OptionRows` is a labelled radio group drawn as rows, each its label with any muted hint under it, each choice's `name` its value, led by a harness's brand tile when it names a `mark` (a lettered tile for a harness with no brand), and checked when chosen; a few to several choices, such as models.
  * - `DividerButton` is a divider line led by a quiet button, such as one that shows the replies folded under it.
- * - `LineForm` is a named form of one labelled line of text, whose text its owner holds, with a Save button (disabled while saving; `submit` names its button, `Save` unless given) and anything under it, such as an `Alert`; with `submitLast` the button comes after what is under it, so Tab reaches a field there first. With `onCancel`, a Cancel button follows Save; with `focused`, its line takes the focus when it opens.
- * - `AreaForm` is `LineForm`'s form of a few growing lines of text, up to `limit` characters shown as a counter, where Enter starts a new line and Ctrl/Cmd+Enter saves.
+ * - `LineForm` is a named form of one labelled line of text, whose text its owner holds, with a Save button (disabled while saving; `submit` names its button, `Save` unless given) and anything under it, such as an `Alert`; with `submitLast` the button comes after what is under it, so Tab reaches a field there first, and with `bare` it has no button: Enter still saves, and a save bar elsewhere saves the rest. With `onCancel`, a Cancel button follows Save; with `focused`, its line takes the focus when it opens.
+ * - `AreaForm` is `LineForm`'s form of a few growing lines of text, up to `limit` characters shown as a counter, where Enter starts a new line and Ctrl/Cmd+Enter saves; with `bare` it has no Save button of its own.
  * - `ActionGroup` is a named group of what can be done to one thing.
  * - `ButtonRow` puts buttons side by side, and takes no space while it holds none. A `Button` is outlined on the surface (`secondary`, any `icon` before its text on one line) unless its `tone` is `solid` (filled, the one action of a form), `quiet` (borderless and muted, such as a row's actions) `destructive` (borderless, in the destructive colour, for an action that removes something) or `outlined-destructive` (the same, outlined, standing on its own, such as Revoke all others). A `Button` (and a `HeadingButton`) takes focus whenever `focused` turns true, such as when it appears; while `unavailable` it does nothing and says it is disabled, yet keeps focus, unlike a `disabled` one. A `Button`, a `SubmitButton` and the Save of a `LineForm` or `AreaForm` that had focus when it was disabled (while saving) takes it back when enabled again, if nothing else took it meanwhile.
  * - `TokenText` shows a secret, such as a fresh token, to copy.
@@ -28,6 +28,7 @@
  * - `QuietButton` is a muted centred button, naming what it `controls`, such as loading older messages.
  * - `Form` hands one field's value to `onSubmit` without reloading the page. It pads itself, unless `flush`, for a form inside a `ProfileSection`, which lines it up with the section's heading.
  * - `TextField` is a labelled secret input in a `Form`, such as a token. It takes focus when it first appears if `focused`.
+ * - `SecretField` is a `TextField` whose text its owner holds, so a save bar outside its form can send it.
  * - `TextArea` is a labelled box to write in, such as a reply, whose text and caret its owner holds, where Enter sends the form and Shift+Enter starts a new line, and, while its owner is `choosing` from suggestions, is a combobox naming the highlighted option as its active descendant, where the arrows move it, Enter or Tab picks it and Escape closes the list. It takes focus when it first appears if `focused`, and puts the caret at the end of any text it appears with. Files pasted into it, whether the clipboard holds them as files or only as items of kind `file`, go to `onPasteFiles` instead of the text; it needs text to send only while `required`. The text under each of its `marks`, such as an @name being written, is marked behind its letters, the marks following its font, padding and scrolling.
  * - `SubmitButton` sends a `Form`.
  * - `SendButton` is its paper-plane icon form, named and tooltipped by `label`.
@@ -99,6 +100,7 @@ export {
   TextArea,
   type TextRange,
   TextField,
+  SecretField,
   Chip,
   FilterField,
 } from "./lib/controls.ts";

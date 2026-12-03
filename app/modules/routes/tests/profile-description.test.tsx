@@ -45,7 +45,7 @@ async function describe(text: string): Promise<void> {
   fireEvent.change(within(form).getByRole("textbox"), {
     target: { value: text },
   });
-  fireEvent.click(within(form).getByRole("button", { name: "Save" }));
+  fireEvent.click(inProfile().getByRole("button", { name: "Save" }));
 }
 
 it("an owner describes their agent in its profile panel", { timeout: 5000 }, async () => {

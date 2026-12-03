@@ -1,5 +1,5 @@
-import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "./button-look.ts";
 import type { ReactNode } from "react";
+import { SECONDARY_BUTTON } from "./button-look.ts";
 import { useKeptFocus } from "./use-kept-focus.ts";
 
 interface LineFormSaveParts {
@@ -10,7 +10,7 @@ interface LineFormSaveParts {
 
 function classOf(below: boolean): string {
   if (below) {
-    return `self-start ${PRIMARY_BUTTON}`;
+    return `self-end ${SECONDARY_BUTTON}`;
   }
   return SECONDARY_BUTTON;
 }

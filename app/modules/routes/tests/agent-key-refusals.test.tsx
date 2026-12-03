@@ -55,7 +55,7 @@ async function askForKey({ agent, expiresIn, name }: Asked): Promise<void> {
 
 async function detailOf(agent: string, name: string): Promise<string> {
   const row = await within(await keysOf(agent)).findByRole("group", { name });
-  return within(row).getByText(/ · made /u).textContent;
+  return within(row).getByText(/^made /u).textContent;
 }
 
 it("a key made with no expiry never expires, and an expiry the board refuses says why", { timeout: 5000 }, async () => {
