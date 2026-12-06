@@ -1,5 +1,6 @@
 import { CallChip, DataToggle, MessageBody } from "../../design-system/messages.tsx";
 import type { JsonValue, Message } from "../../sdk/index.ts";
+import { QuotedCards, useQuotedIds } from "./quoted-cards.ts";
 import type { Fold } from "./use-fold.ts";
 import { MarkdownText } from "./markdown-text.tsx";
 import { MessageAttachments } from "./message-attachments.tsx";
@@ -42,18 +43,19 @@ export function MessageData(props: MessageDataProps): ReactNode {
   const { message } = props;
   const { data = null } = message;
   const call = callOf(message);
+  const quoted = useQuotedIds(message);
   const handleUnfold = props.fold.unfold;
   if (call !== null) {
     return <CallChip webhookCommand={message.text} label={`Call to /${call.webhookCommand}`} value={call.value} />;
   }
   return (
-    <>
+    <QuotedCards value={quoted}>
       <MessageBody foldable={props.fold.foldable} onUnfold={handleUnfold}>
         <MarkdownText me={props.me} message={message} />
       </MessageBody>
-      <MessageQuotes me={props.me} message={message} />
+      <MessageQuotes ids={quoted} me={props.me} />
       <MessageAttachments linked message={message} />
       {data !== null && <DataToggle label={TEXT.data} value={data} />}
-    </>
+    </QuotedCards>
   );
 }

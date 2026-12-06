@@ -14,7 +14,7 @@ const LINES = 30;
 const FIRST_LINE = 1;
 const NONE = 0;
 const REPLY_BOX = { exact: true, name: "Reply" } as const;
-const UNFOLD = { exact: true, name: "Unfold" } as const;
+const UNFOLD = { exact: true, name: "Show more" } as const;
 const ANNOUNCEMENTS = { exact: true, name: "Announcements" } as const;
 
 interface Board {
@@ -181,7 +181,7 @@ test("Enter on an unfolded message opens its thread, and → on a folded one ope
   await expectFolded(foldedMessage, "Folded");
 });
 
-test("clicking a folded message's faded end unfolds it, and it stays unfolded", async ({ page }) => {
+test("clicking a folded message's Show more unfolds it, and it stays unfolded", async ({ page }) => {
   const on = await board("browser-long-click");
   const message = await clickedOpen(page, on);
 

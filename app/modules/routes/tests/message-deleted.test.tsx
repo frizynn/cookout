@@ -131,11 +131,11 @@ async function foldedThenDeleted(channel: string): Promise<FoldedThenDeleted> {
   const { client, id } = await postedLongAndRead(channel);
   const close = await openLive(client, `#/channels/${channel}`);
   await inPane().findByText(LONG);
-  const folded = within(inPane().element()).getAllByRole("button", { name: "Unfold" }).length;
+  const folded = within(inPane().element()).getAllByRole("button", { name: "Show more" }).length;
   await adminClient().deleteMessage(id);
   await inPane().findByText(DELETED);
   const pane = within(inPane().element());
-  const seen = { folded, text: pane.queryByText(LONG), unfold: pane.queryAllByRole("button", { name: "Unfold" }) };
+  const seen = { folded, text: pane.queryByText(LONG), unfold: pane.queryAllByRole("button", { name: "Show more" }) };
   await close();
   return seen;
 }

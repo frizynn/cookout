@@ -5,7 +5,7 @@ import { useFoldedBody } from "./use-folded-body.ts";
 
 const SHOWN = "message-text text-[14.5px] leading-relaxed break-words";
 const MEASURED = `${SHOWN} max-h-[12lh] overflow-hidden`;
-const FOLDED = `${SHOWN} relative max-h-[8lh] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_55%,transparent)]`;
+const FOLDED = `${SHOWN} max-h-[8lh] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_55%,transparent)]`;
 
 function bodyClass(foldable: boolean, folded: boolean): string {
   if (folded) {
@@ -21,9 +21,11 @@ export function MessageBody(parts: MessageBodyParts): ReactNode {
   const { body, folded } = useFoldedBody(parts.foldable);
   const handleUnfold = parts.onUnfold;
   return (
-    <div className={bodyClass(parts.foldable, folded)} data-folded={folded} ref={body}>
-      {parts.children}
+    <>
+      <div className={bodyClass(parts.foldable, folded)} data-folded={folded} ref={body}>
+        {parts.children}
+      </div>
       {folded && <FoldEnd onUnfold={handleUnfold} />}
-    </div>
+    </>
   );
 }

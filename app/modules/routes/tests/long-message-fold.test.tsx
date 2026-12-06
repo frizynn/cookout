@@ -56,14 +56,14 @@ it("a long message you've read folds, and Enter on it unfolds it and says Expand
   const posted = await readLong("web-fold-enter");
   const { close } = await feedOpened({ hash: `#/channels/${posted.channel}`, reader: posted.reader });
   const article = await shownLong();
-  const folded = within(article).getAllByRole("button", { name: "Unfold" }).length;
+  const folded = within(article).getAllByRole("button", { name: "Show more" }).length;
   fireEvent.keyDown(article, { key: "Enter" });
 
   await announced("Expanded");
 
   expect([
     folded,
-    within(article).queryAllByRole("button", { name: "Unfold" }),
+    within(article).queryAllByRole("button", { name: "Show more" }),
     globalThis.location.hash,
   ]).toStrictEqual([ONE, [], `#/channels/${posted.channel}`]);
 
@@ -77,11 +77,11 @@ it("clicking a folded message's faded end unfolds it and puts focus on the messa
   const posted = await readLong("web-fold-click");
   const { close } = await feedOpened({ hash: `#/channels/${posted.channel}`, reader: posted.reader });
   const article = await shownLong();
-  fireEvent.click(within(article).getByRole("button", { name: "Unfold" }));
+  fireEvent.click(within(article).getByRole("button", { name: "Show more" }));
 
   await announced("Expanded");
 
-  expect([within(article).queryAllByRole("button", { name: "Unfold" }), document.activeElement]).toStrictEqual([
+  expect([within(article).queryAllByRole("button", { name: "Show more" }), document.activeElement]).toStrictEqual([
     [],
     article,
   ]);
@@ -97,7 +97,7 @@ it("a long message you wrote shows unfolded", { timeout: 5000 }, async () => {
   const { close } = await feedOpened({ hash: `#/channels/${posted.channel}`, reader: posted.poster });
   const article = await shownLong();
 
-  expect(within(article).queryAllByRole("button", { name: "Unfold" })).toStrictEqual([]);
+  expect(within(article).queryAllByRole("button", { name: "Show more" })).toStrictEqual([]);
 
   close();
 });
