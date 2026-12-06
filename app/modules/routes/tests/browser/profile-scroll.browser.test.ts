@@ -108,7 +108,7 @@ test("on a short window tabbing to a field below the fold of an agent's profile 
 
   await expect(field).not.toBeInViewport();
 
-  await inProfile(page).getByRole("textbox", { exact: true, name: "Display name" }).focus();
+  await inProfile(page).getByRole("button", { exact: true, name: "Edit display name" }).focus();
 
   await tabTo({ left: MOST_TABS, page, target: field });
 

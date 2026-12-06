@@ -1,13 +1,13 @@
+import type { Locator, Page } from "@playwright/test";
 import { adminClient, newIdentity } from "./people.ts";
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
 import { inThread } from "./regions.ts";
 import { logInToChannels } from "./login.ts";
 import { unique } from "./names.ts";
 
 const WIDE = { height: 900, width: 1400 };
 const TITLE_LENGTH = 100;
-const ONE_LINE = 1;
+const TWO_LINES = 2;
 const LONG_TITLE = "A thread title long enough to run past the panel's header and keep going until it is cut ".padEnd(
   TITLE_LENGTH,
   "x",
@@ -15,6 +15,7 @@ const LONG_TITLE = "A thread title long enough to run past the panel's header an
 
 interface HeadingFit {
   readonly lines: number;
+  readonly covered: boolean;
   readonly truncated: boolean;
   readonly size: string;
   readonly weight: string;
@@ -28,27 +29,59 @@ interface MetaLook {
 const HEADING = 'aside[aria-label="Thread"] header h2';
 const META = `${HEADING} + p`;
 
+const HEADER_CONTROLS = 'aside[aria-label="Thread"] header :is(button, a)';
+
+interface Edges {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
+
+async function edgesOf(locator: Locator): Promise<Edges | null> {
+  const box = await locator.boundingBox();
+  if (box === null) {
+    return null;
+  }
+  return { bottom: box.y + box.height, left: box.x, right: box.x + box.width, top: box.y };
+}
+
+function overlaps(one: Edges, other: Edges): boolean {
+  const across = one.left < other.right && other.left < one.right;
+  return across && one.top < other.bottom && other.top < one.bottom;
+}
+
+async function headingCovered(page: Page): Promise<boolean> {
+  const heading = await edgesOf(page.locator(HEADING));
+  const controls = await page.locator(HEADER_CONTROLS).all();
+  const boxes = await Promise.all(
+    controls.map(async (control) => {
+      const edges = await edgesOf(control);
+      return edges;
+    }),
+  );
+  let covered = heading === null;
+  for (const box of boxes) {
+    covered ||= heading !== null && box !== null && overlaps(box, heading);
+  }
+  return covered;
+}
+
 async function headingFitOf(page: Page): Promise<HeadingFit> {
   const fit = await page.evaluate((selector: string) => {
     const heading = globalThis.document.querySelector(selector);
     if (heading === null) {
       return { lines: 0, size: "", truncated: false, weight: "" };
     }
-    const range = globalThis.document.createRange();
-    range.selectNodeContents(heading);
-    const tops = new Set<number>();
-    for (const rect of range.getClientRects()) {
-      tops.add(Math.round(rect.top));
-    }
     const style = globalThis.getComputedStyle(heading);
     return {
-      lines: tops.size,
+      lines: Math.round(heading.clientHeight / Number(style.lineHeight.replace("px", ""))),
       size: style.fontSize,
-      truncated: heading.scrollWidth > heading.clientWidth,
+      truncated: heading.scrollHeight > heading.clientHeight,
       weight: style.fontWeight,
     };
   }, HEADING);
-  return fit;
+  return { ...fit, covered: await headingCovered(page) };
 }
 
 async function metaLookOf(page: Page): Promise<MetaLook> {
@@ -75,7 +108,7 @@ async function titledThreadOpen(page: Page): Promise<string> {
   return name;
 }
 
-test("a 100-character thread title stays on one line in the panel's header, truncated, over a small mono line", async ({
+test("a 100-character thread title wraps to two lines in the panel's header, clamped, with no button over it, over a small mono line", async ({
   page,
 }) => {
   const name = await titledThreadOpen(page);
@@ -86,7 +119,13 @@ test("a 100-character thread title stays on one line in the panel's header, trun
   await expect(meta).toBeVisible();
   await expect(inThread(page).getByRole("link", { exact: true, name: "Close panel" })).toBeInViewport({ ratio: 1 });
 
-  expect(await headingFitOf(page)).toStrictEqual({ lines: ONE_LINE, size: "15px", truncated: true, weight: "600" });
+  expect(await headingFitOf(page)).toStrictEqual({
+    covered: false,
+    lines: TWO_LINES,
+    size: "15px",
+    truncated: true,
+    weight: "600",
+  });
   expect(await metaLookOf(page)).toStrictEqual({ font: expect.stringContaining("Mono"), size: "11px" });
 });
 

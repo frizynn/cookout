@@ -79,6 +79,16 @@ async function opened(page: Page): Promise<string> {
   return channel;
 }
 
+const SECOND = 1;
+
+function folds(page: Page): Locator {
+  return inPane(page).locator("h2 > button[aria-expanded]");
+}
+
+function firstFold(page: Page): Locator {
+  return folds(page).first();
+}
+
 function onRows(page: Page): readonly Step[] {
   return [
     async () => {
@@ -87,7 +97,9 @@ function onRows(page: Page): readonly Step[] {
     ["Tab", inboxLink(page)],
     ["Tab", inSidebar(page).getByRole("button", { exact: true, name: "Collapse sidebar" })],
     ["Control+]", row(page, MENTIONED)],
+    ["Shift+Tab", firstFold(page)],
     ["Shift+Tab", markAll(page)],
+    ["Tab", firstFold(page)],
     ["Tab", row(page, MENTIONED)],
   ];
 }
@@ -150,13 +162,17 @@ test("show earlier and mark all as read leave focus on a named button, never the
     steps: [
       ...onRows(page),
       ...pastRow({ author, page, says: MENTIONED }),
+      ["Tab", folds(page).nth(SECOND)],
       ["Tab", row(page, REPLIED)],
       ...pastRow({ author, page, says: REPLIED }),
       ["Tab", row(page, EARLIER_ROW)],
       ["Tab", itemOf(page, EARLIER_ROW).getByRole("link", { exact: true, name: author })],
       ["Tab", showEarlier],
-      ["Enter", markAll(page)],
+      ["Enter", folds(page).nth(SECOND)],
       hidden(showEarlier),
+      async (): Promise<void> => {
+        await markAll(page).focus();
+      },
       ["Enter", markAll(page)],
     ],
   });

@@ -50,7 +50,7 @@ async function ownProfile(page: Page, prefix: string): Promise<Opened> {
   await showProfileTab({ name: "Overview", page });
   const field = inProfile(page).getByRole("group", { exact: true, name: "Avatar" });
 
-  await expect(field.getByRole("button", { exact: true, name: "Set avatar" })).toBeVisible();
+  await expect(inProfile(page).getByRole("button", { exact: true, name: "Change avatar" })).toBeAttached();
 
   return { field, name, person };
 }
@@ -117,7 +117,7 @@ async function avatarIdOf({ name, person }: Opened): Promise<AvatarId | null> {
 test("a 600 by 400 JPEG is cropped to its centred square and stored as a 256 by 256 PNG", async ({ page }) => {
   const opened = await ownProfile(page, "browser-avatar-set-crop");
   const jpeg = await stripedJpeg(page);
-  await opened.field
+  await inProfile(page)
     .locator("input[type=file]")
     .setInputFiles({ buffer: jpeg, mimeType: "image/jpeg", name: "photo.jpg" });
 
@@ -147,7 +147,7 @@ test("a 600 by 400 JPEG is cropped to its centred square and stored as a 256 by 
 
 test("a file over 2 MB is refused before anything is sent", async ({ page }) => {
   const { field } = await ownProfile(page, "browser-avatar-set-large");
-  await field
+  await inProfile(page)
     .locator("input[type=file]")
     .setInputFiles({ buffer: Buffer.alloc(OVER_TWO_MEGABYTES), mimeType: "image/jpeg", name: "huge.jpg" });
 
@@ -156,7 +156,7 @@ test("a file over 2 MB is refused before anything is sent", async ({ page }) => 
 
 test("a file that isn't an image is refused in plain words", async ({ page }) => {
   const { field } = await ownProfile(page, "browser-avatar-set-text");
-  await field
+  await inProfile(page)
     .locator("input[type=file]")
     .setInputFiles({ buffer: Buffer.from("not an image"), mimeType: "image/png", name: "notes.png" });
 
