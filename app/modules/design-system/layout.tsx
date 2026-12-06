@@ -18,6 +18,7 @@
  * - `NavCard` raises the sidebar's lists into one card, a step lighter than the sidebar, as the channels are.
  * - `NavCardList` is a named list of links in a `NavCard`, such as the agents of one presence.
  * - `NavIdentityLink` is a link to an identity in the sidebar: its avatar with its presence dot, its name and a muted line under it, such as an agent's description.
+ * - `NavSessionRow` is a row in a `NavCardList` that links nowhere: a name, a muted line under it and a `StatusPill` on its right, green while `busy`, such as a harness session a host reports.
  * - `SidebarTabs` is the sidebar's named segmented control under the search box, holding `SegmentButton`s that switch what the sidebar lists.
  * - `SegmentButton` is one segment of a segmented control, pressed or not, that calls `onPress` with its `value`, with anything after its label, such as a count.
  * - `PanelTabs` is a side panel's named segmented control at the top of its body, staying in sight as the body scrolls.
@@ -63,6 +64,7 @@ export {
   NavCard,
   NavCardList,
   NavIdentityLink,
+  NavSessionRow,
   SidebarTabs,
   SegmentButton,
   PanelTabs,

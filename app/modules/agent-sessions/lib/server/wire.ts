@@ -172,6 +172,8 @@ const JoinCodeResponseSchema = matchesWire<JoinCodeResponse>()(
 
 export { CreateJoinCodeRequestSchema, JoinCodeResponseSchema, RedeemJoinCodeRequestSchema };
 
+export { HostSchema, IdentityNameSchema, SessionUrlSchema };
+
 export {
   AgentJoinCollectedResponseSchema,
   AgentJoinRequestResponseSchema,

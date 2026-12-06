@@ -107,6 +107,20 @@ export { joinCodeRoutes, openJoinCodeRoutes } from "./lib/server/join-code-route
  */
 export { ownerRoutes as agentSessionOwnerRoutes } from "./lib/server/owner-routes.ts";
 
+/**
+ * The harness sessions hosts report (`HostSessions`, kept in memory) and the routes that report and list them, for the
+ * server's route list.
+ */
+export { HostSessions, hostSessionsLayer } from "./lib/server/host-sessions.ts";
+export { hostSessionRoutes } from "./lib/server/host-session-routes.ts";
+
+/** The Schemas of the host session routes' answers and of their event, for the SDK's generated validators and the stream. */
+export {
+  HostSessionsEventSchema,
+  hostSessionEventSchemas,
+  hostSessionResponseSchemas,
+} from "./lib/server/host-session-wire.ts";
+
 /** The response Schemas of the agent session routes, for the SDK's generated validators. */
 export const agentSessionResponseSchemas = {
   AgentJoinCollectedResponse: AgentJoinCollectedResponseSchema,

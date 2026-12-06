@@ -1000,6 +1000,36 @@ type InboxAlert = OfflineAlert | LoginAlert;
 interface OfflineAlertResponse {
   readonly alert: InboxAlert;
 }
+/** A harness session's ID on its host, such as its terminal's: 1–64 characters, stable while the session runs. */
+type HostSessionId = string & {
+  readonly [brand$3]: "HostSessionId";
+};
+/**
+ * A harness session a host reports (`agent-sessions/host-sessions.ts`), as the board lists it: a live state, as an
+ * identity's presence is. Its owner, if any, is a human.
+ */
+interface ListedHostSession {
+  readonly id: HostSessionId;
+  /** What it is called, shown first: 1–120 characters. */
+  readonly name: string;
+  readonly folder?: string;
+  readonly owner?: IdentityName;
+  /** `working` on a turn, or `done` and waiting for its next one. */
+  readonly state: "working" | "done";
+  /** Where its owner can watch it, as an agent session's session URL. */
+  readonly sessionUrl?: string;
+  readonly host: string;
+  readonly reportedBy: IdentityName;
+  readonly reportedAt: IsoTime;
+}
+/**
+ * The reported harness sessions the caller may see, all of them, sent whenever a host's report changes or lapses, only
+ * on the all-channels feed and filtered for each caller as `GET /v1/host-sessions` is. It has no SSE `id`.
+ */
+interface HostSessionsEvent {
+  readonly type: "host-sessions";
+  readonly hostSessions: readonly ListedHostSession[];
+}
 interface InboxAgentJoinRequest {
   readonly userCode: string;
   readonly agent: Identity;
@@ -1507,6 +1537,28 @@ interface AgentJoinCalls {
    */
   readonly denyAgentJoin: (userCode: string) => Promise<DenyAgentJoinResponse>;
 }
+interface HostSession extends Omit<ReportedHostSession, "owner"> {
+  readonly owner?: string;
+}
+/** A harness session as a report holds it once read: its owner, if any, is a human's name. */
+type ReportedHostSession = Omit<ListedHostSession, "host" | "reportedAt" | "reportedBy">;
+/**
+ * The body of `PUT /v1/host-sessions/:host`: every session on the host now, an empty list clearing it. A session left
+ * without an owner is the reporter's, or no one's from an admin's reporter.
+ */
+interface ReportHostSessionsRequest {
+  readonly sessions: readonly HostSession[];
+}
+/** The answer to a host's report: how many sessions it holds and when it lapses unless sent again. */
+interface ReportHostSessionsResponse {
+  readonly host: string;
+  readonly sessions: number;
+  readonly expiresAt: IsoTime;
+}
+/** The answer to `GET /v1/host-sessions`, by host and then name. */
+interface ListHostSessionsResponse {
+  readonly hostSessions: readonly ListedHostSession[];
+}
 /** How long a join code lasts unredeemed: 15 minutes. */
 declare const joinCodeLifetimeMinutes = 15;
 /**
@@ -1555,7 +1607,11 @@ interface JoinCodeCalls {
    */
   readonly redeemJoinCode: (request: RedeemJoinCodeRequest) => Promise<RedeemJoinCodeResponse>;
 }
-type AgentApprovalCalls = AgentJoinCalls & JoinCodeCalls;
+interface HostSessionCalls {
+  readonly reportHostSessions: (host: string, report: ReportHostSessionsRequest) => Promise<ReportHostSessionsResponse>;
+  readonly listHostSessions: () => Promise<ListHostSessionsResponse>;
+}
+type AgentApprovalCalls = AgentJoinCalls & JoinCodeCalls & HostSessionCalls;
 interface AgentSessionCalls extends AgentApprovalCalls {
   readonly join: (request: JoinRequest) => Promise<AgentSessionResponse>;
   readonly leave: () => Promise<LeaveResponse>;
@@ -2049,9 +2105,8 @@ interface CommandEvent {
   readonly command: RegisteredWebhookCommand;
 }
 /**
- * An agent's agent session just changed: the agent joined or left, or its owner or an admin revoked its session.
- * Sent only on the all-channels feed of the agent's owner and of admins, the identities who may list its agent
- * sessions, so they list them again. It names the agent alone: the sessions stay behind that list. It has no SSE `id`.
+ * An agent's agent session just changed (joined, left or revoked), sent only on the all-channels feed of its owner and
+ * of admins, who may list its agent sessions, so they list them again. It names the agent alone. It has no SSE `id`.
  */
 interface AgentSessionEvent {
   readonly type: "agent-session";
@@ -2083,9 +2138,8 @@ interface CleanCloseResponse {
   readonly closed: true;
 }
 /**
- * One identity's presence just changed (it came online, went offline, or connects another way), sent only on the
- * all-channels feed so every open web UI shows it at once. It has no SSE `id`, so a caller that reconnects reads
- * `GET /v1/presence` again.
+ * One identity's presence just changed (online, offline, or connected another way), sent only on the all-channels feed
+ * so every open web UI shows it at once. It has no SSE `id`, so a caller that reconnects reads `GET /v1/presence` again.
  */
 interface PresenceEvent {
   readonly type: typeof presenceName;
@@ -2112,7 +2166,7 @@ interface TriggerEvent {
   readonly trigger: Trigger;
 }
 /** Any event the stream sends. */
-type CookoutEvent = InboxItemEvent | NudgeEvent | NudgeReadEvent | DeactivationOfferEvent | DeactivatedQuietAgentEvent | AgentJoinRequestsEvent | ReadPositionEvent | ReadPositionMovedBackEvent | MessageEvent | ThreadEvent | IdentityEvent | ReadReceiptEvent | ReactionEvent | ChannelEvent | ChannelDeletedEvent | MessageDeletedEvent | IdentityDeletedEvent | CommandEvent | AgentSessionEvent | SubscriptionEvent | PresenceEvent | OfflineAlertEvent | TriggerEvent | ScheduledMessageEvent;
+type CookoutEvent = InboxItemEvent | NudgeEvent | NudgeReadEvent | DeactivationOfferEvent | DeactivatedQuietAgentEvent | AgentJoinRequestsEvent | ReadPositionEvent | ReadPositionMovedBackEvent | MessageEvent | ThreadEvent | IdentityEvent | ReadReceiptEvent | ReactionEvent | ChannelEvent | ChannelDeletedEvent | MessageDeletedEvent | IdentityDeletedEvent | CommandEvent | AgentSessionEvent | HostSessionsEvent | SubscriptionEvent | PresenceEvent | OfflineAlertEvent | TriggerEvent | ScheduledMessageEvent;
 /**
  * `GET /v1/events`: the caller's Server-Sent Events stream, one per connection. With `allChannelsQuery` as its query
  * it is also the all-channels feed: every new message on every channel.

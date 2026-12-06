@@ -6,6 +6,11 @@ import type {
   ListAgentSessionsResponse,
   RevokeAgentSessionResponse,
 } from "../../agent-sessions/index.ts";
+import type {
+  ListHostSessionsResponse,
+  ReportHostSessionsRequest,
+  ReportHostSessionsResponse,
+} from "../../agent-sessions/host-sessions.ts";
 import {
   agentJoinRequestApprovalPath,
   agentJoinRequestDenialPath,
@@ -15,6 +20,7 @@ import {
   collectAgentJoinRequestPath,
   identityAgentSessionPath,
 } from "../../agent-sessions/index.ts";
+import { hostSessionsPath, hostSessionsReportPath } from "../../agent-sessions/host-sessions.ts";
 import {
   isAgentJoinCollectedResponse,
   isAgentJoinRequestResponse,
@@ -24,6 +30,8 @@ import {
   isJoinCodeResponse,
   isLeaveResponse,
   isListAgentSessionsResponse,
+  isListHostSessionsResponse,
+  isReportHostSessionsResponse,
   isRevokeAgentSessionResponse,
 } from "./generated/validators.js";
 import { joinCodesPath, redeemJoinCodePath } from "../../agent-sessions/join-codes.ts";
@@ -31,7 +39,12 @@ import type { ClientConnection } from "./request.ts";
 import type { JoinCodeCalls } from "../../agent-sessions/join-codes.ts";
 import { send } from "./request.ts";
 
-type AgentApprovalCalls = AgentJoinCalls & JoinCodeCalls;
+interface HostSessionCalls {
+  readonly reportHostSessions: (host: string, report: ReportHostSessionsRequest) => Promise<ReportHostSessionsResponse>;
+  readonly listHostSessions: () => Promise<ListHostSessionsResponse>;
+}
+
+type AgentApprovalCalls = AgentJoinCalls & JoinCodeCalls & HostSessionCalls;
 
 interface AgentSessionCalls extends AgentApprovalCalls {
   readonly join: (request: JoinRequest) => Promise<AgentSessionResponse>;
@@ -114,10 +127,34 @@ function joinCodeCalls(server: ClientConnection): JoinCodeCalls {
   };
 }
 
+function hostSessionCalls(server: ClientConnection): HostSessionCalls {
+  return {
+    listHostSessions: async () => {
+      const listed = await send(server, {
+        isExpected: isListHostSessionsResponse,
+        method: "GET",
+        path: hostSessionsPath,
+      });
+      return listed;
+    },
+    reportHostSessions: async (host, report) => {
+      const reported = await send(server, {
+        body: report,
+        isExpected: isReportHostSessionsResponse,
+        method: "PUT",
+        params: { host },
+        path: hostSessionsReportPath,
+      });
+      return reported;
+    },
+  };
+}
+
 function agentSessionCalls(server: ClientConnection): AgentSessionCalls {
   return {
     ...agentJoinCalls(server),
     ...joinCodeCalls(server),
+    ...hostSessionCalls(server),
     join: async (body) => {
       const issued = await send(server, {
         body,

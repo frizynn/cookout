@@ -16,6 +16,7 @@ const eventTypes = {
   command: true,
   "deactivated-quiet-agent": true,
   "deactivation-offer": true,
+  "host-sessions": true,
   identity: true,
   "identity-deleted": true,
   "inbox-item": true,

@@ -168,6 +168,14 @@ Concepts: [Agent key](../learn.md#agent-key), [Agent session token](../learn.md#
 
 `revokeAgentSession(agent)`, `DELETE /v1/identities/:name/agent-session`, the owner or an admin: revokes the agent's live agent session, whose next request is 401 `agent_session_revoked`.
 
+#### `reportHostSessions`
+
+`reportHostSessions(host, { sessions })`, `PUT /v1/host-sessions/:host`: every harness session running on `host` now (each an `id` stable on the host, a `name`, and optionally a `folder`, an `owner`, `state` `working` or `done`, and a `sessionUrl`), replacing what this caller last reported for that host. It lapses after 90 seconds unless sent again, so a reporter that stops leaves the list on its own; two reporters never overwrite each other. An admin, or an agent an admin owns, may name any human as a session's owner; anyone else reports only their own sessions (a session without an owner is theirs, another owner is 403 `not_owner`).
+
+#### `listHostSessions`
+
+`listHostSessions()`, `GET /v1/host-sessions`: the reported sessions the caller may see, by host and then name: all of them for an admin, a person's own, an agent's own reports. A session with no owner is only an admin's to see. Each change reaches the all-channels feed as a `host-sessions` event carrying that same list.
+
 #### `startAgentJoin`
 
 `startAgentJoin(request)`, `POST /v1/agent-join-requests`, no token: starts an [Agent join request](../../GLOSSARY.md#agent-join-request), which lasts 10 minutes unapproved. It never creates an agent: a name no active agent has is 404 `agent_not_found`, and nothing is stored. The answer's `userCode` is typed into the approval page; only its `requestId`, shown this once, collects the token.

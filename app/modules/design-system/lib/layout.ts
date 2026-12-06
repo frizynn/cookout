@@ -12,6 +12,7 @@ export { NavList } from "./nav-list.tsx";
 export { NavCard } from "./nav-card.tsx";
 export { NavCardList } from "./nav-card-list.tsx";
 export { NavIdentityLink } from "./nav-identity-link.tsx";
+export { NavSessionRow } from "./nav-session-row.tsx";
 export { SidebarTabs } from "./sidebar-tabs.tsx";
 export { SegmentButton } from "./segment-button.tsx";
 export { PanelTabs } from "./panel-tabs.tsx";

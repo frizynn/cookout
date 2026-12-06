@@ -3,6 +3,8 @@ import {
   agentSessionOwnerRoutes,
   agentSessionRoutes,
   agentSessionsLayer,
+  hostSessionRoutes,
+  hostSessionsLayer,
   joinCodeRoutes,
   joinRequestRoutes,
   openJoinCodeRoutes,
@@ -59,6 +61,7 @@ type RouteNeeds =
   | NeedsOf<typeof channelRoutes>
   | NeedsOf<typeof messageRoutes>
   | NeedsOf<typeof agentSessionRoutes>
+  | NeedsOf<typeof hostSessionRoutes>
   | NeedsOf<typeof inboxRoutes>
   | NeedsOf<typeof liveRoutes>
   | NeedsOf<typeof webhookCommandRoutes>
@@ -80,6 +83,7 @@ export const routes: readonly Route<RouteNeeds>[] = [
   ...messageRoutes,
   ...agentSessionRoutes,
   ...agentSessionOwnerRoutes,
+  ...hostSessionRoutes,
   ...joinRequestRoutes,
   ...joinCodeRoutes,
   ...inboxRoutes,
@@ -105,6 +109,7 @@ export const domainLayers = Layer.mergeAll(
   addressLimitLayer,
   presenceLayer,
   scheduledMessagesLayer,
+  hostSessionsLayer,
 ).pipe(
   Layer.provideMerge(Layer.mergeAll(messagesLayer, agentSessionsLayer, deactivationOffersLayer, offlineAlertsLayer)),
   Layer.provideMerge(
