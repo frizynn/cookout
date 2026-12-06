@@ -9,7 +9,10 @@ import type { ReactNode } from "react";
 import { listingAlert } from "./key-words.ts";
 import { useSyncExternalStore } from "react";
 
-const TEXT = { section: "Keys" } as const;
+const TEXT = {
+  info: "An agent key lets a program, such as a CI job or a service, act as this agent: set its secret as the program's COOKOUT_TOKEN. Revoke a key to stop it at once.",
+  section: "Keys",
+} as const;
 
 interface KeysSectionProps {
   readonly identities: Identities;
@@ -22,7 +25,7 @@ export function KeysSection(props: KeysSectionProps): ReactNode {
   const state = useSyncExternalStore(keys.subscribe, keys.snapshot);
   const failed = listingAlert(state);
   return (
-    <ProfileSection label={TEXT.section}>
+    <ProfileSection info={TEXT.info} label={TEXT.section}>
       {(state.keys ?? []).map((key) => (
         <KeyRow agentKey={key} focused={state.forgotten === key.name} key={key.id} keys={keys} />
       ))}

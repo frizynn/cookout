@@ -8,6 +8,7 @@ export { LinkList } from "./link-list.tsx";
 export { LinkRow } from "./link-row.tsx";
 export { Muted } from "./muted.tsx";
 export { MutedLines } from "./muted-lines.tsx";
+export { EditableNote } from "./editable-note.tsx";
 export { QuietLink } from "./quiet-link.tsx";
 export { Notice } from "./notice.tsx";
 export { Pill } from "./pill.tsx";

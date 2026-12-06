@@ -68,7 +68,3 @@ export function descriptionOf(identity: Identity): string | null {
   }
   return null;
 }
-
-export function overviewShownTo(viewing: Viewing): boolean {
-  return namesEditableBy(viewing) || descriptionEditableBy(viewing) || descriptionOf(viewing.identity) !== null;
-}

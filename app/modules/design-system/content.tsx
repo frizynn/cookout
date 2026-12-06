@@ -9,12 +9,13 @@
  * - `Tag` is one such small tag, such as `admin`.
  * - `IdentityLink` is the logged-in identity's small avatar and name (its display name when it has one) as a link that fills the footer row, highlighted when open.
  * - `IdentityRow` is a link to an identity, with its avatar, name, any tags and a muted detail line, highlighted when open.
- * - `ProfileSection` is a group of a profile's controls: a small muted heading (a level-4 heading naming the section) over a raised card of rows, as a `PageSection`'s.
+ * - `ProfileSection` is a group of a profile's controls: a small muted heading (a level-4 heading naming the section) over a raised card of rows, as a `PageSection`'s; given `info`, an info icon beside the heading (named "About <label>") opens that text in a popover on a click or tap.
  * - `DateText` is a moment as a date, in mono.
  * - `QuietLink` is a muted link in such a line, such as a name linking to its profile.
  * - `Heading` is part of the card's title row.
  * - `Muted` is too.
  * - `MutedLines` is muted text that keeps its line breaks.
+ * - `EditableNote` is a row of muted text that keeps its line breaks (its `empty` text, faint, when there is none), with a pencil named `label` calling `onEdit`, shown on hover or focus (always on a narrow screen); with no `onEdit` and no text it is nothing.
  * - `LinkList` is a named list of links, each a `LinkRow`.
  * - `LinkRow` is one link in a `LinkList`.
  * - `ItemList` is a named list of plain rows, each an `ItemRow`.
@@ -38,6 +39,7 @@ export {
   LinkRow,
   Muted,
   MutedLines,
+  EditableNote,
   QuietLink,
   Notice,
   Pill,

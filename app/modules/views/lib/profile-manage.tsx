@@ -9,7 +9,10 @@ import { ProfileSection } from "../../design-system/content.tsx";
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
 
-const TEXT = { section: "Manage" } as const;
+const TEXT = {
+  info: "Changes to the identity itself: whether its owner gets an alert when it goes offline, making it a feeder that only posts, deactivating it (its messages stay) or handing it to another person.",
+  section: "Manage",
+} as const;
 
 function ownAgentOf(identity: Identity, me: IdentityName): boolean {
   return identity.kind === "agent" && identity.owner === me && identity.deactivated !== true;
@@ -31,7 +34,7 @@ export function ProfileManage(props: ProfileManageProps): ReactNode {
   const listed = useSyncExternalStore(identities.subscribe, identities.snapshot);
   const viewing = { identity, listed, me };
   return (
-    <ProfileSection label={TEXT.section}>
+    <ProfileSection info={TEXT.info} label={TEXT.section}>
       <AdminToggle identities={identities} identity={identity} me={me} />
       {ownAgentOf(identity, me) && (
         <OfflineAlertsSwitch actions={identities.actions(identity.name)} on={alertsOn(identity)} />

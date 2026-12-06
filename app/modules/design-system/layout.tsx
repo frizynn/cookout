@@ -28,7 +28,7 @@
  * - `PanelLinkRow` is a `PanelRow` that is a link, with anything before its title, such as an avatar.
  * - `PanelItem` is a padded row in a `PanelCard` that holds a control, such as a `SwitchField` or an `AgentField`.
  * - `PanelFooter` is a raised bar stuck to the bottom of a side panel's body, holding its actions, such as Save.
- * - `WhoCard` is a side panel's first card: who it is about, a larger avatar with its name and a muted line under it, and anything on its right, such as a `StatusPill`.
+ * - `WhoCard` is a side panel's first card: who it is about, a larger avatar with its name and a muted line under it, and anything on its right, such as a `StatusPill`; given `avatarEdit`, a pencil on the avatar opens a file picker, and given `nameEdit`, a pencil beside the name calls its `onEdit`, both shown on hover or focus (always on a narrow screen).
  * - `StatusPill` is a small rounded state word, green, amber or grey, such as Online.
  * - `HeadingButton` is a plus named by its label that starts something new, such as a channel. It takes focus while `focused`, and calls any `onFocused` whenever it takes focus.
  * - `FooterLink` is an icon link in the footer, a gear or two people (`icon` `people`), named by its `label` (also its tooltip), such as Settings and People & agents, highlighted when open.
@@ -97,7 +97,9 @@ export {
   ColumnSearch,
 } from "./lib/layout.ts";
 export type {
+  AvatarEditing,
   InboxShown,
+  NameEditing,
   NavDrop,
   PanelAction,
   PanelAloneParts,

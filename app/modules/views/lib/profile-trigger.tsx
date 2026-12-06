@@ -5,7 +5,10 @@ import type { ReactNode } from "react";
 import { TriggerForm } from "./trigger-form.tsx";
 import { triggerEditableBy } from "./profile-rights.ts";
 
-const TEXT = { section: "Wakes on mention" } as const;
+const TEXT = {
+  info: "When someone @mentions this agent, the board POSTs the message to its trigger URL with the token as a bearer, so the agent wakes up and answers. Clear it and mentions stop waking it.",
+  section: "Wakes on mention",
+} as const;
 
 interface ProfileTriggerProps {
   readonly composer: Composer;
@@ -19,7 +22,7 @@ export function ProfileTrigger(props: ProfileTriggerProps): ReactNode {
     return null;
   }
   return (
-    <ProfileSection label={TEXT.section}>
+    <ProfileSection info={TEXT.info} label={TEXT.section}>
       <TriggerForm name={identity.name} settings={props.composer.trigger(identity.name)} />
     </ProfileSection>
   );

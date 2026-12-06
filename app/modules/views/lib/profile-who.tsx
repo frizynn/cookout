@@ -1,3 +1,4 @@
+import type { AvatarEditing, NameEditing } from "../../design-system/layout.tsx";
 import type { PresenceShown, usePresences } from "./use-presence.ts";
 import { StatusPill, WhoCard } from "../../design-system/layout.tsx";
 import { shownIn, usePresenceDetail } from "./use-presence.ts";
@@ -11,6 +12,8 @@ const TEXT = { deactivated: "Deactivated", offline: "Offline" } as const;
 interface ProfileWhoProps {
   readonly identity: Identity;
   readonly presences: ReturnType<typeof usePresences>;
+  readonly avatarEdit: AvatarEditing | null;
+  readonly nameEdit: NameEditing | null;
 }
 
 type Tone = "amber" | "gray" | "green";
@@ -53,9 +56,11 @@ export function ProfileWho(props: ProfileWhoProps): ReactNode {
   return (
     <WhoCard
       agent={identity.kind === "agent"}
+      avatarEdit={props.avatarEdit}
       detail={kindOf(identity)}
       handle={handleOf(identity)}
       name={identity.name}
+      nameEdit={props.nameEdit}
       presence={presence}
       tags={tagsOf(identity)}
       title={identity.displayName ?? identity.name}

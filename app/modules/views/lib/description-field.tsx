@@ -10,6 +10,7 @@ const TEXT = { description: "Description" } as const;
 interface DescriptionFieldProps {
   readonly draft: DisplayNameDraft;
   readonly saved: string | null;
+  readonly onCancel?: () => void;
 }
 
 export function DescriptionField(props: DescriptionFieldProps): ReactNode {
@@ -23,7 +24,9 @@ export function DescriptionField(props: DescriptionFieldProps): ReactNode {
   }, [draft, value]);
   return (
     <AreaForm
-      bare
+      bare={typeof props.onCancel !== "function"}
+      focused={typeof props.onCancel === "function"}
+      onCancel={props.onCancel}
       field={TEXT.description}
       label={TEXT.description}
       limit={descriptionLength.maximum}

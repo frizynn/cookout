@@ -9,6 +9,7 @@ import { sessionText } from "./session-text.ts";
 import { useSyncExternalStore } from "react";
 
 const TEXT = {
+  info: "The connection the agent's harness holds to the board while it works. Revoke ends it at once; the agent can join again later.",
   row: "Agent session",
   section: "Session",
 } as const;
@@ -25,7 +26,7 @@ export function ProfileSession(props: ProfileSessionProps): ReactNode {
     return null;
   }
   return (
-    <ProfileSection label={TEXT.section}>
+    <ProfileSection info={TEXT.info} label={TEXT.section}>
       <PanelRow detail={sessionText(state.sessions)} title={TEXT.row} wraps>
         {props.identity.deactivated !== true && <RevokeButton actions={actions} />}
       </PanelRow>
