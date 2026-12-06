@@ -90,7 +90,7 @@ it("msg and an ID in a message link to that message and show it as a card under 
   close();
 });
 
-it("a link to a reply on this board reads as msg and its channel, with the reply's card under it", {
+it("a bare link to a reply on this board shows only the reply's card, not the link", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -101,7 +101,7 @@ it("a link to a reply on this board reads as msg and its channel, with the reply
 
   expect(card.getAttribute("href")).toBe(href);
   expect(card.textContent).toContain(`Reply in #${posted.channel}`);
-  expect(inPane().getByRole("link", { name: `msg ${String(reply)} in #${posted.channel}` })).toBeDefined();
+  expect(inPane().queryAllByRole("link", { name: `msg ${String(reply)} in #${posted.channel}` })).toStrictEqual([]);
 
   close();
 });
