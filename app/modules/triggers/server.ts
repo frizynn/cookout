@@ -27,6 +27,9 @@ export { type TriggerChange, TriggerChanges, triggerChangesLayer } from "./lib/s
 /** Calls the trigger URLs of the agents each stored message mentions, for as long as the server runs. */
 export { mentionTriggersLayer } from "./lib/server/layer.ts";
 
+/** Hands each mention of an agent linked to a host session to that session's host, for as long as the server runs. */
+export { hostSessionWakesLayer } from "./lib/server/host-session-wakes.ts";
+
 /**
  * The absolute URL a trigger call's message link starts with (mattpocock/cookout#414): the board's public URL, or,
  * without one, the address the server serves on, which the server gives it with `served` once it has bound its port.

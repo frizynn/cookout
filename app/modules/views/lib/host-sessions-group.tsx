@@ -1,29 +1,41 @@
-import { NavCardList, NavHeading, NavSessionRow } from "../../design-system/layout.tsx";
+import type { Layout } from "../../layout/index.ts";
+import { NavHeading } from "../../design-system/layout.tsx";
 import { Pill } from "../../design-system/content.tsx";
 import type { ReactNode } from "react";
-import type { SessionsGroup } from "./use-host-sessions.ts";
+import type { Route } from "../../paths/index.ts";
+import { SessionFolders } from "./session-folders.tsx";
+import { useCallback } from "react";
+import { useHostSessions } from "./use-host-sessions.ts";
+import { useSessionDrag } from "./use-session-drag.ts";
 
+const TEXT = { label: "Sessions" } as const;
 const NONE = 0;
 
 interface HostSessionsGroupProps {
-  readonly group: SessionsGroup;
+  readonly layout: Layout;
+  readonly route: Route;
 }
 
 export function HostSessionsGroup(props: HostSessionsGroupProps): ReactNode {
-  const { group } = props;
-  if (group.rows.length === NONE) {
+  const { layout } = props;
+  const groups = useHostSessions({ layout, route: props.route });
+  const drag = useSessionDrag({ groups, sort: layout.sortSessions });
+  const handleToggle = useCallback(
+    (folder: string) => {
+      layout.toggleSessionGroup(folder);
+    },
+    [layout],
+  );
+  const count = groups.reduce((sum, group) => sum + group.rows.length, NONE);
+  if (count === NONE) {
     return null;
   }
   return (
     <>
-      <NavHeading label={group.label}>
-        <Pill count={group.rows.length} label={`${String(group.rows.length)} sessions`} tone="quiet" />
+      <NavHeading label={TEXT.label}>
+        <Pill count={count} label={`${String(count)} sessions`} tone="quiet" />
       </NavHeading>
-      <NavCardList label={group.label}>
-        {group.rows.map((row) => (
-          <NavSessionRow busy={row.busy} detail={row.detail} key={row.key} shown={row.shown} state={row.state} />
-        ))}
-      </NavCardList>
+      <SessionFolders drag={drag} groups={groups} label={TEXT.label} onToggle={handleToggle} />
     </>
   );
 }

@@ -14,9 +14,15 @@ function textOf(longest: number): Schema.String {
   );
 }
 
+const HostSessionIdSchema = textOf(hostSessionRules.id).pipe(
+  Schema.refine(isHostSessionId, { identifier: "HostSessionId" }),
+);
+
 const hostSessionFields = {
+  agent: Schema.optionalKey(IdentityNameSchema),
   folder: Schema.optionalKey(textOf(hostSessionRules.folder)),
-  id: textOf(hostSessionRules.id).pipe(Schema.refine(isHostSessionId, { identifier: "HostSessionId" })),
+  group: Schema.optionalKey(textOf(hostSessionRules.group)),
+  id: HostSessionIdSchema,
   name: textOf(hostSessionRules.name),
   owner: Schema.optionalKey(IdentityNameSchema),
   sessionUrl: Schema.optionalKey(SessionUrlSchema),
@@ -53,6 +59,7 @@ const hostSessionResponseSchemas = {
 };
 
 export {
+  HostSessionIdSchema,
   HostSessionsEventSchema,
   hostSessionEventSchemas,
   hostSessionResponseSchemas,

@@ -24,6 +24,7 @@ interface HostSessionsService {
   readonly report: (report: Report) => Effect.Effect<ReportHostSessionsResponse>;
   readonly listFor: (caller: Identity) => Effect.Effect<readonly ListedHostSession[]>;
   readonly changed: Effect.Effect<PubSub.Subscription<true>, never, Scope.Scope>;
+  readonly linked: Effect.Effect<readonly ListedHostSession[]>;
 }
 
 class HostSessions extends Context.Service<HostSessions, HostSessionsService>()(
@@ -60,7 +61,7 @@ const byHostThenName: Order.Order<ListedHostSession> = Order.combine(
   Order.mapInput(Order.String, (session: ListedHostSession) => session.name),
 );
 
-const FIELDS = ["id", "name", "folder", "owner", "state", "sessionUrl"] as const;
+const FIELDS = ["id", "name", "folder", "owner", "state", "sessionUrl", "group", "agent"] as const;
 
 function sameSession(first: ReportedHostSession, second: ReportedHostSession): boolean {
   return Arr.every(FIELDS, (field) => first[field] === second[field]);
@@ -119,7 +120,10 @@ const hostSessionsLayer: Layer.Layer<HostSessions> = Layer.effect(
     function listFor(caller: Identity): Effect.Effect<readonly ListedHostSession[]> {
       return Effect.map(Ref.get(reports), (all) => visibleTo(caller, all));
     }
-    return { changed: PubSub.subscribe(hub), listFor, report };
+    const linked = Effect.map(Ref.get(reports), (all) =>
+      Arr.filter(Arr.flatMap([...all.values()], listedOf), (session) => typeof session.agent === "string"),
+    );
+    return { changed: PubSub.subscribe(hub), linked, listFor, report };
   }),
 );
 

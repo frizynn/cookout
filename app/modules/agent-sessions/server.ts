@@ -114,6 +114,16 @@ export { ownerRoutes as agentSessionOwnerRoutes } from "./lib/server/owner-route
 export { HostSessions, hostSessionsLayer } from "./lib/server/host-sessions.ts";
 export { hostSessionRoutes } from "./lib/server/host-session-routes.ts";
 
+/**
+ * The asks viewers put to a session's host, held in memory for its reporter to collect on its own call
+ * (`HostSessionAsks`), and the routes that ask, collect and answer them.
+ */
+export { HostSessionAsks, hostSessionAsksLayer } from "./lib/server/host-session-asks.ts";
+export { hostSessionAskRoutes } from "./lib/server/host-session-ask-routes.ts";
+
+/** The Schemas of the host session ask routes' answers, for the SDK's generated validators. */
+export { hostSessionAskResponseSchemas } from "./lib/server/host-session-ask-wire.ts";
+
 /** The Schemas of the host session routes' answers and of their event, for the SDK's generated validators and the stream. */
 export {
   HostSessionsEventSchema,

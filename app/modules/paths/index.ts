@@ -36,11 +36,13 @@ import type { ChannelName, IdentityName } from "../sdk/index.ts";
 import { inboxHref, messageIdOf, selectionOf } from "./lib/thread-selection.ts";
 import { isPeopleRoute, pageOf, pageQuery, pagedRouteOf, withPage } from "./lib/people-route.ts";
 import { schedulesHref, schedulesMatch } from "./lib/schedules-route.ts";
+import { sessionHref, sessionMatch } from "./lib/session-route.ts";
 import { settingsHref, settingsMatch } from "./lib/settings-route.ts";
 import { threadHref, threadMatch } from "./lib/thread-route.ts";
 import type { InboxSelection } from "./lib/thread-selection.ts";
 import type { PeopleRoute } from "./lib/people-route.ts";
 import type { SchedulesRoute } from "./lib/schedules-route.ts";
+import type { SessionRoute } from "./lib/session-route.ts";
 import type { SettingsRoute } from "./lib/settings-route.ts";
 import type { ThreadRoute } from "./lib/thread-route.ts";
 import { isChannelName } from "../channels/index.ts";
@@ -54,6 +56,7 @@ type Route =
   | { readonly name: "channel"; readonly channel: ChannelName }
   | ThreadRoute
   | SchedulesRoute
+  | SessionRoute
   | { readonly name: "approve" }
   | { readonly name: "login-link"; readonly secret: string }
   | { readonly name: "setup-link"; readonly secret: string }
@@ -63,7 +66,7 @@ type LinkRoute = Extract<Route, { readonly name: "login-link" | "setup-link" }>;
 
 type LinkedRoute = Extract<
   Route,
-  { readonly name: "inbox" | "people" | "profile" | "settings" | "channel" | "thread" | "schedules" }
+  { readonly name: "inbox" | "people" | "profile" | "settings" | "channel" | "thread" | "schedules" | "session" }
 >;
 
 type Matcher = (hash: string) => Route | false;
@@ -139,6 +142,7 @@ const matchers: readonly Matcher[] = [
   (hash) => CHANNEL.test(hash) && channelRoute(hash.replace(CHANNEL, "$<channel>")),
   threadMatch,
   schedulesMatch,
+  sessionMatch,
 ];
 
 function channelHref(route: Extract<Route, { readonly name: "channel" | "thread" }>): string {
@@ -215,6 +219,9 @@ export function hrefOf(route: LinkedRoute): string {
   if (route.name === "profile") {
     return `#/people/${route.identity}${pageQuery(route)}`;
   }
+  if (route.name === "session") {
+    return sessionHref(route);
+  }
   return pageHref(route);
 }
 
@@ -276,4 +283,5 @@ export type { SettingsSection } from "./lib/settings-route.ts";
 export { pageOf } from "./lib/people-route.ts";
 export type { PeopleRoute } from "./lib/people-route.ts";
 export type { SchedulesRoute } from "./lib/schedules-route.ts";
+export type { SessionRoute } from "./lib/session-route.ts";
 export type { InboxSelection, InboxThreadSelection, ThreadSelection } from "./lib/thread-selection.ts";

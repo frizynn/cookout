@@ -1,5 +1,6 @@
 import {
   agentSessionResponseSchemas,
+  hostSessionAskResponseSchemas,
   hostSessionEventSchemas,
   hostSessionResponseSchemas,
   joinCodeResponseSchemas,
@@ -20,6 +21,7 @@ import { webhookCommandResponseSchemas } from "../../app/modules/webhook-command
 
 const responseSchemas = {
   "agent-sessions": agentSessionResponseSchemas,
+  "agent-sessions/host-session-asks.ts": hostSessionAskResponseSchemas,
   "agent-sessions/host-sessions.ts": hostSessionResponseSchemas,
   "agent-sessions/join-codes.ts": joinCodeResponseSchemas,
   channels: channelResponseSchemas,

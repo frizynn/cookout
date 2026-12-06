@@ -6,10 +6,14 @@ import type {
 } from "../../channels/index.ts";
 import type { ChannelLayoutStore, LayoutClient } from "./channel-layout-store.ts";
 import type { ChannelName, CookoutClient, CookoutEvent, Refusal } from "../../sdk/index.ts";
+import type { ChatClient } from "./host-session-sends.ts";
+import type { HostSessionChatStore } from "./host-session-chat.ts";
 import { createChannelLayoutStore } from "./channel-layout-store.ts";
+import { createHostSessionChat } from "./host-session-chat.ts";
 import { refusedAs } from "./subscriptions-slice.ts";
 
 type RoutingClient = LayoutClient &
+  ChatClient &
   Pick<CookoutClient, "boardLimits" | "setBoardLimits" | "setChannelRouting" | "wakeOptions">;
 
 type Answer<Answered> = { readonly answer: Answered } | { readonly refusal: Refusal };
@@ -23,6 +27,7 @@ interface RoutingCalls {
   readonly setBoardLimits: (limits: BoardLimits) => Promise<Answer<BoardLimits>>;
   readonly wakeOptions: () => Promise<Answer<WakeOptions>>;
   readonly channelLayout: ChannelLayoutStore;
+  readonly hostSession: HostSessionChatStore;
 }
 
 interface RoutingOptions {
@@ -49,6 +54,7 @@ function routingCalls({ client, heard }: RoutingOptions): RoutingCalls {
       return limits;
     },
     channelLayout: createChannelLayoutStore(client),
+    hostSession: createHostSessionChat(client),
     setBoardLimits: async (wanted) => {
       const limits = await answered(async () => {
         const set = await client.setBoardLimits(wanted);

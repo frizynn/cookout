@@ -6,6 +6,7 @@ import type {
   ListAgentSessionsResponse,
   RevokeAgentSessionResponse,
 } from "../../agent-sessions/index.ts";
+import type { HostSessionAnswer, HostSessionAsk } from "../../agent-sessions/host-session-asks.ts";
 import type {
   ListHostSessionsResponse,
   ReportHostSessionsRequest,
@@ -27,6 +28,7 @@ import {
   isAgentJoinRequestStartedResponse,
   isAgentSessionResponse,
   isDenyAgentJoinResponse,
+  isHostSessionAnswer,
   isJoinCodeResponse,
   isLeaveResponse,
   isListAgentSessionsResponse,
@@ -37,11 +39,18 @@ import {
 import { joinCodesPath, redeemJoinCodePath } from "../../agent-sessions/join-codes.ts";
 import type { ClientConnection } from "./request.ts";
 import type { JoinCodeCalls } from "../../agent-sessions/join-codes.ts";
+import { hostSessionAsksPath } from "../../agent-sessions/host-session-asks.ts";
 import { send } from "./request.ts";
 
 interface HostSessionCalls {
   readonly reportHostSessions: (host: string, report: ReportHostSessionsRequest) => Promise<ReportHostSessionsResponse>;
   readonly listHostSessions: () => Promise<ListHostSessionsResponse>;
+  readonly askHostSession: (where: HostSessionPlace, ask: HostSessionAsk) => Promise<HostSessionAnswer>;
+}
+
+interface HostSessionPlace {
+  readonly host: string;
+  readonly session: string;
 }
 
 type AgentApprovalCalls = AgentJoinCalls & JoinCodeCalls & HostSessionCalls;
@@ -129,6 +138,16 @@ function joinCodeCalls(server: ClientConnection): JoinCodeCalls {
 
 function hostSessionCalls(server: ClientConnection): HostSessionCalls {
   return {
+    askHostSession: async ({ host, session }, ask) => {
+      const answer = await send(server, {
+        body: ask,
+        isExpected: isHostSessionAnswer,
+        method: "POST",
+        params: { host, session },
+        path: hostSessionAsksPath,
+      });
+      return answer;
+    },
     listHostSessions: async () => {
       const listed = await send(server, {
         isExpected: isListHostSessionsResponse,

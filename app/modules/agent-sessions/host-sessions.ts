@@ -57,11 +57,11 @@ export const hostSessionsPath = "/v1/host-sessions";
 /** How long a host's report lasts unless sent again: 90 seconds. */
 export const hostSessionsLifetimeSeconds = 90;
 
-/** What a reported harness session is doing: `working` on a turn, or `done` and waiting for its next one. */
-export const hostSessionStates = ["working", "done"] as const satisfies readonly HostSessionState[];
+/** What a reported harness session is doing: `working` on a turn, `waiting` for a person, or `done` and idle. */
+export const hostSessionStates = ["working", "waiting", "done"] as const satisfies readonly HostSessionState[];
 
 /** The limits of a host's report: sessions per report and each text's longest length. */
-export const hostSessionRules = { folder: 1024, id: 64, name: 120, sessions: 200 } as const;
+export const hostSessionRules = { folder: 1024, group: 120, id: 64, name: 120, sessions: 200 } as const;
 
 /**
  * Whether `value` has a host session ID's length.

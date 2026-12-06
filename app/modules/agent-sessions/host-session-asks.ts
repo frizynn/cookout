@@ -1,0 +1,144 @@
+/**
+ * Asking a host about one of the harness sessions it reports, on the wire. The board never reaches a host: a viewer
+ * asks the board, the board holds the ask for the host's reporter, which collects it on its own outgoing call, does it
+ * on the host and answers. A viewer who may see the session (its owner or an admin) reads its transcript a page at a
+ * time, reads its screen, sends it a message signed with the viewer's name, answers a prompt it waits on, or links it
+ * to an agent so a mention of that agent reaches it.
+ */
+import type { HostSessionId } from "../presence/index.ts";
+import type { IdentityName } from "../identities/index.ts";
+
+declare const brand: unique symbol;
+
+const ID_LENGTH = { maximum: 200, minimum: 1 } as const;
+
+/** A transcript entry's ID, as its host gives it: 1–200 characters, stable while the transcript lasts. */
+export type HostSessionEntryId = string & { readonly [brand]: "HostSessionEntryId" };
+
+/** An ask's ID, which the board gives it so the reporter that collected it can answer it: 1–200 characters. */
+export type HostSessionAskId = string & { readonly [brand]: "HostSessionAskId" };
+
+/** Who is in a transcript entry: the person, the harness, one of its tool calls, or a line the harness noted. */
+export type HostSessionEntryRole = "person" | "agent" | "tool" | "note";
+
+/** One entry of a session's transcript, its secrets already covered by the host. */
+export interface HostSessionEntry {
+  readonly id: HostSessionEntryId;
+  readonly role: HostSessionEntryRole;
+  readonly text: string;
+  /** When it was written, as the host's transcript says, if it does. */
+  readonly at?: string;
+}
+
+/** A prompt the session waits on, such as a permission it asks for, and the choices it offers. */
+export interface HostSessionPrompt {
+  readonly question: string;
+  readonly choices: readonly string[];
+}
+
+/**
+ * What a viewer asks about a session: `transcript`, the page of entries before `before` (the newest page without it);
+ * `screen`, what its terminal shows now; `message`, text to send it; `answer`, a choice for the prompt it waits on;
+ * `register`, the agent a mention of which reaches it.
+ */
+export type HostSessionAsk =
+  | { readonly kind: "transcript"; readonly before?: string }
+  | { readonly kind: "screen" }
+  | { readonly kind: "message"; readonly text: string }
+  | { readonly kind: "answer"; readonly choice: string }
+  | { readonly kind: "register"; readonly agent: IdentityName };
+
+/**
+ * A host's answer: `transcript`, a page oldest first with the cursor of the page before it (none at the start) and the
+ * prompt the session waits on, if any; `screen`, its terminal's text; `done`, a message, answer or link carried out;
+ * `refused`, why the host didn't (the session is gone, or doesn't take messages).
+ */
+export type HostSessionAnswer =
+  | {
+      readonly kind: "transcript";
+      readonly entries: readonly HostSessionEntry[];
+      readonly before?: string;
+      readonly waiting?: HostSessionPrompt;
+    }
+  | { readonly kind: "screen"; readonly text: string }
+  | { readonly kind: "done" }
+  | { readonly kind: "refused"; readonly reason: string };
+
+/** A mention of the agent a session is linked to, carried to its host to hand the session. */
+export interface HostSessionWake {
+  readonly kind: "wake";
+  readonly channel: string;
+  readonly message: string;
+  readonly text: string;
+}
+
+/** An ask as the host's reporter collects it: its ID to answer, the session, who asked and what. */
+export interface CollectedHostSessionAsk {
+  readonly id: HostSessionAskId;
+  readonly session: HostSessionId;
+  readonly from: IdentityName;
+  readonly fromName: string;
+  readonly ask: HostSessionAsk | HostSessionWake;
+}
+
+/** The answer to `GET /v1/host-sessions/:host/asks`: the asks waiting for the host, oldest first, maybe none. */
+export interface CollectHostSessionAsksResponse {
+  readonly asks: readonly CollectedHostSessionAsk[];
+}
+
+/** The answer to `PUT /v1/host-session-asks/:ask`. */
+export interface AnswerHostSessionAskResponse {
+  readonly answered: boolean;
+}
+
+/**
+ * `POST /v1/host-sessions/:host/:session/asks`: a viewer who may see the session asks its host, and waits up to
+ * `hostSessionAskSeconds` for the answer. 404 `host_session_not_found` when the caller sees no such session, 504
+ * `host_unreachable` when its host doesn't answer in time, 422 `host_session_refused` when it refuses.
+ */
+export const hostSessionAsksPath = "/v1/host-sessions/:host/:session/asks";
+
+/**
+ * `GET /v1/host-sessions/:host/asks`: the host's reporter collects the asks for the sessions it reports on that host,
+ * waiting up to `hostSessionCollectSeconds` for one when there are none.
+ */
+export const hostSessionCollectPath = "/v1/host-sessions/:host/asks";
+
+/** `PUT /v1/host-session-asks/:ask`: the reporter that collected an ask answers it, once. */
+export const hostSessionAnswerPath = "/v1/host-session-asks/:ask";
+
+/** How long a viewer waits for a host to answer: 10 seconds. */
+export const hostSessionAskSeconds = 10;
+
+/** How long a reporter's collect waits for an ask: 25 seconds. */
+export const hostSessionCollectSeconds = 25;
+
+/** The limits of an ask and an answer: a message's and an entry's longest text, a page's entries, a screen's text. */
+export const hostSessionAskRules = {
+  choice: 200,
+  cursor: 200,
+  entries: 50,
+  entry: 20_000,
+  message: 4000,
+  screen: 200_000,
+} as const;
+
+/**
+ * Whether `value` has an ask ID's length.
+ *
+ * @param value The text to check.
+ * @returns Whether it is a `HostSessionAskId`.
+ */
+export function isHostSessionAskId(value: string): value is HostSessionAskId {
+  return value.length >= ID_LENGTH.minimum && value.length <= ID_LENGTH.maximum;
+}
+
+/**
+ * Whether `value` has a transcript entry ID's length.
+ *
+ * @param value The text to check.
+ * @returns Whether it is a `HostSessionEntryId`.
+ */
+export function isHostSessionEntryId(value: string): value is HostSessionEntryId {
+  return value.length >= ID_LENGTH.minimum && value.length <= ID_LENGTH.maximum;
+}

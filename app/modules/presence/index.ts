@@ -251,8 +251,12 @@ export interface ListedHostSession {
   readonly name: string;
   readonly folder?: string;
   readonly owner?: IdentityName;
-  /** `working` on a turn, or `done` and waiting for its next one. */
-  readonly state: "working" | "done";
+  /** `working` on a turn, `waiting` for a person (a prompt, a question), or `done` and idle until its next one. */
+  readonly state: "working" | "waiting" | "done";
+  /** The group its host puts it in, such as a workspace's name, shown as a folder. */
+  readonly group?: string;
+  /** The agent it is linked to: a mention of that agent reaches it through its host. */
+  readonly agent?: IdentityName;
   /** Where its owner can watch it, as an agent session's session URL. */
   readonly sessionUrl?: string;
   readonly host: string;

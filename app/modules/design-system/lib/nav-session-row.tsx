@@ -1,3 +1,5 @@
+import type { NavDrop } from "./nav-drop.ts";
+import { NavRow } from "./nav-row.tsx";
 import type { ReactNode } from "react";
 import { StatusPill } from "./status-pill.tsx";
 import { TwoLines } from "./two-lines.tsx";
@@ -6,25 +8,42 @@ interface NavSessionRowParts {
   readonly shown: string;
   readonly detail: string;
   readonly state: string;
-  readonly busy: boolean;
+  readonly tone: "green" | "amber" | "gray";
+  readonly href: string;
+  readonly current: boolean;
+  readonly drop: NavDrop | null;
 }
 
-function toneOf(busy: boolean): "green" | "gray" {
-  if (busy) {
-    return "green";
+function lookOf(current: boolean): string {
+  const shape =
+    "flex min-h-[36px] min-w-0 flex-1 items-center gap-[10px] rounded-[10px] px-[8px] py-[7px] hover:bg-hover max-md:min-h-12";
+  if (current) {
+    return `${shape} bg-accent`;
   }
-  return "gray";
+  return shape;
+}
+
+function currentOf(current: boolean): "page" | false {
+  if (current) {
+    return "page";
+  }
+  return false;
 }
 
 export function NavSessionRow(parts: NavSessionRowParts): ReactNode {
   return (
-    <li
-      aria-label={`${parts.shown}, ${parts.state}`}
-      className="flex min-h-[36px] min-w-0 items-center gap-[10px] rounded-[10px] px-[8px] py-[7px] max-md:min-h-12"
-      data-look="row"
-    >
-      <TwoLines detail={parts.detail} title={parts.shown} />
-      <StatusPill label={parts.state} tone={toneOf(parts.busy)} />
-    </li>
+    <NavRow drop={parts.drop}>
+      <a
+        aria-current={currentOf(parts.current)}
+        aria-label={`${parts.shown}, ${parts.state}`}
+        className={lookOf(parts.current)}
+        data-look="row"
+        draggable={false}
+        href={parts.href}
+      >
+        <TwoLines detail={parts.detail} title={parts.shown} />
+        <StatusPill label={parts.state} tone={parts.tone} />
+      </a>
+    </NavRow>
   );
 }
