@@ -35,10 +35,17 @@ async function sidewaysScroll(page: Page): Promise<number> {
 }
 
 async function madeByKeys(page: Page, card: Locator): Promise<void> {
-  await card.getByRole("textbox", { exact: true, name: "Key name" }).focus();
+  await card.getByRole("button", { exact: true, name: "+ New key" }).press("Enter");
+
+  await expect(card.getByRole("textbox", { exact: true, name: "Key name" })).toBeFocused();
+
   await page.keyboard.type("narrow-ci");
   await page.keyboard.press("Tab");
-  await page.keyboard.type("7d");
+
+  await expect(card.getByRole("combobox", { exact: true, name: "Expires in" })).toBeFocused();
+
+  await card.getByRole("combobox", { exact: true, name: "Expires in" }).selectOption("7d");
+  await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Enter");
 
   await expect(card.getByRole("button", { exact: true, name: "Copy key" })).toBeFocused();
@@ -50,7 +57,7 @@ async function fullyShown(target: Locator): Promise<void> {
   await expect(target).toBeInViewport({ ratio: 1 });
 }
 
-test("on a narrow screen the Keys section, a key's Revoke, Make key and the new key's secret fit, with no sideways scroll", async ({
+test("on a narrow screen the Keys section, a key's Revoke, the New key form and the new key's secret fit, with no sideways scroll", async ({
   page,
 }) => {
   await copiesRecorded(page);

@@ -84,7 +84,7 @@ test("the Create an agent button in the People & agents header makes the agent a
 
   await showProfileTab({ name: "Overview", page });
 
-  await expect(inProfile(page).getByRole("button", { exact: true, name: "Make key" })).toBeVisible();
+  await expect(inProfile(page).getByRole("button", { exact: true, name: "+ New key" })).toBeVisible();
 });
 
 test("the This browser tag on a session's row is only as wide as its words", async ({ page }) => {

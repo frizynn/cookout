@@ -77,6 +77,7 @@ test("Create an agent on People & agents opens its form on the name, which tabs 
 
 test("a new agent's new key's Copy key takes focus, and Done gives it to that key's Revoke", async ({ page }) => {
   const group = await agentMade(page);
+  await button(group, "+ New key").click();
   await field(group, "Key name").fill("focus-ci");
   await field(group, "Key name").press("Enter");
 
