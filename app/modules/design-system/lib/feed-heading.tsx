@@ -8,7 +8,7 @@ interface FeedHeadingParts {
 
 export function FeedHeading(parts: FeedHeadingParts): ReactNode {
   return (
-    <h2 className={`mt-[14px] flex items-center gap-[8px] first:mt-0 ${GROUP_LABEL}`}>
+    <h2 className={`mt-8 flex items-center gap-[8px] first:mt-0 ${GROUP_LABEL}`}>
       {parts.title}
       {parts.count !== null && " "}
       {parts.count !== null && (

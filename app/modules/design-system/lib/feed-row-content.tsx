@@ -15,7 +15,7 @@ interface FeedRowContentOf {
 
 export function FeedRowContent({ row }: FeedRowContentOf): ReactNode {
   return (
-    <span className="flex min-w-0 flex-1 gap-3 px-[8px] py-[8px]">
+    <span className="flex min-w-0 flex-1 gap-3 px-[8px] py-[7px]">
       <Avatar agent={row.agent} name={row.author} presence={row.presence} />
       <FeedRowBody
         action={row.action}

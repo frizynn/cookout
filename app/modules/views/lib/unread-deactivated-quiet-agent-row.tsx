@@ -1,7 +1,6 @@
 import type { DeactivatedQuietAgent, DeactivatedQuietAgentId } from "../../sdk/index.ts";
-import { RowButton, RowIconButton } from "../../design-system/feed.tsx";
+import { RowActions, RowButton, RowIconButton } from "../../design-system/feed.tsx";
 import type { AskedRows } from "./asked-rows.ts";
-import { ButtonRow } from "../../design-system/controls.tsx";
 import { DeactivatedQuietAgentRow } from "./deactivated-quiet-agent-row.tsx";
 import type { DeactivatedQuietAgents } from "../../unread/index.ts";
 import type { Identities } from "../../composer/index.ts";
@@ -37,10 +36,10 @@ export function UnreadDeactivatedQuietAgentRow(props: UnreadDeactivatedQuietAgen
   return (
     <DeactivatedQuietAgentRow entry={entry}>
       {!entry.read && (
-        <ButtonRow>
+        <RowActions>
           <RowButton onClick={handleReactivate}>{TEXT.reactivate}</RowButton>
           <RowIconButton icon="mark-read" label={TEXT.markRead} onClick={handleMarkRead} />
-        </ButtonRow>
+        </RowActions>
       )}
       <ReactivateRefusal actions={actions} />
       <IdentityConfirm actions={actions} identity={entry.identity} onCloseFocused={handleCloseFocused} />

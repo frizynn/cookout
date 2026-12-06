@@ -75,4 +75,35 @@ function earlierEntries(lists: EarlierLists): readonly EarlierEntry[] {
   return withDays(entries.toSorted(newestFirst));
 }
 
-export { type EarlierEntry, earlierEntries, readAlertsOf, shownSince };
+interface FirstEntries {
+  readonly entries: readonly EarlierEntry[];
+  readonly left: number;
+}
+
+interface Taking {
+  readonly entries: readonly EarlierEntry[];
+  readonly count: number;
+}
+
+const ONE = 1;
+
+function isDay(entry: EarlierEntry): boolean {
+  return entry.kind === "day";
+}
+
+function firstEntries({ count, entries }: Taking): FirstEntries {
+  const out: EarlierEntry[] = [];
+  let taken = 0;
+  for (const entry of entries) {
+    if (!isDay(entry) && taken === count) {
+      break;
+    }
+    taken += Number(!isDay(entry));
+    out.push(entry);
+  }
+  const total = entries.filter((entry) => !isDay(entry)).length;
+  const last = out.length - ONE;
+  return { entries: out.filter((entry, index) => !isDay(entry) || index < last), left: total - taken };
+}
+
+export { type EarlierEntry, earlierEntries, firstEntries, readAlertsOf, shownSince };

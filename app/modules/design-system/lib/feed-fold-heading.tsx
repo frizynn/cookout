@@ -7,12 +7,18 @@ interface FeedFoldHeadingParts {
   readonly count: number | null;
   readonly open: boolean;
   readonly onToggle: () => void;
+  readonly dismiss?: string;
+  readonly onDismiss?: () => void;
 }
+
+const DISMISS =
+  "rounded-[7px] px-[6px] py-[2px] text-[12px] text-muted-foreground transition-opacity hover:bg-hover hover:text-foreground focus-visible:text-foreground max-md:min-h-11 [@media(hover:hover)]:opacity-0 group-hover/head:opacity-100 focus-visible:opacity-100";
 
 export function FeedFoldHeading(parts: FeedFoldHeadingParts): ReactNode {
   const handleToggle = parts.onToggle;
+  const handleDismiss = parts.onDismiss;
   return (
-    <h2 className={`mt-[14px] flex items-center first:mt-0 ${GROUP_LABEL}`}>
+    <h2 className={`group/head mt-8 flex items-center justify-between gap-2 first:mt-0 ${GROUP_LABEL}`}>
       <button
         aria-expanded={parts.open}
         className="-mx-[4px] flex items-center gap-[8px] rounded-[8px] px-[4px] py-[2px] hover:text-foreground focus-visible:text-foreground max-md:min-h-11"
@@ -28,6 +34,11 @@ export function FeedFoldHeading(parts: FeedFoldHeadingParts): ReactNode {
           </span>
         )}
       </button>
+      {typeof parts.dismiss === "string" && (
+        <button className={DISMISS} onClick={handleDismiss} type="button">
+          {parts.dismiss}
+        </button>
+      )}
     </h2>
   );
 }
