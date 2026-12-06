@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { firstLineOf } from "./first-line.ts";
 import { hrefOf } from "../../paths/index.ts";
 import { useAuthor } from "./use-author.ts";
-import { useTimeAgo } from "./use-time-ago.ts";
+import { useQuietFor } from "./use-quiet-for.ts";
 
 const ACTION = "started a thread in";
 
@@ -25,7 +25,7 @@ export function NudgeRow(props: NudgeRowProps): ReactNode {
   const { nudge } = props;
   const { parent } = nudge;
   const { agent, displayName, note, presence, profileHref } = useAuthor(parent.author);
-  const time = useTimeAgo(nudge.raisedAt);
+  const { time, why } = useQuietFor(nudge);
   return (
     <FeedRow
       action={ACTION}
@@ -44,7 +44,7 @@ export function NudgeRow(props: NudgeRowProps): ReactNode {
       note={note}
       presence={presence}
       time={time}
-      why={nudge.text}
+      why={why}
     >
       <FeedText unread={props.unread}>{firstLineOf(parent.text)}</FeedText>
       {props.children}

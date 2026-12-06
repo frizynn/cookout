@@ -10,7 +10,7 @@ import { unique } from "./names.ts";
 
 const test = base.extend(probeFixtures).extend<ClockFixtures & ClockOptions>(clockFixtures);
 
-const NUDGE = "Quiet for 3 days: close it, or follow up?";
+const NUDGE = "Quiet for 3 days";
 const QUIET_DAYS = 3;
 
 interface Started {

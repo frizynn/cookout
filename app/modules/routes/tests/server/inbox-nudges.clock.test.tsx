@@ -10,7 +10,7 @@ import type { TestIdentity } from "../../../testing/server.ts";
 import { openAt } from "../render.tsx";
 import { watched } from "../watched.ts";
 
-const NUDGE = "Quiet for 3 days: close it, or follow up?";
+const NUDGE = "Quiet for 3 days";
 const SETTLE = "30 millis";
 const HUMAN = { kind: "human" } as const;
 const TWO = 2;
@@ -128,7 +128,7 @@ it.effect("after 3 quiet days the starter's inbox shows the nudge under For you 
       link.getAttribute("href"),
     ]).toStrictEqual([
       "For you 1",
-      [expect.stringMatching(/Quiet for 3 days: close it, or follow up\?.*#grill.*Who owns the release notes\?/u)],
+      [expect.stringMatching(/Quiet for 3 days.*#grill.*Who owns the release notes\?/u)],
       ["1 for you"],
       `#/channels/grill/threads/${String(thread.id)}`,
     ]);
@@ -227,5 +227,52 @@ it.effect("deleting the nudged thread's channel takes the nudge row and its coun
       [],
       null,
     ]);
+  }).pipe(Effect.scoped, Effect.provide(testCookout())),
+);
+
+const SEVEN_MORE_DAYS = "7 days";
+const TEN_DAYS = /Quiet for 10 days/u;
+const TEN_DAYS_SINCE_DAY_ONE = /^Quiet for 10 days.*#grill1 Jan /u;
+
+function openEarlier(): void {
+  const fold = inPane().queryByRole("button", { name: /^Earlier/u });
+  if (fold === null) {
+    return;
+  }
+  if (fold.getAttribute("aria-expanded") === "false") {
+    fireEvent.click(fold);
+  }
+}
+
+const quietTenDays: Effect.Effect<void, never, TestCookout | Scope.Scope> = Effect.gen(function* passSevenMore() {
+  yield* Effect.andThen(Effect.andThen(settled, TestClock.adjust(SEVEN_MORE_DAYS)), settled);
+  yield* answer(() => inPane().findByText(TEN_DAYS));
+});
+
+it.effect(
+  "a thread quiet for 10 days is one nudge row, timed by its last activity, not by when the nudge was raised",
+  () =>
+    Effect.gen(function* tenDays() {
+      yield* nudgedLive;
+      yield* quietTenDays;
+      openEarlier();
+
+      expect([forYouRows(), inboxCounts(), earlierNudges()]).toStrictEqual([
+        [expect.stringMatching(TEN_DAYS_SINCE_DAY_ONE)],
+        ["1 for you"],
+        [],
+      ]);
+    }).pipe(Effect.scoped, Effect.provide(testCookout())),
+);
+
+it.effect("a first nudge marked read doesn't come back under Earlier once the second is raised", () =>
+  Effect.gen(function* readFirst() {
+    yield* nudgedLive;
+    clickInForYou("Mark read");
+    yield* caughtUp;
+    yield* quietTenDays;
+    openEarlier();
+
+    expect([forYouRows(), earlierNudges()]).toStrictEqual([[expect.stringMatching(TEN_DAYS)], []]);
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );

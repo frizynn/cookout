@@ -17,6 +17,7 @@ import type { Failure } from "./failure.ts";
 import type { InboxHeld } from "./inbox-part.ts";
 import type { MarkAllState } from "./inbox-calls.ts";
 import type { MessagesHeld } from "./messages-table.ts";
+import { newestPerThread } from "./nudge-threads.ts";
 
 type InboxShown =
   | { readonly status: "loading" }
@@ -92,7 +93,7 @@ function loadedOf(entries: InboxEntries, markAll: MarkAllState, items: readonly 
     deactivationOffers: newestFirst(entries.deactivationOffers).filter(({ cleared }) => !cleared),
     items: items.toReversed(),
     markAll,
-    nudges: newestFirst(entries.nudges)
+    nudges: newestPerThread(newestFirst(entries.nudges))
       .filter(({ read }) => !read)
       .map((nudge) => withoutRead(nudge)),
     status: "loaded",
@@ -157,7 +158,7 @@ function alertsOf(state: InboxHeld): AlertsShown {
 
 const nudgesShown = keptOn(
   (nudges: InboxEntries["nudges"], history: Loaded): NudgesShown =>
-    historyOf(history, () => ({ nudges: newestFirst(nudges), status: "loaded" as const })),
+    historyOf(history, () => ({ nudges: newestPerThread(newestFirst(nudges)), status: "loaded" as const })),
 );
 
 function nudgesOf(state: InboxHeld): NudgesShown {
