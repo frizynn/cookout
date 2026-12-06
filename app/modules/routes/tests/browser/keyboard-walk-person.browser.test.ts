@@ -47,7 +47,9 @@ test("a person's profile by keyboard alone: their login link's session, the admi
     page,
     steps: [
       { focused: profileTab(page, "Activity"), keys: "Enter", shows: [button(page, "Revoke")] },
+      { focused: button(page, "About Sessions"), keys: "Tab" },
       { focused: button(page, "Revoke"), keys: "Tab" },
+      { focused: button(page, "About Sessions"), keys: "Shift+Tab" },
       { focused: profileTab(page, "Activity"), keys: "Shift+Tab" },
       { focused: profileTab(page, "Overview"), keys: "Shift+Tab" },
       { focused: profileTab(page, "Overview"), keys: "Enter", shows: [button(page, "Make admin")] },

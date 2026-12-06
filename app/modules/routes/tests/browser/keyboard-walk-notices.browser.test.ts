@@ -138,6 +138,7 @@ function answered(page: Page, reader: string): readonly Step[] {
   const confirm = inDialog(page);
   const cancel = button(confirm, "Cancel");
   return [
+    ["Tab", page.getByRole("main").locator("h2 > button[aria-expanded]").first()],
     ["Tab", left.getByRole("link", { exact: true, name: testAgentDisplayName(`${reader}-left`) })],
     ["Tab", button(left, "Reactivate")],
     ["Tab", button(left, "Mark read")],
