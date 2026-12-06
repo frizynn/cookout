@@ -1,7 +1,11 @@
-import { FeedHeading, FeedList } from "../../design-system/feed.tsx";
+import { FeedFoldHeading, FeedList, MoreButton } from "../../design-system/feed.tsx";
 import type { InboxAlert, OfflineAlertId, PublicId } from "../../sdk/index.ts";
+import { moreTextOf, useFeedFold } from "./use-feed-fold.ts";
+import { AlertGroupEntry } from "./alert-group-entry.tsx";
 import type { ReactNode } from "react";
-import { UnreadAlertRow } from "./unread-alert-row.tsx";
+import { alertGroupsOf } from "./alert-groups.ts";
+import { useMemo } from "react";
+import { useOpenGroups } from "./use-open-groups.ts";
 
 const NONE = 0;
 const TITLE = "Alerts";
@@ -14,15 +18,37 @@ interface InboxAlertsProps {
 
 export function InboxAlerts(props: InboxAlertsProps): ReactNode {
   const { alerts, onMarkRead, onRevoke } = props;
+  const fold = useFeedFold();
+  const handleToggle = fold.onToggle;
+  const handleShowMore = fold.onShowMore;
+  const groups = useMemo(() => alertGroupsOf(alerts), [alerts]);
+  const shown = groups.slice(NONE, fold.shown);
+  const left = groups.length - shown.length;
+  const open = useOpenGroups();
+  const handleGroupToggle = open.onToggle;
   return (
     alerts.length > NONE && (
       <>
-        <FeedHeading count={alerts.length} title={TITLE} />
-        <FeedList label={TITLE}>
-          {alerts.map((alert) => (
-            <UnreadAlertRow alert={alert} key={alert.id} onMarkRead={onMarkRead} onRevoke={onRevoke} />
-          ))}
-        </FeedList>
+        <FeedFoldHeading count={alerts.length} onToggle={handleToggle} open={fold.open} title={TITLE} />
+        {fold.open && (
+          <FeedList label={TITLE}>
+            {shown.map((group) => (
+              <AlertGroupEntry
+                group={group}
+                key={group.key}
+                onMarkRead={onMarkRead}
+                onRevoke={onRevoke}
+                onToggle={handleGroupToggle}
+                open={open.opened.has(group.key)}
+              />
+            ))}
+          </FeedList>
+        )}
+        {fold.open && left > NONE && (
+          <MoreButton loading={false} onClick={handleShowMore}>
+            {moreTextOf(left)}
+          </MoreButton>
+        )}
       </>
     )
   );

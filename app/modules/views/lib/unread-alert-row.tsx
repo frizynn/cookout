@@ -7,11 +7,12 @@ interface UnreadAlertRowProps {
   readonly alert: InboxAlert;
   readonly onMarkRead: (id: OfflineAlertId) => void;
   readonly onRevoke: (session: PublicId) => void;
+  readonly inner?: boolean;
 }
 
 export function UnreadAlertRow(props: UnreadAlertRowProps): ReactNode {
   return (
-    <AlertRow alert={props.alert} onRevoke={props.onRevoke}>
+    <AlertRow alert={props.alert} inner={props.inner === true} onRevoke={props.onRevoke}>
       <AlertReadButton id={props.alert.id} onMarkRead={props.onMarkRead} />
     </AlertRow>
   );

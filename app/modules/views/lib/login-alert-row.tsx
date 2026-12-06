@@ -8,6 +8,7 @@ import { useTimeAgo } from "./use-time-ago.ts";
 interface LoginAlertRowProps {
   readonly alert: LoginAlert;
   readonly onRevoke: ((session: PublicId) => void) | undefined;
+  readonly inner: boolean;
   readonly children?: ReactNode;
 }
 
@@ -17,7 +18,7 @@ export function LoginAlertRow(props: LoginAlertRowProps): ReactNode {
   const raised = useTimeAgo(alert.raisedAt);
   const live = liveSessionOf(alert);
   return (
-    <FeedAlertRow detail={`${raised}${sessionTextOf(alert)}`} title={loginTextOf(alert)}>
+    <FeedAlertRow inner={props.inner} detail={`${raised}${sessionTextOf(alert)}`} title={loginTextOf(alert)}>
       {live !== null && onRevoke !== null && <RevokeSessionButton onRevoke={onRevoke} session={live} />}
       {props.children}
     </FeedAlertRow>

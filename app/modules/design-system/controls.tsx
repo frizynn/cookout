@@ -1,7 +1,7 @@
 /**
  * The design system's controls: buttons, forms, fields, boxes and dialogs (`layout.tsx` has the design system as a whole).
  *
- * - `IconActionButton` is an icon button that does one thing, named and tooltipped by `label`, the same size as a `BellToggle`, such as a channel's Settings.
+ * - `IconActionButton` is an icon button that does one thing, named and tooltipped by `label`, the same size as a `BellToggle`, such as a channel's Settings; given `expanded`, it is marked `aria-expanded` and its icon turns over while true.
  * - `BellToggle` is a bell icon button that is on (a plain bell) or off (a bell struck through), named and tooltipped by `label`, such as a channel's Subscribe.
  * - `PanelToggle` is a panel icon button, pressed while its panel is open, named and tooltipped by `label`, the same size as a `BellToggle`, such as a channel's Channel details.
  * - `PanelChoices` is `OptionRows` drawn as a side panel's group: a small muted label over a raised card of radio rows, such as who answers in a channel.

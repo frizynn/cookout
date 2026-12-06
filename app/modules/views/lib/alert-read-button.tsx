@@ -1,4 +1,4 @@
-import { Button } from "../../design-system/controls.tsx";
+import { IconActionButton } from "../../design-system/controls.tsx";
 import type { OfflineAlertId } from "../../sdk/index.ts";
 import type { ReactNode } from "react";
 import { useCallback } from "react";
@@ -15,5 +15,5 @@ export function AlertReadButton(props: AlertReadButtonProps): ReactNode {
   const handleClick = useCallback(() => {
     onMarkRead(id);
   }, [id, onMarkRead]);
-  return <Button onClick={handleClick}>{TEXT.markRead}</Button>;
+  return <IconActionButton icon="mark-read" label={TEXT.markRead} onClick={handleClick} />;
 }

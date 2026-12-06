@@ -2,6 +2,7 @@ export { ScheduledMark } from "./scheduled-mark.tsx";
 export { MoreButton } from "./more-button.tsx";
 export { Feed } from "./feed.tsx";
 export { FeedHeading } from "./feed-heading.tsx";
+export { FeedFoldHeading } from "./feed-fold-heading.tsx";
 export { FeedList } from "./feed-list.tsx";
 export { FeedAlertRow } from "./feed-alert-row.tsx";
 export { FeedDay } from "./feed-day.tsx";

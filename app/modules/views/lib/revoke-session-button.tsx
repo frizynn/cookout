@@ -1,4 +1,4 @@
-import { Button } from "../../design-system/controls.tsx";
+import { IconActionButton } from "../../design-system/controls.tsx";
 import type { PublicId } from "../../sdk/index.ts";
 import type { ReactNode } from "react";
 import { useCallback } from "react";
@@ -15,5 +15,5 @@ export function RevokeSessionButton(props: RevokeSessionButtonProps): ReactNode 
   const handleClick = useCallback(() => {
     onRevoke(session);
   }, [onRevoke, session]);
-  return <Button onClick={handleClick}>{TEXT.revoke}</Button>;
+  return <IconActionButton icon="revoke" label={TEXT.revoke} onClick={handleClick} />;
 }

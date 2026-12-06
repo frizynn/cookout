@@ -6,6 +6,7 @@ import { useTimeAgo } from "./use-time-ago.ts";
 
 interface OfflineAlertRowProps {
   readonly alert: OfflineAlert;
+  readonly inner: boolean;
   readonly children?: ReactNode;
 }
 
@@ -14,7 +15,11 @@ export function OfflineAlertRow(props: OfflineAlertRowProps): ReactNode {
   const raised = useTimeAgo(alert.raisedAt);
   const back = useTimeAgo(alert.backOnlineAt ?? alert.raisedAt);
   return (
-    <FeedAlertRow detail={`${raised} · ${backTextOf({ ago: back, alert })}`} title={alertTextOf(alert)}>
+    <FeedAlertRow
+      inner={props.inner}
+      detail={`${raised} · ${backTextOf({ ago: back, alert })}`}
+      title={alertTextOf(alert)}
+    >
       {props.children}
     </FeedAlertRow>
   );

@@ -163,6 +163,7 @@ interface IconActionButtonParts {
   readonly label: string;
   readonly icon: MenuIcon;
   readonly onClick: () => void;
+  readonly expanded?: boolean;
 }
 
 interface BellToggleParts {

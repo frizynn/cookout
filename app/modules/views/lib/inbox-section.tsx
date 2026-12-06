@@ -1,4 +1,5 @@
-import { FeedHeading, FeedList } from "../../design-system/feed.tsx";
+import { FeedFoldHeading, FeedList, MoreButton } from "../../design-system/feed.tsx";
+import { moreTextOf, useFeedFold } from "./use-feed-fold.ts";
 import type { InboxRowActions } from "./use-inbox-row-menu.ts";
 import { InboxRowView } from "./inbox-row-view.tsx";
 import type { InboxRows } from "./use-inbox-rows.ts";
@@ -31,23 +32,35 @@ export function InboxSection(props: InboxSectionProps): ReactNode {
   const { held } = props.rows;
   const rows = props.rows.rows.filter((row) => row.forYou === props.forYou);
   const count = rows.length + props.besides;
+  const fold = useFeedFold();
+  const handleToggle = fold.onToggle;
+  const handleShowMore = fold.onShowMore;
+  const shown = rows.slice(NONE, fold.shown);
+  const left = rows.length - shown.length;
   return (
     count > NONE && (
       <>
-        <FeedHeading count={countOf(count)} title={props.title} />
-        <FeedList label={props.title}>
-          {props.children}
-          {rows.map((row) => (
-            <InboxRowView
-              actions={props.actions}
-              key={row.key}
-              me={me}
-              row={row}
-              current={isSelected({ row, selected })}
-              unread={row !== held}
-            />
-          ))}
-        </FeedList>
+        <FeedFoldHeading count={countOf(count)} onToggle={handleToggle} open={fold.open} title={props.title} />
+        {fold.open && (
+          <FeedList label={props.title}>
+            {props.children}
+            {shown.map((row) => (
+              <InboxRowView
+                actions={props.actions}
+                key={row.key}
+                me={me}
+                row={row}
+                current={isSelected({ row, selected })}
+                unread={row !== held}
+              />
+            ))}
+          </FeedList>
+        )}
+        {fold.open && left > NONE && (
+          <MoreButton loading={false} onClick={handleShowMore}>
+            {moreTextOf(left)}
+          </MoreButton>
+        )}
       </>
     )
   );

@@ -81,16 +81,36 @@ function actTextOf({ act, agent }: AdminActEvent): string {
   return `${act} of @${agent}`;
 }
 
-function loginTextOf({ login, raisedAt }: LoginAlert): string {
-  const at = timeOf(raisedAt).short;
+function loginPartsOf({ login }: LoginAlert): readonly string[] {
   if (login.kind === "admin act") {
     if (!("admin" in login)) {
-      return `${TEXT.consoleActed}${actTextOf(login)}, ${at}`;
+      return [`${TEXT.consoleActed}${actTextOf(login)}`];
     }
-    return `${TEXT.adminActed}@${login.admin} ${actTextOf(login)}, ${at}`;
+    return [`${TEXT.adminActed}@${login.admin} ${actTextOf(login)}`];
   }
   const where = whereOf(login.sessionKind, login.where);
-  return `${leadOf(login.via)}${[where, login.clientIp, at].filter(Boolean).join(", ")}`;
+  return [leadOf(login.via), [where, login.clientIp].filter(Boolean).join(", ")];
+}
+
+function joinedOf(parts: readonly string[], tail: string): string {
+  const [lead = "", rest = ""] = parts;
+  return `${lead}${[rest, tail].filter(Boolean).join(", ")}`;
+}
+
+function loginTextOf(alert: LoginAlert): string {
+  const at = timeOf(alert.raisedAt).short;
+  const parts = loginPartsOf(alert);
+  if (alert.login.kind === "admin act") {
+    return `${joinedOf(parts, "")}, ${at}`;
+  }
+  return joinedOf(parts, at);
+}
+
+function untimedTextOf(alert: InboxAlert): string {
+  if (isLoginAlert(alert)) {
+    return joinedOf(loginPartsOf(alert), "");
+  }
+  return alertTextOf(alert);
 }
 
 function liveSessionOf({ login }: LoginAlert): PublicId | null {
@@ -110,4 +130,4 @@ function sessionTextOf({ login }: LoginAlert): string {
   return ` · ${TEXT.live}`;
 }
 
-export { alertTextOf, backTextOf, isLoginAlert, liveSessionOf, loginTextOf, sessionTextOf };
+export { alertTextOf, backTextOf, isLoginAlert, liveSessionOf, loginTextOf, sessionTextOf, untimedTextOf };

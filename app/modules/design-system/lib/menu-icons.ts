@@ -1,4 +1,5 @@
 import { CHANNEL_MENU_ICONS } from "./channel-menu-icons.ts";
+import { FoldIcon } from "./fold-icon.tsx";
 import { PERSON_MENU_ICONS } from "./person-menu-icons.ts";
 import type { ReactNode } from "react";
 import { ReadIcon } from "./read-icon.tsx";
@@ -10,6 +11,7 @@ import { UnreadIcon } from "./unread-icon.tsx";
 import { createElement } from "react";
 
 const MENU_ICONS = {
+  fold: FoldIcon,
   "mark-read": ReadIcon,
   "mark-unread": UnreadIcon,
   react: SmileIcon,
