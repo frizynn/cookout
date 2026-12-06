@@ -19,4 +19,4 @@ function useOpenGroups(): OpenGroups {
   return { onToggle, opened };
 }
 
-export { type OpenGroups, useOpenGroups };
+export { useOpenGroups };

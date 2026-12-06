@@ -25,4 +25,4 @@ function moreTextOf(left: number): string {
   return `Show ${String(Math.min(left, PAGE))} more`;
 }
 
-export { type FeedFold, moreTextOf, useFeedFold };
+export { moreTextOf, useFeedFold };

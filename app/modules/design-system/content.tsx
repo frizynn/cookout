@@ -14,7 +14,6 @@
  * - `QuietLink` is a muted link in such a line, such as a name linking to its profile.
  * - `Heading` is part of the card's title row.
  * - `Muted` is too.
- * - `MutedLines` is muted text that keeps its line breaks.
  * - `EditableNote` is a row of muted text that keeps its line breaks (its `empty` text, faint, when there is none), with a pencil named `label` calling `onEdit`, shown on hover or focus (always on a narrow screen); with no `onEdit` and no text it is nothing.
  * - `LinkList` is a named list of links, each a `LinkRow`.
  * - `LinkRow` is one link in a `LinkList`.
@@ -38,7 +37,6 @@ export {
   LinkList,
   LinkRow,
   Muted,
-  MutedLines,
   EditableNote,
   QuietLink,
   Notice,
