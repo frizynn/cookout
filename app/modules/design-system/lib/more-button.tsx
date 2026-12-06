@@ -11,7 +11,7 @@ export function MoreButton(parts: MoreButtonParts): ReactNode {
   return (
     <button
       aria-busy={parts.loading}
-      className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:outline-none disabled:cursor-default disabled:hover:bg-transparent"
+      className="mt-2 mb-4 flex w-full items-center justify-center gap-2 rounded-[10px] border px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:outline-none disabled:cursor-default disabled:hover:bg-transparent"
       disabled={parts.loading}
       onClick={onClick}
       type="button"
