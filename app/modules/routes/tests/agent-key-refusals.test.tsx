@@ -43,14 +43,15 @@ interface Asked {
 }
 
 async function askForKey({ agent, expiresIn, name }: Asked): Promise<void> {
+  fireEvent.click(within(await keysOf(agent)).getByRole("button", { name: "+ New key" }));
   const form = within(await keysOf(agent)).getByRole("form", {
     name: `Make a key for @${agent}`,
   });
   fireEvent.change(within(form).getByRole("textbox", { name: "Key name" }), {
     target: { value: name },
   });
-  fireEvent.change(within(form).getByRole("textbox", { name: /^Expires in/u }), { target: { value: expiresIn } });
-  fireEvent.click(within(form).getByRole("button", { name: "Make key" }));
+  fireEvent.change(within(form).getByRole("combobox", { name: "Expires in" }), { target: { value: expiresIn } });
+  fireEvent.click(within(form).getByRole("button", { name: "Save" }));
 }
 
 async function detailOf(agent: string, name: string): Promise<string> {
@@ -58,14 +59,15 @@ async function detailOf(agent: string, name: string): Promise<string> {
   return within(row).getByText(/^made /u).textContent;
 }
 
-it("a key made with no expiry never expires, and an expiry the board refuses says why", { timeout: 5000 }, async () => {
+it("a key made to expire Never never expires, and a name already taken says why", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
   const { agent, human } = await crewOf("web-keys-expiry");
   const close = await openPeople(human);
   await askForKey({ agent, expiresIn: "", name: "forever" });
   const detail = await detailOf(agent, "forever");
-  await askForKey({ agent, expiresIn: "soon", name: "later" });
+  fireEvent.click(within(await keysOf(agent)).getByRole("button", { name: "Done" }));
+  await askForKey({ agent, expiresIn: "7d", name: "forever" });
   const refusal = await within(await keysOf(agent)).findByRole("alert");
 
   expect([detail, refusal.textContent]).toStrictEqual([
@@ -96,7 +98,7 @@ it("copy key puts the new key's secret on the clipboard", { timeout: 5000 }, asy
   const writeText = stubClipboard();
   const { agent, human } = await crewOf("web-keys-copy");
   const close = await openPeople(human);
-  await askForKey({ agent, expiresIn: "1d", name: "copied" });
+  await askForKey({ agent, expiresIn: "7d", name: "copied" });
   const secret = await within(await keysOf(agent)).findByLabelText("New agent key");
   fireEvent.click(within(await keysOf(agent)).getByRole("button", { name: "Copy key" }));
 

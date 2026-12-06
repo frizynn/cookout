@@ -80,7 +80,7 @@ async function joinedSession(aide: CookoutClient, name: string): Promise<Cookout
 
 async function rotateOn(name: string): Promise<HTMLElement | null> {
   const card = await settingsOf(name);
-  await within(card).findByRole("button", { name: "Make key" });
+  await within(card).findByRole("button", { name: "+ New key" });
   return within(card).queryByRole("button", { name: "Rotate token" });
 }
 

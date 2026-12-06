@@ -45,14 +45,15 @@ async function keysOf(agent: string): Promise<HTMLElement> {
 }
 
 async function makeKey(agent: string, name: string): Promise<string> {
+  fireEvent.click(within(await keysOf(agent)).getByRole("button", { name: "+ New key" }));
   const form = within(await keysOf(agent)).getByRole("form", {
     name: `Make a key for @${agent}`,
   });
   fireEvent.change(within(form).getByRole("textbox", { name: "Key name" }), {
     target: { value: name },
   });
-  fireEvent.change(within(form).getByRole("textbox", { name: /^Expires in/u }), { target: { value: "30d" } });
-  fireEvent.click(within(form).getByRole("button", { name: "Make key" }));
+  fireEvent.change(within(form).getByRole("combobox", { name: "Expires in" }), { target: { value: "30d" } });
+  fireEvent.click(within(form).getByRole("button", { name: "Save" }));
   const secret = await within(await keysOf(agent)).findByLabelText("New agent key");
   return secret.textContent;
 }
@@ -192,14 +193,14 @@ async function adminSees(agent: string): Promise<readonly unknown[]> {
   });
   const row = await within(keys).findByRole("group", { name: "service" });
   const seen = [
-    within(row).getByRole("button", { name: "Revoke" }).textContent,
-    within(keys).queryByRole("form", { name: `Make a key for @${agent}` }),
+    within(row).getByRole("button", { name: "Revoke" }).getAttribute("title"),
+    within(keys).queryByRole("button", { name: "+ New key" }),
   ];
   asAdmin.close();
   return seen;
 }
 
-it("an admin who isn't the owner sees the keys and Revoke but no Make key; another person sees no Keys section", {
+it("an admin who isn't the owner sees the keys and Revoke but no New key; another person sees no Keys section", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
