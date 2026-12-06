@@ -44,14 +44,14 @@ async function profileHeading(): Promise<string> {
 }
 
 async function deactivateFromProfile(name: string, answered: OpenedView["answered"]): Promise<void> {
-  fireEvent.click(await enabledInProfileTab({ name: "Deactivate", tab: "Settings" }));
+  fireEvent.click(await enabledInProfileTab({ name: "Deactivate", tab: "Overview" }));
   fireEvent.click(await inDialog().findByRole("button", { name: `Deactivate @${name}` }));
   await answered("deactivateIdentity");
 
   await expect(profileHeading()).resolves.toBe(name);
 
   await inProfile().findByText("Deactivated");
-  await showProfileTab("Settings");
+  await showProfileTab("Overview");
 }
 
 async function deactivationAnswered(name: string, answered: OpenedView["answered"]): Promise<void> {
@@ -177,7 +177,7 @@ it("deactivating a person asks without mentioning their agents, which stay activ
     name: "web-off-person-human",
     waitingOn: ["listIdentities"],
   });
-  fireEvent.click(await enabledInProfileTab({ name: "Deactivate", tab: "Settings" }));
+  fireEvent.click(await enabledInProfileTab({ name: "Deactivate", tab: "Overview" }));
   const { textContent: asked } = await screen.findByRole("alertdialog", {
     name: "Deactivate @web-off-person-human?",
   });

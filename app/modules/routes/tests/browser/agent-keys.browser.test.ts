@@ -19,7 +19,7 @@ async function agentCard(page: Page, prefix: string): Promise<Locator> {
   const me = await newIdentity({ kind: "human", name: human });
   await createTestAgent({ by: me.client, name: agent });
   await logIn({ page, token: me.token, url: `/#/people/${agent}` });
-  await showProfileTab({ name: "Settings", page });
+  await showProfileTab({ name: "Overview", page });
   const card = inProfile(page);
 
   await expect(card.getByRole("region", { exact: true, name: "Keys" })).toBeVisible();

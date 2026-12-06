@@ -44,7 +44,7 @@ async function agentProfileOpen(page: Page): Promise<Opened> {
 
   await expect(inProfile(page).getByRole("button", { exact: true, name: "Revoke session" })).toBeAttached();
 
-  await showProfileTab({ name: "Settings", page });
+  await showProfileTab({ name: "Overview", page });
 
   return { aide, heir };
 }

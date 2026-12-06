@@ -28,7 +28,7 @@ async function alertsOn({ agent, owner }: Owned): Promise<boolean> {
 }
 
 async function switched(): Promise<string | null> {
-  await showProfileTab("Settings");
+  await showProfileTab("Overview");
   const control = await inProfile().findByRole("switch", SWITCH);
   fireEvent.click(control);
   return control.getAttribute("aria-checked");

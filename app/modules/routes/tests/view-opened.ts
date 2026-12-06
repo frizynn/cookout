@@ -47,7 +47,7 @@ async function profileOpened({ client, name, waitingOn = PROFILE_CALLS }: Profil
     waitingOn: waitingOn.filter((method) => method !== SETTINGS_CALL),
   });
   if (waitingOn.includes(SETTINGS_CALL)) {
-    await showProfileTab("Settings");
+    await showProfileTab("Overview");
     await opened.answered(SETTINGS_CALL);
   }
   return opened;

@@ -23,7 +23,7 @@ async function transferFieldOfAgent(page: Page): Promise<Locator> {
   await newIdentity({ kind: "human", name: owner });
   await newIdentity({ kind: "agent", name: agent, owner });
   await logInToChannels({ page, token: await newAdmin(), url: `/#/people/${agent}` });
-  await showProfileTab({ name: "Settings", page });
+  await showProfileTab({ name: "Overview", page });
   return inProfile(page)
     .getByRole("form", { exact: true, name: `Transfer @${agent}` })
     .getByRole("textbox", { exact: true, name: "Transfer to (a human's name)" });

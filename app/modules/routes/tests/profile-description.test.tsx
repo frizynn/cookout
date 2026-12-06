@@ -39,9 +39,15 @@ async function watchProfile(client: CookoutClient, name: string): Promise<Watchi
   return { close, events };
 }
 
-async function describe(text: string): Promise<void> {
-  await showProfileTab("Settings");
+async function openDescription(): Promise<HTMLElement> {
+  await showProfileTab("Overview");
+  fireEvent.click(await inProfile().findByRole("button", { name: "Edit description" }));
   const form = await inProfile().findByRole("form", { name: "Description" });
+  return form;
+}
+
+async function describe(text: string): Promise<void> {
+  const form = await openDescription();
   fireEvent.change(within(form).getByRole("textbox"), {
     target: { value: text },
   });
@@ -78,8 +84,7 @@ it("an admin edits any agent's description in its profile panel", { timeout: 500
     client: admin,
     hash: `#/inbox?profile=${prefix}-bot`,
   });
-  await showProfileTab("Settings");
-  const form = await inProfile().findByRole("form", { name: "Description" });
+  const form = await openDescription();
 
   await waitFor(() => {
     expect(within(form).getByRole("textbox")).toHaveProperty("value", "Release notes");
@@ -119,8 +124,7 @@ async function ownerOpens(prefix: string): Promise<Opened> {
 }
 
 async function typeDescription(text: string): Promise<HTMLElement> {
-  await showProfileTab("Settings");
-  const form = await inProfile().findByRole("form", { name: "Description" });
+  const form = await openDescription();
   const box = within(form).getByRole("textbox");
 
   expect(box).toHaveProperty("tagName", "TEXTAREA");

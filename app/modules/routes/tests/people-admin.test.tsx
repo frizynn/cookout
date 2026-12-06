@@ -32,7 +32,7 @@ interface AdminClick {
 }
 
 async function adminClicked({ answered, button, method }: AdminClick): Promise<void> {
-  await showProfileTab("Settings");
+  await showProfileTab("Overview");
   fireEvent.click(await inProfile().findByRole("button", { name: button }));
   await answered(method);
 }

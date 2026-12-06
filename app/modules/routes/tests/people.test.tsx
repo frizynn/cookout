@@ -285,7 +285,7 @@ it("a non-admin sees no admin button, and nor does an admin on an agent's profil
     waitingOn: ONLY_IDENTITIES,
   });
   await profileName();
-  await showProfileTab("Settings");
+  await showProfileTab("Overview");
 
   expect([humanButtons, within(await profile()).queryAllByRole("button", { name: /admin/u })]).toStrictEqual([[], []]);
 

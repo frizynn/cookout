@@ -47,7 +47,7 @@ interface Picking {
 }
 
 function avatarPicker(): HTMLInputElement {
-  const picker = inProfile().getByRole("group", { name: "Avatar" }).querySelector("input[type=file]");
+  const picker = inProfile().element().querySelector("input[type=file]");
   if (!(picker instanceof HTMLInputElement)) {
     throw new TypeError("The avatar has no file picker");
   }
@@ -58,7 +58,7 @@ async function picked({ file, prefix, whose = "human" }: Picking): Promise<Picke
   const { human } = await crewOf(prefix);
   const name = `${prefix}-${whose}`;
   const close = openAt({ client: human, hash: `#/people/${name}` });
-  await showProfileTab("Settings");
+  await showProfileTab("Overview");
   const group = await inProfile().findByRole("group", { name: "Avatar" });
   fireEvent.change(avatarPicker(), { target: { files: [file] } });
   return { close, group, human, name };
@@ -240,7 +240,7 @@ interface Watched {
 async function watchPicker(prefix: string): Promise<Watched> {
   const { human } = await crewOf(prefix);
   const close = openAt({ client: human, hash: `#/people/${prefix}-human` });
-  await showProfileTab("Settings");
+  await showProfileTab("Overview");
   const group = await inProfile().findByRole("group", { name: "Avatar" });
   const picker = avatarPicker();
   let opened = 0;

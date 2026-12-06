@@ -82,7 +82,7 @@ test("the Create an agent button in the People & agents header makes the agent a
   await expect(formDialog(page)).toHaveCount(NONE);
   await expect(inProfile(page).getByRole("heading", { level: 3 })).toHaveText(`Made bot@${made}agent`);
 
-  await showProfileTab({ name: "Settings", page });
+  await showProfileTab({ name: "Overview", page });
 
   await expect(inProfile(page).getByRole("button", { exact: true, name: "Make key" })).toBeVisible();
 });

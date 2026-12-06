@@ -26,7 +26,7 @@ async function ownLinkSent(client: CookoutClient, name: string): Promise<Sent> {
     name,
     waitingOn: ONLY_IDENTITIES,
   });
-  await showProfileTab("Settings");
+  await showProfileTab("Overview");
   fireEvent.click(await inProfile().findByRole("button", { name: SEND }));
   await answered("createLoginLink");
   const { textContent: link } = await screen.findByLabelText("Login link");
@@ -106,7 +106,7 @@ it("an admin's own profile offers a login link and nothing else from Manage", { 
   });
   await adminClient().makeAdmin("web-own-link-admin");
   const close = await profileShown(admin.client, "web-own-link-admin");
-  await showProfileTab("Settings");
+  await showProfileTab("Overview");
   await inProfile().findByRole("button", { name: SEND });
   const others = ["Make admin", "Remove admin", "Deactivate", "Delete", "Transfer"].map((name) =>
     inProfile().queryByRole("button", { name }),

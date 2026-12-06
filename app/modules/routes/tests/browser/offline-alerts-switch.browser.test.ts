@@ -34,7 +34,7 @@ async function alertsOn({ agent, owner }: Owned): Promise<boolean> {
 
 async function switchIn(page: Page, url: string, token: string): Promise<Locator> {
   await logIn({ page, token, url });
-  await showProfileTab({ name: "Settings", page });
+  await showProfileTab({ name: "Overview", page });
   const card = inProfile(page);
   const control = card.getByRole("switch", SWITCH);
 

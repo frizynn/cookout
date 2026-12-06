@@ -171,7 +171,8 @@ it("a trigger URL the server refuses shows the refusal in the form and keeps the
     hash: "#/people/web-trigger-refused-bot",
   });
   await textInProfileTab({ tab: "Activity", text: "No trigger URL: a mention calls nothing." });
-  await roleInProfileTab({ name: "Trigger URL for @web-trigger-refused-bot", role: "form", tab: "Settings" });
+  fireEvent.click(await roleInProfileTab({ name: /^(?:Edit|Set) trigger URL$/u, role: "button", tab: "Overview" }));
+  await inProfile().findByRole("form", { name: "Trigger URL for @web-trigger-refused-bot" });
   const form = filledTrigger("Trigger URL for @web-trigger-refused-bot");
 
   await expect(

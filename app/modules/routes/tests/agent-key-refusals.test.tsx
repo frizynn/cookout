@@ -31,7 +31,7 @@ async function keysOf(agent: string): Promise<HTMLElement> {
     globalThis.location.hash = `#/people/${agent}`;
   }
   const panel = await screen.findByRole("complementary", { name: "Profile" });
-  await showProfileTab("Settings");
+  await showProfileTab("Overview");
   const keys = await within(panel).findByRole("region", { name: "Keys" });
   return keys;
 }

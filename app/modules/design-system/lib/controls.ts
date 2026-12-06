@@ -47,4 +47,5 @@ export { ChoiceField } from "./choice-field.tsx";
 export { OptionRows } from "./option-rows.tsx";
 export type { OptionRowChoice } from "./option-rows-parts.ts";
 export { AvatarField } from "./avatar-field.tsx";
+export { AvatarGroup } from "./avatar-group.tsx";
 export { AvatarPreview } from "./avatar-preview.tsx";

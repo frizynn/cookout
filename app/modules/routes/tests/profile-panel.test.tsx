@@ -48,7 +48,8 @@ async function openedFromAuthor(prefix: string): Promise<readonly string[]> {
 }
 
 async function rename(text: string): Promise<void> {
-  await showProfileTab("Settings");
+  await showProfileTab("Overview");
+  fireEvent.click(await inProfile().findByRole("button", { name: "Edit display name" }));
   const form = await inProfile().findByRole("form", { name: "Display name" });
   fireEvent.change(within(form).getByRole("textbox"), {
     target: { value: text },
@@ -223,7 +224,8 @@ it("a profile open beside the login page closes to the people page", { timeout: 
 });
 
 async function escapedInDisplayName(text: string): Promise<readonly unknown[]> {
-  await showProfileTab("Settings");
+  await showProfileTab("Overview");
+  fireEvent.click(await inProfile().findByRole("button", { name: "Edit display name" }));
   const form = await inProfile().findByRole("form", { name: "Display name" });
   const field = within(form).getByRole("textbox");
   fireEvent.change(field, { target: { value: text } });

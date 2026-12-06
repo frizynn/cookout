@@ -129,7 +129,7 @@ it("an admin can click neither Deactivate nor Delete while the message count loa
     name: "web-delete-pending-none",
     waitingOn: ["listIdentities"],
   });
-  await roleInProfileTab({ name: "Deactivate", role: "button", tab: "Settings" });
+  await roleInProfileTab({ name: "Deactivate", role: "button", tab: "Overview" });
   expectNothingClickable();
   await countAnswered({ answered, count, messages: NO_MESSAGES });
   await inProfile().findByRole("button", { name: "Delete" });
@@ -151,7 +151,7 @@ it("an admin can click neither Deactivate nor Delete while the message count loa
     name: "web-delete-pending-some",
     waitingOn: ["listIdentities"],
   });
-  await roleInProfileTab({ name: "Deactivate", role: "button", tab: "Settings" });
+  await roleInProfileTab({ name: "Deactivate", role: "button", tab: "Overview" });
   expectNothingClickable();
   await countAnswered({ answered, count, messages: SOME_MESSAGES });
   await inProfile().findEnabledButton("Deactivate");

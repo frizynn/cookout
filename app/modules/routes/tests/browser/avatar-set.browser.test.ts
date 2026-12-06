@@ -47,7 +47,7 @@ async function ownProfile(page: Page, prefix: string): Promise<Opened> {
   const name = unique(prefix);
   const person = await newIdentity({ displayName: "Avatar Setter", kind: "human", name });
   await logIn({ page, token: person.token, url: `/#/people/${name}` });
-  await showProfileTab({ name: "Settings", page });
+  await showProfileTab({ name: "Overview", page });
   const field = inProfile(page).getByRole("group", { exact: true, name: "Avatar" });
 
   await expect(field.getByRole("button", { exact: true, name: "Set avatar" })).toBeVisible();

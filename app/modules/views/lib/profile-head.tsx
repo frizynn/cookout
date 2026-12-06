@@ -1,8 +1,8 @@
 import type { Identity, IdentityName } from "../../sdk/index.ts";
 import { avatarEditOf, nameEditOf } from "./profile-edits.ts";
-import { AvatarChoiceShown } from "./avatar-choice-shown.tsx";
 import type { Composer } from "../../composer/index.ts";
 import { DisplayNameField } from "./display-name-field.tsx";
+import { ProfileAvatarChoice } from "./profile-avatar-choice.tsx";
 import { ProfileWho } from "./profile-who.tsx";
 import type { ReactNode } from "react";
 import { namesEditableBy } from "./profile-rights.ts";
@@ -43,7 +43,7 @@ export function ProfileHead(props: ProfileHeadProps): ReactNode {
           saved={identity.displayName ?? null}
         />
       )}
-      {editable && <AvatarChoiceShown agent={identity.kind === "agent"} choice={choice} />}
+      {editable && <ProfileAvatarChoice agent={identity.kind === "agent"} choice={choice} />}
     </>
   );
 }

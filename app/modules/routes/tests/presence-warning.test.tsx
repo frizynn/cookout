@@ -152,7 +152,7 @@ it("as the owner, turning the Offline alerts switch off drops the warning at onc
   await inProfile().findByText("Online · watching");
   await drop();
   await profileDot({ label: WARNING, who: "web-warning-off-bot" });
-  await showProfileTab("Settings");
+  await showProfileTab("Overview");
   fireEvent.click(inProfile().getByRole("switch", { name: "Offline alerts" }));
   await showProfileTab("Overview");
 

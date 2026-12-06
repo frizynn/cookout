@@ -44,7 +44,7 @@ async function settingsOf(name: string): Promise<HTMLElement> {
   if (globalThis.location.hash !== `#/people/${name}`) {
     globalThis.location.hash = `#/people/${name}`;
   }
-  const panel = await showProfileTab("Settings");
+  const panel = await showProfileTab("Overview");
   return panel;
 }
 
@@ -99,7 +99,7 @@ async function submitIn(label: string, text: string): Promise<void> {
 }
 
 async function transferTo(name: string, owner: string): Promise<void> {
-  await showProfileTab("Settings");
+  await showProfileTab("Overview");
   await submitIn(`Transfer @${name}`, owner);
   await confirmWith(`Transfer to @${owner}`);
 }
@@ -175,7 +175,7 @@ it("on a profile, the owner gets the agent's actions without Transfer, and other
     name: "web-mine-who-other",
   });
   const ownerPanel = await profileAs(human, "web-mine-who-bot");
-  await roleInProfileTab({ name: "Deactivate", role: "button", tab: "Settings" });
+  await roleInProfileTab({ name: "Deactivate", role: "button", tab: "Overview" });
   const ownerForms = within(ownerPanel).queryAllByRole("form", {
     name: /^Transfer/u,
   });
@@ -212,9 +212,9 @@ it("a session not yet used shows when it joined, and Cancel keeps the agent acti
   await aide.join({ as: "web-mine-cancel-bot" });
   const close = await openPeople(human);
   const { textContent: line } = await within(await agentCard("web-mine-cancel-bot")).findByText(/^Joined · /u);
-  await showProfileTab("Settings");
+  await showProfileTab("Overview");
   await pressAndAnswer("Deactivate", "Cancel");
-  await roleInProfileTab({ name: "Deactivate", role: "button", tab: "Settings" });
+  await roleInProfileTab({ name: "Deactivate", role: "button", tab: "Overview" });
 
   expect([line, screen.queryByRole("alertdialog"), await refusalWith(aide)]).toStrictEqual([
     expect.stringMatching(/^Joined · not used yet · expires .+/u),

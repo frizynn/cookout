@@ -19,7 +19,7 @@ async function openAgentProfile(page: Page): Promise<void> {
   await newIdentity({ kind: "agent", name: agent, owner });
   await logIn({ page, token });
   await page.goto(`/#/people/${agent}`);
-  await showProfileTab({ name: "Settings", page });
+  await showProfileTab({ name: "Overview", page });
 }
 
 function focusedText(): string {

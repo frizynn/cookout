@@ -84,7 +84,8 @@ async function lastCallThenOverview(text: string): Promise<HTMLElement> {
 }
 
 async function formOpen(): Promise<void> {
-  await showProfileTab("Settings");
+  await showProfileTab("Overview");
+  fireEvent.click(await inProfile().findByRole("button", { name: /^(?:Edit|Set) trigger URL$/u }));
   await inProfile().findByRole("form", { name: /^Trigger URL for/u });
 }
 

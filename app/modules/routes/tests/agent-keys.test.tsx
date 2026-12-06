@@ -39,7 +39,7 @@ async function keysOf(agent: string): Promise<HTMLElement> {
     globalThis.location.hash = `#/people/${agent}`;
   }
   const panel = await screen.findByRole("complementary", { name: "Profile" });
-  await showProfileTab("Settings");
+  await showProfileTab("Overview");
   const keys = await within(panel).findByRole("region", { name: "Keys" });
   return keys;
 }
@@ -186,7 +186,7 @@ it("revoke on a key asks first, ends it, and the list reloads without it", { tim
 
 async function adminSees(agent: string): Promise<readonly unknown[]> {
   const asAdmin = await openProfile(adminClient(), agent);
-  await showProfileTab("Settings");
+  await showProfileTab("Overview");
   const keys = await within(asAdmin.panel).findByRole("region", {
     name: "Keys",
   });

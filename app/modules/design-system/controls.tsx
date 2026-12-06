@@ -1,7 +1,7 @@
 /**
  * The design system's controls: buttons, forms, fields, boxes and dialogs (`layout.tsx` has the design system as a whole).
  *
- * - `IconActionButton` is an icon button that does one thing, named and tooltipped by `label`, the same size as a `BellToggle`, such as a channel's Settings; given `expanded`, it is marked `aria-expanded` and its icon turns over while true.
+ * - `IconActionButton` is an icon button that does one thing, named and tooltipped by `label`, the same size as a `BellToggle`, such as a channel's Settings; given `expanded`, it is marked `aria-expanded`, and a `fold` icon turns over while true.
  * - `BellToggle` is a bell icon button that is on (a plain bell) or off (a bell struck through), named and tooltipped by `label`, such as a channel's Subscribe.
  * - `PanelToggle` is a panel icon button, pressed while its panel is open, named and tooltipped by `label`, the same size as a `BellToggle`, such as a channel's Channel details.
  * - `PanelChoices` is `OptionRows` drawn as a side panel's group: a small muted label over a raised card of radio rows, such as who answers in a channel.
@@ -33,6 +33,7 @@
  * - `SubmitButton` sends a `Form`.
  * - `SendButton` is its paper-plane icon form, named and tooltipped by `label`.
  * - `AttachButton` is a paperclip icon button, named by `label` and tooltipped by it with its `keys` (a `Shortcut`, also in `aria-keyshortcuts`), that opens the file picker for several files and hands what is picked to `onFiles`.
+ * - `AvatarGroup` is a named group, hidden while empty, for what an avatar picked elsewhere (such as a `WhoCard`'s pencil) shows under it: its preview, buttons and any `Alert`.
  * - `AvatarField` is a named group for setting an avatar: a `pick` button that opens the file picker for one file of the `accept` types and hands it to `onFile`, and anything under it, such as an `AvatarPreview`, its buttons and an `Alert`.
  * - `AvatarPreview` is a picked avatar before it is saved, at a profile's size, a circle for a human and a rounded square for an agent.
  * - `PendingList` is a box's named list of files waiting to be sent, above its text, each in a `PendingItem`: its children (a thumbnail or a chip) with a small remove button named by `removeLabel` at its corner.
@@ -93,6 +94,7 @@ export {
   SendButton,
   AttachButton,
   AvatarField,
+  AvatarGroup,
   AvatarPreview,
   PendingItem,
   PendingList,

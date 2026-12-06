@@ -52,7 +52,7 @@ async function agentMade(page: Page): Promise<Locator> {
 
   await expect(page).toHaveURL(new RegExp(`#/people/${made}$`, "u"));
 
-  await showProfileTab({ name: "Settings", page });
+  await showProfileTab({ name: "Overview", page });
   return inProfile(page);
 }
 

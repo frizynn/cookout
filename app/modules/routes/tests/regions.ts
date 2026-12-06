@@ -12,7 +12,7 @@ interface RoleOptions {
 
 type Text = string | Readonly<RegExp>;
 
-type ProfileTab = "Overview" | "Settings" | "Activity";
+type ProfileTab = "Overview" | "Activity";
 
 interface Region {
   readonly element: () => HTMLElement;
@@ -116,10 +116,10 @@ export function inDialog(): Region {
 }
 export async function showProfileTab(name: ProfileTab): Promise<HTMLElement> {
   const panel = await screen.findByRole("complementary", { name: "Profile" });
-  const tabs = await within(panel).findByRole("group", {
-    name: "Profile tabs",
-  });
-  fireEvent.click(within(tabs).getByRole("button", { name }));
+  const tabs = within(panel).queryByRole("group", { name: "Profile tabs" });
+  if (tabs !== null) {
+    fireEvent.click(within(tabs).getByRole("button", { name }));
+  }
   return panel;
 }
 export async function roleInProfileTab({ name, role, tab }: TabQuery): Promise<HTMLElement> {

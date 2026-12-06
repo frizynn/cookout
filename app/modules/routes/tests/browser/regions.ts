@@ -1,6 +1,8 @@
 import type { Locator, Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 const SPECIAL = /[$()*+.?[\\\]^{|}]/gu;
+const NONE = 0;
 
 interface Labelled {
   readonly page: Page;
@@ -9,7 +11,7 @@ interface Labelled {
 
 interface ProfileTabShown {
   readonly page: Page;
-  readonly name: "Activity" | "Overview" | "Settings";
+  readonly name: "Activity" | "Overview";
 }
 
 interface Saying {
@@ -48,10 +50,13 @@ export function inProfile(page: Page): Locator {
 }
 
 export async function showProfileTab({ name, page }: ProfileTabShown): Promise<void> {
-  await inProfile(page)
-    .getByRole("group", { exact: true, name: "Profile tabs" })
-    .getByRole("button", { exact: true, name })
-    .click();
+  const tabs = inProfile(page).getByRole("group", { exact: true, name: "Profile tabs" });
+
+  await expect(inProfile(page).getByRole("heading").first()).toBeVisible();
+
+  if ((await tabs.count()) > NONE) {
+    await tabs.getByRole("button", { exact: true, name }).click();
+  }
 }
 
 export function inTopBar(page: Page): Locator {
