@@ -3,7 +3,7 @@ import type { Nudge } from "../../sdk/index.ts";
 import { NudgeRow } from "./nudge-row.tsx";
 import type { Nudges } from "../../unread/index.ts";
 import type { ReactNode } from "react";
-import { RowButton } from "../../design-system/feed.tsx";
+import { RowIconButton } from "../../design-system/feed.tsx";
 import { useCallback } from "react";
 
 const TEXT = { close: "Close", markRead: "Mark read" } as const;
@@ -24,8 +24,8 @@ export function UnreadNudgeRow(props: UnreadNudgeRowProps): ReactNode {
   return (
     <NudgeRow nudge={nudge} unread>
       <ButtonRow>
-        <RowButton onClick={handleClose}>{TEXT.close}</RowButton>
-        <RowButton onClick={handleMarkRead}>{TEXT.markRead}</RowButton>
+        <RowIconButton icon="close" label={TEXT.close} onClick={handleClose} />
+        <RowIconButton icon="mark-read" label={TEXT.markRead} onClick={handleMarkRead} />
       </ButtonRow>
     </NudgeRow>
   );
