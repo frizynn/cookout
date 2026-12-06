@@ -53,7 +53,7 @@ function seenBy(caller: Identity, session: ListedHostSession): boolean {
   if (caller.kind === "agent") {
     return session.reportedBy === caller.name;
   }
-  return session.owner === caller.name;
+  return session.owner === caller.name || session.team === true;
 }
 
 const byHostThenName: Order.Order<ListedHostSession> = Order.combine(
@@ -61,7 +61,21 @@ const byHostThenName: Order.Order<ListedHostSession> = Order.combine(
   Order.mapInput(Order.String, (session: ListedHostSession) => session.name),
 );
 
-const FIELDS = ["id", "name", "folder", "owner", "state", "sessionUrl", "group", "agent"] as const;
+const FIELDS = [
+  "id",
+  "name",
+  "folder",
+  "owner",
+  "state",
+  "sessionUrl",
+  "group",
+  "agent",
+  "kind",
+  "team",
+  "avatar",
+  "description",
+  "paused",
+] as const;
 
 function sameSession(first: ReportedHostSession, second: ReportedHostSession): boolean {
   return Arr.every(FIELDS, (field) => first[field] === second[field]);

@@ -4,6 +4,7 @@ import type {
   HostSessionAnswer,
   HostSessionAsk,
 } from "../../host-session-asks.ts";
+import { HostedAnswerSchema, HostedAskSchema } from "./hosted-agent-wire.ts";
 import { hostSessionAskRules, isHostSessionAskId, isHostSessionEntryId } from "../../host-session-asks.ts";
 import { HostSessionIdSchema } from "./host-session-wire.ts";
 import { IdentityNameSchema } from "./wire.ts";
@@ -42,7 +43,7 @@ const askCases = [
   Schema.Struct({ agent: IdentityNameSchema, kind: Schema.Literal("register") }),
 ] as const;
 
-const HostSessionAskSchema = matchesWire<HostSessionAsk>()(Schema.Union(askCases));
+const HostSessionAskSchema = matchesWire<HostSessionAsk>()(Schema.Union([...askCases, HostedAskSchema]));
 
 const HostSessionEntrySchema = Schema.Struct({
   at: OptionalCursor,
@@ -67,7 +68,7 @@ const answerCases = [
   Schema.Struct({ kind: Schema.Literal("refused"), reason: ChoiceSchema }),
 ] as const;
 
-const HostSessionAnswerSchema = matchesWire<HostSessionAnswer>()(Schema.Union(answerCases));
+const HostSessionAnswerSchema = matchesWire<HostSessionAnswer>()(Schema.Union([...answerCases, HostedAnswerSchema]));
 
 const HostSessionWakeSchema = Schema.Struct({
   channel: Schema.String,

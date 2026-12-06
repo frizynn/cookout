@@ -5,6 +5,7 @@
  * time, reads its screen, sends it a message signed with the viewer's name, answers a prompt it waits on, or links it
  * to an agent so a mention of that agent reaches it.
  */
+import type { HostedAnswer, HostedAsk } from "./hosted-agents.ts";
 import type { HostSessionId } from "../presence/index.ts";
 import type { IdentityName } from "../identities/index.ts";
 
@@ -39,19 +40,20 @@ export interface HostSessionPrompt {
 /**
  * What a viewer asks about a session: `transcript`, the page of entries before `before` (the newest page without it);
  * `screen`, what its terminal shows now; `message`, text to send it; `answer`, a choice for the prompt it waits on;
- * `register`, the agent a mention of which reaches it.
+ * `register`, the agent a mention of which reaches it; and a bot's asks (`hosted-agents.ts`).
  */
 export type HostSessionAsk =
   | { readonly kind: "transcript"; readonly before?: string }
   | { readonly kind: "screen" }
   | { readonly kind: "message"; readonly text: string }
   | { readonly kind: "answer"; readonly choice: string }
-  | { readonly kind: "register"; readonly agent: IdentityName };
+  | { readonly kind: "register"; readonly agent: IdentityName }
+  | HostedAsk;
 
 /**
  * A host's answer: `transcript`, a page oldest first with the cursor of the page before it (none at the start) and the
  * prompt the session waits on, if any; `screen`, its terminal's text; `done`, a message, answer or link carried out;
- * `refused`, why the host didn't (the session is gone, or doesn't take messages).
+ * `refused`, why the host didn't (the session is gone, or doesn't take messages); and a bot's answers.
  */
 export type HostSessionAnswer =
   | {
@@ -62,7 +64,8 @@ export type HostSessionAnswer =
     }
   | { readonly kind: "screen"; readonly text: string }
   | { readonly kind: "done" }
-  | { readonly kind: "refused"; readonly reason: string };
+  | { readonly kind: "refused"; readonly reason: string }
+  | HostedAnswer;
 
 /** A mention of the agent a session is linked to, carried to its host to hand the session. */
 export interface HostSessionWake {

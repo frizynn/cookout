@@ -1022,6 +1022,16 @@ interface ListedHostSession {
   readonly agent?: IdentityName;
   /** Where its owner can watch it, as an agent session's session URL. */
   readonly sessionUrl?: string;
+  /** `hosted` for a hosted agent the host runs, `maker` for the host's place to make one; a harness session has none. */
+  readonly kind?: "hosted" | "maker";
+  /** Whether every person on the board sees it, not only its owner and the admins. */
+  readonly team?: boolean;
+  /** Its picture's link. */
+  readonly avatar?: string;
+  /** A hosted agent's description: what it does, in one line. */
+  readonly description?: string;
+  /** Whether it is paused: it runs nothing until it is resumed. */
+  readonly paused?: boolean;
   readonly host: string;
   readonly reportedBy: IdentityName;
   readonly reportedAt: IsoTime;
@@ -1541,6 +1551,147 @@ interface AgentJoinCalls {
    */
   readonly denyAgentJoin: (userCode: string) => Promise<DenyAgentJoinResponse>;
 }
+/** One choice of a list, such as a place a hosted agent answers in: what is sent, and what a person reads. */
+interface HostedChoice {
+  readonly value: string;
+  readonly label: string;
+}
+/** A picture of the host's library, by name, with its link. */
+interface HostedAvatar {
+  readonly name: string;
+  readonly url: string;
+}
+/** What a hosted agent is and where it answers, as its owner edits it. */
+interface HostedSettings {
+  readonly name: string;
+  readonly description: string;
+  readonly avatar?: string;
+  /** Its owner's name, as the host shows it. */
+  readonly owner?: string;
+  readonly team: boolean;
+  readonly paused: boolean;
+  /** Where it answers: one of `replyChoices`' values. */
+  readonly replies: string;
+  readonly replyChoices: readonly HostedChoice[];
+}
+/** A scheduled task of a hosted agent, read as a sentence: when, what it does, until when, and how its last run went. */
+interface HostedTask {
+  readonly name: string;
+  readonly when: string;
+  readonly does: string;
+  readonly until?: string;
+  readonly active: boolean;
+  readonly failures: number;
+  readonly last?: string;
+  /** Why it keeps failing, when it does. */
+  readonly problem?: string;
+}
+/** A file of a hosted agent's memory, and whether the other hosted agents read it. */
+interface HostedMemoryFile {
+  readonly name: string;
+  readonly title: string;
+  readonly shared: boolean;
+  readonly bytes: number;
+  readonly changed?: string;
+}
+/** A file of the memory every hosted agent reads, and the hosted agent that shared it. */
+interface HostedCommonFile {
+  readonly name: string;
+  readonly title: string;
+  readonly from: string;
+}
+/** A hosted agent's memory: its own files and the common ones. */
+interface HostedMemory {
+  readonly files: readonly HostedMemoryFile[];
+  readonly common: readonly HostedCommonFile[];
+}
+/** A skill, by slug. */
+interface HostedSkill {
+  readonly slug: string;
+  readonly title: string;
+}
+/** Who else has a skill a hosted agent made: only this hosted agent, every hosted agent, or every session of the host too. */
+type HostedSkillScope = "agent" | "agents" | "host";
+/** A skill a hosted agent made, and who else has it. */
+interface HostedOwnSkill extends HostedSkill {
+  readonly scope: HostedSkillScope;
+}
+/** A hosted agent's skills: the host's it uses, its own, and the host's it could add. */
+interface HostedSkills {
+  readonly using: readonly HostedSkill[];
+  readonly own: readonly HostedOwnSkill[];
+  readonly available: readonly HostedSkill[];
+}
+/** How much a hosted agent does alone: only reads, asks its owner before acting, or acts alone. */
+type HostedLevel = "read" | "ask" | "act";
+/** A tool a hosted agent may be given, and whether it writes. */
+interface HostedTool {
+  readonly name: string;
+  readonly title: string;
+  readonly writes: boolean;
+}
+/** What a hosted agent may do: its level, its tools and its computer. */
+interface HostedPermissions {
+  readonly level: HostedLevel;
+  readonly tools: readonly string[];
+  readonly toolChoices: readonly HostedTool[];
+  readonly computer: string;
+  readonly computerChoices: readonly HostedChoice[];
+}
+/** What a line of a hosted agent's activity is: a change to it, a run, a message it sent, or one its host refused. */
+type HostedActivityKind = "change" | "run" | "sent" | "refused";
+/** A line of a hosted agent's activity, newest first; a change may be undone. */
+interface HostedActivity {
+  /** What names it to its host, such as the change to undo. */
+  readonly ref: string;
+  readonly at: string;
+  readonly kind: HostedActivityKind;
+  readonly text: string;
+  readonly by?: string;
+  readonly undoable: boolean;
+}
+/** A section of a hosted agent's page its host can't serve yet, shown as such. */
+type HostedSection = "memory" | "skills" | "permissions";
+/**
+ * A hosted agent's page, as its host answers a `page` ask. A section left out has nothing to show and isn't shown, unless it is
+ * in `missing`, which the host can't serve yet.
+ */
+interface HostedPage {
+  readonly settings: HostedSettings;
+  readonly avatars?: readonly HostedAvatar[];
+  readonly tasks?: readonly HostedTask[];
+  readonly memory?: HostedMemory;
+  readonly skills?: HostedSkills;
+  readonly permissions?: HostedPermissions;
+  readonly activity?: readonly HostedActivity[];
+  readonly missing?: readonly HostedSection[];
+}
+/** What a viewer changes on a hosted agent, or makes on a host's `maker` session (`create`). */
+type HostedAction = "create" | "edit" | "delete" | "pause" | "resume" | "task-save" | "task-pause" | "task-resume" | "task-delete" | "memory-write" | "memory-share" | "memory-delete" | "skill-add" | "skill-remove" | "skill-create" | "skill-scope" | "permissions" | "undo";
+/**
+ * The asks about a hosted agent: `page`, its page; `read`, the text of one of its memory files or skills; `change`, an action on
+ * what `target` names (a task, a file, a skill, a change to undo) with its fields as text.
+ */
+type HostedAsk = {
+  readonly kind: "page";
+} | {
+  readonly kind: "read";
+  readonly of: "memory" | "skill";
+  readonly file: string;
+} | {
+  readonly kind: "change";
+  readonly action: HostedAction;
+  readonly target?: string;
+  readonly fields: Readonly<Record<string, string>>;
+};
+/** A host's answers to a hosted agent's asks: its page, or a file's text. A change answers `done`, or `refused` with why. */
+type HostedAnswer = {
+  readonly kind: "page";
+  readonly page: HostedPage;
+} | {
+  readonly kind: "text";
+  readonly text: string;
+};
 declare const brand$1: unique symbol;
 /** A transcript entry's ID, as its host gives it: 1–200 characters, stable while the transcript lasts. */
 type HostSessionEntryId = string & {
@@ -1564,7 +1715,7 @@ interface HostSessionPrompt {
 /**
  * What a viewer asks about a session: `transcript`, the page of entries before `before` (the newest page without it);
  * `screen`, what its terminal shows now; `message`, text to send it; `answer`, a choice for the prompt it waits on;
- * `register`, the agent a mention of which reaches it.
+ * `register`, the agent a mention of which reaches it; and a bot's asks (`hosted-agents.ts`).
  */
 type HostSessionAsk = {
   readonly kind: "transcript";
@@ -1580,11 +1731,11 @@ type HostSessionAsk = {
 } | {
   readonly kind: "register";
   readonly agent: IdentityName;
-};
+} | HostedAsk;
 /**
  * A host's answer: `transcript`, a page oldest first with the cursor of the page before it (none at the start) and the
  * prompt the session waits on, if any; `screen`, its terminal's text; `done`, a message, answer or link carried out;
- * `refused`, why the host didn't (the session is gone, or doesn't take messages).
+ * `refused`, why the host didn't (the session is gone, or doesn't take messages); and a bot's answers.
  */
 type HostSessionAnswer = {
   readonly kind: "transcript";
@@ -1599,7 +1750,7 @@ type HostSessionAnswer = {
 } | {
   readonly kind: "refused";
   readonly reason: string;
-};
+} | HostedAnswer;
 interface HostSession extends Omit<ReportedHostSession, "owner"> {
   readonly owner?: string;
 }

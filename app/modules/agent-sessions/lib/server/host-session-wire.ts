@@ -4,6 +4,7 @@ import type { ListHostSessionsResponse, ReportHostSessionsResponse } from "../..
 import { hostSessionRules, hostSessionStates, isHostSessionId } from "../../host-sessions.ts";
 import { IsoTimeSchema } from "../../../time/server.ts";
 import { Schema } from "effect";
+import { hostedFields } from "./hosted-agent-wire.ts";
 import { matchesWire } from "../../../http/index.ts";
 
 const LEAST = 1;
@@ -19,6 +20,7 @@ const HostSessionIdSchema = textOf(hostSessionRules.id).pipe(
 );
 
 const hostSessionFields = {
+  ...hostedFields,
   agent: Schema.optionalKey(IdentityNameSchema),
   folder: Schema.optionalKey(textOf(hostSessionRules.folder)),
   group: Schema.optionalKey(textOf(hostSessionRules.group)),

@@ -259,6 +259,16 @@ export interface ListedHostSession {
   readonly agent?: IdentityName;
   /** Where its owner can watch it, as an agent session's session URL. */
   readonly sessionUrl?: string;
+  /** `hosted` for a hosted agent the host runs, `maker` for the host's place to make one; a harness session has none. */
+  readonly kind?: "hosted" | "maker";
+  /** Whether every person on the board sees it, not only its owner and the admins. */
+  readonly team?: boolean;
+  /** Its picture's link. */
+  readonly avatar?: string;
+  /** A hosted agent's description: what it does, in one line. */
+  readonly description?: string;
+  /** Whether it is paused: it runs nothing until it is resumed. */
+  readonly paused?: boolean;
   readonly host: string;
   readonly reportedBy: IdentityName;
   readonly reportedAt: IsoTime;
