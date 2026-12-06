@@ -1,0 +1,111 @@
+import type { HostSessionEntry, HostSessionPrompt } from "../../agent-sessions/host-session-asks.ts";
+import type { IdentityName, Refusal } from "../../sdk/index.ts";
+
+interface HostSessionPlace {
+  readonly host: string;
+  readonly session: string;
+}
+
+interface HostSessionChatState {
+  readonly key: string | null;
+  readonly entries: readonly HostSessionEntry[];
+  readonly before: string | null;
+  readonly waiting: HostSessionPrompt | null;
+  readonly screen: string | null;
+  readonly loaded: boolean;
+  readonly refusal: Refusal | null;
+  readonly pending: string | null;
+  readonly sending: boolean;
+  readonly sendRefusal: Refusal | null;
+  readonly sent: number;
+  readonly registering: boolean;
+  readonly registered: IdentityName | null;
+  readonly registerRefusal: Refusal | null;
+}
+
+type Tab = "chat" | "terminal";
+
+interface Live {
+  readonly place: HostSessionPlace;
+  readonly listeners: Set<() => void>;
+  readonly timers: Map<Tab, ReturnType<typeof globalThis.setInterval>>;
+}
+
+interface Held {
+  readonly state: () => HostSessionChatState;
+  readonly live: () => Live | null;
+  readonly put: (next: Partial<HostSessionChatState>) => void;
+  readonly open: (place: HostSessionPlace) => Live;
+  readonly close: () => void;
+  readonly background: (work: Promise<void>) => void;
+}
+
+const EMPTY: HostSessionChatState = {
+  before: null,
+  entries: [],
+  key: null,
+  loaded: false,
+  pending: null,
+  refusal: null,
+  registerRefusal: null,
+  registered: null,
+  registering: false,
+  screen: null,
+  sendRefusal: null,
+  sending: false,
+  sent: 0,
+  waiting: null,
+};
+
+const NO_LISTENERS: ReadonlySet<() => void> = new Set();
+
+function keyOf({ host, session }: HostSessionPlace): string {
+  return `${host}/${session}`;
+}
+
+function listenersOf(live: Live | null): ReadonlySet<() => void> {
+  if (live === null) {
+    return NO_LISTENERS;
+  }
+  return live.listeners;
+}
+
+function stopTimers(live: Live | null): void {
+  if (live === null) {
+    return;
+  }
+  for (const timer of live.timers.values()) {
+    globalThis.clearInterval(timer);
+  }
+}
+
+function heldChat(): Held {
+  let state = EMPTY;
+  let live: Live | null = null;
+  let running: Promise<unknown> = Promise.resolve(true);
+  return {
+    background: (work) => {
+      running = Promise.allSettled([running, work]);
+    },
+    close: () => {
+      stopTimers(live);
+      live = null;
+    },
+    live: () => live,
+    open: (place) => {
+      stopTimers(live);
+      live = { listeners: new Set(), place, timers: new Map() };
+      state = { ...EMPTY, key: keyOf(place) };
+      return live;
+    },
+    put: (next) => {
+      state = { ...state, ...next };
+      for (const listener of listenersOf(live)) {
+        listener();
+      }
+    },
+    state: () => state,
+  };
+}
+
+export { heldChat, type Held, type HostSessionChatState, type HostSessionPlace, keyOf, type Tab };

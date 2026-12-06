@@ -4,10 +4,10 @@ import {
   CommandEventSchema,
   MessageDeletedEventSchema,
 } from "./wire.ts";
+import { AgentSessions, HostSessions, HostSessionsEventSchema } from "../../../agent-sessions/server.ts";
 import type { Connected, EventSource, StreamRequest } from "./source.ts";
 import { Effect, Stream } from "effect";
 import { ScheduledMessageEventSchema, ScheduledMessages } from "../../../scheduled-messages/server.ts";
-import { AgentSessions } from "../../../agent-sessions/server.ts";
 import { Channels } from "../../../channels/server.ts";
 import type { Identity } from "../../../identities/index.ts";
 import { Messages } from "../../../messages/server.ts";
@@ -15,13 +15,14 @@ import { WebhookCommandChanges } from "../../../webhook-commands/server.ts";
 import { asksForAllChannels } from "./all-channels.ts";
 import { sseEvent } from "./source.ts";
 
-type BoardChangesNeeds = Channels | Messages | WebhookCommandChanges | AgentSessions | ScheduledMessages;
+type BoardChangesNeeds = Channels | Messages | WebhookCommandChanges | AgentSessions | HostSessions | ScheduledMessages;
 
 const channelDeletedEvent = sseEvent(ChannelDeletedEventSchema);
 const messageDeletedEvent = sseEvent(MessageDeletedEventSchema);
 const webhookCommandEvent = sseEvent(CommandEventSchema);
 const agentSessionEvent = sseEvent(AgentSessionEventSchema);
 const scheduledMessageEvent = sseEvent(ScheduledMessageEventSchema);
+const hostSessionsEvent = sseEvent(HostSessionsEventSchema);
 
 function channelDeletions(request: StreamRequest): Connected<Channels> {
   return Effect.gen(function* subscribeToChannelDeletions() {
@@ -80,6 +81,20 @@ function agentSessions(request: StreamRequest): Connected<AgentSessions> {
   });
 }
 
+function hostSessions(request: StreamRequest): Connected<HostSessions> {
+  return Effect.gen(function* subscribeToHostSessions() {
+    if (!asksForAllChannels(request)) {
+      return Stream.empty;
+    }
+    const service = yield* HostSessions;
+    const changed = yield* service.changed;
+    return Stream.fromSubscription(changed).pipe(
+      Stream.mapEffect(() => service.listFor(request.caller)),
+      Stream.mapEffect((listed) => hostSessionsEvent({ hostSessions: listed, type: "host-sessions" })),
+    );
+  });
+}
+
 function scheduledMessages(): Connected<ScheduledMessages> {
   return Effect.gen(function* subscribeToScheduledMessages() {
     const service = yield* ScheduledMessages;
@@ -95,6 +110,7 @@ const boardChanges: readonly EventSource<BoardChangesNeeds>[] = [
   messageDeletions,
   commands,
   agentSessions,
+  hostSessions,
   scheduledMessages,
 ];
 

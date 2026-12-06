@@ -146,6 +146,9 @@ export const agentSessionErrorCodes = [
   "not_brought_in",
   "agent_not_found",
   "agent_join_request_denied",
+  "host_session_not_found",
+  "host_unreachable",
+  "host_session_refused",
   agentSessionRevoked,
   agentSessionExpired,
 ] as const;

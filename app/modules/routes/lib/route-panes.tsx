@@ -1,6 +1,6 @@
+import { NotBuiltView, SessionView } from "../../views/index.tsx";
 import { ChannelPanes } from "./channel-panes.tsx";
 import type { IdentityName } from "../../sdk/index.ts";
-import { NotBuiltView } from "../../views/index.tsx";
 import { PagePanes } from "./page-panes.tsx";
 import { PeoplePanes } from "./people-panes.tsx";
 import type { ReactNode } from "react";
@@ -33,6 +33,13 @@ function isPeople(route: Route): route is PeopleRoute {
 
 function isChannel(route: Route): route is ChannelRoute {
   return route.name === "channel" || route.name === "thread";
+}
+
+function otherPane(route: Route): ReactNode {
+  if (route.name === "session") {
+    return <SessionView key={`${route.host}/${route.session}`} route={route} />;
+  }
+  return <NotBuiltView description={TEXT.missing} title={TEXT.nothing} />;
 }
 
 export function RoutePanes(props: RoutePanesProps): ReactNode {
@@ -70,5 +77,5 @@ export function RoutePanes(props: RoutePanesProps): ReactNode {
       />
     );
   }
-  return <NotBuiltView description={TEXT.missing} title={TEXT.nothing} />;
+  return otherPane(route);
 }

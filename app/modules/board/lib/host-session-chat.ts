@@ -1,0 +1,69 @@
+import type { ChatClient, Sending, SessionRegistration } from "./host-session-sends.ts";
+import type { HostSessionChatState, HostSessionPlace, Tab } from "./host-session-chat-state.ts";
+import { answerPrompt, deliver, register } from "./host-session-sends.ts";
+import { heldChat, keyOf } from "./host-session-chat-state.ts";
+import { readOlder, startReading } from "./host-session-reads.ts";
+
+interface HostSessionChatStore {
+  readonly subscribe: (place: HostSessionPlace, tab: Tab) => (listener: () => void) => () => void;
+  readonly snapshot: () => HostSessionChatState;
+  readonly older: () => void;
+  readonly send: (text: string, working: boolean) => void;
+  readonly cancel: () => void;
+  readonly answer: (choice: string) => void;
+  readonly register: (registration: SessionRegistration) => void;
+}
+
+const NONE = 0;
+
+function subscriberOf(sending: Sending) {
+  const { held } = sending;
+  return (place: HostSessionPlace, tab: Tab) =>
+    (listener: () => void): (() => void) => {
+      const current = held.live();
+      let live = current;
+      if (live === null || keyOf(live.place) !== keyOf(place)) {
+        live = held.open(place);
+      }
+      const opened = live;
+      opened.listeners.add(listener);
+      startReading({ ...sending, tab: "chat" });
+      startReading({ ...sending, tab });
+      return () => {
+        opened.listeners.delete(listener);
+        if (opened.listeners.size === NONE && held.live() === opened) {
+          held.close();
+        }
+      };
+    };
+}
+
+function createHostSessionChat(client: ChatClient): HostSessionChatStore {
+  const sending: Sending = { client, held: heldChat() };
+  const { held } = sending;
+  return {
+    answer: (choice) => {
+      held.background(answerPrompt({ ...sending, text: choice }));
+    },
+    cancel: () => {
+      held.put({ pending: null });
+    },
+    older: () => {
+      held.background(readOlder(sending));
+    },
+    register: (registration) => {
+      held.background(register({ ...sending, registration }));
+    },
+    send: (text, working) => {
+      if (working && held.state().pending !== text) {
+        held.put({ pending: text });
+        return;
+      }
+      held.background(deliver({ ...sending, text }));
+    },
+    snapshot: held.state,
+    subscribe: subscriberOf(sending),
+  };
+}
+
+export { createHostSessionChat, type HostSessionChatStore };

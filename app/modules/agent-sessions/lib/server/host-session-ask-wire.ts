@@ -1,0 +1,107 @@
+import type {
+  AnswerHostSessionAskResponse,
+  CollectHostSessionAsksResponse,
+  HostSessionAnswer,
+  HostSessionAsk,
+} from "../../host-session-asks.ts";
+import { hostSessionAskRules, isHostSessionAskId, isHostSessionEntryId } from "../../host-session-asks.ts";
+import { HostSessionIdSchema } from "./host-session-wire.ts";
+import { IdentityNameSchema } from "./wire.ts";
+import { Schema } from "effect";
+import { matchesWire } from "../../../http/index.ts";
+
+const LEAST = 1;
+const NONE = 0;
+
+function textOf(longest: number): Schema.String {
+  return Schema.String.check(
+    Schema.isBetweenLength(LEAST, longest, { message: `Use 1-${String(longest)} characters.` }).abort(),
+  );
+}
+
+function maybeEmptyOf(longest: number): Schema.String {
+  return Schema.String.check(
+    Schema.isBetweenLength(NONE, longest, { message: `Use at most ${String(longest)} characters.` }).abort(),
+  );
+}
+
+const CursorSchema = textOf(hostSessionAskRules.cursor);
+const ChoiceSchema = textOf(hostSessionAskRules.choice);
+const MessageSchema = textOf(hostSessionAskRules.message);
+const EntryTextSchema = maybeEmptyOf(hostSessionAskRules.entry);
+const ScreenSchema = maybeEmptyOf(hostSessionAskRules.screen);
+const EntryIdSchema = CursorSchema.pipe(Schema.refine(isHostSessionEntryId, { identifier: "HostSessionEntryId" }));
+const AskIdSchema = CursorSchema.pipe(Schema.refine(isHostSessionAskId, { identifier: "HostSessionAskId" }));
+const OptionalCursor = Schema.optionalKey(CursorSchema);
+
+const askCases = [
+  Schema.Struct({ before: OptionalCursor, kind: Schema.Literal("transcript") }),
+  Schema.Struct({ kind: Schema.Literal("screen") }),
+  Schema.Struct({ kind: Schema.Literal("message"), text: MessageSchema }),
+  Schema.Struct({ choice: ChoiceSchema, kind: Schema.Literal("answer") }),
+  Schema.Struct({ agent: IdentityNameSchema, kind: Schema.Literal("register") }),
+] as const;
+
+const HostSessionAskSchema = matchesWire<HostSessionAsk>()(Schema.Union(askCases));
+
+const HostSessionEntrySchema = Schema.Struct({
+  at: OptionalCursor,
+  id: EntryIdSchema,
+  role: Schema.Literals(["person", "agent", "tool", "note"]),
+  text: EntryTextSchema,
+});
+
+const HostSessionPromptSchema = Schema.Struct({ choices: Schema.Array(ChoiceSchema), question: EntryTextSchema });
+
+const EntriesSchema = Schema.Array(HostSessionEntrySchema).check(Schema.isMaxLength(hostSessionAskRules.entries));
+
+const answerCases = [
+  Schema.Struct({
+    before: OptionalCursor,
+    entries: EntriesSchema,
+    kind: Schema.Literal("transcript"),
+    waiting: Schema.optionalKey(HostSessionPromptSchema),
+  }),
+  Schema.Struct({ kind: Schema.Literal("screen"), text: ScreenSchema }),
+  Schema.Struct({ kind: Schema.Literal("done") }),
+  Schema.Struct({ kind: Schema.Literal("refused"), reason: ChoiceSchema }),
+] as const;
+
+const HostSessionAnswerSchema = matchesWire<HostSessionAnswer>()(Schema.Union(answerCases));
+
+const HostSessionWakeSchema = Schema.Struct({
+  channel: Schema.String,
+  kind: Schema.Literal("wake"),
+  message: Schema.String,
+  text: Schema.String,
+});
+
+const CollectedAskSchema = Schema.Struct({
+  ask: Schema.Union([HostSessionAskSchema, HostSessionWakeSchema]),
+  from: IdentityNameSchema,
+  fromName: Schema.String,
+  id: AskIdSchema,
+  session: HostSessionIdSchema,
+});
+
+const CollectHostSessionAsksResponseSchema = matchesWire<CollectHostSessionAsksResponse>()(
+  Schema.Struct({ asks: Schema.Array(CollectedAskSchema) }),
+);
+
+const AnswerHostSessionAskResponseSchema = matchesWire<AnswerHostSessionAskResponse>()(
+  Schema.Struct({ answered: Schema.Boolean }),
+);
+
+const hostSessionAskResponseSchemas = {
+  AnswerHostSessionAskResponse: AnswerHostSessionAskResponseSchema,
+  CollectHostSessionAsksResponse: CollectHostSessionAsksResponseSchema,
+  HostSessionAnswer: HostSessionAnswerSchema,
+};
+
+export {
+  AnswerHostSessionAskResponseSchema,
+  CollectHostSessionAsksResponseSchema,
+  HostSessionAnswerSchema,
+  HostSessionAskSchema,
+  hostSessionAskResponseSchemas,
+};

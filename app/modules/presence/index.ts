@@ -237,3 +237,38 @@ export interface OfflineAlertResponse {
 export function isOfflineAlert(alert: OfflineAlert | { readonly login: unknown }): alert is OfflineAlert {
   return !("login" in alert);
 }
+
+/** A harness session's ID on its host, such as its terminal's: 1–64 characters, stable while the session runs. */
+export type HostSessionId = string & { readonly [brand]: "HostSessionId" };
+
+/**
+ * A harness session a host reports (`agent-sessions/host-sessions.ts`), as the board lists it: a live state, as an
+ * identity's presence is. Its owner, if any, is a human.
+ */
+export interface ListedHostSession {
+  readonly id: HostSessionId;
+  /** What it is called, shown first: 1–120 characters. */
+  readonly name: string;
+  readonly folder?: string;
+  readonly owner?: IdentityName;
+  /** `working` on a turn, `waiting` for a person (a prompt, a question), or `done` and idle until its next one. */
+  readonly state: "working" | "waiting" | "done";
+  /** The group its host puts it in, such as a workspace's name, shown as a folder. */
+  readonly group?: string;
+  /** The agent it is linked to: a mention of that agent reaches it through its host. */
+  readonly agent?: IdentityName;
+  /** Where its owner can watch it, as an agent session's session URL. */
+  readonly sessionUrl?: string;
+  readonly host: string;
+  readonly reportedBy: IdentityName;
+  readonly reportedAt: IsoTime;
+}
+
+/**
+ * The reported harness sessions the caller may see, all of them, sent whenever a host's report changes or lapses, only
+ * on the all-channels feed and filtered for each caller as `GET /v1/host-sessions` is. It has no SSE `id`.
+ */
+export interface HostSessionsEvent {
+  readonly type: "host-sessions";
+  readonly hostSessions: readonly ListedHostSession[];
+}

@@ -5,6 +5,12 @@ type Presences = ReadonlyMap<IdentityName, Presence>;
 
 type PresenceClient = Pick<CookoutClient, "presence">;
 
+type HostSessionsShown = Extract<CookoutEvent, { readonly type: "host-sessions" }>["hostSessions"];
+
+type HostSessionsClient = Pick<CookoutClient, "listHostSessions">;
+
+const NO_SESSIONS: HostSessionsShown = [];
+
 const NOBODY: Presences = new Map();
 
 function withPresence(presences: Presences, presence: Presence): Presences {
@@ -43,4 +49,25 @@ const presenceSlice: Slice<Presences, PresenceClient> = {
   },
 };
 
-export { type PresenceClient, type Presences, presenceSlice };
+const hostSessionsSlice: Slice<HostSessionsShown, HostSessionsClient> = {
+  apply: (held, event: CookoutEvent) => {
+    if (event.type !== "host-sessions" || JSON.stringify(held) === JSON.stringify(event.hostSessions)) {
+      return held;
+    }
+    return event.hostSessions;
+  },
+  empty: NO_SESSIONS,
+  read: async (client) => {
+    const { hostSessions } = await client.listHostSessions();
+    return hostSessions;
+  },
+};
+
+export {
+  type HostSessionsClient,
+  type HostSessionsShown,
+  hostSessionsSlice,
+  type PresenceClient,
+  type Presences,
+  presenceSlice,
+};

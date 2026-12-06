@@ -32,7 +32,9 @@
  * marks the root with its attribute (`data-wrap-code`), which the CSS follows.
  */
 import type { DirectoryControls, KindChoice } from "./lib/directory-controls.ts";
+import type { SessionFolds, SessionFoldsState } from "./lib/session-folds.ts";
 import type { SideTabs, SideTabsState } from "./lib/side-tabs.ts";
+import { sessionFolds, storedSessionFolds } from "./lib/session-folds.ts";
 import { sideTabs, storedSideTabs } from "./lib/side-tabs.ts";
 import type { BrowserStorage } from "../browser-storage/index.ts";
 import { directoryControls } from "./lib/directory-controls.ts";
@@ -40,7 +42,7 @@ import { storageKeys } from "../browser-storage/index.ts";
 
 const themeChoices = ["system", "light", "dark"] as const;
 
-interface LayoutState extends SideTabsState {
+interface LayoutState extends SideTabsState, SessionFoldsState {
   readonly theme: ThemeChoice;
   readonly sidebar: boolean;
   readonly collapsed: boolean;
@@ -127,6 +129,7 @@ interface Resizing {
 
 const layoutKeys: readonly (keyof LayoutState)[] = [
   "channelPanel",
+  "sessionFolds",
   "panelTab",
   "collapsed",
   "identityFilter",
@@ -142,6 +145,7 @@ const layoutKeys: readonly (keyof LayoutState)[] = [
 function storedLayout(storage: LayoutOptions["storage"]): LayoutState {
   return {
     ...storedSideTabs(storage),
+    ...storedSessionFolds(storage),
     collapsed: storage.getItem(COLLAPSED_KEY) === COLLAPSED,
     identityFilter: "",
     identityKind: "all",
@@ -211,7 +215,7 @@ export type ThemeChoice = (typeof themeChoices)[number];
 export type { KindChoice } from "./lib/directory-controls.ts";
 
 /** The layout store. `subscribe` and `snapshot` are the two halves `useSyncExternalStore` takes. */
-export interface Layout extends SideTabs, DirectoryControls {
+export interface Layout extends SideTabs, DirectoryControls, SessionFolds {
   /** Calls `listener` after every change, until the returned function is called. */
   readonly subscribe: (listener: () => void) => () => void;
   /** The current snapshot: a new object whenever it changes, the same one until then. */
@@ -263,6 +267,7 @@ export function createLayout(options: LayoutOptions): Layout {
     ...directoryControls({ publish, snapshot: () => current }),
     ...resizers(options.storage, publish, () => current),
     ...sideTabs({ publish, snapshot: () => current, storage: options.storage }),
+    ...sessionFolds({ publish, snapshot: () => current, storage: options.storage }),
     snapshot: () => current,
     subscribe: (listener) => {
       listeners.add(listener);

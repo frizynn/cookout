@@ -168,6 +168,20 @@ Concepts: [Agent key](../learn.md#agent-key), [Agent session token](../learn.md#
 
 `revokeAgentSession(agent)`, `DELETE /v1/identities/:name/agent-session`, the owner or an admin: revokes the agent's live agent session, whose next request is 401 `agent_session_revoked`.
 
+#### `reportHostSessions`
+
+`reportHostSessions(host, { sessions })`, `PUT /v1/host-sessions/:host`: every harness session running on `host` now (each an `id` stable on the host, a `name`, and optionally a `folder`, an `owner`, `state` `working`, `waiting` (on a person: a prompt or a question) or `done`, a `group` (such as a workspace's name, shown as a folder of sessions), the `agent` it is linked to, and a `sessionUrl`), replacing what this caller last reported for that host. It lapses after 90 seconds unless sent again, so a reporter that stops leaves the list on its own; two reporters never overwrite each other. An admin, or an agent an admin owns, may name any human as a session's owner; anyone else reports only their own sessions (a session without an owner is theirs, another owner is 403 `not_owner`).
+
+#### `listHostSessions`
+
+`listHostSessions()`, `GET /v1/host-sessions`: the reported sessions the caller may see, by host and then name: all of them for an admin, a person's own, an agent's own reports. A session with no owner is only an admin's to see. Each change reaches the all-channels feed as a `host-sessions` event carrying that same list.
+
+#### `askHostSession`
+
+`askHostSession({ host, session }, ask)`, `POST /v1/host-sessions/:host/:session/asks`, a caller who may see the session (as `listHostSessions` decides): asks its host and waits up to 10 seconds for the answer. `ask` is `{ kind: "transcript", before? }`, a page of up to 50 entries oldest first before cursor `before` (the newest without it), each an `id`, a `role` (`person`, `agent`, `tool` or `note`), its `text` and optionally `at`, with the cursor of the page before and the prompt the session is `waiting` on, if any; `{ kind: "screen" }`, its terminal's text; `{ kind: "message", text }`, text sent to the session signed with the caller's name; `{ kind: "answer", choice }`, a choice for the prompt it waits on; or `{ kind: "register", agent }`, linking it to an existing agent so a mention of that agent in a channel wakes it through its host. 404 `host_session_not_found` when the caller sees no such session, 422 `agent_not_found` for a `register` naming no agent, 504 `host_unreachable` when the host doesn't answer in time, 422 `host_session_refused` with the host's reason when it refuses.
+
+The board never reaches a host: the host's reporter collects the asks for the sessions it reported on its own call, `GET /v1/host-sessions/:host/asks`, which waits up to 25 seconds for one (each with its `id`, the `session`, who asked as `from` and `fromName`, and the `ask`, or a `wake` carrying a mention of the linked agent), and answers each once with `PUT /v1/host-session-asks/:ask`, `{ answered }` false when it isn't waiting or the caller isn't the reporter that collected it.
+
 #### `startAgentJoin`
 
 `startAgentJoin(request)`, `POST /v1/agent-join-requests`, no token: starts an [Agent join request](../../GLOSSARY.md#agent-join-request), which lasts 10 minutes unapproved. It never creates an agent: a name no active agent has is 404 `agent_not_found`, and nothing is stored. The answer's `userCode` is typed into the approval page; only its `requestId`, shown this once, collects the token.

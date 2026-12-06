@@ -10,6 +10,7 @@ export { scheduledMessageRoutes, scheduledMessagesLayer } from "../../../schedul
 export {
   BoardUrl,
   boardUrlLayer,
+  hostSessionWakesLayer,
   mentionTriggersLayer,
   triggerCallerLive,
   triggerChangesLayer,

@@ -16,8 +16,8 @@ import type {
   ReadPosition,
   SubscriptionResponse,
 } from "../inbox/index.ts";
+import type { HostSessionsEvent, LiveConnectionId, Presence, presenceName } from "../presence/index.ts";
 import type { Identity, IdentityName } from "../identities/index.ts";
-import type { LiveConnectionId, Presence, presenceName } from "../presence/index.ts";
 import type { Message, MessageId, ReactionsResponse, ReadReceipt, TopLevelMessage } from "../messages/index.ts";
 import type { Channel } from "../channels/index.ts";
 import type { MessageDeletedEvent } from "../messages/client.ts";
@@ -184,9 +184,8 @@ export interface CommandEvent {
 }
 
 /**
- * An agent's agent session just changed: the agent joined or left, or its owner or an admin revoked its session.
- * Sent only on the all-channels feed of the agent's owner and of admins, the identities who may list its agent
- * sessions, so they list them again. It names the agent alone: the sessions stay behind that list. It has no SSE `id`.
+ * An agent's agent session just changed (joined, left or revoked), sent only on the all-channels feed of its owner and
+ * of admins, who may list its agent sessions, so they list them again. It names the agent alone. It has no SSE `id`.
  */
 export interface AgentSessionEvent {
   readonly type: "agent-session";
@@ -222,9 +221,8 @@ export interface CleanCloseResponse {
 }
 
 /**
- * One identity's presence just changed (it came online, went offline, or connects another way), sent only on the
- * all-channels feed so every open web UI shows it at once. It has no SSE `id`, so a caller that reconnects reads
- * `GET /v1/presence` again.
+ * One identity's presence just changed (online, offline, or connected another way), sent only on the all-channels feed
+ * so every open web UI shows it at once. It has no SSE `id`, so a caller that reconnects reads `GET /v1/presence` again.
  */
 export interface PresenceEvent {
   readonly type: typeof presenceName;
@@ -274,6 +272,7 @@ export type CookoutEvent =
   | IdentityDeletedEvent
   | CommandEvent
   | AgentSessionEvent
+  | HostSessionsEvent
   | SubscriptionEvent
   | PresenceEvent
   | OfflineAlertEvent

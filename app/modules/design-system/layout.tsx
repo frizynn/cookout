@@ -18,6 +18,14 @@
  * - `NavCard` raises the sidebar's lists into one card, a step lighter than the sidebar, as the channels are.
  * - `NavCardList` is a named list of links in a `NavCard`, such as the agents of one presence.
  * - `NavIdentityLink` is a link to an identity in the sidebar: its avatar with its presence dot, its name and a muted line under it, such as an agent's description.
+ * - `TranscriptList` is a named, centred list of a session's `TranscriptLine`s: the person's words in a bubble on the right, the agent's as text, each tool call one muted mono line and a note one faint centred line.
+ * - `TerminalScreen` is a named dark box of a terminal's text in mono under a status line, scrolling on its own.
+ * - `PaneTabLinks` is a named segmented control of links in a `PaneHeader`, the current one raised.
+ * - `PlainComposer` is a named form of one box to write in and a send button, where Enter sends and Shift+Enter starts a new line, with a hint under it.
+ * - `ConfirmBar` asks again before an action, in the attention colours, with its confirm and cancel buttons.
+ * - `PromptCard` is a named card of a question and one button per choice.
+ * - `FieldsForm` is a folded form of labelled lines, opened by its label, that hands every field's text to `onSubmit`.
+ * - `NavSessionRow` is a link in a `NavCardList`: a name, a muted line under it and a `StatusPill` on its right in its `tone`, highlighted when open, such as a harness session a host reports; given a `drop`, it is a drop spot that starts a drag when pressed.
  * - `SidebarTabs` is the sidebar's named segmented control under the search box, holding `SegmentButton`s that switch what the sidebar lists.
  * - `SegmentButton` is one segment of a segmented control, pressed or not, that calls `onPress` with its `value`, with anything after its label, such as a count.
  * - `PanelTabs` is a side panel's named segmented control at the top of its body, staying in sight as the body scrolls.
@@ -63,6 +71,15 @@ export {
   NavCard,
   NavCardList,
   NavIdentityLink,
+  NavSessionRow,
+  TranscriptLine,
+  TranscriptList,
+  TerminalScreen,
+  PaneTabLinks,
+  PlainComposer,
+  ConfirmBar,
+  PromptCard,
+  FieldsForm,
   SidebarTabs,
   SegmentButton,
   PanelTabs,

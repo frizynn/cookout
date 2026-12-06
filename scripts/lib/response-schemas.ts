@@ -1,4 +1,10 @@
-import { agentSessionResponseSchemas, joinCodeResponseSchemas } from "../../app/modules/agent-sessions/server.ts";
+import {
+  agentSessionResponseSchemas,
+  hostSessionAskResponseSchemas,
+  hostSessionEventSchemas,
+  hostSessionResponseSchemas,
+  joinCodeResponseSchemas,
+} from "../../app/modules/agent-sessions/server.ts";
 import { identityResponseSchemas, loginResponseSchemas } from "../../app/modules/identities/server.ts";
 import {
   messageDeleteResponseSchemas,
@@ -15,6 +21,8 @@ import { webhookCommandResponseSchemas } from "../../app/modules/webhook-command
 
 const responseSchemas = {
   "agent-sessions": agentSessionResponseSchemas,
+  "agent-sessions/host-session-asks.ts": hostSessionAskResponseSchemas,
+  "agent-sessions/host-sessions.ts": hostSessionResponseSchemas,
   "agent-sessions/join-codes.ts": joinCodeResponseSchemas,
   channels: channelResponseSchemas,
   events: eventResponseSchemas,
@@ -24,6 +32,7 @@ const responseSchemas = {
   logins: loginResponseSchemas,
   messages: messageResponseSchemas,
   "messages/client.ts": messageDeleteResponseSchemas,
+  presence: hostSessionEventSchemas,
   "scheduled-messages": scheduledMessageResponseSchemas,
   search: searchResponseSchemas,
   triggers: triggerResponseSchemas,

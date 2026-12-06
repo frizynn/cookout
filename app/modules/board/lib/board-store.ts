@@ -11,12 +11,13 @@ import type {
 } from "./identity-parts.ts";
 import type { CalledPart, CalledTriggers } from "./triggers-slice.ts";
 import type { FollowedLive, Linked } from "./live-following.ts";
+import type { HostSessionsClient, HostSessionsShown, PresenceClient, Presences } from "./presence-slice.ts";
 import type { IdentityName, Refusal } from "../../sdk/index.ts";
 import type { InboxCalls, InboxCallsClient, InboxHeld, InboxParts } from "./inbox-part.ts";
 import type { OwnClient, OwnShowing, OwnState } from "./own-showing.ts";
-import type { PresenceClient, Presences } from "./presence-slice.ts";
 import type { ReactionParts, Reactions, ReactionsClient, Toggle, ToggleClient } from "./reaction-parts.ts";
 import { followerOf, linkedTo } from "./live-following.ts";
+import { hostSessionsSlice, presenceSlice } from "./presence-slice.ts";
 import type { Part } from "./slice.ts";
 import { createCalledTriggers } from "./triggers-slice.ts";
 import { createListeners } from "./listeners.ts";
@@ -24,11 +25,11 @@ import { createOwn } from "./own-showing.ts";
 import { createPart } from "./slice.ts";
 import { identityPartsOf } from "./identity-parts.ts";
 import { inboxPartsOf } from "./inbox-part.ts";
-import { presenceSlice } from "./presence-slice.ts";
 import { reactionPartsOf } from "./reaction-parts.ts";
 
 interface BoardState extends OwnState, InboxHeld {
   readonly presence: Presences;
+  readonly hostSessions: HostSessionsShown;
   readonly triggers: CalledTriggers;
   readonly reactions: Reactions;
   readonly reactionRefusal: Refusal | null;
@@ -43,6 +44,7 @@ type Shown =
   | "identities"
   | "inbox"
   | "presence"
+  | "hostSessions"
   | "reactions"
   | "schedules"
   | "session"
@@ -75,6 +77,7 @@ type BoardStoreClient = OwnClient &
   IdentityPartsClient &
   InboxCallsClient &
   PresenceClient &
+  HostSessionsClient &
   ReactionsClient &
   ToggleClient;
 
@@ -149,6 +152,7 @@ function sessionsShowing(
 
 interface Parts extends IdentityParts, ReactionParts, InboxParts {
   readonly presence: Part<Presences>;
+  readonly hostSessions: Part<HostSessionsShown>;
   readonly triggers: CalledPart;
   readonly own: ReturnType<typeof createOwn>;
 }
@@ -186,6 +190,7 @@ function partsOf(changed: () => void, options: BoardStoreOptions): Parts {
     ...reactionPartsOf({ changed, client }),
     ...identityPartsOf({ changed, client, url }),
     ...inbox,
+    hostSessions: createPart({ changed, client, slice: hostSessionsSlice }),
     own,
     presence: createPart({ changed, client, slice: presenceSlice }),
     triggers: createCalledTriggers(changed),
@@ -196,7 +201,7 @@ function followOf(parts: Parts, live: FollowedLive): () => void {
   const { identities, own, presence, reactions, session, sessions, triggers } = parts;
   return followerOf({
     live,
-    parts: [own.parts, presence, reactions, identities, sessions, triggers, parts.inboxFollowed],
+    parts: [own.parts, presence, parts.hostSessions, reactions, identities, sessions, triggers, parts.inboxFollowed],
     rereads: [session.back],
   });
 }
@@ -224,6 +229,7 @@ function createBoardStore(options: BoardStoreOptions): BoardStore {
   const follow = followOf(parts, options.live);
   const subscribers = {
     ...own.subscribers({ follow, subscribe }),
+    hostSessions: showing({ follow, part: parts.hostSessions, subscribe }),
     identities: showing({ follow, part: identities, subscribe }),
     inbox: showing({ follow, part: parts.inbox, subscribe }),
     presence: showing({ follow, part: presence, subscribe }),
@@ -235,6 +241,7 @@ function createBoardStore(options: BoardStoreOptions): BoardStore {
     snapshot ??= {
       ...own.state(),
       agentSessions: sessions.state(),
+      hostSessions: parts.hostSessions.state(),
       identities: identities.state(),
       ...parts.inboxHeld(),
       presence: presence.state(),
