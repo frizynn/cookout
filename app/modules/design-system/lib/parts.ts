@@ -164,6 +164,8 @@ interface IconActionButtonParts {
   readonly icon: MenuIcon;
   readonly onClick: () => void;
   readonly expanded?: boolean;
+  readonly disabled?: boolean;
+  readonly focused?: boolean;
 }
 
 interface BellToggleParts {

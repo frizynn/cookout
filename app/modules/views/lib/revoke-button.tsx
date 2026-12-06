@@ -1,4 +1,4 @@
-import { Button } from "../../design-system/controls.tsx";
+import { IconActionButton } from "../../design-system/controls.tsx";
 import type { IdentityActions } from "../../composer/index.ts";
 import type { ListedAgentSession } from "../../sdk/index.ts";
 import type { ReactNode } from "react";
@@ -21,8 +21,11 @@ export function RevokeButton(props: RevokeButtonProps): ReactNode {
     return null;
   }
   return (
-    <Button disabled={state.action.status === "sending"} onClick={handleRevoke}>
-      {TEXT.revoke}
-    </Button>
+    <IconActionButton
+      disabled={state.action.status === "sending"}
+      icon="revoke"
+      label={TEXT.revoke}
+      onClick={handleRevoke}
+    />
   );
 }

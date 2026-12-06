@@ -1,6 +1,6 @@
 import type { AgentKeyView } from "../../logins/index.ts";
 import type { AgentKeys } from "../../composer/index.ts";
-import { Button } from "../../design-system/controls.tsx";
+import { IconActionButton } from "../../design-system/controls.tsx";
 import { PanelRow } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
 import { keyDetail } from "./key-words.ts";
@@ -21,9 +21,7 @@ export function KeyRow(props: KeyRowProps): ReactNode {
   }, [agentKey, keys]);
   return (
     <PanelRow detail={keyDetail(agentKey)} group={agentKey.name} title={agentKey.name} wraps>
-      <Button focused={props.focused} onClick={handleRevoke}>
-        {TEXT.revoke}
-      </Button>
+      <IconActionButton focused={props.focused} icon="revoke" label={TEXT.revoke} onClick={handleRevoke} />
     </PanelRow>
   );
 }

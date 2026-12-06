@@ -1,7 +1,9 @@
 import type { ChangeEvent, ReactNode } from "react";
 import { useCallback, useId } from "react";
 import { FIELD } from "./field-look.ts";
+import { LineFormChoice } from "./line-form-choice.tsx";
 import { LineFormSave } from "./line-form-save.tsx";
+import type { RowSelectParts } from "./row-select.tsx";
 import { SECONDARY_BUTTON } from "./button-look.ts";
 import { useFocusOnOpen } from "./focus-on-open.ts";
 
@@ -17,6 +19,7 @@ interface LineFormParts {
   readonly bare?: boolean;
   readonly focused?: boolean | undefined;
   readonly onCancel?: (() => void) | undefined;
+  readonly choice?: RowSelectParts | null;
   readonly children?: ReactNode;
 }
 
@@ -48,10 +51,10 @@ export function LineForm(parts: LineFormParts): ReactNode {
       <label className="text-xs font-medium text-foreground max-md:text-[13px]" htmlFor={id}>
         {parts.field}
       </label>
-      <span className="flex gap-2">
+      <span className="flex flex-wrap gap-2">
         <input
           autoComplete="off"
-          className={`min-w-0 flex-1 ${FIELD}`}
+          className={`min-w-[10rem] flex-1 ${FIELD}`}
           id={id}
           onChange={handleChange}
           ref={box}
@@ -59,6 +62,7 @@ export function LineForm(parts: LineFormParts): ReactNode {
           type="text"
           value={parts.value}
         />
+        <LineFormChoice choice={parts.choice} />
         {inline && <LineFormSave below={false} saving={parts.saving} submit={submit} />}
         {typeof handleCancel === "function" && (
           <button className={SECONDARY_BUTTON} onClick={handleCancel} type="button">

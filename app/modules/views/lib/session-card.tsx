@@ -1,8 +1,9 @@
-import { ActionGroup, Button } from "../../design-system/controls.tsx";
-import { Muted, Tag } from "../../design-system/content.tsx";
+import { IconActionButton } from "../../design-system/controls.tsx";
+import { PanelRow } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
 import type { SessionList } from "../../board/index.ts";
 import type { SessionView } from "../../logins/index.ts";
+import { Tag } from "../../design-system/content.tsx";
 import { sessionDetail } from "./sessions-words.ts";
 import { useCallback } from "react";
 
@@ -19,10 +20,9 @@ export function SessionCard(props: SessionCardProps): ReactNode {
     sessionList.askRevoke(session);
   }, [session, sessionList]);
   return (
-    <ActionGroup label={session.where}>
+    <PanelRow detail={sessionDetail(session)} group={session.where} title={session.where} wraps>
       {session.current && <Tag label={TEXT.current} />}
-      <Muted>{sessionDetail(session)}</Muted>
-      <Button onClick={handleRevoke}>{TEXT.revoke}</Button>
-    </ActionGroup>
+      <IconActionButton icon="revoke" label={TEXT.revoke} onClick={handleRevoke} />
+    </PanelRow>
   );
 }
