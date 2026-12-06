@@ -1,13 +1,13 @@
 import type { Identity, IdentityName } from "../../sdk/index.ts";
 import { avatarEditOf, nameEditOf } from "./profile-edits.ts";
+import { AvatarDialog } from "./avatar-dialog.tsx";
 import type { Composer } from "../../composer/index.ts";
 import { DisplayNameField } from "./display-name-field.tsx";
-import { ProfileAvatarChoice } from "./profile-avatar-choice.tsx";
 import { ProfileWho } from "./profile-who.tsx";
 import type { ReactNode } from "react";
 import { namesEditableBy } from "./profile-rights.ts";
-import { useInPlace } from "./use-in-place.ts";
 import type { usePresences } from "./use-presence.ts";
+import { useProfileHead } from "./use-profile-head.ts";
 
 const TEXT = { displayName: "Display name" } as const;
 
@@ -23,12 +23,12 @@ export function ProfileHead(props: ProfileHeadProps): ReactNode {
   const editable = namesEditableBy({ identity, me: props.me });
   const draft = composer.displayName(identity.name);
   const choice = composer.avatar(identity.name);
-  const name = useInPlace(draft);
+  const { dialog, name } = useProfileHead({ choice, draft });
   const handleClose = name.onClose;
   return (
     <>
       <ProfileWho
-        avatarEdit={avatarEditOf({ choice, editable })}
+        avatarEdit={avatarEditOf({ editable, onOpen: dialog.onOpen })}
         identity={identity}
         nameEdit={nameEditOf({ editable, name })}
         presences={props.presences}
@@ -43,7 +43,9 @@ export function ProfileHead(props: ProfileHeadProps): ReactNode {
           saved={identity.displayName ?? null}
         />
       )}
-      {editable && <ProfileAvatarChoice agent={identity.kind === "agent"} choice={choice} />}
+      {editable && (
+        <AvatarDialog agent={identity.kind === "agent"} choice={choice} dialog={dialog} seed={identity.name} />
+      )}
     </>
   );
 }

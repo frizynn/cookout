@@ -37,6 +37,7 @@
  * - `AttachButton` is a paperclip icon button, named by `label` and tooltipped by it with its `keys` (a `Shortcut`, also in `aria-keyshortcuts`), that opens the file picker for several files and hands what is picked to `onFiles`.
  * - `AvatarGroup` is a named group, hidden while empty, for what an avatar picked elsewhere (such as a `WhoCard`'s pencil) shows under it: its preview, buttons and any `Alert`.
  * - `AvatarField` is a named group for setting an avatar: a `pick` button that opens the file picker for one file of the `accept` types and hands it to `onFile`, and anything under it, such as an `AvatarPreview`, its buttons and an `Alert`.
+ * - `CharacterPicker` is the avatar library: a style choice, a grid of 12 characters drawn from `seed` in that style, the picked one ringed, More like these for another 12, and Upload an image… for a file of the `accept` types; a picked character, drawn as the PNG an avatar takes, or an uploaded file goes to `onImage`, and anything given goes under the grid.
  * - `AvatarPreview` is a picked avatar before it is saved, at a profile's size, a circle for a human and a rounded square for an agent.
  * - `PendingList` is a box's named list of files waiting to be sent, above its text, each in a `PendingItem`: its children (a thumbnail or a chip) with a small remove button named by `removeLabel` at its corner.
  * - `Suggestions` is a named listbox of options under a box, such as mentions or Webhook commands (each with any muted detail), one selected, which leaves the box focused even when a pointer picks one; it lists every option, shows about 8 rows at most and scrolls the rest; it floats above the box (or below it, with `place` `below`), out of its layout, over all in the pane.
@@ -98,6 +99,7 @@ export {
   AvatarField,
   AvatarGroup,
   AvatarPreview,
+  CharacterPicker,
   PendingItem,
   PendingList,
   SubmitButton,

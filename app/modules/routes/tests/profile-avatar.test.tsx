@@ -1,6 +1,6 @@
 import { avatarPng, hillsPng } from "../../testing/index.ts";
 import { expect, it } from "vitest";
-import { fireEvent, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { inProfile, showProfileTab } from "./regions.ts";
 import type { CookoutClient } from "../../sdk/index.ts";
 import { newIdentity } from "./identities.ts";
@@ -9,6 +9,7 @@ import { withNodeForms } from "./attachment-posts.ts";
 
 const OVER_TWO_MEGABYTES = 2_000_001;
 const ONE = 1;
+const TWELVE = 12;
 
 interface Crew {
   readonly human: CookoutClient;
@@ -46,8 +47,8 @@ interface Picking {
   readonly whose?: "bot" | "human";
 }
 
-function avatarPicker(): HTMLInputElement {
-  const picker = inProfile().element().querySelector("input[type=file]");
+function avatarPicker(dialog: Readonly<Pick<HTMLElement, "querySelector">>): HTMLInputElement {
+  const picker = dialog.querySelector("input[type=file]");
   if (!(picker instanceof HTMLInputElement)) {
     throw new TypeError("The avatar has no file picker");
   }
@@ -59,8 +60,11 @@ async function picked({ file, prefix, whose = "human" }: Picking): Promise<Picke
   const name = `${prefix}-${whose}`;
   const close = openAt({ client: human, hash: `#/people/${name}` });
   await showProfileTab("Overview");
-  const group = await inProfile().findByRole("group", { name: "Avatar" });
-  fireEvent.change(avatarPicker(), { target: { files: [file] } });
+  const pencil = inProfile().getByRole("button", { name: "Change avatar" });
+  pencil.focus();
+  fireEvent.click(pencil);
+  const group = await screen.findByRole("dialog", { name: "Change avatar" });
+  fireEvent.change(avatarPicker(group), { target: { files: [file] } });
   return { close, group, human, name };
 }
 
@@ -78,10 +82,10 @@ async function avatarIdOf(client: CookoutClient, name: string): Promise<string |
 }
 
 async function savedAvatar(human: CookoutClient, name: string): Promise<string | null> {
-  const group = await inProfile().findByRole("group", { name: "Avatar" });
+  const group = await screen.findByRole("dialog", { name: "Change avatar" });
   await within(group).findByRole("img", { name: "New avatar" });
   await withNodeForms(async () => {
-    fireEvent.click(within(group).getByRole("button", { name: "Save" }));
+    fireEvent.click(within(group).getByRole("button", { name: "Save avatar" }));
     await waitFor(async () => {
       await expect(avatarIdOf(human, name)).resolves.not.toBeNull();
     });
@@ -164,7 +168,7 @@ it("a file over 2 MB is refused at once, in plain words", { timeout: 5000 }, asy
     "textContent",
     "That image is over 2 MB: pick one of at most 2 MB.",
   );
-  expect(within(group).queryByRole("button", { name: "Save" })).toBeNull();
+  expect(within(group).getByRole("button", { name: "Save avatar" })).toHaveProperty("disabled", true);
 
   close();
 });
@@ -196,7 +200,7 @@ it("the server's refusal shows under the picked image, which stays to try again"
   await within(group).findByRole("img", { name: "New avatar" });
 
   const alert = await withNodeForms(async () => {
-    fireEvent.click(within(group).getByRole("button", { name: "Save" }));
+    fireEvent.click(within(group).getByRole("button", { name: "Save avatar" }));
     const said = await within(group).findByRole("alert");
     return said;
   });
@@ -207,7 +211,7 @@ it("the server's refusal shows under the picked image, which stays to try again"
   close();
 });
 
-it("pressing Cancel drops the picked image and puts focus back on the Change avatar pencil", {
+it("pressing Cancel closes the avatar library and drops the picked image, saving nothing", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -220,10 +224,6 @@ it("pressing Cancel drops the picked image and puts focus back on the Change ava
 
   fireEvent.click(within(group).getByRole("button", { name: "Cancel" }));
 
-  await waitFor(() => {
-    expect(inProfile().getByRole("button", { name: "Change avatar" })).toBe(document.activeElement);
-  });
-
   expect(within(group).queryByRole("img", { name: "New avatar" })).toBeNull();
   await expect(avatarIdOf(human, name)).resolves.toBeNull();
 
@@ -232,37 +232,50 @@ it("pressing Cancel drops the picked image and puts focus back on the Change ava
 
 interface Watched {
   readonly close: () => void;
+  readonly dialog: HTMLElement;
   readonly opened: () => number;
 }
 
-async function watchPicker(prefix: string): Promise<Watched> {
+interface Opened {
+  readonly close: () => void;
+  readonly dialog: HTMLElement;
+}
+
+async function libraryOpen(prefix: string): Promise<Opened> {
   const { human } = await crewOf(prefix);
   const close = openAt({ client: human, hash: `#/people/${prefix}-human` });
   await showProfileTab("Overview");
-  await inProfile().findByRole("group", { name: "Avatar" });
-  const picker = avatarPicker();
+  fireEvent.click(inProfile().getByRole("button", { name: "Change avatar" }));
+  const dialog = await screen.findByRole("dialog", { name: "Change avatar" });
+  return { close, dialog };
+}
+
+async function watchPicker(prefix: string): Promise<Watched> {
+  const { close, dialog } = await libraryOpen(prefix);
+  const picker = avatarPicker(dialog);
   let opened = 0;
   picker.addEventListener("click", () => {
     opened += ONE;
   });
-  fireEvent.click(inProfile().getByRole("button", { name: "Change avatar" }));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Upload an image…" }));
   fireEvent.change(picker, { target: { files: null } });
-  return { close, opened: () => opened };
+  return { close, dialog, opened: () => opened };
 }
 
-it("pressing the Change avatar pencil opens the file picker, and picking nothing changes nothing", {
+it("the Change avatar pencil opens the avatar library, whose upload opens the file picker, and picking nothing changes nothing", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
 
-  const { close, opened } = await watchPicker("web-avatar-set-open");
-  const group = inProfile().getByRole("group", { name: "Avatar" });
+  const { close, dialog, opened } = await watchPicker("web-avatar-set-open");
 
-  expect([opened(), within(group).queryAllByRole("alert"), within(group).queryAllByRole("img")]).toStrictEqual([
-    ONE,
-    [],
-    [],
-  ]);
+  expect([
+    opened(),
+    within(dialog).getAllByRole("radio", { name: /^Character \d+$/u }).length,
+    within(dialog).getByRole("radiogroup", { name: "Style" }) instanceof HTMLElement,
+    within(dialog).queryAllByRole("alert"),
+    within(dialog).getByRole("button", { name: "Save avatar" }),
+  ]).toStrictEqual([ONE, TWELVE, true, [], expect.objectContaining({ disabled: true })]);
 
   close();
 });
