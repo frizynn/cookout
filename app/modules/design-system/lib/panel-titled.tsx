@@ -15,7 +15,7 @@ export function PanelTitled(parts: PanelTitledParts): ReactNode {
   return (
     <div className="flex w-0 min-w-0 flex-1 flex-col gap-0.5">
       <h2
-        className="truncate rounded-sm text-[15px] leading-tight font-semibold"
+        className="line-clamp-2 rounded-sm text-[15px] leading-tight font-semibold break-words"
         ref={heading}
         tabIndex={parts.tabIndex}
       >

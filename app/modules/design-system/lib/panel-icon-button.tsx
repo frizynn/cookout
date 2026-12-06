@@ -1,4 +1,5 @@
 import type { MenuIcon } from "./menu-icons.ts";
+import { PANEL_ICON } from "./panel-icon-look.ts";
 import type { ReactNode } from "react";
 import { Tooltip } from "./tooltip.tsx";
 import { menuIcon } from "./menu-icons.ts";
@@ -20,12 +21,7 @@ export function PanelIconButton({ action }: PanelIconButtonParts): ReactNode {
   const handleClick = action.onAction;
   return (
     <Tooltip lines={lines}>
-      <button
-        aria-label={action.name}
-        className="order-1 rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground max-md:p-2 [&>svg]:h-3.5 [&>svg]:w-3.5 max-md:[&>svg]:h-4 max-md:[&>svg]:w-4"
-        onClick={handleClick}
-        type="button"
-      >
+      <button aria-label={action.name} className={`order-1 ${PANEL_ICON}`} onClick={handleClick} type="button">
         {menuIcon(action.icon)}
       </button>
     </Tooltip>

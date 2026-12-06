@@ -1,4 +1,5 @@
 import { LandingContext } from "../../landing/index.ts";
+import { PANEL_ICON } from "./panel-icon-look.ts";
 import type { PanelAloneParts } from "./panel-alone-parts.ts";
 import type { ReactNode } from "react";
 import { useContext } from "react";
@@ -25,7 +26,7 @@ export function PanelAloneLink({ link }: PanelAloneLinkParts): ReactNode {
   return (
     <a
       aria-label={link.label}
-      className="order-1 hidden rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground md:inline-flex"
+      className={`order-1 max-md:hidden ${PANEL_ICON}`}
       href={link.href}
       onClick={handleClick}
       title={link.label}

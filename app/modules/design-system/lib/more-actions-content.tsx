@@ -9,6 +9,7 @@ import { useCallback } from "react";
 interface MoreActionsContentParts {
   readonly choices: readonly Choice[];
   readonly onReturned: () => void;
+  readonly sideOffset?: number;
 }
 
 export function MoreActionsContent(parts: MoreActionsContentParts): ReactNode {
@@ -20,7 +21,7 @@ export function MoreActionsContent(parts: MoreActionsContentParts): ReactNode {
     onReturned();
   }, [after, onReturned]);
   return (
-    <Content align="end" asChild onCloseAutoFocus={handleCloseAutoFocus}>
+    <Content align="end" asChild onCloseAutoFocus={handleCloseAutoFocus} sideOffset={parts.sideOffset}>
       <div className={MENU}>
         {parts.choices.map((choice) => (
           <MenuChoice choice={choice} item={Item} key={choice.label} onChoose={handleChoose} />

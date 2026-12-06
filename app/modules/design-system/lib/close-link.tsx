@@ -1,3 +1,4 @@
+import { PANEL_ICON } from "./panel-icon-look.ts";
 import type { ReactNode } from "react";
 import { useCallback } from "react";
 
@@ -17,7 +18,7 @@ export function CloseLink(parts: CloseLinkParts): ReactNode {
   return (
     <a
       aria-label={parts.label}
-      className="order-2 rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground max-md:order-first max-md:p-2"
+      className={`order-2 max-md:order-first ${PANEL_ICON}`}
       href={parts.href}
       onClick={handleFollow}
     >
