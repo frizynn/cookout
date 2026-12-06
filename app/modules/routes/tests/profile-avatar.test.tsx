@@ -134,16 +134,12 @@ it("an owner sets their agent's avatar from its profile", { timeout: 5000 }, asy
 async function shownTo(client: CookoutClient, name: string): Promise<boolean> {
   const close = openAt({ client, hash: `#/people/${name}` });
   await inProfile().findByRole("heading", { level: 3 });
-  const tabs = inProfile().queryByRole("group", { name: "Profile tabs" });
-  if (tabs !== null) {
-    fireEvent.click(within(tabs).getByRole("button", { name: "Settings" }));
-  }
-  const shown = inProfile().queryByRole("group", { name: "Avatar" }) !== null;
+  const shown = inProfile().queryByRole("button", { name: "Change avatar" }) !== null;
   close();
   return shown;
 }
 
-it("the Set avatar control shows on nobody else's profile, human or agent", { timeout: 5000 }, async () => {
+it("the Change avatar pencil shows on nobody else's profile, human or agent", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
   const prefix = "web-avatar-set-who";
@@ -211,7 +207,9 @@ it("the server's refusal shows under the picked image, which stays to try again"
   close();
 });
 
-it("pressing Cancel drops the picked image and puts focus back on Set avatar", { timeout: 5000 }, async () => {
+it("pressing Cancel drops the picked image and puts focus back on the Change avatar pencil", {
+  timeout: 5000,
+}, async () => {
   expect.hasAssertions();
 
   const { close, group, human, name } = await picked({
@@ -223,7 +221,7 @@ it("pressing Cancel drops the picked image and puts focus back on Set avatar", {
   fireEvent.click(within(group).getByRole("button", { name: "Cancel" }));
 
   await waitFor(() => {
-    expect(within(group).getByRole("button", { name: "Set avatar" })).toBe(document.activeElement);
+    expect(inProfile().getByRole("button", { name: "Change avatar" })).toBe(document.activeElement);
   });
 
   expect(within(group).queryByRole("img", { name: "New avatar" })).toBeNull();
@@ -241,18 +239,20 @@ async function watchPicker(prefix: string): Promise<Watched> {
   const { human } = await crewOf(prefix);
   const close = openAt({ client: human, hash: `#/people/${prefix}-human` });
   await showProfileTab("Overview");
-  const group = await inProfile().findByRole("group", { name: "Avatar" });
+  await inProfile().findByRole("group", { name: "Avatar" });
   const picker = avatarPicker();
   let opened = 0;
   picker.addEventListener("click", () => {
     opened += ONE;
   });
-  fireEvent.click(within(group).getByRole("button", { name: "Set avatar" }));
+  fireEvent.click(inProfile().getByRole("button", { name: "Change avatar" }));
   fireEvent.change(picker, { target: { files: null } });
   return { close, opened: () => opened };
 }
 
-it("pressing Set avatar opens the file picker, and picking nothing changes nothing", { timeout: 5000 }, async () => {
+it("pressing the Change avatar pencil opens the file picker, and picking nothing changes nothing", {
+  timeout: 5000,
+}, async () => {
   expect.hasAssertions();
 
   const { close, opened } = await watchPicker("web-avatar-set-open");

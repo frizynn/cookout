@@ -3,7 +3,6 @@ import type { TriggerSettings, TriggerSnapshot } from "../../composer/index.ts";
 import { Alert } from "../../design-system/content.tsx";
 import type { IdentityName } from "../../sdk/index.ts";
 import type { ReactNode } from "react";
-import { TriggerHeaderNames } from "./trigger-header-names.tsx";
 import { savedUrl } from "../../composer/index.ts";
 
 const TEXT = {
@@ -38,7 +37,6 @@ export function TriggerFields(props: TriggerFieldsProps): ReactNode {
       />
       <SecretField label={TEXT.token} name="token" onEdit={handleEditToken} value={state.token} />
       <LinesArea label={TEXT.headers} name="headers" onEdit={handleEditHeaders} value={state.headers} />
-      <TriggerHeaderNames loaded={state.loaded} />
       {state.save.status === "failed" && (
         <Alert>{`Couldn't save the trigger URL (${state.save.code}): ${state.save.message}`}</Alert>
       )}

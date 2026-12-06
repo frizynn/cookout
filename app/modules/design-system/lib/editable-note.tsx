@@ -12,7 +12,7 @@ function lookOf(text: string | null): string {
   if (text === null) {
     return "min-w-0 flex-1 text-[13px] leading-relaxed text-muted-foreground/70 italic";
   }
-  return "min-w-0 flex-1 text-[13px] leading-relaxed whitespace-pre-wrap text-muted-foreground";
+  return "min-w-0 flex-1 text-[13px] leading-relaxed whitespace-pre-line text-muted-foreground";
 }
 
 export function EditableNote(parts: EditableNoteParts): ReactNode {

@@ -98,7 +98,7 @@ it("make admin that loses focus while the change is sent takes it back once it i
   close();
 });
 
-it("revoking an agent's session on its profile puts focus on the profile's last tab, the control before it, as Revoke session is gone", {
+it("revoking an agent's session on its profile puts focus on the Session section's info button, the control before it, as Revoke session is gone", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -109,9 +109,7 @@ it("revoking an agent's session on its profile puts focus on the profile's last 
   await within(card).findByText("No live session");
 
   await waitFor(() => {
-    expect(globalThis.document.activeElement).toBe(
-      within(within(card).getByRole("group", { name: "Profile tabs" })).getByRole("button", { name: "Activity" }),
-    );
+    expect(globalThis.document.activeElement).toBe(within(card).getByRole("button", { name: "About Session" }));
   });
 
   close();

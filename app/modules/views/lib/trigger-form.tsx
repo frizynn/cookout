@@ -4,6 +4,7 @@ import type { IdentityName } from "../../sdk/index.ts";
 import { PanelRow } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
 import { TriggerFields } from "./trigger-fields.tsx";
+import { TriggerHeaderNames } from "./trigger-header-names.tsx";
 import { savedUrl } from "../../composer/index.ts";
 import { useTriggerOpen } from "./use-trigger-open.ts";
 
@@ -50,6 +51,7 @@ export function TriggerForm(props: TriggerFormProps): ReactNode {
         <IconActionButton expanded={shown} icon="edit-title" label={status.edit} onClick={handleToggle} />
         {hasTrigger(state) && <IconActionButton icon="delete" label={TEXT.clear} onClick={handleClear} />}
       </PanelRow>
+      <TriggerHeaderNames loaded={state.loaded} />
       {shown && <TriggerFields name={props.name} settings={settings} state={state} />}
     </>
   );

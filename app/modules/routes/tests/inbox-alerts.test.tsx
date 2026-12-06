@@ -48,7 +48,8 @@ function earlierShown(): readonly string[] {
 async function raisedTwiceAndBack(open: OwnedAgent): Promise<void> {
   await alertRaised(open);
   await open.watchAgain();
-  await alertRaised(open);
+  await open.bringer.revokeAgentSession(open.agent);
+  await inPane().findByRole("button", { name: "Show the 2 alerts" });
   await open.watchAgain();
 }
 
@@ -76,13 +77,14 @@ it("an offline-alert event adds an inbox row and raises the sidebar count, and m
   await open.close();
 });
 
-it("an alert row says when its agent is back online, and Mark all as read marks every alert read", {
+it("two alerts alike group into one row that opens to both, each saying when its agent is back online, and Mark all as read marks every alert read", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
 
   const open = await inboxOfOwnerWithWatchingAgent({ owner: "web-alert-back" });
   await raisedTwiceAndBack(open);
+  fireEvent.click(inPane().getByRole("button", { name: "Show the 2 alerts" }));
   await waitFor(() => {
     expect(within(inPane().element()).getAllByText(/Back online/u)).toHaveLength(TWO_ROWS);
   });

@@ -170,7 +170,7 @@ function filledWithHeaders(aide: string): HTMLElement {
   return headers;
 }
 
-it("the owner adds extra headers with the trigger URL, and the form shows only their names", {
+it("the owner adds extra headers with the trigger URL, and once saved the form closes and the profile shows only their names", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -182,7 +182,7 @@ it("the owner adds extra headers with the trigger URL, and the form shows only t
   fireEvent.click(inProfile().getByRole("button", { name: "Save" }));
 
   await expect(inProfile().findByText("Sends headers: anthropic-version, x-key")).resolves.toBeDefined();
-  expect(headers).toHaveProperty("value", "");
+  expect(headers.isConnected).toBe(false);
   expect(document.body.innerHTML).not.toContain("header-secret");
   await expect(owner.getTrigger(aide)).resolves.toStrictEqual({
     trigger: {

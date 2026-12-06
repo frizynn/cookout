@@ -79,7 +79,11 @@ function rowsIn(label: string): readonly string[] {
 }
 
 function buttonsIn(label: string): readonly string[] {
-  return textsOf(within(screen.getByRole("list", { name: label })).getAllByRole("button"));
+  const names: string[] = [];
+  for (const button of within(screen.getByRole("list", { name: label })).getAllByRole("button")) {
+    names.push(button.getAttribute("aria-label") ?? button.textContent);
+  }
+  return names;
 }
 
 function clickInForYou(name: string): void {

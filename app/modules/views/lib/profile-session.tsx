@@ -1,6 +1,5 @@
 import type { Identity } from "../../sdk/index.ts";
 import type { IdentityActions } from "../../composer/index.ts";
-import { IdentityConfirm } from "./identity-confirm.tsx";
 import { PanelRow } from "../../design-system/layout.tsx";
 import { ProfileSection } from "../../design-system/content.tsx";
 import type { ReactNode } from "react";
@@ -30,7 +29,6 @@ export function ProfileSession(props: ProfileSessionProps): ReactNode {
       <PanelRow detail={sessionText(state.sessions)} title={TEXT.row} wraps>
         {props.identity.deactivated !== true && <RevokeButton actions={actions} />}
       </PanelRow>
-      <IdentityConfirm actions={actions} identity={props.identity} />
     </ProfileSection>
   );
 }

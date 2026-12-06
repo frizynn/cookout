@@ -1,9 +1,9 @@
 import { expect, it, onTestFinished, vi } from "vitest";
+import { fireEvent, within } from "@testing-library/react";
 import { idOf, postedIn } from "./feed.ts";
 import { inPane, inThread } from "./regions.ts";
 import type { MessageId } from "../../sdk/index.ts";
 import type { Posted } from "./feed.ts";
-import { fireEvent } from "@testing-library/react";
 import { openAt } from "./render.tsx";
 
 const NOT_FOUND = "That message wasn't found in this thread.";
@@ -153,7 +153,7 @@ async function boardLinkIn(channel: string): Promise<Linked> {
   return linked;
 }
 
-it("a link in a message to this board opens in place, opening the thread with the reply highlighted", {
+it("a bare link in a message to this board shows only its quote card, and the card opens in place, the thread with the reply highlighted", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -161,9 +161,12 @@ it("a link in a message to this board opens in place, opening the thread with th
   scrolledIntoView();
   const { posted, reply } = await boardLinkIn("web-reply-link-in-place");
   const close = openAt({ client: posted.reader, hash: `#/channels/${posted.channel}` });
-  const link = await inPane().findByRole("link", { name: `msg ${String(reply)} in #${posted.channel}` });
+  const link = await inPane().findByRole("link", { name: /Noon works\./u });
 
-  expect(link.getAttribute("target")).toBe("_self");
+  expect([link.getAttribute("href"), within(inPane().element()).queryByText(/^msg \d+ in #/u)]).toStrictEqual([
+    linkTo(posted, reply),
+    null,
+  ]);
 
   fireEvent.click(link);
   const article = await articleSaying("Noon works.");
