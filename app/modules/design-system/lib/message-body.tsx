@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useFoldedBody } from "./use-folded-body.ts";
 
 const SHOWN = "message-text text-[14.5px] leading-relaxed break-words";
-const MEASURED = `${SHOWN} max-h-[12lh] overflow-hidden`;
+const MEASURED = `${SHOWN} max-h-[15lh] overflow-hidden`;
 const FOLDED = `${SHOWN} max-h-[8lh] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_55%,transparent)]`;
 
 function bodyClass(foldable: boolean, folded: boolean): string {

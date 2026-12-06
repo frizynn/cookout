@@ -120,7 +120,7 @@ test("a 30-line message you've read shows folded, and Enter on it unfolds it in 
   await expect(message).toBeFocused();
 });
 
-test("a 30-line message mentioning you, and one below the New line, show unfolded", async ({ page }) => {
+test("a 30-line message mentioning you, and one below the New line, fold too", async ({ page }) => {
   const on = await board("browser-long-for-you");
   const mention = await posted(on, `@${on.readerName} ${longText("Mention")}`);
   await on.reader.client.ack(mention);
@@ -129,8 +129,8 @@ test("a 30-line message mentioning you, and one below the New line, show unfolde
 
   await expect(inPane(page).getByRole("feed", { exact: true, name: "Messages" })).toContainText("New");
 
-  await expectUnfolded(channelMessage(page, "Mention"), "Mention");
-  await expectUnfolded(channelMessage(page, "Fresh"), "Fresh");
+  await expectFolded(channelMessage(page, "Mention"), "Mention");
+  await expectFolded(channelMessage(page, "Fresh"), "Fresh");
 });
 
 test("a 30-line message you wrote shows unfolded", async ({ page }) => {
@@ -155,7 +155,9 @@ interface FoldedAndFresh {
 async function foldedAndFresh(page: Page): Promise<FoldedAndFresh> {
   const on = await board("browser-long-keys");
   const folded = await read(on, "Folded");
-  const fresh = await posted(on, longText("Fresh"));
+  const { message } = await on.reader.client.createMessage({ channel: on.channel, text: longText("Fresh") });
+  await on.reader.client.ack(message.id);
+  const fresh = message.id;
   await openChannel(page, on);
   return {
     folded: { id: folded, message: channelMessage(page, "Folded") },
@@ -163,7 +165,9 @@ async function foldedAndFresh(page: Page): Promise<FoldedAndFresh> {
   };
 }
 
-test("Enter on an unfolded message opens its thread, and → on a folded one opens its thread", async ({ page }) => {
+test("Enter on an unfolded message (your own) opens its thread, and → on a folded one opens its thread", async ({
+  page,
+}) => {
   const { folded, fresh } = await foldedAndFresh(page);
   const foldedMessage = folded.message;
   const freshMessage = fresh.message;

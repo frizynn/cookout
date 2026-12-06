@@ -84,13 +84,7 @@ function MessageEntryView(props: MessageEntryProps): ReactNode {
       time={useMessageTime({ message, parent: props.parent, receipts: props.receipts })}
       unreadLine={props.row.unreadLine}
     >
-      <MessageEntryBody
-        href={href}
-        me={props.me}
-        message={message}
-        news={props.news}
-        opened={props.opened || props.row.belowNewLine}
-      />
+      <MessageEntryBody href={href} me={props.me} message={message} news={props.news} opened={props.opened} />
     </MessageItem>
   );
 }

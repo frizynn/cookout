@@ -16,12 +16,8 @@ interface Fold {
   readonly unfold: () => void;
 }
 
-function isForMe({ me, message }: Folding): boolean {
-  return message.author.name === me || message.mentions.some((name) => name === me);
-}
-
 function shownAtOnce(folding: Folding, linked: boolean): boolean {
-  return folding.opened || linked || isForMe(folding);
+  return folding.opened || linked || folding.message.author.name === folding.me;
 }
 
 function useFold(folding: Folding): Fold {
