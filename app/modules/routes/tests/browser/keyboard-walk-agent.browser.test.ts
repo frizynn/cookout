@@ -55,6 +55,8 @@ function textSteps({ page }: Walking): readonly Step[] {
   const name = button(page, "Edit display name");
   const description = button(page, "Edit description");
   return [
+    { focused: inProfile(page).getByRole("button", { exact: true, name: "Overview" }), keys: "Tab" },
+    { focused: inProfile(page).getByRole("button", { exact: true, name: "Activity" }), keys: "Tab" },
     { focused: button(page, "Change avatar"), keys: "Tab" },
     { focused: name, keys: "Tab" },
     { focused: textbox(page, "Display name"), keys: "Enter" },
