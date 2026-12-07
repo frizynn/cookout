@@ -25,10 +25,10 @@
  *   viewer's, and the other people's only as who and when, with a note on who sees what.
  * - `ThinkingLine` is a transcript line of three dots, one after another, and what the agent is doing.
  * - `InfoButton` is a small info icon named `label` that opens `text` in a popover on a click or tap, as a fact's explanation.
- * - `WorkPanel` is a session's side panel, as wide as its `edge` (which resizes it by drag or arrow keys); on a phone the
- *   same sheet as `AgentPanel`. `PanelBar` is its toolbar row, `PanelEmpty` and `PanelEmptyRow` the list of what it
- *   can show, each with its icon and its keys, while it shows nothing.
- * - `DiffFile` is one changed file, folded open, with its path, its +/- counts and its unified diff (`DiffLines`).
+ * - `WorkPanel` is a session's side panel, as wide as its `edge` (which resizes it by drag or arrow keys), on a quieter
+ *   ground while it shows nothing; on a phone the same sheet as `AgentPanel`. `PanelBar` is its toolbar row, `PanelEmpty`
+ *   and `PanelEmptyRow` the list of what it can show, each with its icon and its keys, while it shows nothing;
+ *   `PanelEmptyMenuRow` a row of it that opens a list to pick from, such as a session to open beside.
  * - `FileRow` is a folder's or a file's row of a folder listing; `CodeView` a file's text, read-only, with line numbers
  *   and a light colouring.
  * - `TerminalTab` is a terminal's tab, with its close button; `BesideColumn` a second column beside the page's, resized
@@ -55,10 +55,10 @@ export { AgentTimelineRow, type AgentTimelineTone } from "./lib/agent-timeline-r
 export { AgentWideOnly } from "./lib/agent-wide-only.tsx";
 export { BesideColumn } from "./lib/beside-column.tsx";
 export { CodeView } from "./lib/code-view.tsx";
-export { DiffFile } from "./lib/diff-file.tsx";
 export { FileRow } from "./lib/file-row.tsx";
 export { PanelBar } from "./lib/panel-bar.tsx";
 export { PanelEmpty } from "./lib/panel-empty.tsx";
+export { PanelEmptyMenuRow } from "./lib/panel-empty-menu-row.tsx";
 export { PanelEmptyRow } from "./lib/panel-empty-row.tsx";
 export type { PanelEdgeParts } from "./lib/panel-edge-parts.ts";
 export { TerminalTab } from "./lib/terminal-tab.tsx";

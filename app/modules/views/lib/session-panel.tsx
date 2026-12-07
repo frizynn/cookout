@@ -1,20 +1,17 @@
 import { PanelBar, WorkPanel } from "../../design-system/agent-page.tsx";
 import type { HostSessionView } from "./use-host-session.ts";
-import type { Keymap } from "../../keymap/index.ts";
 import type { ReactNode } from "react";
 import { SessionNew } from "./session-new.tsx";
 import { SessionPanelBody } from "./session-panel-body.tsx";
-import type { SessionPanelShown } from "./use-session-panel.ts";
+import type { SessionPanelBodyProps } from "./session-panel-body.tsx";
 import { SessionPanelTabs } from "./session-panel-tabs.tsx";
 import { tabLabel } from "./session-panel-tabs-list.ts";
 import { useMemo } from "react";
 
-const TEXT = { bar: "Panel views", close: "Close the panel", resize: "Resize the panel" } as const;
+const TEXT = { bar: "Panel views", close: "Close the panel", resize: "Resize the panel", title: "Panel" } as const;
 
-interface SessionPanelProps {
-  readonly panel: SessionPanelShown;
+interface SessionPanelProps extends SessionPanelBodyProps {
   readonly view: HostSessionView;
-  readonly keymap: Keymap;
 }
 
 export function SessionPanel(props: SessionPanelProps): ReactNode {
@@ -35,13 +32,20 @@ export function SessionPanel(props: SessionPanelProps): ReactNode {
     [layout, limits, width],
   );
   return (
-    <WorkPanel closeLabel={TEXT.close} edge={edge} label={tabLabel(panel.tab)} onClose={handleClose}>
+    <WorkPanel
+      closeLabel={TEXT.close}
+      edge={edge}
+      label={tabLabel(panel.tab)}
+      onClose={handleClose}
+      quiet={panel.tab === null}
+    >
       <PanelBar label={TEXT.bar}>
-        <SessionPanelTabs panel={panel} />
+        {panel.tab === null && <span className="text-[13px] text-muted-foreground">{TEXT.title}</span>}
+        {panel.tab !== null && <SessionPanelTabs panel={panel} />}
         <span className="flex-1" />
-        <SessionNew keys={keymap.shortcutOf("showSessionTerminal").label} panel={panel} view={props.view} />
+        <SessionNew panel={panel} view={props.view} />
       </PanelBar>
-      <SessionPanelBody keymap={keymap} panel={panel} />
+      <SessionPanelBody keymap={keymap} panel={panel} route={props.route} />
     </WorkPanel>
   );
 }

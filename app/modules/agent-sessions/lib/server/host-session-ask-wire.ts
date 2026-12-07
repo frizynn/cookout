@@ -48,7 +48,6 @@ const askCases = [
   Schema.Struct({ kind: Schema.Literal("templates") }),
   Schema.Struct({ kind: Schema.Literal("run"), task: Schema.optionalKey(MessageSchema), template: ChoiceSchema }),
   Schema.Struct({ kind: Schema.Literal("shell") }),
-  Schema.Struct({ kind: Schema.Literal("changes") }),
   Schema.Struct({ kind: Schema.Literal("folder"), path: PathSchema }),
   Schema.Struct({ kind: Schema.Literal("file"), path: PathSchema }),
 ] as const;
@@ -71,12 +70,12 @@ const HostSessionEntrySchema = Schema.Struct({
   tool: Schema.optionalKey(HostSessionToolCallSchema),
 });
 
-const ChangeSchema = Schema.Struct({
-  added: CountSchema,
-  patch: EntryTextSchema,
-  path: PathSchema,
-  removed: CountSchema,
-  status: Schema.Literals(["changed", "new", "deleted"]),
+const SettingSchema = Schema.optionalKey(textOf(hostSessionAskRules.setting));
+
+const HostSessionSettingsSchema = Schema.Struct({
+  effort: SettingSchema,
+  model: SettingSchema,
+  permissions: SettingSchema,
 });
 
 const FolderEntrySchema = Schema.Struct({
@@ -94,6 +93,7 @@ const answerCases = [
     before: OptionalCursor,
     entries: EntriesSchema,
     kind: Schema.Literal("transcript"),
+    settings: Schema.optionalKey(HostSessionSettingsSchema),
     waiting: Schema.optionalKey(HostSessionPromptSchema),
   }),
   Schema.Struct({ kind: Schema.Literal("screen"), text: ScreenSchema }),
@@ -106,12 +106,6 @@ const answerCases = [
     ),
   }),
   Schema.Struct({ kind: Schema.Literal("started"), session: HostSessionIdSchema }),
-  Schema.Struct({
-    clipped: Clipped,
-    files: Schema.Array(ChangeSchema).check(Schema.isMaxLength(hostSessionAskRules.changes)),
-    kind: Schema.Literal("changes"),
-    repo: Schema.Boolean,
-  }),
   Schema.Struct({
     clipped: Clipped,
     entries: Schema.Array(FolderEntrySchema).check(Schema.isMaxLength(hostSessionAskRules.folderEntries)),

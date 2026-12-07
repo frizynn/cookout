@@ -5,14 +5,12 @@ import type { Refusal } from "../../sdk/index.ts";
 import { keyOf } from "./host-session-chat-state.ts";
 import { refusedAs } from "./subscriptions-slice.ts";
 
-type Changes = Extract<HostSessionAnswer, { readonly kind: "changes" }>;
 type Folder = Extract<HostSessionAnswer, { readonly kind: "folder" }>;
 type FileText = Extract<HostSessionAnswer, { readonly kind: "file" }>;
 
-type Reading = "changes" | "folder" | "file" | "shell";
+type Reading = "folder" | "file" | "shell";
 
 interface SessionFilesState {
-  readonly changes: Changes | null;
   readonly folder: Folder | null;
   readonly file: FileText | null;
   readonly reading: Reading | null;
@@ -24,7 +22,6 @@ interface SessionFilesState {
 interface SessionFilesStore {
   readonly subscribe: (listener: () => void) => () => void;
   readonly snapshot: (place: HostSessionPlace) => SessionFilesState;
-  readonly changes: (place: HostSessionPlace) => void;
   readonly folder: (place: HostSessionPlace, path: string) => void;
   readonly file: (place: HostSessionPlace, path: string) => void;
   readonly closeFile: (place: HostSessionPlace) => void;
@@ -34,7 +31,6 @@ interface SessionFilesStore {
 }
 
 const EMPTY: SessionFilesState = {
-  changes: null,
   file: null,
   folder: null,
   reading: null,
@@ -50,9 +46,6 @@ function lastOf(shells: readonly string[]): string | null {
 }
 
 function applied(answer: HostSessionAnswer, before: SessionFilesState): Partial<SessionFilesState> {
-  if (answer.kind === "changes") {
-    return { changes: answer };
-  }
   if (answer.kind === "folder") {
     return { file: null, folder: answer };
   }
@@ -117,9 +110,6 @@ function createHostSessionFiles(client: AskClient): SessionFilesStore {
     running = Promise.allSettled([running, ask({ client, kept, place }, asked, reading)]);
   }
   return {
-    changes: (place) => {
-      asking(place, { kind: "changes" }, "changes");
-    },
     closeFile: (place) => {
       kept.put(place, { file: null });
     },

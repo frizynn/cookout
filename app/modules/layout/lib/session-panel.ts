@@ -1,7 +1,7 @@
 import type { BrowserStorage } from "../../browser-storage/index.ts";
 import { storageKeys } from "../../browser-storage/index.ts";
 
-const sessionPanelTabs = ["changes", "files", "terminal"] as const;
+const sessionPanelTabs = ["files", "terminal"] as const;
 
 type SessionPanelTab = (typeof sessionPanelTabs)[number];
 
@@ -32,7 +32,7 @@ interface SessionPanel {
   readonly resizeBeside: (width: number) => void;
 }
 
-const sessionPanelWidths = { max: 900, min: 320, start: 460, step: 24 } as const;
+const sessionPanelWidths = { max: 900, min: 320, start: 420, step: 24 } as const;
 const besideWidths = { max: 1100, min: 320, start: 560, step: 24 } as const;
 
 const PANEL_KEY = storageKeys.sessionPanel;

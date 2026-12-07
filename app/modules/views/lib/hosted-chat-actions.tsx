@@ -14,6 +14,8 @@ const TEXT = {
 
 const NONE = 0;
 
+const NO_CHIPS: readonly string[] = [];
+
 interface HostedChatActionsProps {
   readonly view: HostedView;
   readonly chat: HostSessionView;
@@ -37,6 +39,7 @@ export function HostedChatActions(props: HostedChatActionsProps): ReactNode {
         <Alert>{view.state.changeRefusal.message}</Alert>
       )}
       <PlainComposer
+        chips={NO_CHIPS}
         busy={chat.chat.sending}
         hint={TEXT.hint}
         label={TEXT.label(view.title)}

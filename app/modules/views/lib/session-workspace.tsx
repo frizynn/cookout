@@ -26,7 +26,7 @@ export function SessionWorkspace(props: SessionWorkspaceProps): ReactNode {
       {beside !== null && (
         <SessionBeside beside={beside} key={`${beside.host}/${beside.session}`} layout={panel.layout} />
       )}
-      {panel.open && <SessionPanel keymap={props.keymap} panel={panel} view={view} />}
+      {panel.open && <SessionPanel keymap={props.keymap} panel={panel} route={props.route} view={view} />}
     </AgentSplit>
   );
 }

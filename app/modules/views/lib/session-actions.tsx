@@ -3,6 +3,7 @@ import { Alert } from "../../design-system/content.tsx";
 import type { HostSessionView } from "./use-host-session.ts";
 import type { ReactNode } from "react";
 import { useCallback } from "react";
+import { useSessionChips } from "./use-session-chips.ts";
 
 const TEXT = {
   cancel: "Cancel",
@@ -32,6 +33,7 @@ export function SessionActions(props: SessionActionsProps): ReactNode {
   }, [chat.pending, store, working]);
   const handleCancel = store.cancel;
   const handleChoose = store.answer;
+  const chips = useSessionChips(chat.settings);
   return (
     <>
       {chat.waiting !== null && (
@@ -55,6 +57,7 @@ export function SessionActions(props: SessionActionsProps): ReactNode {
       {chat.sendRefusal !== null && <Alert>{chat.sendRefusal.message}</Alert>}
       <PlainComposer
         busy={chat.sending}
+        chips={chips}
         hint={TEXT.hint}
         label={TEXT.label(view.title)}
         onSend={handleSend}

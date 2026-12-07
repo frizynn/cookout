@@ -10,7 +10,6 @@ interface PanelTabShown {
 }
 
 const panelTabs: readonly PanelTabShown[] = [
-  { action: "showSessionChanges", icon: "diff", id: "changes", label: "Changes" },
   { action: "showSessionFiles", icon: "folder", id: "files", label: "Files" },
   { action: "showSessionTerminal", icon: "terminal", id: "terminal", label: "Terminal" },
 ];

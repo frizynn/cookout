@@ -36,7 +36,6 @@ function useSessionKeys(layout: Layout, keymap: Keymap): void {
     () =>
       keymap.bind({
         actions: {
-          showSessionChanges: shower(layout, "changes"),
           showSessionFiles: shower(layout, "files"),
           showSessionTerminal: shower(layout, "terminal"),
           toggleSessionPanel: () => {

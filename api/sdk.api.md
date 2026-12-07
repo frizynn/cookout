@@ -1792,8 +1792,7 @@ interface HostSessionPrompt {
  * `screen`, what its terminal shows now; `message`, text to send it; `answer`, a choice for the prompt it waits on;
  * `register`, the agent a mention of which reaches it; `templates`, the templates its host can open; `run`, a new
  * terminal from one of those templates (with its task, if any) beside the session, owned by whoever asked; `shell`, a
- * new shell in the session's folder, owned by whoever asked; `changes`, the folder's changes against git; `folder`, the
- * entries of one folder inside it (`""` for the session's own); `file`, one file's text inside it, read-only; and a
+ * new shell in the session's folder, owned by whoever asked; `folder`, the entries of one folder inside it (`""` for the session's own); `file`, one file's text inside it, read-only; and a
  * bot's asks (`hosted-agents.ts`). The host decides who may read its folders and leaves out its secrets.
  */
 type HostSessionAsk = {
@@ -1819,23 +1818,20 @@ type HostSessionAsk = {
 } | {
   readonly kind: "shell";
 } | {
-  readonly kind: "changes";
-} | {
   readonly kind: "folder";
   readonly path: string;
 } | {
   readonly kind: "file";
   readonly path: string;
 } | HostedAsk;
-/** How a file changed against git: edited, new (not yet tracked) or deleted. */
-type HostSessionChangeStatus = "changed" | "new" | "deleted";
-/** One changed file of a session's folder: its path inside the folder, its line counts and its unified diff. */
-interface HostSessionChange {
-  readonly path: string;
-  readonly status: HostSessionChangeStatus;
-  readonly added: number;
-  readonly removed: number;
-  readonly patch: string;
+/**
+ * How a session runs, as its host last read it from the session's own record: its model, its effort and its permission
+ * mode, each a short label, and each left out when the host can't tell (a shell has none of them).
+ */
+interface HostSessionSettings {
+  readonly model?: string;
+  readonly effort?: string;
+  readonly permissions?: string;
 }
 /** One entry of a folder inside a session's folder: a folder, or a file with its size. */
 interface HostSessionFolderEntry {
@@ -1849,17 +1845,19 @@ interface HostSessionTemplate {
   readonly description: string;
 }
 /**
- * A host's answer: `transcript`, a page oldest first with the cursor of the page before it (none at the start) and the
- * prompt the session waits on, if any; `screen`, its terminal's text; `done`, a message, answer or link carried out;
- * `refused`, why the host didn't (the session is gone, or doesn't take messages); `templates`, the templates it can
- * open; `started`, the session a `run` or `shell` opened; `changes`, `folder` and `file`, what was read of the
- * session's folder (`clipped` when the host left some out for size); and a bot's answers.
+ * A host's answer: `transcript`, a page oldest first with the cursor of the page before it (none at the start), the
+ * prompt the session waits on, if any, and how the session runs (`settings`), as far as the host can tell; `screen`, its
+ * terminal's text; `done`, a message, answer or link carried out; `refused`, why the host didn't (the session is gone,
+ * or doesn't take messages); `templates`, the templates it can open; `started`, the session a `run` or `shell` opened;
+ * `folder` and `file`, what was read of the session's folder (`clipped` when the host left some out for size); and a
+ * bot's answers.
  */
 type HostSessionAnswer = {
   readonly kind: "transcript";
   readonly entries: readonly HostSessionEntry[];
   readonly before?: string;
   readonly waiting?: HostSessionPrompt;
+  readonly settings?: HostSessionSettings;
 } | {
   readonly kind: "screen";
   readonly text: string;
@@ -1874,11 +1872,6 @@ type HostSessionAnswer = {
 } | {
   readonly kind: "started";
   readonly session: HostSessionId;
-} | {
-  readonly kind: "changes";
-  readonly repo: boolean;
-  readonly files: readonly HostSessionChange[];
-  readonly clipped?: boolean;
 } | {
   readonly kind: "folder";
   readonly path: string;

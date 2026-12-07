@@ -35,7 +35,7 @@ it("a session's side panel starts closed on its empty list, opens on a tab, keep
   const storage = memoryStorage();
   const layout = layoutOn(storage);
 
-  expect(layout.snapshot().sessionPanel).toStrictEqual({ open: false, tab: null, width: 460 });
+  expect(layout.snapshot().sessionPanel).toStrictEqual({ open: false, tab: null, width: 420 });
 
   layout.showSessionTab("files");
   layout.showSessionTab("nothing");
@@ -43,6 +43,17 @@ it("a session's side panel starts closed on its empty list, opens on a tab, keep
 
   expect(layout.snapshot().sessionPanel).toStrictEqual({ open: true, tab: "files", width: 900 });
   expect(layoutOn(storage).snapshot().sessionPanel).toStrictEqual({ open: true, tab: "files", width: 900 });
+});
+
+it("a panel kept on a view the board no longer has, such as its changes, opens on its empty list", {
+  timeout: 5000,
+}, () => {
+  expect.hasAssertions();
+
+  const storage = memoryStorage();
+  storage.setItem("cookout-session-panel", JSON.stringify({ open: true, tab: "changes", width: 500 }));
+
+  expect(layoutOn(storage).snapshot().sessionPanel).toStrictEqual({ open: true, tab: null, width: 500 });
 });
 
 it("a session opens beside another, resizes within bounds and closes, and a reload keeps what is open", {

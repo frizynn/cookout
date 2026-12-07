@@ -52,6 +52,7 @@ function pageApplied({ held }: Reading, answer: Transcript): void {
     entries: merged(state.entries, answer.entries),
     loaded: true,
     refusal: null,
+    settings: answer.settings ?? {},
     settled,
     waiting: answer.waiting ?? null,
   });

@@ -13,15 +13,11 @@ interface SessionBesideHeadProps {
 export function SessionBesideHead(props: SessionBesideHeadProps): ReactNode {
   const handleClose = props.onClose;
   return (
-    <header className="flex min-h-[48px] shrink-0 items-center gap-[8px] border-b px-[12px]">
-      <a
-        className="min-w-0 flex-1 truncate text-[14px] font-semibold hover:underline"
-        href={props.href}
-        title={TEXT.open}
-      >
+    <header className="flex min-h-[56px] shrink-0 items-center gap-[10px] border-b pr-[8px] pl-[16px]">
+      <a className="min-w-0 truncate text-[15px] font-semibold hover:underline" href={props.href} title={TEXT.open}>
         {props.title}
       </a>
-      <span className="truncate text-[12px] text-muted-foreground">{props.note}</span>
+      <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">{props.note}</span>
       <button
         aria-label={TEXT.close}
         className="grid h-[32px] w-[32px] place-items-center rounded-[8px] text-muted-foreground hover:bg-hover hover:text-foreground"

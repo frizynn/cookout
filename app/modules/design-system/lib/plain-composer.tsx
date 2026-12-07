@@ -1,5 +1,6 @@
 import type { KeyboardEvent, ReactNode, SubmitEvent } from "react";
-import { useCallback, useRef } from "react";
+import { useCallback, useId, useRef } from "react";
+import { PlainComposerFoot } from "./plain-composer-foot.tsx";
 
 interface PlainComposerParts {
   readonly label: string;
@@ -7,6 +8,7 @@ interface PlainComposerParts {
   readonly hint: string;
   readonly send: string;
   readonly busy: boolean;
+  readonly chips: readonly string[];
   readonly onSend: (text: string) => void;
 }
 
@@ -35,6 +37,7 @@ function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void {
 export function PlainComposer(parts: PlainComposerParts): ReactNode {
   const { busy, onSend } = parts;
   const form = useRef<HTMLFormElement>(null);
+  const hint = useId();
   const handleSubmit = useCallback(
     (event: Submitted) => {
       event.preventDefault();
@@ -53,29 +56,26 @@ export function PlainComposer(parts: PlainComposerParts): ReactNode {
   return (
     <form
       aria-label={parts.label}
-      className="mx-auto w-full max-w-[860px] shrink-0 px-[18px] pb-[12px] max-md:px-[8px]"
+      className="mx-auto w-full max-w-[860px] shrink-0 px-[20px] pb-[16px] max-md:px-[8px] max-md:pb-[8px]"
       onSubmit={handleSubmit}
       ref={form}
     >
-      <div className="flex items-end gap-[8px] rounded-[12px] border bg-background p-[8px] focus-within:ring-2 focus-within:ring-ring">
+      <div className="flex flex-col gap-[8px] rounded-[16px] border bg-background px-[12px] pt-[12px] pb-[8px] focus-within:ring-2 focus-within:ring-ring">
         <textarea
+          aria-describedby={hint}
           aria-label={parts.label}
-          className="max-h-[200px] min-h-[40px] flex-1 resize-none bg-transparent px-[6px] py-[6px] text-[14px] outline-none [field-sizing:content] read-only:opacity-60 max-md:text-[16px]"
+          className="max-h-[200px] min-h-[24px] resize-none bg-transparent px-[4px] py-[2px] text-[14px] leading-[1.5] outline-none [field-sizing:content] placeholder:text-faint read-only:opacity-60 max-md:text-[16px]"
           readOnly={parts.busy}
           name={FIELD}
           onKeyDown={handleKeyDown}
           placeholder={parts.placeholder}
           rows={1}
         />
-        <button
-          className="shrink-0 rounded-[8px] bg-foreground px-[12px] py-[8px] text-[13px] font-medium text-background transition-[opacity,scale] duration-150 ease-out enabled:active:scale-[0.96] disabled:opacity-50"
-          disabled={parts.busy}
-          type="submit"
-        >
-          {parts.send}
-        </button>
+        <PlainComposerFoot busy={parts.busy} chips={parts.chips} send={parts.send} />
       </div>
-      <p className="mt-[4px] text-[11.5px] text-faint">{parts.hint}</p>
+      <p className="sr-only" id={hint}>
+        {parts.hint}
+      </p>
     </form>
   );
 }
