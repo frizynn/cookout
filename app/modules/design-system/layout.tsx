@@ -19,9 +19,12 @@
  * - `NavCardList` is a named list of links in a `NavCard`, such as the agents of one presence.
  * - `NavIdentityLink` is a link to an identity in the sidebar: its avatar with its presence dot, its name and a muted line under it, such as an agent's description, with any actions after it shown on hover.
  * - `NavFold` is a folded group of the sidebar, closed until its label is pressed, with its count, holding a `NavCardList` of its rows.
- * - `TranscriptList` is a named, centred list of a session's `TranscriptLine`s: the person's words in a bubble on the right, the agent's as text (given its `face`, its character and name beside the first of a run of its lines), each tool call one muted mono line and a note one faint centred line; a line that arrives after the list is drawn rises in.
+ * - `TranscriptList` is a named, centred list of a session's `TranscriptLine`s: the person's words in a bubble on the right, the agent's as text (given its `face`, its character and name beside the first of a run of its lines), each tool call one muted mono line and a note one faint centred line; a line that arrives after the list is drawn rises in. Given children, such as rendered Markdown, a person's or agent's line draws them as a message's text, tables and lists included.
+ * - `TranscriptSteps` is a run of a session's tool calls in a `TranscriptList`: one `TranscriptStep` alone, or several folded under one line of their kinds' icons, their count, their names and where the run is (a spinner while one runs, a red mark when one failed), opened by a click.
+ * - `TranscriptStep` is one tool call: its kind's icon, its name, what it did and where it is; when it has an input or output, it opens on a click onto both, verbatim.
  * - `TerminalScreen` is a named dark box under a status line that a live terminal draws in (`mount`), with anything after it, such as its `TerminalKeys`.
  * - `TerminalKeys` is a named bar of the special keys a phone's keyboard lacks, shown only on a phone, that calls `onPress` with a key's `value`.
+ * - `HeaderPopover` is a small "more" button in a `PaneHeader`, named `label`, that opens its children in a popover, such as a session's less used actions.
  * - `PaneTabLinks` is a named segmented control of links in a `PaneHeader`, the current one raised.
  * - `PlainComposer` is a named form of one box to write in and a send button, where Enter sends and Shift+Enter starts a new line, that grows with its text and holds while `busy`, with a hint under it.
  * - `ConfirmBar` asks again before an action, in the attention colours, with its confirm and cancel buttons.
@@ -96,9 +99,12 @@ export {
   PaneTabStrip,
   TranscriptLine,
   TranscriptList,
+  TranscriptStep,
+  TranscriptSteps,
   TerminalScreen,
   TerminalKeys,
   PaneTabLinks,
+  HeaderPopover,
   PlainComposer,
   ConfirmBar,
   PromptCard,
@@ -149,4 +155,5 @@ export type {
   PanelIconAction,
   PanelTitling,
   ShortcutLinkParts,
+  StepIconName,
 } from "./lib/layout.ts";

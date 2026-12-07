@@ -1,17 +1,19 @@
-import { ScrollArea, TranscriptLine, TranscriptList } from "../../design-system/layout.tsx";
+import { ScrollArea, TranscriptList } from "../../design-system/layout.tsx";
 import { Alert } from "../../design-system/content.tsx";
 import type { HostSessionView } from "./use-host-session.ts";
 import { QuietButton } from "../../design-system/controls.tsx";
 import type { ReactNode } from "react";
+import { SessionItem } from "./session-item.tsx";
 import { SessionOutgoing } from "./session-outgoing.tsx";
 import { ThinkingLine } from "../../design-system/agent-page.tsx";
+import { transcriptItems } from "../../format/index.ts";
+import { useMemo } from "react";
 
 const TEXT = {
   earlier: "Show earlier",
   empty: "Nothing said yet.",
   label: "Chat",
   loading: "Reading the session…",
-  roles: { agent: "Agent", note: "Note", person: "Person", tool: "Tool" },
   thinking: "Working…",
   toEnd: "Go to the end",
 } as const;
@@ -26,19 +28,30 @@ function shownCount(view: HostSessionView): { readonly count: number; readonly t
   return { count: chat.entries.length + Number(thinking) + Number(chat.outgoing !== null), thinking };
 }
 
+function itemKey(item: ReturnType<typeof transcriptItems>[number]): string {
+  if (item.kind === "steps") {
+    return item.id;
+  }
+  return item.entry.id;
+}
+
 export function SessionChat(props: SessionChatProps): ReactNode {
   const { view } = props;
   const { chat, store } = view;
   const handleEarlier = store.older;
   const { count, thinking } = shownCount(view);
+  const items = useMemo(
+    () => transcriptItems({ entries: chat.entries, working: view.working }),
+    [chat.entries, view.working],
+  );
   return (
     <ScrollArea count={count} label={TEXT.label} toEnd={TEXT.toEnd}>
       {chat.before !== null && <QuietButton onClick={handleEarlier}>{TEXT.earlier}</QuietButton>}
       {chat.refusal !== null && <Alert>{chat.refusal.message}</Alert>}
       {!chat.loaded && <p className="sr-only">{TEXT.loading}</p>}
       <TranscriptList label={TEXT.label}>
-        {chat.entries.map((entry) => (
-          <TranscriptLine key={entry.id} label={TEXT.roles[entry.role]} role={entry.role} text={entry.text} />
+        {items.map((item) => (
+          <SessionItem item={item} key={itemKey(item)} view={view} />
         ))}
         <SessionOutgoing view={view} />
         {thinking && <ThinkingLine label={TEXT.thinking} />}

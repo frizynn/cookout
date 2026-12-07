@@ -23,6 +23,11 @@
  * full spoken name and whether it is in that month, `monthOf(day)` is a day's month, `shiftDays({ day, by })` moves a
  * day by days and `shiftMonths({ day, by })` by months (to the month's last day when it is shorter), and `dayText({ day, today })`
  * writes a day short (`Thu, 26 Nov`), with its year when that isn't today's (`Fri, 1 Jan 2027`).
+ * `transcriptItems({ entries, working })` writes a host session's transcript as its chat draws it: each run of tool
+ * calls folds into one item of steps, each with its kind (a command, an edit, a search, a read, the web, an MCP tool,
+ * an agent), the name a person reads (`mcp__railway__get-logs` is `Railway · get logs`), what it did, its input and
+ * output, and whether it runs (the last call while the session works and its result isn't in), ended well, failed or
+ * ended with no result read. A host that sends only a call's one line (`Bash · run the tests`) still names it.
  * This is the web UI's one reader of `Date` and its one clock.
  */
 const DAY = 1;
@@ -285,3 +290,4 @@ export { type Clock, browserClock } from "./lib/browser-clock.ts";
 
 /** A time in the time zone its host writes it in, such as a hosted agent's: its day, clock, day name, short line and how long ago. */
 export { agoIn, clockIn, dayIn, dayTitleIn, zoneOf } from "./lib/zoned-time.ts";
+export { transcriptItems } from "./lib/session-steps.ts";

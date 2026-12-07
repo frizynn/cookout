@@ -30,6 +30,22 @@ export interface HostTerminalAttach {
 /** Who is in a transcript entry: the person, the harness, one of its tool calls, or a line the harness noted. */
 export type HostSessionEntryRole = "person" | "agent" | "tool" | "note";
 
+/** How a tool call ended, once its result is in: `ok`, or `error` when the tool failed. */
+export type HostSessionToolStatus = "ok" | "error";
+
+/**
+ * A tool call as its host read it: the tool's name as the harness spells it (`Bash`, `mcp__railway__get-logs`), what
+ * it did in a line, what it was given and what it answered (both clipped, secrets covered) and how it ended, each only
+ * when the host knows it.
+ */
+export interface HostSessionToolCall {
+  readonly name: string;
+  readonly summary: string;
+  readonly input?: string;
+  readonly output?: string;
+  readonly status?: HostSessionToolStatus;
+}
+
 /** One entry of a session's transcript, its secrets already covered by the host. */
 export interface HostSessionEntry {
   readonly id: HostSessionEntryId;
@@ -37,6 +53,8 @@ export interface HostSessionEntry {
   readonly text: string;
   /** When it was written, as the host's transcript says, if it does. */
   readonly at?: string;
+  /** A `tool` entry's call, when its host reads it; `text` stays its one line for a host or viewer that doesn't. */
+  readonly tool?: HostSessionToolCall;
 }
 
 /** A prompt the session waits on, such as a permission it asks for, and the choices it offers. */

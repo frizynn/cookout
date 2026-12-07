@@ -439,6 +439,21 @@
       display: block;
       max-width: 100%;
       overflow-x: auto;
+      border-collapse: collapse;
+      font-size: 0.93em;
+    }
+
+    & th,
+    & td {
+      border: 1px solid var(--color-border);
+      padding: 0.3rem 0.6rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    & th {
+      background: var(--color-muted);
+      font-weight: 600;
     }
 
     & pre code[data-language="diff"] {

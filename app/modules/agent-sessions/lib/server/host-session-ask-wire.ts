@@ -48,11 +48,20 @@ const askCases = [
 
 const HostSessionAskSchema = matchesWire<HostSessionAsk>()(Schema.Union([...askCases, HostedAskSchema]));
 
+const HostSessionToolCallSchema = Schema.Struct({
+  input: Schema.optionalKey(EntryTextSchema),
+  name: EntryTextSchema,
+  output: Schema.optionalKey(EntryTextSchema),
+  status: Schema.optionalKey(Schema.Literals(["ok", "error"])),
+  summary: EntryTextSchema,
+});
+
 const HostSessionEntrySchema = Schema.Struct({
   at: OptionalCursor,
   id: EntryIdSchema,
   role: Schema.Literals(["person", "agent", "tool", "note"]),
   text: EntryTextSchema,
+  tool: Schema.optionalKey(HostSessionToolCallSchema),
 });
 
 const HostSessionPromptSchema = Schema.Struct({ choices: Schema.Array(ChoiceSchema), question: EntryTextSchema });

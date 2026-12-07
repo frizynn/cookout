@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { TranscriptAuthor } from "./transcript-author.tsx";
+import { TranscriptBody } from "./transcript-body.tsx";
 
 const LOOKS = {
   agent: "whitespace-pre-wrap break-words text-[14px] leading-[1.55] text-foreground",
@@ -7,6 +8,14 @@ const LOOKS = {
   person:
     "ml-auto max-w-[85%] whitespace-pre-wrap break-words rounded-[12px] bg-tint px-[12px] py-[8px] text-[14px] leading-[1.5] text-foreground",
   tool: "truncate font-mono text-[12.5px] leading-[1.5] text-muted-foreground before:mr-[8px] before:content-['>_']",
+} as const;
+
+const RICH = {
+  agent: "message-text min-w-0 break-words text-[14px] leading-[1.6] text-foreground",
+  note: LOOKS.note,
+  person:
+    "message-text ml-auto max-w-[85%] min-w-0 break-words rounded-[12px] bg-tint px-[12px] py-[8px] text-[14px] leading-[1.5] text-foreground",
+  tool: LOOKS.tool,
 } as const;
 
 interface TranscriptFace {
@@ -21,6 +30,7 @@ interface TranscriptLineParts {
   readonly label: string;
   readonly fresh?: boolean;
   readonly by?: TranscriptFace;
+  readonly children?: ReactNode;
 }
 
 function rowLook(fresh: boolean): string {
@@ -45,9 +55,9 @@ export function TranscriptLine(parts: TranscriptLineParts): ReactNode {
       {by !== null && <TranscriptAuthor by={by} />}
       <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
         {by !== null && by.first && <p className="text-[12.5px] font-semibold text-foreground">{by.author}</p>}
-        <p className={LOOKS[parts.role]} title={parts.text}>
-          {parts.text}
-        </p>
+        <TranscriptBody look={LOOKS[parts.role]} richLook={RICH[parts.role]} text={parts.text}>
+          {parts.children}
+        </TranscriptBody>
       </div>
     </li>
   );
