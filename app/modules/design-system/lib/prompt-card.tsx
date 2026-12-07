@@ -1,4 +1,5 @@
 import type { MouseEvent, ReactNode } from "react";
+import { PromptFrame } from "./prompt-frame.tsx";
 import { useCallback } from "react";
 
 interface PromptCardParts {
@@ -6,6 +7,8 @@ interface PromptCardParts {
   readonly question: string;
   readonly choices: readonly string[];
   readonly onChoose: (choice: string) => void;
+  readonly hint: string;
+  readonly children?: ReactNode;
 }
 
 export function PromptCard(parts: PromptCardParts): ReactNode {
@@ -17,15 +20,12 @@ export function PromptCard(parts: PromptCardParts): ReactNode {
     [onChoose],
   );
   return (
-    <section
-      aria-label={parts.label}
-      className="mx-auto mb-[8px] w-full max-w-[824px] rounded-[12px] border border-mention-bar/40 bg-mention-tint px-[14px] py-[12px] max-md:mx-[8px] max-md:w-auto"
-    >
-      <p className="text-[14px] font-medium">{parts.question}</p>
+    <PromptFrame label={parts.label} question={parts.question}>
+      {parts.children}
       <div className="mt-[8px] flex flex-wrap gap-[8px]">
         {parts.choices.map((choice) => (
           <button
-            className="rounded-[8px] border bg-background px-[12px] py-[6px] text-[13px]"
+            className="rounded-[8px] border bg-background px-[12px] py-[6px] text-left text-[13px]"
             key={choice}
             onClick={handleChoose}
             type="button"
@@ -35,6 +35,7 @@ export function PromptCard(parts: PromptCardParts): ReactNode {
           </button>
         ))}
       </div>
-    </section>
+      {parts.hint !== "" && <p className="mt-[8px] text-[12px] text-muted-foreground">{parts.hint}</p>}
+    </PromptFrame>
   );
 }

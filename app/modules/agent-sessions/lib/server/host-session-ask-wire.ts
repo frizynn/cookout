@@ -14,6 +14,7 @@ import { matchesWire } from "../../../http/index.ts";
 
 const LEAST = 1;
 const NONE = 0;
+const PICKS = 8;
 
 function textOf(longest: number): Schema.String {
   return Schema.String.check(
@@ -39,11 +40,23 @@ const PathSchema = maybeEmptyOf(hostSessionAskRules.path);
 const Clipped = Schema.optionalKey(Schema.Boolean);
 const CountSchema = Schema.Int.check(Schema.isGreaterThanOrEqualTo(NONE));
 
+const PickSchema = Schema.Array(MessageSchema).check(Schema.isMaxLength(PICKS));
+
 const askCases = [
   Schema.Struct({ before: OptionalCursor, kind: Schema.Literal("transcript") }),
   Schema.Struct({ kind: Schema.Literal("screen") }),
   Schema.Struct({ kind: Schema.Literal("message"), text: MessageSchema }),
-  Schema.Struct({ choice: ChoiceSchema, kind: Schema.Literal("answer") }),
+  Schema.Struct({
+    choice: ChoiceSchema,
+    kind: Schema.Literal("answer"),
+    prompt: Schema.optionalKey(ChoiceSchema),
+    text: Schema.optionalKey(MessageSchema),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("answer"),
+    picks: Schema.Array(PickSchema).check(Schema.isMaxLength(PICKS)),
+    prompt: ChoiceSchema,
+  }),
   Schema.Struct({ agent: IdentityNameSchema, kind: Schema.Literal("register") }),
   Schema.Struct({ kind: Schema.Literal("templates") }),
   Schema.Struct({ kind: Schema.Literal("run"), task: Schema.optionalKey(MessageSchema), template: ChoiceSchema }),
@@ -84,7 +97,27 @@ const FolderEntrySchema = Schema.Struct({
   name: ChoiceSchema,
 });
 
-const HostSessionPromptSchema = Schema.Struct({ choices: Schema.Array(ChoiceSchema), question: EntryTextSchema });
+const HostSessionQuestionSchema = Schema.Struct({
+  header: EntryTextSchema,
+  multiple: Schema.Boolean,
+  options: Schema.Array(Schema.Struct({ description: EntryTextSchema, label: ChoiceSchema })).check(
+    Schema.isMaxLength(PICKS),
+  ),
+  question: EntryTextSchema,
+});
+
+const QuestionsSchema = Schema.Array(HostSessionQuestionSchema).check(Schema.isMaxLength(PICKS));
+
+const HostSessionPromptSchema = Schema.Struct({
+  choices: Schema.Array(ChoiceSchema),
+  detail: Schema.optionalKey(EntryTextSchema),
+  kind: Schema.optionalKey(Schema.Literals(["permission", "question", "plan", "other"])),
+  question: EntryTextSchema,
+  questions: Schema.optionalKey(QuestionsSchema),
+  ref: Schema.optionalKey(ChoiceSchema),
+  tool: Schema.optionalKey(ChoiceSchema),
+  typed: Schema.optionalKey(ChoiceSchema),
+});
 
 const EntriesSchema = Schema.Array(HostSessionEntrySchema).check(Schema.isMaxLength(hostSessionAskRules.entries));
 

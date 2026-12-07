@@ -35,6 +35,12 @@ export function HostedPendingCard(props: HostedPendingCardProps): ReactNode {
     [store, target],
   );
   return (
-    <PromptCard choices={CHOICES} label={TEXT.label} onChoose={handleChoose} question={TEXT.question(pending.text)} />
+    <PromptCard
+      choices={CHOICES}
+      hint=""
+      label={TEXT.label}
+      onChoose={handleChoose}
+      question={TEXT.question(pending.text)}
+    />
   );
 }

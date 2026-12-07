@@ -57,15 +57,35 @@ export interface HostSessionEntry {
   readonly tool?: HostSessionToolCall;
 }
 
-/** A prompt the session waits on, such as a permission it asks for, and the choices it offers. */
+/** A question a session asks, under its short header, taking one option or (`multiple`) any of them. */
+export interface HostSessionQuestion {
+  readonly question: string;
+  readonly header: string;
+  readonly multiple: boolean;
+  readonly options: readonly { readonly label: string; readonly description: string }[];
+}
+
+/**
+ * A prompt the session waits on, such as a permission it asks for, and the choices it offers. A host that reads more
+ * also says which prompt it is (`ref`, to answer it and no other), its `kind`, the `tool` asking, what it asks to do in
+ * full (`detail`: the command, the edit, the URL, the plan in markdown), the choice that takes the person's own words
+ * (`typed`), and a question dialog's `questions`.
+ */
 export interface HostSessionPrompt {
   readonly question: string;
   readonly choices: readonly string[];
+  readonly ref?: string;
+  readonly kind?: "permission" | "question" | "plan" | "other";
+  readonly tool?: string;
+  readonly detail?: string;
+  readonly typed?: string;
+  readonly questions?: readonly HostSessionQuestion[];
 }
 
 /**
  * What a viewer asks about a session: `transcript`, the page of entries before `before` (the newest page without it);
- * `screen`, what its terminal shows now; `message`, text to send it; `answer`, a choice for the prompt it waits on;
+ * `screen`, what its terminal shows now; `message`, text to send it; `answer`, a choice for the prompt it waits on
+ * (with the person's words for its `typed` choice), or the picks for each of its questions, for prompt `prompt` only;
  * `register`, the agent a mention of which reaches it; `templates`, the templates its host can open; `run`, a new
  * terminal from one of those templates (with its task, if any) beside the session, owned by whoever asked; `shell`, a
  * new shell in the session's folder, owned by whoever asked; `folder`, the entries of one folder inside it (`""` for
@@ -75,7 +95,8 @@ export type HostSessionAsk =
   | { readonly kind: "transcript"; readonly before?: string }
   | { readonly kind: "screen" }
   | { readonly kind: "message"; readonly text: string }
-  | { readonly kind: "answer"; readonly choice: string }
+  | { readonly kind: "answer"; readonly choice: string; readonly prompt?: string; readonly text?: string }
+  | { readonly kind: "answer"; readonly picks: readonly (readonly string[])[]; readonly prompt: string }
   | { readonly kind: "register"; readonly agent: IdentityName }
   | { readonly kind: "templates" }
   | { readonly kind: "run"; readonly template: string; readonly task?: string }

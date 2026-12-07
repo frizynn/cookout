@@ -28,14 +28,18 @@
  * - `PaneTabLinks` is a named segmented control of links in a `PaneHeader`, the current one raised.
  * - `PlainComposer` is a named form of one box to write in and a send button, where Enter sends and Shift+Enter starts a new line, that grows with its text and holds while `busy`, with a hint under it.
  * - `ConfirmBar` asks again before an action, in the attention colours, with its confirm and cancel buttons.
- * - `PromptCard` is a named card of a question and one button per choice.
+ * - `PromptCard` is a named card of a question and one button per choice, with anything under the question, such as a
+ *   `PromptDetail`, and a muted hint under the buttons.
+ * - `PromptFrame` is a `PromptCard`'s named card and question around anything else, such as a form of questions.
+ * - `PromptDetail` is a box under a `PromptCard`'s question holding what it asks about in full, mono for a
+ *   command or an edit, scrolling past 40% of the screen's height.
  * - `FieldsForm` is a folded form of labelled lines, opened by its label, that hands every field's text to `onSubmit`.
  * - `NavSessionRow` is a link in a `NavCardList`: a name, a muted line under it and a `StatusPill` on its right in its `tone`, highlighted when open, such as a harness session a host reports; given a `drop`, it is a drop spot that starts a drag when pressed.
  * - `NavHostedRow` is a link in a `NavCardList` to an agent a host runs on its own: its character, its name, a muted line under it and any state word on its right, such as Paused, highlighted when open.
  * - `HeadingTools` puts a `NavHeading`'s pieces after its label side by side, such as a count and a `HeadingLink`.
  * - `HeadingLink` is a plus named by its label that links to a page where something new is made, such as a hosted agent.
  * - `OpenForm` is an open, raised form of fields that hands every field's text to `onSubmit`, with its submit button at its end; its fields are `FormLine`, `FormSelect`, `FormSegments`, `FormToggle`, `FormArea` and `FaceChoices`, each holding its own text until sent.
- * - `FormLine` is a labelled line of text; `FormSelect` a labelled select; `FormSegments` a labelled row of a few choices, one picked, with a hint under it; `FormToggle` a checkbox sending yes or no, with a hint under its label; `FormArea` a labelled box of a few lines, mono for code.
+ * - `FormLine` is a labelled line of text; `FormSelect` a labelled select; `FormSegments` a labelled row of a few choices, one picked, with a hint under it; `FormToggle` a checkbox sending yes or no, with a hint under its label; `FormRadios` a named list of choices, one picked, each with a hint under it; `FormArea` a labelled box of a few lines, mono for code.
  * - `FaceChoices` is a named radio group of characters, each drawn from its name with the name under it, the picked one outlined.
  * - `ActionRow` is a row of a card: a title, a muted line under it that wraps, and its actions on the right, shown on hover or focus (always on a narrow screen); `alert` draws its text in the destructive colour, such as a task that keeps failing.
  * - `PaneTabStrip` is a strip under a `PaneHeader` holding `PaneTabLinks` that are too many for the header, scrolling sideways on a narrow screen.
@@ -108,6 +112,9 @@ export {
   PlainComposer,
   ConfirmBar,
   PromptCard,
+  PromptDetail,
+  PromptFrame,
+  FormRadios,
   FieldsForm,
   SidebarTabs,
   SegmentButton,

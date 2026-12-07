@@ -2,7 +2,8 @@
  * The page's title: the one owner of `document.title`, so no view sets it.
  * `usePageTitle` sets it for the page being drawn: what the page is, then
  * `· cookout` ("Inbox · cookout", "#general · cookout", "Thread in #general ·
- * cookout", "Scheduled messages in #general · cookout", "@ada · cookout"), led by how many unread messages are *For you*
+ * cookout", "Scheduled messages in #general · cookout", "@ada · cookout", a session by its name, "Waiting · fix-login ·
+ * cookout" while it waits on someone), led by how many unread messages are *For you*
  * when there are any ("(3) Inbox · cookout"): those that mention whoever is
  * logged in or reply to their own message, as the sidebar's strong badges
  * count them, a closed thread's included as the Inbox includes them, with the unread notices beside them. It holds no
@@ -52,9 +53,28 @@ function routeName(route: Route): string {
   return FIXED[route.name];
 }
 
-function pageName(me: string | null, route: Route): string {
+const WAITING = "Waiting";
+
+function sessionName(route: Route, sessions: BoardState["hostSessions"]): string | null {
+  if (route.name !== "session") {
+    return null;
+  }
+  const listed = sessions.find((found) => found.host === route.host && found.id === route.session) ?? null;
+  if (listed === null) {
+    return null;
+  }
+  if (listed.state === "waiting") {
+    return `${WAITING} · ${listed.name}`;
+  }
+  return listed.name;
+}
+
+function pageName(me: string | null, route: Route, session: string | null): string {
   if (me === null) {
     return LOGGED_OUT;
+  }
+  if (session !== null) {
+    return session;
   }
   return routeName(route);
 }
@@ -104,7 +124,9 @@ export function usePageTitle(options: PageTitleOptions): void {
     return board.subscribeShowing("inbox");
   }, [board, me]);
   const forYou = useSyncExternalStore(followInbox, () => forYouOf(me, board.snapshot()));
-  const title = titleOf(pageName(me, options.route), forYou);
+  const followSessions = useMemo(() => board.subscribeShowing("hostSessions"), [board]);
+  const session = useSyncExternalStore(followSessions, () => sessionName(options.route, board.snapshot().hostSessions));
+  const title = titleOf(pageName(me, options.route, session), forYou);
   useEffect(() => {
     globalThis.document.title = title;
   }, [title]);

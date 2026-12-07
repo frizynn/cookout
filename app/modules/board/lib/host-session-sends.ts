@@ -49,17 +49,23 @@ async function deliver({ client, held, text }: SendingText): Promise<void> {
   }
 }
 
-async function answerPrompt({ client, held, text: choice }: SendingText): Promise<void> {
-  const sending = { client, held };
-  const live = sending.held.live();
+type PromptAnswer = Extract<HostSessionAsk, { readonly kind: "answer" }>;
+
+interface Answering extends Sending {
+  readonly reply: PromptAnswer;
+}
+
+async function answerPrompt({ client, held, reply }: Answering): Promise<void> {
+  const live = held.live();
   if (live === null) {
     return;
   }
   try {
-    await sending.client.askHostSession(live.place, { choice, kind: "answer" });
-    sending.held.put({ sendRefusal: null, waiting: null });
+    await client.askHostSession(live.place, reply);
+    held.put({ sendRefusal: null, waiting: null });
+    await readTranscript({ client, held, place: live.place });
   } catch (error: unknown) {
-    sending.held.put({ sendRefusal: refusedAs(error) });
+    held.put({ sendRefusal: refusedAs(error) });
   }
 }
 
@@ -137,5 +143,5 @@ async function openTerminal({ client, held, task, template }: Opening): Promise<
   }
 }
 
-export { loadTemplates, openTerminal, type Opening };
+export { type PromptAnswer, loadTemplates, openTerminal, type Opening };
 export { answerPrompt, type ChatClient, deliver, register, type Sending, type SessionRegistration };

@@ -1,7 +1,9 @@
-import { ConfirmBar, PlainComposer, PromptCard } from "../../design-system/layout.tsx";
+import { ConfirmBar, PlainComposer } from "../../design-system/layout.tsx";
 import { Alert } from "../../design-system/content.tsx";
+import type { HostSessionPrompt } from "../../agent-sessions/host-session-asks.ts";
 import type { HostSessionView } from "./use-host-session.ts";
 import type { ReactNode } from "react";
+import { SessionPrompt } from "./session-prompt.tsx";
 import { useCallback } from "react";
 import { useSessionChips } from "./use-session-chips.ts";
 
@@ -10,10 +12,29 @@ const TEXT = {
   confirm: "Send anyway",
   hint: "Enter sends · it reaches the session's terminal signed with your name",
   label: (name: string) => `Write to ${name}`,
-  prompt: "The session is waiting on this",
   send: "Send",
+  typed: "Write what it should do instead",
   working: "It's in the middle of something. Send it anyway?",
 } as const;
+
+interface Typed {
+  readonly choice: string;
+  readonly prompt: string;
+}
+
+function typedOf(waiting: HostSessionPrompt | null): Typed | null {
+  if (waiting === null || typeof waiting.typed !== "string" || typeof waiting.ref !== "string") {
+    return null;
+  }
+  return { choice: waiting.typed, prompt: waiting.ref };
+}
+
+function placeholderOf(typed: Typed | null, title: string): string {
+  if (typed !== null) {
+    return TEXT.typed;
+  }
+  return TEXT.label(title);
+}
 
 interface SessionActionsProps {
   readonly view: HostSessionView;
@@ -22,28 +43,25 @@ interface SessionActionsProps {
 export function SessionActions(props: SessionActionsProps): ReactNode {
   const { view } = props;
   const { chat, store, working } = view;
+  const typed = typedOf(chat.waiting);
   const handleSend = useCallback(
     (text: string) => {
+      if (typed !== null) {
+        store.answer({ choice: typed.choice, kind: "answer", prompt: typed.prompt, text });
+        return;
+      }
       store.send(text, working);
     },
-    [store, working],
+    [store, typed, working],
   );
   const handleConfirm = useCallback(() => {
     store.send(chat.pending ?? "", working);
   }, [chat.pending, store, working]);
   const handleCancel = store.cancel;
-  const handleChoose = store.answer;
   const chips = useSessionChips(chat.settings);
   return (
     <>
-      {chat.waiting !== null && (
-        <PromptCard
-          choices={chat.waiting.choices}
-          label={TEXT.prompt}
-          onChoose={handleChoose}
-          question={chat.waiting.question}
-        />
-      )}
+      {chat.waiting !== null && <SessionPrompt prompt={chat.waiting} view={view} />}
       {chat.pending !== null && (
         <ConfirmBar
           cancel={TEXT.cancel}
@@ -61,7 +79,7 @@ export function SessionActions(props: SessionActionsProps): ReactNode {
         hint={TEXT.hint}
         label={TEXT.label(view.title)}
         onSend={handleSend}
-        placeholder={TEXT.label(view.title)}
+        placeholder={placeholderOf(typed, view.title)}
         send={TEXT.send}
       />
     </>
