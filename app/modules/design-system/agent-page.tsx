@@ -1,0 +1,51 @@
+/**
+ * The design system's parts of a hosted agent's page (`layout.tsx` has the design system as a whole): the chat at the
+ * full width of the pane, with its card and sections in a side panel that opens beside it (a sheet from the bottom on a
+ * phone).
+ *
+ * - `AgentHeader` is the page's header: the agent's character, its name as the level-1 heading, and anything after them,
+ *   such as its state, a `ConversationPicker` and its `AgentHeaderTools`.
+ * - `AgentHeaderTools` is a named toolbar at the header's end; `AgentWideOnly` holds what only a wide screen shows there,
+ *   such as one `AgentSectionButton` per section, with a divider after it.
+ * - `AgentSectionButton` is an icon button named and tooltipped by `label`, pressed while its section shows; with `named`,
+ *   its label shows beside the icon while pressed. It is 44 px on a phone.
+ * - `AgentIcon` is one of the page's line icons, in the current colour.
+ * - `AgentSplit` holds the `AgentChatColumn` and any `AgentPanel` side by side.
+ * - `AgentPanel` is a named side panel, 360 px wide or 480 px while `wide`, that slides in from its edge; on a phone it is a
+ *   sheet rising from the bottom over a dimmed page, which a tap on the page closes. `AgentPanelHead` is its header: its
+ *   title (on a phone, its `children` instead, such as the row of sections) and a close button; `AgentPanelBody` its
+ *   scrolling body.
+ * - `AgentLinkButton` is a small button that reads as a link, such as a section's Editar.
+ * - `AgentFact` is one line of a card: a muted label and its value; `AgentSubhead` a small heading with anything on its right;
+ *   `AgentRow` a one-line row with a muted detail on its right and its actions shown on hover; `AgentBars` a row of small
+ *   bars, one per day.
+ * - `AgentTimelineDay` is a day of a timeline, titled; `AgentTimelineRow` a line of it: an icon in its kind's tone, its text,
+ *   any actions shown on hover, a short tag naming its kind and its time.
+ * - `ConversationPicker` is a button naming the viewer's own conversation that opens a list of the conversations: the
+ *   viewer's, and the other people's only as who and when, with a note on who sees what.
+ * - `ThinkingLine` is a transcript line of three dots, one after another, and what the agent is doing.
+ * - `InfoButton` is a small info icon named `label` that opens `text` in a popover on a click or tap, as a fact's explanation.
+ * - `OutgoingLine` is a transcript line of a message the viewer just sent, dimmed while it goes, with its state under it
+ *   and anything after that, such as a button to send it again.
+ */
+export { AgentBars } from "./lib/agent-bars.tsx";
+export { AgentChatColumn } from "./lib/agent-chat-column.tsx";
+export { AgentFact } from "./lib/agent-fact.tsx";
+export { AgentHeader } from "./lib/agent-header.tsx";
+export { AgentHeaderTools } from "./lib/agent-header-tools.tsx";
+export type { AgentIconName } from "./lib/agent-icon.tsx";
+export { AgentLinkButton } from "./lib/agent-link-button.tsx";
+export { AgentPanel } from "./lib/agent-panel.tsx";
+export { AgentPanelBody } from "./lib/agent-panel-body.tsx";
+export { AgentPanelHead } from "./lib/agent-panel-head.tsx";
+export { AgentRow } from "./lib/agent-row.tsx";
+export { AgentSectionButton } from "./lib/agent-section-button.tsx";
+export { AgentSplit } from "./lib/agent-split.tsx";
+export { AgentSubhead } from "./lib/agent-subhead.tsx";
+export { AgentTimelineDay } from "./lib/agent-timeline-day.tsx";
+export { AgentTimelineRow, type AgentTimelineTone } from "./lib/agent-timeline-row.tsx";
+export { AgentWideOnly } from "./lib/agent-wide-only.tsx";
+export { ConversationPicker, type PickedConversation } from "./lib/conversation-picker.tsx";
+export { InfoButton } from "./lib/info-button.tsx";
+export { OutgoingLine } from "./lib/outgoing-line.tsx";
+export { ThinkingLine } from "./lib/thinking-line.tsx";

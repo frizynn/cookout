@@ -85,6 +85,12 @@
   --animate-fade-in: fade-in 200ms ease-out;
   /* On a wide screen: a menu, tooltip, card or centred dialog grows in from a hair smaller as it fades in. */
   --animate-pop-in: pop-in 150ms ease-out;
+  /* A chat line arriving, the one's own sent at once and the agent's answer: a short rise as it fades in. */
+  --animate-rise-in: rise-in 200ms ease-out both;
+  /* A side panel opening beside the pane on a wide screen: in from its edge as it fades in. */
+  --animate-panel-in: panel-in 220ms cubic-bezier(0.2, 0, 0, 1) both;
+  /* The dots of an agent that is answering, one after another. */
+  --animate-thinking: thinking 1.2s linear infinite;
 
   @keyframes sheet-up {
     from {
@@ -115,6 +121,31 @@
     from {
       opacity: 0;
       scale: 0.97;
+    }
+  }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+  }
+
+  @keyframes thinking {
+    0%,
+    60%,
+    100% {
+      opacity: 0.25;
+    }
+    30% {
+      opacity: 1;
     }
   }
 

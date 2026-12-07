@@ -95,21 +95,33 @@ const PermissionsSchema = Schema.Struct({
 const ActivitySchema = Schema.Struct({
   at: Line,
   by: OptionalLine,
-  kind: Schema.Literals(["change", "run", "sent", "refused"]),
+  kind: Schema.Literals(["change", "auto", "run", "chat", "sent", "refused"]),
   ref: Name,
   text: Line,
   undoable: Schema.Boolean,
 });
 
+const UsageSchema = Schema.Struct({ cost: OptionalLine, days: Schema.Array(Schema.Int), runs: Schema.Int });
+
+const ConversationSchema = Schema.Struct({ last: OptionalLine, messages: Schema.Int, with: Name });
+
+const PendingSchema = Schema.Struct({ at: Line, ref: Name, text: Line });
+
 const HostedPageSchema = Schema.Struct({
   activity: Schema.optionalKey(Schema.Array(ActivitySchema)),
+  answers: OptionalLine,
   avatars: Schema.optionalKey(Schema.Array(AvatarSchema)),
+  conversations: Schema.optionalKey(Schema.Array(ConversationSchema)),
   memory: Schema.optionalKey(MemorySchema),
   missing: Schema.optionalKey(Schema.Array(Missing)),
+  notices: OptionalLine,
+  pending: Schema.optionalKey(Schema.Array(PendingSchema)),
   permissions: Schema.optionalKey(PermissionsSchema),
   settings: SettingsSchema,
   skills: Schema.optionalKey(SkillsSchema),
   tasks: Schema.optionalKey(Schema.Array(TaskSchema)),
+  timeZone: OptionalLine,
+  usage: Schema.optionalKey(UsageSchema),
 });
 
 const FieldsSchema = Schema.Record(textOf(hostedRules.fieldName), maybeEmptyOf(hostedRules.field)).check(
@@ -143,7 +155,9 @@ const hostedFields = {
   avatar: Schema.optionalKey(maybeEmptyOf(hostedRules.avatar)),
   description: Schema.optionalKey(maybeEmptyOf(hostedRules.description)),
   kind: Schema.optionalKey(Schema.Literals(["hosted", "maker"])),
+  notices: Schema.optionalKey(maybeEmptyOf(hostedRules.description)),
   paused: Schema.optionalKey(Schema.Boolean),
+  posted: Schema.optionalKey(maybeEmptyOf(hostedRules.line)),
   team: Schema.optionalKey(Schema.Boolean),
 };
 

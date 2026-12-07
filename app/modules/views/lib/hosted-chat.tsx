@@ -1,49 +1,37 @@
+import { AgentChatColumn } from "../../design-system/agent-page.tsx";
 import { Alert } from "../../design-system/content.tsx";
-import type { HostedRoute } from "../../paths/index.ts";
-import { PlainComposer } from "../../design-system/layout.tsx";
+import { HostedChatActions } from "./hosted-chat-actions.tsx";
+import { HostedTranscript } from "./hosted-transcript.tsx";
+import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
-import { SessionChat } from "./session-chat.tsx";
-import { useCallback } from "react";
 import { useHostSession } from "./use-host-session.ts";
+import { useRunRefresh } from "./use-run-refresh.ts";
 
-const TEXT = {
-  hint: "Enter sends · it answers here, in your own conversation with it",
-  label: (name: string) => `Write to ${name}`,
-  send: "Send",
-  thinking: (name: string) => `${name} is answering…`,
-} as const;
+const TEXT = { notices: "Este bot sólo publica avisos: no conversa." } as const;
 
 interface HostedChatProps {
-  readonly route: HostedRoute;
+  readonly view: HostedView;
+}
+
+function isNotices(view: HostedView): boolean {
+  return view.page !== null && typeof view.page.notices === "string";
 }
 
 export function HostedChat(props: HostedChatProps): ReactNode {
-  const { route } = props;
-  const view = useHostSession({ host: route.host, name: "session", session: route.agent, tab: "chat" });
-  const { chat, store } = view;
-  const handleSend = useCallback(
-    (text: string) => {
-      store.send(text, false);
-    },
-    [store],
-  );
+  const { view } = props;
+  const { route } = view;
+  const chat = useHostSession({ host: route.host, name: "session", session: route.agent, tab: "chat" });
+  useRunRefresh({ refresh: view.store.refresh, working: chat.working });
   return (
-    <>
-      <SessionChat view={view} />
-      {view.working && (
-        <p className="mx-auto w-full max-w-[824px] px-[14px] text-[12.5px] text-faint">{TEXT.thinking(view.title)}</p>
+    <AgentChatColumn>
+      <HostedTranscript chat={chat} view={view} />
+      {chat.chat.refusal !== null && <Alert>{chat.chat.refusal.message}</Alert>}
+      {isNotices(view) && (
+        <p className="mx-auto w-full max-w-[860px] px-[18px] pb-[16px] text-[13px] text-muted-foreground">
+          {TEXT.notices}
+        </p>
       )}
-      {chat.sendRefusal !== null && <Alert>{chat.sendRefusal.message}</Alert>}
-      {chat.refusal === null && (
-        <PlainComposer
-          busy={chat.sending}
-          hint={TEXT.hint}
-          label={TEXT.label(view.title)}
-          onSend={handleSend}
-          placeholder={TEXT.label(view.title)}
-          send={TEXT.send}
-        />
-      )}
-    </>
+      {!isNotices(view) && chat.chat.refusal === null && <HostedChatActions chat={chat} view={view} />}
+    </AgentChatColumn>
   );
 }

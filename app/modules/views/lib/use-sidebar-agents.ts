@@ -5,6 +5,7 @@ import type { PresenceShown } from "./use-presence.ts";
 import type { Presences } from "../../board/index.ts";
 import { identityList } from "../../board/index.ts";
 import { isUnreachable } from "./trigger-presence.ts";
+import { isWithinDays } from "../../format/index.ts";
 import { useBoardStore } from "./use-board.ts";
 
 const TEXT = {
@@ -24,6 +25,7 @@ interface SidebarAgent {
   readonly shown: string;
   readonly detail: string;
   readonly presence: PresenceShown | null;
+  readonly idle: boolean;
 }
 
 interface AgentGroup {
@@ -33,6 +35,25 @@ interface AgentGroup {
 }
 
 const NONE = 0;
+const IDLE_DAYS = 7;
+
+function lastAlive(presence: Presence | null, identity: Identity): string {
+  if (presence === null || typeof presence.lastSeenAt !== "string") {
+    return identity.createdAt;
+  }
+  return presence.lastSeenAt;
+}
+
+function isOnline(presence: Presence | null): boolean {
+  if (presence === null) {
+    return false;
+  }
+  return presence.online;
+}
+
+function isIdle(presence: Presence | null, identity: Identity): boolean {
+  return !isOnline(presence) && !isWithinDays({ days: IDLE_DAYS, iso: lastAlive(presence, identity) });
+}
 
 interface Among {
   readonly listed: readonly Identity[];
@@ -60,7 +81,12 @@ function groupOf(presence: Presence | null): AgentGroupKey {
 }
 
 function isListedAgent(identity: Identity): boolean {
-  return identity.kind === "agent" && identity.deactivated !== true && identity.handler !== true;
+  return (
+    identity.kind === "agent" &&
+    identity.deactivated !== true &&
+    identity.handler !== true &&
+    identity.hostReporter !== true
+  );
 }
 
 function detailOf(identity: Identity, presence: PresenceShown | null): string {
@@ -89,6 +115,7 @@ function agentOf({ identity, presences }: AgentAmong): SidebarAgent {
   const presence = shownIn({ identity, presences });
   return {
     detail: detailOf(identity, presence),
+    idle: isIdle(presences.get(identity.name) ?? null, identity),
     name: identity.name,
     owner: ownerName(identity),
     presence,

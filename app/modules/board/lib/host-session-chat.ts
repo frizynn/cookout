@@ -10,6 +10,7 @@ interface HostSessionChatStore {
   readonly older: () => void;
   readonly send: (text: string, working: boolean) => void;
   readonly cancel: () => void;
+  readonly retry: (drop: boolean) => void;
   readonly answer: (choice: string) => void;
   readonly register: (registration: SessionRegistration) => void;
   readonly open: (opening: Pick<Opening, "template" | "task">) => void;
@@ -58,6 +59,17 @@ function createHostSessionChat(client: ChatClient): HostSessionChatStore {
     },
     register: (registration) => {
       held.background(register({ ...sending, registration }));
+    },
+    retry: (drop) => {
+      const { outgoing } = held.state();
+      if (outgoing === null || !outgoing.failed) {
+        return;
+      }
+      if (drop) {
+        held.put({ outgoing: null, sendRefusal: null });
+        return;
+      }
+      held.background(deliver({ ...sending, text: outgoing.text }));
     },
     send: (text, working) => {
       if (working && held.state().pending !== text) {

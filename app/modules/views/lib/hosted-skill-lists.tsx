@@ -1,3 +1,4 @@
+import { HostedNewButton } from "./hosted-new-button.tsx";
 import { HostedOwnSkillRow } from "./hosted-own-skill-row.tsx";
 import { HostedSkillForms } from "./hosted-skill-forms.tsx";
 import type { HostedSkills } from "../../agent-sessions/hosted-agents.ts";
@@ -6,7 +7,12 @@ import type { HostedView } from "./use-hosted.ts";
 import { PanelGroup } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
 
-const TEXT = { none: "None yet.", own: "Its own skills", used: "Server skills it uses" } as const;
+const TEXT = {
+  add: "Skill propia nueva",
+  none: "Ninguna todavía.",
+  own: "Skills propias",
+  used: "Skills del catálogo que usa",
+} as const;
 const NONE = 0;
 
 interface HostedSkillListsProps {
@@ -24,6 +30,7 @@ export function HostedSkillLists(props: HostedSkillListsProps): ReactNode {
           <HostedUsedSkillRow key={skill.slug} skill={skill} view={view} />
         ))}
       </PanelGroup>
+      <HostedNewButton form="skill" label={TEXT.add} view={view} />
       <PanelGroup label={TEXT.own}>
         {skills.own.length === NONE && <p className="px-[8px] py-[10px] text-[13px] text-faint">{TEXT.none}</p>}
         {skills.own.map((skill) => (

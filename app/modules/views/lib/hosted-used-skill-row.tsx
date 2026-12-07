@@ -5,7 +5,7 @@ import { IconActionButton } from "../../design-system/controls.tsx";
 import type { ReactNode } from "react";
 import { useCallback } from "react";
 
-const TEXT = { read: "Read its SKILL.md", remove: "Stop using it" } as const;
+const TEXT = { read: "Leer su SKILL.md", remove: "Dejar de usarla" } as const;
 const EMPTY = {} as const;
 
 interface HostedUsedSkillRowProps {

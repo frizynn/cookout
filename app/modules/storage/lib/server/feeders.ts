@@ -15,6 +15,7 @@ type SetOfflineAlertsResult = SetFeederResult;
 interface FeedersSection {
   readonly setFeeder: (name: IdentityName, feeder: boolean) => Fails<SetFeederResult>;
   readonly setOfflineAlerts: (name: IdentityName, on: boolean) => Fails<SetOfflineAlertsResult>;
+  readonly setHostReporter: (name: IdentityName, on: boolean) => Fails<SetFeederResult>;
 }
 
 interface MemoryIdentityMap {
@@ -44,6 +45,14 @@ function alerted(agent: AgentIdentity, on: boolean): AgentIdentity {
   return { ...rest, offlineAlerts: false };
 }
 
+function reported(agent: AgentIdentity, on: boolean): AgentIdentity {
+  const { hostReporter: _cleared, ...rest } = agent;
+  if (on) {
+    return { ...rest, hostReporter: true };
+  }
+  return rest;
+}
+
 function memoryFlag({ identities, open }: MemoryIdentityMap, flagged: Flagged) {
   return (name: IdentityName, on: boolean): Fails<SetFeederResult> =>
     open(() => {
@@ -61,10 +70,14 @@ function memoryFlag({ identities, open }: MemoryIdentityMap, flagged: Flagged) {
 }
 
 function memoryFeeders(map: MemoryIdentityMap): FeedersSection {
-  return { setFeeder: memoryFlag(map, fed), setOfflineAlerts: memoryFlag(map, alerted) };
+  return {
+    setFeeder: memoryFlag(map, fed),
+    setHostReporter: memoryFlag(map, reported),
+    setOfflineAlerts: memoryFlag(map, alerted),
+  };
 }
 
-function sqlFlag(db: SqlDatabase, column: "feeder" | "offline_alerts") {
+function sqlFlag(db: SqlDatabase, column: "feeder" | "host_reporter" | "offline_alerts") {
   return (name: IdentityName, on: boolean): Fails<SetFeederResult> =>
     db.transaction(
       Effect.gen(function* setFlagRow() {
@@ -84,7 +97,11 @@ function sqlFlag(db: SqlDatabase, column: "feeder" | "offline_alerts") {
 }
 
 function sqlFeeders(db: SqlDatabase): FeedersSection {
-  return { setFeeder: sqlFlag(db, "feeder"), setOfflineAlerts: sqlFlag(db, "offline_alerts") };
+  return {
+    setFeeder: sqlFlag(db, "feeder"),
+    setHostReporter: sqlFlag(db, "host_reporter"),
+    setOfflineAlerts: sqlFlag(db, "offline_alerts"),
+  };
 }
 
 export { type FeedersSection, type SetFeederResult, type SetOfflineAlertsResult, memoryFeeders, sqlFeeders };

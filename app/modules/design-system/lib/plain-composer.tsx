@@ -33,13 +33,13 @@ function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void {
 }
 
 export function PlainComposer(parts: PlainComposerParts): ReactNode {
-  const { onSend } = parts;
+  const { busy, onSend } = parts;
   const form = useRef<HTMLFormElement>(null);
   const handleSubmit = useCallback(
     (event: Submitted) => {
       event.preventDefault();
       const shown = form.current;
-      if (shown === null) {
+      if (shown === null || busy) {
         return;
       }
       const text = textOf(new FormData(shown));
@@ -48,7 +48,7 @@ export function PlainComposer(parts: PlainComposerParts): ReactNode {
         shown.reset();
       }
     },
-    [onSend],
+    [busy, onSend],
   );
   return (
     <form
@@ -60,14 +60,15 @@ export function PlainComposer(parts: PlainComposerParts): ReactNode {
       <div className="flex items-end gap-[8px] rounded-[12px] border bg-background p-[8px] focus-within:ring-2 focus-within:ring-ring">
         <textarea
           aria-label={parts.label}
-          className="max-h-[200px] min-h-[40px] flex-1 resize-none bg-transparent px-[6px] py-[6px] text-[14px] outline-none max-md:text-[16px]"
+          className="max-h-[200px] min-h-[40px] flex-1 resize-none bg-transparent px-[6px] py-[6px] text-[14px] outline-none [field-sizing:content] read-only:opacity-60 max-md:text-[16px]"
+          readOnly={parts.busy}
           name={FIELD}
           onKeyDown={handleKeyDown}
           placeholder={parts.placeholder}
-          rows={2}
+          rows={1}
         />
         <button
-          className="shrink-0 rounded-[8px] bg-foreground px-[12px] py-[8px] text-[13px] font-medium text-background disabled:opacity-50"
+          className="shrink-0 rounded-[8px] bg-foreground px-[12px] py-[8px] text-[13px] font-medium text-background transition-[opacity,scale] duration-150 ease-out enabled:active:scale-[0.96] disabled:opacity-50"
           disabled={parts.busy}
           type="submit"
         >

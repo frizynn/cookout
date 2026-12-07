@@ -242,6 +242,9 @@ export { IdentityChanges, THE_COOKOUT, adminActedOn, endingsOf, identityChangesL
  */
 export type { AdminActed, EndedTokens, SessionMade, TokensEnded } from "./lib/server/changes.ts";
 
+/** Publishes an identity that changed on the `IdentityChanges` hub, and gives it back. */
+export { announced } from "./lib/server/changes.ts";
+
 /**
  * The Schemas of the identity as the server shows it and of its name, for the live stream's `identity`,
  * `agent-session` and `presence` events.

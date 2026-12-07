@@ -3,7 +3,7 @@ import { ConfirmBar } from "../../design-system/layout.tsx";
 import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
 
-const TEXT = { cancel: "Cancel", confirm: "Yes, do it", loading: "Asking its host…" } as const;
+const TEXT = { cancel: "Cancelar", confirm: "Sí, hacelo", loading: "Preguntando…" } as const;
 
 interface HostedNoticesProps {
   readonly view: HostedView;

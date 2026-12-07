@@ -1,6 +1,7 @@
 import type { AskClient, Reading } from "./host-session-reads.ts";
 import type { CookoutClient, IdentityName } from "../../sdk/index.ts";
 import type { HostSessionAsk } from "../../agent-sessions/host-session-asks.ts";
+import type { HostSessionPlace } from "./host-session-chat-state.ts";
 import { readTranscript } from "./host-session-reads.ts";
 import { refusedAs } from "./subscriptions-slice.ts";
 
@@ -27,19 +28,24 @@ interface SessionRegistration {
 
 const NEXT = 1;
 
+async function sent({ client, held, place, text }: SendingText & { readonly place: HostSessionPlace }): Promise<void> {
+  await client.askHostSession(place, { kind: "message", text });
+  held.put({ sending: false, sent: held.state().sent + NEXT });
+  await readTranscript({ client, held, place });
+  held.put({ outgoing: null });
+}
+
 async function deliver({ client, held, text }: SendingText): Promise<void> {
   const sending = { client, held };
   const live = sending.held.live();
   if (live === null) {
     return;
   }
-  sending.held.put({ pending: null, sendRefusal: null, sending: true });
+  sending.held.put({ outgoing: { failed: false, text }, pending: null, sendRefusal: null, sending: true });
   try {
-    await sending.client.askHostSession(live.place, { kind: "message", text });
-    sending.held.put({ sending: false, sent: sending.held.state().sent + NEXT });
-    sending.held.background(readTranscript({ ...sending, place: live.place }));
+    await sent({ ...sending, place: live.place, text });
   } catch (error: unknown) {
-    sending.held.put({ sendRefusal: refusedAs(error), sending: false });
+    sending.held.put({ outgoing: { failed: true, text }, sendRefusal: refusedAs(error), sending: false });
   }
 }
 

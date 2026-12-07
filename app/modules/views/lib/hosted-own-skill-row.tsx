@@ -6,12 +6,12 @@ import type { ReactNode } from "react";
 import { useCallback } from "react";
 
 const SCOPES = [
-  { label: "Only this bot", value: "agent" },
-  { label: "Every bot", value: "agents" },
-  { label: "Every bot and the server's sessions", value: "host" },
+  { label: "Sólo este bot", value: "agent" },
+  { label: "Todos los bots", value: "agents" },
+  { label: "Todos los bots y las sesiones del servidor", value: "host" },
 ] as const;
 
-const TEXT = { open: "Open", scope: (slug: string) => `Who has ${slug}` } as const;
+const TEXT = { open: "Abrir", scope: (slug: string) => `Quién tiene ${slug}` } as const;
 
 interface HostedOwnSkillRowProps {
   readonly view: HostedView;

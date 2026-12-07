@@ -30,12 +30,20 @@ const POSTGRES_READ_AT_MIGRATION: readonly string[] = [
   "UPDATE offline_alerts SET read_at = raised_at WHERE read",
 ];
 
+const HOST_REPORTER_MIGRATION =
+  "ALTER TABLE identities ADD COLUMN host_reporter INTEGER NOT NULL DEFAULT 0 CHECK (host_reporter IN (0, 1));";
+
+const POSTGRES_HOST_REPORTER_MIGRATION: readonly string[] = [
+  "ALTER TABLE identities ADD COLUMN host_reporter boolean NOT NULL DEFAULT FALSE",
+];
+
 export const forkMigrations: readonly string[] = [
   ROUTING_MIGRATION,
   WAKE_MIGRATION,
   CHANNEL_LAYOUT_MIGRATION,
   READ_AT_MIGRATION,
   READ_POSITION_AT_MIGRATION,
+  HOST_REPORTER_MIGRATION,
 ];
 
 export const forkPostgresMigrations: readonly (readonly string[])[] = [
@@ -44,4 +52,5 @@ export const forkPostgresMigrations: readonly (readonly string[])[] = [
   POSTGRES_CHANNEL_LAYOUT_MIGRATION,
   POSTGRES_READ_AT_MIGRATION,
   POSTGRES_READ_POSITION_AT_MIGRATION,
+  POSTGRES_HOST_REPORTER_MIGRATION,
 ];

@@ -2,20 +2,20 @@ import { ActionRow } from "../../design-system/layout.tsx";
 import type { HostedView } from "./use-hosted.ts";
 import { IconActionButton } from "../../design-system/controls.tsx";
 import type { ReactNode } from "react";
-import { timeAgo } from "../../format/index.ts";
+import { agoIn } from "../../format/index.ts";
 import { useCallback } from "react";
 
 const TEXT = {
   bytes: (count: number) => `${String(count)} bytes`,
-  changed: (when: string) => `changed ${when}`,
-  delete: "Delete file",
-  from: (who: string) => `shared by ${who}`,
-  only: "only this bot reads it",
-  open: "Open",
-  question: (name: string) => `Delete ${name} from its memory?`,
-  share: "Share with every bot",
-  shared: "every bot reads it",
-  unshare: "Keep it to this bot",
+  changed: (when: string) => `cambió ${when}`,
+  delete: "Borrar el archivo",
+  from: (who: string) => `lo compartió ${who}`,
+  only: "Sólo este bot",
+  open: "Abrir",
+  question: (name: string) => `¿Borrar ${name} de su memoria?`,
+  share: "Compartir con todos los bots",
+  shared: "Todos los bots",
+  unshare: "Dejarlo sólo para este bot",
 } as const;
 
 const SEPARATOR = " · ";
@@ -36,7 +36,7 @@ function sharedOf(file: MemoryLine): string {
   return TEXT.only;
 }
 
-function detailOf(file: MemoryLine, common: string | null): string {
+function detailOf(file: MemoryLine, common: string | null, zone: string): string {
   const parts = [file.name];
   if (common !== null) {
     parts.push(TEXT.from(common));
@@ -47,7 +47,7 @@ function detailOf(file: MemoryLine, common: string | null): string {
     parts.push(TEXT.bytes(file.bytes));
   }
   if (typeof file.changed === "string") {
-    parts.push(TEXT.changed(timeAgo(file.changed)));
+    parts.push(TEXT.changed(agoIn({ iso: file.changed, timeZone: zone })));
   }
   return parts.join(SEPARATOR);
 }
@@ -88,7 +88,7 @@ export function HostedMemoryRow(props: HostedMemoryRowProps): ReactNode {
     store.confirm({ change: { action: "memory-delete", fields: EMPTY, target }, question: TEXT.question(target) });
   }, [store, target]);
   return (
-    <ActionRow detail={detailOf(file, common)} title={file.title || file.name}>
+    <ActionRow detail={detailOf(file, common, props.view.zone)} title={file.title || file.name}>
       <IconActionButton icon="open" label={TEXT.open} onClick={handleOpen} />
       {common === null && <IconActionButton icon="share" label={shareLabel(shared)} onClick={handleShare} />}
       {common === null && <IconActionButton icon="delete" label={TEXT.delete} onClick={handleDelete} />}

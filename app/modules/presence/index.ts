@@ -271,6 +271,10 @@ export interface ListedHostSession {
   readonly description?: string;
   /** Whether it is paused: it runs nothing until it is resumed. */
   readonly paused?: boolean;
+  /** A hosted agent that only posts notices, which no one chats with: what it posts and where, in one line. */
+  readonly notices?: string;
+  /** When a hosted agent last posted. */
+  readonly posted?: string;
   readonly host: string;
   readonly reportedBy: IdentityName;
   readonly reportedAt: IsoTime;

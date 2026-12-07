@@ -1,32 +1,28 @@
-import { ActionRow } from "../../design-system/layout.tsx";
+import { ACTIVITY_KINDS } from "./hosted-activity-kinds.ts";
+import { AgentTimelineRow } from "../../design-system/agent-page.tsx";
 import type { HostedActivity } from "../../agent-sessions/hosted-agents.ts";
 import type { HostedView } from "./use-hosted.ts";
 import { IconActionButton } from "../../design-system/controls.tsx";
 import type { ReactNode } from "react";
-import { timeAgo } from "../../format/index.ts";
+import { clockIn } from "../../format/index.ts";
 import { useCallback } from "react";
 
-const TEXT = {
-  kinds: { change: "Change", refused: "Refused", run: "Run", sent: "Sent" },
-  undo: "Undo this change",
-} as const;
+const TEXT = { undo: "Deshacer este cambio" } as const;
 
 const SEPARATOR = " · ";
 const EMPTY = {} as const;
+const FIRST = 0;
+const REST = 1;
 
-function detailOf(line: HostedActivity): string {
-  const parts: string[] = [TEXT.kinds[line.kind], timeAgo(line.at)];
-  if (typeof line.by === "string") {
-    parts.push(line.by);
+function textOf(line: HostedActivity): string {
+  if (line.kind !== "change" || typeof line.by !== "string" || line.by === "") {
+    return line.text;
   }
-  return parts.join(SEPARATOR);
+  return `${line.by} ${line.text.charAt(FIRST).toLowerCase()}${line.text.slice(REST)}`;
 }
 
-function toneOf(line: HostedActivity): "plain" | "alert" {
-  if (line.kind === "refused") {
-    return "alert";
-  }
-  return "plain";
+function detailOf(line: HostedActivity): string {
+  return [ACTIVITY_KINDS[line.kind].tag, line.by ?? "", line.text].filter((part) => part !== "").join(SEPARATOR);
 }
 
 interface HostedActivityRowProps {
@@ -38,12 +34,20 @@ export function HostedActivityRow(props: HostedActivityRowProps): ReactNode {
   const { line, view } = props;
   const { store } = view;
   const target = line.ref;
+  const kind = ACTIVITY_KINDS[line.kind];
   const handleUndo = useCallback(() => {
     store.change({ action: "undo", fields: EMPTY, target });
   }, [store, target]);
   return (
-    <ActionRow detail={detailOf(line)} title={line.text} tone={toneOf(line)}>
+    <AgentTimelineRow
+      detail={detailOf(line)}
+      icon={kind.icon}
+      tag={kind.tag}
+      text={textOf(line)}
+      time={clockIn({ iso: line.at, timeZone: view.zone })}
+      tone={kind.tone}
+    >
       {line.undoable && <IconActionButton icon="undo" label={TEXT.undo} onClick={handleUndo} />}
-    </ActionRow>
+    </AgentTimelineRow>
   );
 }

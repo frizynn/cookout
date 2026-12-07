@@ -115,8 +115,12 @@ export interface HostedPermissions {
   readonly computerChoices: readonly HostedChoice[];
 }
 
-/** What a line of a hosted agent's activity is: a change to it, a run, a message it sent, or one its host refused. */
-export type HostedActivityKind = "change" | "run" | "sent" | "refused";
+/**
+ * What a line of a hosted agent's activity is: a change a person or another agent made to it, one its host made on its
+ * own (`auto`, such as a task that ran once turning off), a run of a scheduled task, a run that answered a conversation
+ * (`chat`), a message it sent, or one its host refused.
+ */
+export type HostedActivityKind = "change" | "auto" | "run" | "chat" | "sent" | "refused";
 
 /** A line of a hosted agent's activity, newest first; a change may be undone. */
 export interface HostedActivity {
@@ -129,6 +133,27 @@ export interface HostedActivity {
   readonly undoable: boolean;
 }
 
+/** A hosted agent's runs over its last days: how many in all, what they cost as its host writes it, and how many each day, oldest first. */
+export interface HostedUsage {
+  readonly runs: number;
+  readonly cost?: string;
+  readonly days: readonly number[];
+}
+
+/** Another person's conversation with a hosted agent: with whom, how many messages and when the last was, never what was said. */
+export interface HostedConversation {
+  readonly with: string;
+  readonly messages: number;
+  readonly last?: string;
+}
+
+/** An action a hosted agent waits for its owner's yes or no to (`answer` change), and since when. */
+export interface HostedPending {
+  readonly ref: string;
+  readonly text: string;
+  readonly at: string;
+}
+
 /** A section of a hosted agent's page its host can't serve yet, shown as such. */
 export type HostedSection = "memory" | "skills" | "permissions";
 
@@ -138,6 +163,17 @@ export type HostedSection = "memory" | "skills" | "permissions";
  */
 export interface HostedPage {
   readonly settings: HostedSettings;
+  /** The IANA time zone its host writes its times and schedules in; the page shows every time in it. */
+  readonly timeZone?: string;
+  /** Where it answers, as a person reads it, such as a person's private chat or a channel. */
+  readonly answers?: string;
+  /** When it only posts notices and no one chats with it: what it posts and where. */
+  readonly notices?: string;
+  readonly usage?: HostedUsage;
+  /** The other people's conversations with it, never the viewer's own: only who, how many and when. */
+  readonly conversations?: readonly HostedConversation[];
+  /** The actions it waits for the viewer's yes or no to, when the viewer may answer them. */
+  readonly pending?: readonly HostedPending[];
   readonly avatars?: readonly HostedAvatar[];
   readonly tasks?: readonly HostedTask[];
   readonly memory?: HostedMemory;
@@ -166,6 +202,7 @@ export type HostedAction =
   | "skill-create"
   | "skill-scope"
   | "permissions"
+  | "answer"
   | "undo";
 
 /** Every `HostedAction`, for the wire. */
@@ -187,12 +224,14 @@ export const hostedActions = [
   "skill-create",
   "skill-scope",
   "permissions",
+  "answer",
   "undo",
 ] as const satisfies readonly HostedAction[];
 
 /**
  * The asks about a hosted agent: `page`, its page; `read`, the text of one of its memory files or skills; `change`, an action on
- * what `target` names (a task, a file, a skill, a change to undo) with its fields as text.
+ * what `target` names (a task, a file, a skill, a change to undo, a pending action to answer `yes` or `no` in its
+ * `answer` field) with its fields as text.
  */
 export type HostedAsk =
   | { readonly kind: "page" }

@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 
 const TEXT = {
-  missing: (what: string) =>
-    `Not yet: this bot's host can't show its ${what}. It will appear here once the host has it.`,
+  missing: (what: string) => `Todavía no: el motor de este bot no muestra ${what}. Va a aparecer acá cuando lo tenga.`,
 } as const;
 
 interface HostedMissingProps {

@@ -36,6 +36,7 @@ interface HostedPageState {
   readonly file: HostedFile | null;
   readonly confirming: HostedConfirming | null;
   readonly editing: string | null;
+  readonly drafting: "file" | "settings" | "skill" | "task" | null;
   readonly conflict: HostedConflict | null;
 }
 
@@ -59,6 +60,7 @@ const EMPTY: HostedPageState = {
   changed: 0,
   confirming: null,
   conflict: null,
+  drafting: null,
   editing: null,
   file: null,
   key: null,

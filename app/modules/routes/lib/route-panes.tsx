@@ -35,12 +35,12 @@ function isChannel(route: Route): route is ChannelRoute {
   return route.name === "channel" || route.name === "thread";
 }
 
-function otherPane(route: Route): ReactNode {
+function otherPane(route: Route, stores: Stores): ReactNode {
   if (route.name === "session") {
     return <SessionView key={`${route.host}/${route.session}`} route={route} />;
   }
   if (route.name === "hosted") {
-    return <HostedView key={`${route.host}/${route.agent}`} route={route} />;
+    return <HostedView key={`${route.host}/${route.agent}`} layout={stores.layout} route={route} />;
   }
   return <NotBuiltView description={TEXT.missing} title={TEXT.nothing} />;
 }
@@ -80,5 +80,5 @@ export function RoutePanes(props: RoutePanesProps): ReactNode {
       />
     );
   }
-  return otherPane(route);
+  return otherPane(route, stores);
 }

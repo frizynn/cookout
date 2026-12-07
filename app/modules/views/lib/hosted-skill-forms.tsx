@@ -5,13 +5,13 @@ import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
 
 const TEXT = {
-  add: "Add a server skill",
-  addSubmit: "Add",
-  create: "New skill of its own",
-  createSubmit: "Save skill",
-  edit: (slug: string) => `Edit ${slug}`,
+  add: "Sumar una skill del catálogo",
+  addSubmit: "Sumar",
+  create: "Skill propia nueva",
+  createSubmit: "Guardar skill",
+  edit: (slug: string) => `Editar ${slug}`,
   pick: "Skill",
-  slug: "Slug: lowercase letters, digits and dashes",
+  slug: "Nombre corto: minúsculas, números y guiones",
   text: "SKILL.md",
 } as const;
 
@@ -84,15 +84,17 @@ export function HostedSkillForms(props: HostedSkillFormsProps): ReactNode {
           <FormSelect choices={choices} label={TEXT.pick} name="slug" value={firstOf(choices)} />
         </OpenForm>
       )}
-      <OpenForm
-        busy={view.state.busy}
-        label={createLabel(open.slug)}
-        onSubmit={handleCreate}
-        submit={TEXT.createSubmit}
-      >
-        <FormLine label={TEXT.slug} name="slug" required value={open.slug} />
-        <FormArea label={TEXT.text} mono name="text" rows={ROWS} value={open.text} />
-      </OpenForm>
+      {(open.slug !== "" || view.state.drafting === "skill") && (
+        <OpenForm
+          busy={view.state.busy}
+          label={createLabel(open.slug)}
+          onSubmit={handleCreate}
+          submit={TEXT.createSubmit}
+        >
+          <FormLine label={TEXT.slug} name="slug" required value={open.slug} />
+          <FormArea label={TEXT.text} mono name="text" rows={ROWS} value={open.text} />
+        </OpenForm>
+      )}
     </>
   );
 }

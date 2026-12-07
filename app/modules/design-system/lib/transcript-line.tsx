@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { TranscriptAuthor } from "./transcript-author.tsx";
 
 const LOOKS = {
   agent: "whitespace-pre-wrap break-words text-[14px] leading-[1.55] text-foreground",
@@ -8,22 +9,46 @@ const LOOKS = {
   tool: "truncate font-mono text-[12.5px] leading-[1.5] text-muted-foreground before:mr-[8px] before:content-['>_']",
 } as const;
 
+interface TranscriptFace {
+  readonly face: string;
+  readonly author: string;
+  readonly first: boolean;
+}
+
 interface TranscriptLineParts {
   readonly role: keyof typeof LOOKS;
   readonly text: string;
   readonly label: string;
+  readonly fresh?: boolean;
+  readonly by?: TranscriptFace;
+}
+
+function rowLook(fresh: boolean): string {
+  const shape = "flex min-w-0 gap-[10px] px-[18px] py-[3px] max-md:px-[12px]";
+  if (fresh) {
+    return `${shape} motion-safe:animate-rise-in motion-reduce:animate-fade-in`;
+  }
+  return shape;
+}
+
+function faceOf(parts: TranscriptLineParts): TranscriptFace | null {
+  if (parts.role !== "agent") {
+    return null;
+  }
+  return parts.by ?? null;
 }
 
 export function TranscriptLine(parts: TranscriptLineParts): ReactNode {
+  const by = faceOf(parts);
   return (
-    <li
-      aria-label={parts.label}
-      className="flex min-w-0 flex-col px-[18px] py-[3px] max-md:px-[12px]"
-      data-look={parts.role}
-    >
-      <p className={LOOKS[parts.role]} title={parts.text}>
-        {parts.text}
-      </p>
+    <li aria-label={parts.label} className={rowLook(parts.fresh === true)} data-look={parts.role}>
+      {by !== null && <TranscriptAuthor by={by} />}
+      <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+        {by !== null && by.first && <p className="text-[12.5px] font-semibold text-foreground">{by.author}</p>}
+        <p className={LOOKS[parts.role]} title={parts.text}>
+          {parts.text}
+        </p>
+      </div>
     </li>
   );
 }

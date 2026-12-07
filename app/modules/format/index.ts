@@ -282,3 +282,6 @@ export {
   todayIn,
 } from "./lib/calendar.ts";
 export { type Clock, browserClock } from "./lib/browser-clock.ts";
+
+/** A time in the time zone its host writes it in, such as a hosted agent's: its day, clock, day name, short line and how long ago. */
+export { agoIn, clockIn, dayIn, dayTitleIn, zoneOf } from "./lib/zoned-time.ts";

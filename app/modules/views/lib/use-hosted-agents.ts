@@ -1,4 +1,5 @@
 import type { CookoutEvent, Identity } from "../../sdk/index.ts";
+import { agoIn, zoneOf } from "../../format/index.ts";
 import { identityList, loggedInName } from "../../board/index.ts";
 import { useMemo, useSyncExternalStore } from "react";
 import type { Route } from "../../paths/index.ts";
@@ -7,7 +8,12 @@ import { useBoardStore } from "./use-board.ts";
 
 type ListedHostSession = Extract<CookoutEvent, { readonly type: "host-sessions" }>["hostSessions"][number];
 
-const TEXT = { mine: "My bots", paused: "Paused", team: "Team's bots" } as const;
+const TEXT = {
+  last: (when: string) => `Último aviso ${when}`,
+  mine: "My bots",
+  paused: "Paused",
+  team: "Team's bots",
+} as const;
 const SEPARATOR = " · ";
 
 interface HostedRow {
@@ -29,6 +35,8 @@ interface HostedGroup {
 interface HostedList {
   readonly groups: readonly HostedGroup[];
   readonly newHref: string | null;
+  readonly notices: readonly HostedRow[];
+  readonly reporters: ReadonlySet<string>;
   readonly me: string;
   readonly names: ReadonlyMap<string, string>;
 }
@@ -65,7 +73,18 @@ function ownerOf({ mine, names, session }: RowMaking): readonly string[] {
   return [names.get(session.owner) ?? session.owner];
 }
 
+function postedOf(session: ListedHostSession): readonly string[] {
+  if (typeof session.posted !== "string" || session.posted === "") {
+    return [];
+  }
+  return [TEXT.last(agoIn({ iso: session.posted, timeZone: zoneOf("") }))];
+}
+
 function detailOf(making: RowMaking): string {
+  const { session } = making;
+  if (typeof session.notices === "string") {
+    return [...postedOf(session), session.notices].join(SEPARATOR);
+  }
   const description = making.session.description ?? "";
   return [...ownerOf(making), description].filter((part) => part !== "").join(SEPARATOR);
 }
@@ -93,9 +112,13 @@ function newHrefOf(sessions: readonly ListedHostSession[]): string | null {
 
 function listOf({ identities, me, route, sessions }: Shaping): HostedList {
   const names = new Map(identities.map((identity) => [identity.name, identity.displayName ?? identity.name]));
-  const hosted = sessions
+  const listed = sessions
     .filter((session) => session.kind === "hosted")
     .toSorted((first, second) => first.name.localeCompare(second.name));
+  const hosted = listed.filter((session) => typeof session.notices !== "string");
+  const notices = listed
+    .filter((session) => typeof session.notices === "string")
+    .map((session) => rowOf({ mine: true, names, route, session }));
   const mine = hosted
     .filter((session) => session.owner === me)
     .map((session) => rowOf({ mine: true, names, route, session }));
@@ -106,7 +129,8 @@ function listOf({ identities, me, route, sessions }: Shaping): HostedList {
     { key: "mine", label: TEXT.mine, rows: mine },
     { key: "team", label: TEXT.team, rows: team },
   ];
-  return { groups, me, names, newHref: newHrefOf(sessions) };
+  const reporters = new Set(sessions.map((session) => session.reportedBy));
+  return { groups, me, names, newHref: newHrefOf(sessions), notices, reporters };
 }
 
 function useHostedAgents(route: Route): HostedList {
@@ -117,4 +141,4 @@ function useHostedAgents(route: Route): HostedList {
   return useMemo(() => listOf({ identities, me, route, sessions }), [identities, me, route, sessions]);
 }
 
-export { type HostedGroup, type HostedList, type HostedRow, useHostedAgents };
+export { type HostedGroup, type HostedRow, useHostedAgents };

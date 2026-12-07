@@ -112,6 +112,7 @@ export type AgentIdentity = Alerted<Fed<Described<IdentityFields>>> & {
   readonly broughtInBy?: IdentityName;
   /** Present, and true, on a command's handler identity in `GET /v1/identities`. */
   readonly handler?: true;
+  readonly hostReporter?: true;
 };
 
 /**
