@@ -8,6 +8,7 @@ import { SessionOutgoing } from "./session-outgoing.tsx";
 import { ThinkingLine } from "../../design-system/agent-page.tsx";
 import { transcriptItems } from "../../format/index.ts";
 import { useMemo } from "react";
+import { useWorkingFor } from "./use-step-span.ts";
 
 const TEXT = {
   earlier: "Show earlier",
@@ -40,6 +41,7 @@ export function SessionChat(props: SessionChatProps): ReactNode {
   const { chat, store } = view;
   const handleEarlier = store.older;
   const { count, thinking } = shownCount(view);
+  const working = useWorkingFor({ entries: chat.entries, fallback: TEXT.thinking });
   const items = useMemo(
     () => transcriptItems({ entries: chat.entries, working: view.working }),
     [chat.entries, view.working],
@@ -54,7 +56,7 @@ export function SessionChat(props: SessionChatProps): ReactNode {
           <SessionItem item={item} key={itemKey(item)} view={view} />
         ))}
         <SessionOutgoing view={view} />
-        {thinking && <ThinkingLine label={TEXT.thinking} />}
+        {thinking && <ThinkingLine label={working} />}
       </TranscriptList>
     </ScrollArea>
   );

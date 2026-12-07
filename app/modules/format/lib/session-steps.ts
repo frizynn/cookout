@@ -25,6 +25,8 @@ type TranscriptItem =
       readonly id: HostSessionEntryId;
       readonly steps: readonly SessionStep[];
       readonly state: StepState;
+      readonly from?: string;
+      readonly to?: string;
     };
 
 interface Transcript {
@@ -125,27 +127,68 @@ function runStateOf(steps: readonly SessionStep[]): StepState {
   return "done";
 }
 
-function runOf(run: readonly SessionStep[]): readonly TranscriptItem[] {
+interface Bounds {
+  readonly from?: string;
+  readonly to?: string;
+}
+
+function boundsOf(from: string | null, to: string | null): Bounds {
+  const found: { from?: string; to?: string } = {};
+  if (from !== null) {
+    found.from = from;
+  }
+  if (to !== null) {
+    found.to = to;
+  }
+  return found;
+}
+
+function runOf(run: readonly SessionStep[], bounds: Bounds): readonly TranscriptItem[] {
   const [first = null] = run;
   if (first === null) {
     return [];
   }
-  return [{ id: first.id, kind: "steps", state: runStateOf(run), steps: run }];
+  return [{ id: first.id, kind: "steps", state: runStateOf(run), steps: run, ...bounds }];
+}
+
+interface Gathering {
+  readonly items: readonly TranscriptItem[];
+  readonly run: readonly SessionStep[];
+  readonly before: string | null;
+  readonly first: string | null;
+  readonly last: string | null;
+}
+
+const FRESH: Gathering = { before: null, first: null, items: [], last: null, run: [] };
+
+function stepAdded(gathering: Gathering, step: SessionStep, at: string | null): Gathering {
+  return { ...gathering, first: gathering.first ?? at, last: at ?? gathering.last, run: [...gathering.run, step] };
+}
+
+function lineAdded(gathering: Gathering, entry: HostSessionEntry): Gathering {
+  const at = entry.at ?? null;
+  const bounds = boundsOf(gathering.before ?? gathering.first, at ?? gathering.last);
+  return {
+    ...FRESH,
+    before: at,
+    items: [...gathering.items, ...runOf(gathering.run, bounds), { entry, kind: "entry" }],
+  };
+}
+
+function gathered(held: Gathering, entry: HostSessionEntry, running: HostSessionEntry | null): Gathering {
+  if (entry.role === "tool") {
+    return stepAdded(held, stepOf(entry, entry === running), entry.at ?? null);
+  }
+  return lineAdded(held, entry);
 }
 
 function itemsOf(entries: readonly HostSessionEntry[], running: HostSessionEntry | null): readonly TranscriptItem[] {
-  const items: TranscriptItem[] = [];
-  let run: SessionStep[] = [];
+  let gathering = FRESH;
   for (const entry of entries) {
-    if (entry.role === "tool") {
-      run.push(stepOf(entry, entry === running));
-    } else {
-      items.push(...runOf(run), { entry, kind: "entry" });
-      run = [];
-    }
+    gathering = gathered(gathering, entry, running);
   }
-  items.push(...runOf(run));
-  return items;
+  const bounds = boundsOf(gathering.before ?? gathering.first, gathering.last);
+  return [...gathering.items, ...runOf(gathering.run, bounds)];
 }
 
 function runningOf(transcript: Transcript): HostSessionEntry | null {
@@ -155,8 +198,37 @@ function runningOf(transcript: Transcript): HostSessionEntry | null {
   return transcript.entries.at(MISSING) ?? null;
 }
 
+const SECOND = 1000;
+const MINUTE = 60;
+const HOUR = 3600;
+const NOTHING = 0;
+
+interface Span {
+  readonly from: string;
+  readonly to?: string;
+}
+
+function wordsOf(seconds: number): string {
+  if (seconds < MINUTE) {
+    return `${String(seconds)}s`;
+  }
+  if (seconds < HOUR) {
+    return `${String(Math.floor(seconds / MINUTE))}m ${String(seconds % MINUTE)}s`;
+  }
+  return `${String(Math.floor(seconds / HOUR))}h ${String(Math.floor((seconds % HOUR) / MINUTE))}m`;
+}
+
+function spanOf(span: Span): string {
+  const start = new Date(span.from).getTime();
+  const end = new Date(span.to ?? Date.now()).getTime();
+  if (Number.isNaN(start) || Number.isNaN(end)) {
+    return "";
+  }
+  return wordsOf(Math.max(NOTHING, Math.round((end - start) / SECOND)));
+}
+
 function transcriptItems(transcript: Transcript): readonly TranscriptItem[] {
   return itemsOf(transcript.entries, runningOf(transcript));
 }
 
-export { type SessionStep, type StepKind, type StepState, type TranscriptItem, transcriptItems };
+export { type SessionStep, spanOf, type StepKind, type StepState, type TranscriptItem, transcriptItems };

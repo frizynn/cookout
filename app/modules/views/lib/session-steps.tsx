@@ -2,6 +2,7 @@ import type { SessionStep, StepRun, StepState } from "./session-items.ts";
 import { TranscriptStep, TranscriptSteps } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
 import type { StepIconName } from "../../design-system/layout.tsx";
+import { useStepSpan } from "./use-step-span.ts";
 
 const TEXT = {
   count: (count: number) => `${String(count)} steps`,
@@ -18,7 +19,10 @@ const ONE = 1;
 const SEPARATOR = ", ";
 const START = 0;
 
-function labelOf(count: number): string {
+function labelOf(count: number, span: string | null): string {
+  if (span !== null) {
+    return span;
+  }
   if (count === ONE) {
     return TEXT.one;
   }
@@ -48,11 +52,12 @@ interface SessionStepsProps {
 export function SessionSteps(props: SessionStepsProps): ReactNode {
   const { run } = props;
   const { steps } = run;
+  const span = useStepSpan(run);
   return (
     <TranscriptSteps
       count={steps.length}
       icons={iconsOf(steps)}
-      label={labelOf(steps.length)}
+      label={labelOf(steps.length, span)}
       names={namesOf(steps)}
       state={run.state}
       stateLabel={stateLabel(run.state)}

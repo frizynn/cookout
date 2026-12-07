@@ -4,8 +4,8 @@ import type {
   HostSessionToolCall,
 } from "../../agent-sessions/host-session-asks.ts";
 import { expect, it } from "vitest";
+import { spanOf, transcriptItems } from "../../format/index.ts";
 import { isHostSessionEntryId } from "../../agent-sessions/host-session-asks.ts";
-import { transcriptItems } from "../../format/index.ts";
 
 const NAMES = [
   "Edit",
@@ -113,4 +113,44 @@ it("reads a host's one-line call when it sends no call, and marks the last call 
       { kind: "mcp", state: "running", summary: "", title: "Railway · list services" },
     ],
   });
+});
+
+function stamp(seconds: string): string {
+  return `2026-12-07T10:${seconds}.000Z`;
+}
+
+function at(key: string, role: HostSessionEntry["role"], seconds: string): HostSessionEntry {
+  return { at: stamp(seconds), id: idOf(key), role, text: key };
+}
+
+it("knows when each run of steps began and ended, from the lines around it, and says how long it took", {
+  timeout: 1000,
+}, () => {
+  expect.hasAssertions();
+
+  const items = transcriptItems({
+    entries: [
+      at("p", "person", "00:00"),
+      at("t1", "tool", "00:02"),
+      at("t2", "tool", "00:09"),
+      at("a", "agent", "00:12"),
+      at("t3", "tool", "00:20"),
+    ],
+    working: true,
+  });
+  const runs = items.filter((item) => item.kind === "steps").map(({ from, to }) => ({ from, to }));
+
+  expect(runs).toStrictEqual([
+    { from: stamp("00:00"), to: stamp("00:12") },
+    { from: stamp("00:12"), to: stamp("00:20") },
+  ]);
+  expect(
+    [
+      { from: stamp("00:00"), to: stamp("00:12") },
+      { from: stamp("00:00"), to: stamp("04:05") },
+      { from: "2026-12-07T10:00:00Z", to: "2026-12-07T11:02:00Z" },
+      { from: stamp("00:05"), to: stamp("00:00") },
+      { from: "never", to: stamp("00:00") },
+    ].map((span: Readonly<{ from: string; to: string }>) => spanOf(span)),
+  ).toStrictEqual(["12s", "4m 5s", "1h 2m", "0s", ""]);
 });
