@@ -51,6 +51,6 @@ test("a join request for an agent already joined in another session says so, and
 
   await forYou.getByRole("button", { exact: true, name: "Dismiss" }).click();
 
-  await expect(inPane(page).getByText("You're all caught up.", { exact: true })).toBeVisible();
+  await expect(inPane(page).getByText("Nothing open", { exact: true })).toBeVisible();
   await expect(anonymous.collectAgentJoin(requestId)).rejects.toMatchObject({ code: "agent_join_request_denied" });
 });

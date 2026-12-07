@@ -29,7 +29,7 @@ it("a For you row in the Inbox has an accent dot, not a filled block", { timeout
   const { poster, reader } = await people(channel);
   await post({ by: poster, channel, text: `@${channel}-reader one for you` });
   const close = openAt({ client: reader, hash: "#/inbox" });
-  const list = await screen.findByRole("list", { name: "For you" });
+  const list = await screen.findByRole("list", { name: "Updates" });
 
   expect(accentsOf(() => within(list).getAllByRole("listitem"))).toStrictEqual([
     "for you: false, dot: true, filled: false",

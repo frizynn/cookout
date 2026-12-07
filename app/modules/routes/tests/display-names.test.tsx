@@ -201,7 +201,7 @@ it("an inbox row shows its author's display name with the name beside it", { tim
     text: "Ping @web-names-inbox-human",
   });
   const close = openAt({ client: human, hash: "#/inbox" });
-  const unread = await screen.findByRole("list", { name: "For you" });
+  const unread = await screen.findByRole("list", { name: "Updates" });
 
   await expect(within(unread).findByText("@web-names-inbox-bot")).resolves.toHaveProperty(
     "previousSibling.textContent",
