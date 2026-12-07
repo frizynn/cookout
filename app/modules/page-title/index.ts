@@ -124,7 +124,12 @@ export function usePageTitle(options: PageTitleOptions): void {
     return board.subscribeShowing("inbox");
   }, [board, me]);
   const forYou = useSyncExternalStore(followInbox, () => forYouOf(me, board.snapshot()));
-  const followSessions = useMemo(() => board.subscribeShowing("hostSessions"), [board]);
+  const followSessions: Subscribe = useMemo(() => {
+    if (me === null) {
+      return followNothing;
+    }
+    return board.subscribeShowing("hostSessions");
+  }, [board, me]);
   const session = useSyncExternalStore(followSessions, () => sessionName(options.route, board.snapshot().hostSessions));
   const title = titleOf(pageName(me, options.route, session), forYou);
   useEffect(() => {
