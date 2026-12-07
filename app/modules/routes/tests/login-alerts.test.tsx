@@ -111,8 +111,8 @@ async function shownAlerts(owner: CookoutClient): Promise<readonly [number, numb
   const events = await stream;
   const pane = within(inPane().element());
   const shown = [
-    await pane.findByText(/^An admin acted on your credentials: @web-login-admin revoked a session$/u),
-    await pane.findByText(/^New login: web browser$/u),
+    await pane.findByText(/^An admin acted on your credentials: @web-login-admin revoked a session, /u),
+    await pane.findByText(/^New login: web browser, \d/u),
   ];
   const revokes = pane.getAllByRole("button", { name: "Revoke sessions" }).length;
   await closed(unmount, events);
@@ -165,14 +165,13 @@ async function linkedLogin(owner: CookoutClient): Promise<readonly [string, numb
   const unmount = openAt({ client: owner, hash: "#/inbox", live });
   const events = await stream;
   const alerts = within(await inPane().findByRole("list", { name: "Needs you" }));
-  await alerts.findByText("You signed in with a login link");
-  const shown = await alerts.findByText(/^web browser · /u);
+  const shown = await alerts.findByText(/^New login from a login link: /u);
   const revokes = alerts.getAllByRole("button", { name: "Revoke sessions" }).length;
   await closed(unmount, events);
   return [shown.textContent, revokes];
 }
 
-it("a Login alert for a session a login link made says you signed in with a login link, with Revoke sessions while it lives", {
+it("a Login alert for a session a login link made says it came from a login link, with Revoke sessions while it lives", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -183,7 +182,7 @@ it("a Login alert for a session a login link made says you signed in with a logi
   await anonymousClient().redeemLoginLink(token(secret));
 
   await expect(linkedLogin(owner.client)).resolves.toStrictEqual([
-    expect.stringMatching(/^web browser · .*1 session live/u),
+    expect.stringMatching(/^New login from a login link: web browser, /u),
     ONE,
   ]);
 });
@@ -206,7 +205,9 @@ async function consoleActShown(owner: CookoutClient): Promise<HTMLElement> {
   };
   const unmount = openAt({ client, hash: "#/inbox", live });
   const events = await stream;
-  const shown = await within(inPane().element()).findByText(/1 link sent from the server console/u);
+  const shown = await within(inPane().element()).findByText(
+    /^The server console acted on your credentials: sent a login link, /u,
+  );
   await closed(unmount, events);
   return shown;
 }

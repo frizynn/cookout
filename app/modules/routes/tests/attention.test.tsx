@@ -4,13 +4,16 @@ import { people, post } from "./attention-posts.ts";
 import { screen, waitFor, within } from "@testing-library/react";
 import type { CookoutClient } from "../../sdk/index.ts";
 import { openAt } from "./render.tsx";
+import { sectionRows } from "./inbox-reader.ts";
 
 const WHY = /^(?:Mentioned you|Replied to you|New reply in a thread you follow|New in #.+)$/u;
 
 function whysIn(label: string): readonly string[] {
   const whys: string[] = [];
-  for (const why of within(inPane().getByRole("list", { name: label })).getAllByText(WHY)) {
-    whys.push(why.textContent);
+  for (const row of sectionRows(label)) {
+    for (const why of within(row).queryAllByText(WHY)) {
+      whys.push(why.textContent);
+    }
   }
   return whys;
 }
@@ -52,12 +55,12 @@ it("a mention shows the strong badge in the sidebar and leads its Inbox row with
   await screen.findByRole("list", { name: "Updates" });
 
   await waitFor(() => {
-    expect([
-      badgesOn("Inbox"),
-      badgesOn(`#${channel}`),
-      whysIn("For you"),
-      inPane().queryByRole("list", { name: "Updates" }),
-    ]).toStrictEqual([["1 for you, hidden: false"], ["1 for you, hidden: false"], ["Mentioned you"], null]);
+    expect([badgesOn("Inbox"), badgesOn(`#${channel}`), whysIn("For you"), whysIn("Activity")]).toStrictEqual([
+      ["1 for you, hidden: false"],
+      ["1 for you, hidden: false"],
+      ["Mentioned you"],
+      [],
+    ]);
   });
 
   close();
@@ -81,13 +84,13 @@ it("a followed-thread reply that doesn't mention you is activity only: bold, no 
     badgesOn(`#${channel}`),
     isBold(channel),
     whysIn("Activity"),
-    inPane().queryByRole("list", { name: "Updates" }),
+    whysIn("For you"),
   ]).toStrictEqual([
-    ["1 unread, hidden: true"],
+    ["1 for you, hidden: false"],
     ["1 unread, hidden: true"],
     true,
     ["New reply in a thread you follow"],
-    null,
+    [],
   ]);
 
   close();
@@ -110,7 +113,7 @@ async function ownThreadAnswered(channel: string): Promise<CookoutClient> {
   return reader;
 }
 
-it("the Inbox lists For you before Activity, and a reply in your own thread is Replied to you", {
+it("the Inbox lists every update newest first under Updates, and a reply in your own thread is Replied to you", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -118,11 +121,11 @@ it("the Inbox lists For you before Activity, and a reply in your own thread is R
   const channel = "web-attention-order";
   const reader = await ownThreadAnswered(channel);
   const close = openAt({ client: reader, hash: "#/inbox" });
-  await screen.findByRole("list", { name: "Updates" });
-  await inPane().findByRole("heading", { level: 2, name: "Earlier" });
+  await inPane().findByRole("heading", { level: 2, name: "Updates 2" });
 
-  expect([headings(), whysIn("For you"), whysIn("Activity")]).toStrictEqual([
-    ["For you 1", "Activity 1", "Earlier"],
+  expect([headings(), whysIn("Updates"), whysIn("For you"), whysIn("Activity")]).toStrictEqual([
+    ["Updates 2"],
+    ["Replied to you", `New in #${channel}`],
     ["Replied to you"],
     [`New in #${channel}`],
   ]);

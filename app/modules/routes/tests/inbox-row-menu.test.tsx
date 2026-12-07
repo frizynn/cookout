@@ -90,7 +90,7 @@ it("right-clicking an unread Activity row opens its actions menu, every item wit
   fireEvent.contextMenu(await rowLink(thread.address));
 
   await expect(menuItems(MENU)).resolves.toStrictEqual([
-    ["Mark reade", true],
+    ["Mark donee", true],
     ["Open in channelo", true],
   ]);
 
@@ -107,7 +107,7 @@ it("a For you row's More actions button opens the same menu", { timeout: 5000 },
   pressed(() => button);
 
   await expect(menuItems("More actions")).resolves.toStrictEqual([
-    ["Mark reade", true],
+    ["Mark donee", true],
     ["Open in channelo", true],
   ]);
 
@@ -158,7 +158,7 @@ it("mark read on a row that isn't selected reads it and takes it out of its sect
   const other = await otherThread(thread);
   const opened = await openReading({ hash: other.address, thread: other });
   fireEvent.contextMenu(await rowLink(thread.address));
-  await chose("Mark read");
+  await chose("Mark done");
   await opened.answered("ack");
   const read = await readAtLast(thread);
 
@@ -179,14 +179,14 @@ it("the selected row, once read, offers Mark unread, which brings it back and ke
   await opened.answered("getThread");
   await shown("Unread two in Deploy at noon?");
   await opened.readAfter(READ_AFTER);
-  const items = await chosenFrom(thread, "Mark unread");
+  const items = await chosenFrom(thread, "Back to Open");
   await waitFor(async () => {
     await expect(unreadIn(thread)).resolves.toBe(TWO);
   });
 
   expect([items, await opened.unreadAfter(READ_AFTER)]).toStrictEqual([
     [
-      ["Mark unreadu or Alt+Enter", true],
+      ["Back to Openu or Alt+Enter", true],
       ["Open in channelo", true],
     ],
     TWO,

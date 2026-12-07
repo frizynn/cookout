@@ -1,6 +1,7 @@
 import type { CookoutClient, EventStream, Message } from "../../sdk/index.ts";
 import { adminClient, agentShown, anonymousClient, sessionOf } from "./identities.ts";
 import { clockStoppedAt, openWithClockStopped } from "./clock.ts";
+import { doneTexts, openDone } from "./done-tab.ts";
 import { expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { rowsOf, subscribedReader } from "./inbox-reader.ts";
@@ -59,13 +60,19 @@ async function openWatched(channel: string): Promise<OpenInbox> {
   };
 }
 
-async function readAndComeBack(href: string): Promise<void> {
+async function readAndComeBack(href: string): Promise<string> {
   globalThis.location.hash = href;
   await screen.findByRole("feed", { name: "Posts" });
   fireEvent.click(inConversation().getByRole("button", { name: "Mark conversation read" }));
   await inConversation().findByText("Marked as read");
   globalThis.location.hash = "#/inbox";
-  await screen.findByRole("list", { name: "Earlier" });
+  const { tagName } = await screen.findByText("Nothing open");
+  await openDone();
+  return tagName;
+}
+
+function doneIn(channel: string): readonly string[] {
+  return doneTexts().filter((text) => text.includes(`#${channel}`));
 }
 
 async function timeShown(reader: CookoutClient, later: number): Promise<string> {
@@ -104,7 +111,7 @@ it("the inbox lists unread items for you, then activity, newest first, each with
   unmount();
 });
 
-it("a live mention appears under For you, and reading it moves it to Earlier", { timeout: 5000 }, async () => {
+it("a live mention appears under Updates, and reading it moves it to Done", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
   const channel = "web-inbox-live";
@@ -117,12 +124,9 @@ it("a live mention appears under For you, and reading it moves it to Earlier", {
 
   expect(row.getAttribute("href")).toBe(`#/inbox/${channel}`);
 
-  await readAndComeBack(String(row.getAttribute("href")));
+  const empty = await readAndComeBack(String(row.getAttribute("href")));
 
-  expect([rowsOf("Earlier"), screen.getByText("Nothing open").tagName]).toStrictEqual([
-    [`#/inbox/${channel} Mentioned you${agentShown(`${channel}-poster`)}posted in#${channel}just now${message.text}`],
-    "P",
-  ]);
+  expect([doneIn(channel), empty]).toStrictEqual([[`@${channel}-poster in #${channel}${message.text}`], "H2"]);
 
   await close();
 });

@@ -17,7 +17,7 @@ function badgesOn(channel: string): readonly string[] {
 async function openInbox({ channel, reader }: Pick<Thread, "channel" | "reader">): Promise<() => Promise<void>> {
   const { live, stream } = watched(reader);
   const { unmount } = await inboxOpened({ author: `${channel}-poster`, live, reader });
-  await screen.findByRole("list", { name: "Earlier" });
+  await screen.findByRole("list", { name: "Updates" });
   const events: EventStream = await stream;
   return async () => {
     unmount();

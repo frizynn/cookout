@@ -1,10 +1,11 @@
 import type { CookoutClient, MessageId } from "../../sdk/index.ts";
+import { doneTexts, openOpen } from "./done-tab.ts";
 import { expect, it } from "vitest";
-import { fireEvent, screen } from "@testing-library/react";
-import { rowsOf, subscribedReader } from "./inbox-reader.ts";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { agentShown } from "./identities.ts";
 import { messagesIn } from "./messages.ts";
 import { openAt } from "./render.tsx";
+import { subscribedReader } from "./inbox-reader.ts";
 import { watched } from "./watched.ts";
 
 interface ReadEverywhere {
@@ -28,15 +29,19 @@ async function readEverywhere(channel: string): Promise<ReadEverywhere> {
   return { marked: [one.id, two.id], reader };
 }
 
-function earlierTexts(): readonly string[] {
-  return rowsOf("Earlier").map((row) => row.slice(row.lastIndexOf("now") + "now".length));
+const SHOWN = ["One", "Two", "Noon"] as const;
+
+function doneShown(): readonly string[] {
+  return SHOWN.filter((text) => doneTexts().some((row) => row.endsWith(text)));
 }
 
 async function inboxWatched(channel: string): Promise<Watching> {
   const { marked, reader } = await readEverywhere(channel);
   const { live, stream } = watched(reader);
-  const unmount = openAt({ client: reader, hash: "#/inbox", live });
-  await screen.findByRole("list", { name: "Earlier" });
+  const unmount = openAt({ client: reader, hash: "#/inbox-done", live });
+  await waitFor(() => {
+    expect(doneShown()).toHaveLength(SHOWN.length);
+  });
   const events = await stream;
   return {
     close: async () => {
@@ -58,22 +63,27 @@ function refusingMarkUnread(reader: CookoutClient): CookoutClient {
   };
 }
 
-it("messages another session marks unread leave this tab's Earlier list and are unread again", {
+it("messages another session marks unread leave this tab's Done list and are open again", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
 
   const { close, marked, reader } = await inboxWatched("web-mark-unread-live");
-  const before = earlierTexts();
+  const before = doneShown();
 
   await Promise.all(
     marked.map(async (id) => {
       await reader.markUnread(id);
     }),
   );
+  await waitFor(() => {
+    expect(doneShown()).toStrictEqual(["Noon"]);
+  });
+  const after = doneShown();
+  await openOpen();
   await screen.findByRole("heading", { level: 2, name: "Updates 2" });
 
-  expect([before, earlierTexts()]).toStrictEqual([["Two", "One", "re: Deploy?Noon"], ["re: Deploy?Noon"]]);
+  expect([before, after]).toStrictEqual([["One", "Two", "Noon"], ["Noon"]]);
 
   await close();
 });
