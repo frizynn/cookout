@@ -3,6 +3,7 @@ import type { SessionRoute } from "../../paths/index.ts";
 import type { Terminal } from "@xterm/xterm";
 import { mirroredStyles } from "./host-terminal-styles.ts";
 import { sequenceOf } from "./host-terminal-keys.ts";
+import { terminalKeys } from "../../keymap/index.ts";
 
 type HostTerminalStatus = "connecting" | "typing" | "watching" | "closed";
 
@@ -244,14 +245,25 @@ class HostTerminal {
     if (drawn === null) {
       return;
     }
-    drawn.terminal.onData(this.send);
-    drawn.terminal.onBinary(this.send);
-    drawn.terminal.onResize(this.sendSize);
+    this.listen();
     this.resized = new ResizeObserver(drawn.fit);
     if (mounted instanceof Element) {
       this.resized.observe(mounted);
     }
     this.connect();
+  }
+
+  private listen(): void {
+    if (this.drawn === null) {
+      return;
+    }
+    const { terminal } = this.drawn;
+    terminal.attachCustomKeyEventHandler(
+      terminalKeys({ platform: globalThis.navigator.platform, send: this.send, terminal }),
+    );
+    terminal.onData(this.send);
+    terminal.onBinary(this.send);
+    terminal.onResize(this.sendSize);
   }
 
   private stop(): void {

@@ -44,6 +44,12 @@
  * page, else as it is now, and the sidebar's link for the page now. A focused button that turns disabled keeps its
  * place: focus goes back to it once it is enabled again, or to its neighbour if it goes meanwhile. It waits for the
  * app's own focus moves first, and stands aside while `listen`'s `landing` (the landing store) is landing.
+ * `terminalKeys` is a live terminal's key handler, for xterm's `attachCustomKeyEventHandler`, on the browser's platform:
+ * on a Mac it does what Terminal, iTerm or Ghostty do (`lib/terminal-keys.ts`): Cmd+Backspace sends Ctrl+U, Cmd+←/→
+ * Ctrl+A/Ctrl+E, Option+Backspace, Option+Delete and Option+←/→ work by word (ESC DEL, ESC d, ESC b, ESC f), Cmd+K
+ * clears the screen and sends Ctrl+L, and Cmd+A selects the terminal; other Cmd keys stay the browser's (copy, paste,
+ * reload), and none of them reaches this keymap. Option alone stays the keyboard's, which types @ [ ] { } on a Spanish
+ * layout. Elsewhere, and for every other key, xterm's own handling.
  */
 import type { Action, ActionOf, Key, Scope } from "./lib/keys.ts";
 import type { FocusKeeper, Landing } from "./lib/focus-keeper.ts";
@@ -51,8 +57,10 @@ import { KEYS, SCOPES, TEXT_SCOPES } from "./lib/keys.ts";
 import { ariaOf, chordOf, isModified, matches, shownOf } from "./lib/chords.ts";
 import type { KeymapStore } from "./lib/state.ts";
 import type { Platform } from "./lib/chords.ts";
+import type { Keys as TerminalKeys } from "./lib/terminal-keys.ts";
 import { createFocusKeeper } from "./lib/focus-keeper.ts";
 import { createKeymapStore } from "./lib/state.ts";
+import { keyHandler } from "./lib/terminal-keys.ts";
 
 type Act = (event: KeyboardEvent) => boolean;
 
@@ -218,5 +226,13 @@ function createKeymap(options: { readonly platform: string }): Keymap {
   };
 }
 
+interface TerminalKeyed extends Omit<TerminalKeys, "mac"> {
+  readonly platform: string;
+}
+
+function terminalKeys({ platform, ...keys }: TerminalKeyed): ReturnType<typeof keyHandler> {
+  return keyHandler({ ...keys, mac: platformOf(platform) === "mac" });
+}
+
 export type { Action } from "./lib/keys.ts";
-export { type Act, type Keymap, createKeymap };
+export { type Act, type Keymap, createKeymap, terminalKeys };

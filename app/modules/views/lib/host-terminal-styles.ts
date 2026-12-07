@@ -2,6 +2,7 @@ const STYLE_CHANGES = { characterData: true, childList: true, subtree: true } as
 const ARRIVALS = { childList: true, subtree: true } as const;
 const LINE = "\n";
 const ONE = 1;
+const NONE = 0;
 
 class StyleMirror {
   private readonly sheet = new CSSStyleSheet();
@@ -34,14 +35,18 @@ class StyleMirror {
   };
 
   private readonly handleArrival = (): void => {
-    if (this.root instanceof HTMLElement) {
-      for (const style of this.root.querySelectorAll("style")) {
-        this.held.push(style);
-        this.watch.observe(style, STYLE_CHANGES);
-        style.remove();
-      }
+    if (!(this.root instanceof HTMLElement)) {
+      return;
     }
-    this.handleStyleChange();
+    const arrived = [...this.root.querySelectorAll("style")];
+    for (const style of arrived) {
+      this.held.push(style);
+      this.watch.observe(style, STYLE_CHANGES);
+      style.remove();
+    }
+    if (arrived.length > NONE) {
+      this.handleStyleChange();
+    }
   };
 
   private async copiedAfter(previous: Promise<void>): Promise<void> {
