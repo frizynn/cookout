@@ -15,24 +15,8 @@ async function agentsShown(): Promise<void> {
   fireEvent.click(await inSidebar().findByRole("button", { name: "Bots" }));
 }
 
-async function agentLink(agent: string): Promise<HTMLElement> {
-  const link = await inSidebar().findByRole("link", { name: new RegExp(`^${testAgentDisplayName(agent)}, `, "u") });
-  return link;
-}
-
-async function groupOf(agent: string): Promise<string | null> {
-  const link = await agentLink(agent);
-  const list = link.closest("ul");
-  if (list === null) {
-    return null;
-  }
-  return list.getAttribute("aria-label");
-}
-
-async function stateOf(agent: string): Promise<string> {
-  const link = await agentLink(agent);
-  const text = link.textContent;
-  return ["Wakes on mention", "Online", "Offline"].find((state) => text.includes(state)) ?? "";
+function agentName(agent: string): RegExp {
+  return new RegExp(`^${testAgentDisplayName(agent)}`, "u");
 }
 
 async function agentsInThreeStates(): Promise<void> {
@@ -45,28 +29,27 @@ async function agentsInThreeStates(): Promise<void> {
   onTestFinished(asleep.close);
 }
 
-async function profileOpenedFrom(agent: string): Promise<boolean> {
-  fireEvent.click(await agentLink(agent));
-  const profile = await screen.findByRole("complementary", { name: "Profile" });
-  return within(profile).queryAllByText(new RegExp(agent, "u")).length > NONE;
-}
+const AGENTS = ["web-side-agents-live", "web-side-agents-wakes", "web-side-agents-off"] as const;
 
-it("the sidebar's Bots tab lists the active agents with the bots of their owner, each with its presence, linking to its profile", {
+it("the sidebar's Bots tab lists only the bots a host runs, so the board's agents stay in People and not in Bots", {
   timeout: 10_000,
 }, async () => {
   expect.hasAssertions();
 
   await agentsInThreeStates();
-  const close = openAt({ client: adminClient(), hash: "#/" });
+  const close = openAt({ client: adminClient(), hash: "#/people" });
   await agentsShown();
+  await inSidebar().findByRole("list", { name: "My bots" });
+  const inBots = AGENTS.filter((agent) => inSidebar().queryByRole("link", { name: agentName(agent) }) !== null);
+  const people = await screen.findByRole("list", { name: "Identities" });
+  const inPeople = await Promise.all(
+    AGENTS.map(async (agent) => {
+      const found = await within(people).findAllByText(agentName(agent));
+      return found.length > NONE;
+    }),
+  );
 
-  await expect(
-    Promise.all([groupOf("web-side-agents-live"), groupOf("web-side-agents-wakes"), groupOf("web-side-agents-off")]),
-  ).resolves.toStrictEqual(["My bots", "My bots", "My bots"]);
-  await expect(
-    Promise.all([stateOf("web-side-agents-live"), stateOf("web-side-agents-wakes"), stateOf("web-side-agents-off")]),
-  ).resolves.toStrictEqual(["Online", "Wakes on mention", "Offline"]);
-  await expect(profileOpenedFrom("web-side-agents-off")).resolves.toBe(true);
+  expect([inBots, inPeople]).toStrictEqual([[], [true, true, true]]);
 
   close();
 });

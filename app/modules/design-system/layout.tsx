@@ -18,7 +18,6 @@
  * - `NavCard` raises the sidebar's lists into one card, a step lighter than the sidebar, as the channels are.
  * - `NavCardList` is a named list of links in a `NavCard`, such as the agents of one presence.
  * - `NavIdentityLink` is a link to an identity in the sidebar: its avatar with its presence dot, its name and a muted line under it, such as an agent's description, with any actions after it shown on hover.
- * - `NavConfirm` asks again in the sidebar before an action, its question, what happens and its two buttons stacked to fit.
  * - `NavFold` is a folded group of the sidebar, closed until its label is pressed, with its count, holding a `NavCardList` of its rows.
  * - `TranscriptList` is a named, centred list of a session's `TranscriptLine`s: the person's words in a bubble on the right, the agent's as text (given its `face`, its character and name beside the first of a run of its lines), each tool call one muted mono line and a note one faint centred line; a line that arrives after the list is drawn rises in.
  * - `TerminalScreen` is a named dark box under a status line that a live terminal draws in (`mount`), with anything after it, such as its `TerminalKeys`.
@@ -124,7 +123,6 @@ export {
   PageSection,
   FooterLink,
   SidePanel,
-  NavConfirm,
   NavFold,
   ScrollArea,
   Sidebar,

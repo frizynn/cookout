@@ -294,7 +294,7 @@ export function createLayout(options: LayoutOptions): Layout {
 
 export * from "./lib/display-toggles.ts";
 
-export type { AgentTidying, HostedPanelLayout, HostedPanelSection } from "./lib/hosted-panel.ts";
+export type { HostedPanelLayout, HostedPanelSection } from "./lib/hosted-panel.ts";
 
 /** Which tab of a channel's details panel shows. */
 export type { PanelTab } from "./lib/side-tabs.ts";

@@ -36,9 +36,6 @@ interface HostedList {
   readonly groups: readonly HostedGroup[];
   readonly newHref: string | null;
   readonly notices: readonly HostedRow[];
-  readonly reporters: ReadonlySet<string>;
-  readonly me: string;
-  readonly names: ReadonlyMap<string, string>;
 }
 
 interface Shaping {
@@ -129,8 +126,7 @@ function listOf({ identities, me, route, sessions }: Shaping): HostedList {
     { key: "mine", label: TEXT.mine, rows: mine },
     { key: "team", label: TEXT.team, rows: team },
   ];
-  const reporters = new Set(sessions.map((session) => session.reportedBy));
-  return { groups, me, names, newHref: newHrefOf(sessions), notices, reporters };
+  return { groups, newHref: newHrefOf(sessions), notices };
 }
 
 function useHostedAgents(route: Route): HostedList {

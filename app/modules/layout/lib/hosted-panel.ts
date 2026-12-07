@@ -5,15 +5,9 @@ const hostedPanelSections = ["card", "memory", "skills", "permissions", "activit
 
 type HostedPanelSection = (typeof hostedPanelSections)[number];
 
-interface AgentTidying {
-  readonly name: string;
-  readonly action: "deactivate" | "delete";
-}
-
 interface HostedPanelLayout {
   readonly open: boolean;
   readonly section: HostedPanelSection;
-  readonly tidying: AgentTidying | null;
 }
 
 interface HostedPanelState {
@@ -24,11 +18,10 @@ interface HostedPanel {
   readonly showHostedSection: (section: string) => void;
   readonly toggleHostedPanel: () => void;
   readonly closeHostedPanel: () => void;
-  readonly askTidy: (tidying: AgentTidying | null) => void;
 }
 
 const KEY = storageKeys.hostedPanel;
-const CLOSED: HostedPanelLayout = { open: false, section: "card", tidying: null };
+const CLOSED: HostedPanelLayout = { open: false, section: "card" };
 const HOSTED_ROUTE = /^#\/bots\/[^/?]+\/[^/?]+\/(?<section>[a-z]+)$/u;
 
 const ROUTE_SECTIONS: Readonly<Record<string, HostedPanelSection>> = {
@@ -54,7 +47,7 @@ function parsed(text: string): HostedPanelLayout {
     if (!isSection(held.section)) {
       return { ...CLOSED, open: held.open === true };
     }
-    return { open: held.open === true, section: held.section, tidying: null };
+    return { open: held.open === true, section: held.section };
   } catch {
     return CLOSED;
   }
@@ -91,9 +84,6 @@ function hostedPanel({ follow, publish, snapshot, storage }: HostedPanelOf): Hos
     publish({ hostedPanel: next });
   }
   return {
-    askTidy: (tidying) => {
-      publish({ hostedPanel: { ...snapshot().hostedPanel, tidying } });
-    },
     closeHostedPanel: () => {
       keep({ ...snapshot().hostedPanel, open: false });
     },
@@ -120,7 +110,6 @@ function hostedPanel({ follow, publish, snapshot, storage }: HostedPanelOf): Hos
 }
 
 export {
-  type AgentTidying,
   type HostedPanel,
   type HostedPanelLayout,
   type HostedPanelSection,

@@ -64,7 +64,6 @@ export type { PanelAloneParts } from "./panel-alone-parts.ts";
 export type { PanelIconAction } from "./panel-icon-button.tsx";
 export type { PanelTitling } from "./panel-titling-parts.ts";
 export { ScrollArea } from "./scroll-area.tsx";
-export { NavConfirm } from "./nav-confirm.tsx";
 export { NavFold } from "./nav-fold.tsx";
 export { Sidebar } from "./sidebar.tsx";
 export { SidebarBody } from "./sidebar-body.tsx";
