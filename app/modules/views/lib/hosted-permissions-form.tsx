@@ -16,9 +16,9 @@ const TEXT = {
 } as const;
 
 const LEVELS = [
-  { label: "Read only", value: "read" },
-  { label: "Ask first", value: "ask" },
-  { label: "Alone", value: "act" },
+  { label: "Sólo lectura", value: "read" },
+  { label: "Preguntar antes", value: "ask" },
+  { label: "Actuar solo", value: "act" },
 ] as const;
 
 const TOOL = "tool:";
