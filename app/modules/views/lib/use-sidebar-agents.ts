@@ -20,6 +20,7 @@ const ORDER: readonly AgentGroupKey[] = ["online", "wakes", "unreachable", "offl
 
 interface SidebarAgent {
   readonly name: Identity["name"];
+  readonly owner: string;
   readonly shown: string;
   readonly detail: string;
   readonly presence: PresenceShown | null;
@@ -72,6 +73,13 @@ function detailOf(identity: Identity, presence: PresenceShown | null): string {
   return presence.label;
 }
 
+function ownerName(identity: Identity): string {
+  if (identity.kind === "agent") {
+    return identity.owner;
+  }
+  return "";
+}
+
 interface AgentAmong {
   readonly identity: Identity;
   readonly presences: Presences;
@@ -82,6 +90,7 @@ function agentOf({ identity, presences }: AgentAmong): SidebarAgent {
   return {
     detail: detailOf(identity, presence),
     name: identity.name,
+    owner: ownerName(identity),
     presence,
     shown: identity.displayName ?? identity.name,
   };

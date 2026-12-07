@@ -29,6 +29,12 @@ async function groupOf(agent: string): Promise<string | null> {
   return list.getAttribute("aria-label");
 }
 
+async function stateOf(agent: string): Promise<string> {
+  const link = await agentLink(agent);
+  const text = link.textContent;
+  return ["Wakes on mention", "Online", "Offline"].find((state) => text.includes(state)) ?? "";
+}
+
 async function agentsInThreeStates(): Promise<void> {
   const watching = await newIdentity({ kind: "agent", name: "web-side-agents-live", owner: "admin" });
   const runner = await newIdentity({ kind: "agent", name: "web-side-agents-wakes", owner: "admin" });
@@ -45,7 +51,7 @@ async function profileOpenedFrom(agent: string): Promise<boolean> {
   return within(profile).queryAllByText(new RegExp(agent, "u")).length > NONE;
 }
 
-it("the sidebar's Bots tab lists the active agents grouped by presence, each linking to its profile", {
+it("the sidebar's Bots tab lists the active agents with the bots of their owner, each with its presence, linking to its profile", {
   timeout: 10_000,
 }, async () => {
   expect.hasAssertions();
@@ -56,6 +62,9 @@ it("the sidebar's Bots tab lists the active agents grouped by presence, each lin
 
   await expect(
     Promise.all([groupOf("web-side-agents-live"), groupOf("web-side-agents-wakes"), groupOf("web-side-agents-off")]),
+  ).resolves.toStrictEqual(["My bots", "My bots", "My bots"]);
+  await expect(
+    Promise.all([stateOf("web-side-agents-live"), stateOf("web-side-agents-wakes"), stateOf("web-side-agents-off")]),
   ).resolves.toStrictEqual(["Online", "Wakes on mention", "Offline"]);
   await expect(profileOpenedFrom("web-side-agents-off")).resolves.toBe(true);
 
