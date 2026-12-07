@@ -42,6 +42,15 @@ const GROUPS: Readonly<Record<Scope, string>> = {
 
 const KEYS = [
   { action: "openSearch", chord: "Mod+K", does: "Open the search box", scope: "everywhere" },
+  { action: "showSessionChanges", chord: "Control+Shift+D", does: "Show a session's changes", scope: "everywhere" },
+  { action: "showSessionFiles", chord: "Mod+Shift+F", does: "Show a session's files", scope: "everywhere" },
+  { action: "showSessionTerminal", chord: "Mod+J", does: "Show a session's terminals", scope: "everywhere" },
+  {
+    action: "toggleSessionPanel",
+    chord: "Mod+Alt+B",
+    does: "Show or hide a session's side panel",
+    scope: "everywhere",
+  },
   { action: "openShortcutList", chord: "?", does: "Show the keyboard shortcuts", scope: "everywhere" },
   { action: "openShortcutList", chord: "Mod+/", does: "Show the keyboard shortcuts", scope: "everywhere" },
   { action: "nextChannel", chord: "Alt+ArrowDown", does: "Open the next channel", scope: "everywhere" },

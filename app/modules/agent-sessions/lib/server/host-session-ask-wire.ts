@@ -35,6 +35,9 @@ const ScreenSchema = maybeEmptyOf(hostSessionAskRules.screen);
 const EntryIdSchema = CursorSchema.pipe(Schema.refine(isHostSessionEntryId, { identifier: "HostSessionEntryId" }));
 const AskIdSchema = CursorSchema.pipe(Schema.refine(isHostSessionAskId, { identifier: "HostSessionAskId" }));
 const OptionalCursor = Schema.optionalKey(CursorSchema);
+const PathSchema = maybeEmptyOf(hostSessionAskRules.path);
+const Clipped = Schema.optionalKey(Schema.Boolean);
+const CountSchema = Schema.Int.check(Schema.isGreaterThanOrEqualTo(NONE));
 
 const askCases = [
   Schema.Struct({ before: OptionalCursor, kind: Schema.Literal("transcript") }),
@@ -44,6 +47,10 @@ const askCases = [
   Schema.Struct({ agent: IdentityNameSchema, kind: Schema.Literal("register") }),
   Schema.Struct({ kind: Schema.Literal("templates") }),
   Schema.Struct({ kind: Schema.Literal("run"), task: Schema.optionalKey(MessageSchema), template: ChoiceSchema }),
+  Schema.Struct({ kind: Schema.Literal("shell") }),
+  Schema.Struct({ kind: Schema.Literal("changes") }),
+  Schema.Struct({ kind: Schema.Literal("folder"), path: PathSchema }),
+  Schema.Struct({ kind: Schema.Literal("file"), path: PathSchema }),
 ] as const;
 
 const HostSessionAskSchema = matchesWire<HostSessionAsk>()(Schema.Union([...askCases, HostedAskSchema]));
@@ -62,6 +69,20 @@ const HostSessionEntrySchema = Schema.Struct({
   role: Schema.Literals(["person", "agent", "tool", "note"]),
   text: EntryTextSchema,
   tool: Schema.optionalKey(HostSessionToolCallSchema),
+});
+
+const ChangeSchema = Schema.Struct({
+  added: CountSchema,
+  patch: EntryTextSchema,
+  path: PathSchema,
+  removed: CountSchema,
+  status: Schema.Literals(["changed", "new", "deleted"]),
+});
+
+const FolderEntrySchema = Schema.Struct({
+  bytes: Schema.optionalKey(CountSchema),
+  folder: Schema.Boolean,
+  name: ChoiceSchema,
 });
 
 const HostSessionPromptSchema = Schema.Struct({ choices: Schema.Array(ChoiceSchema), question: EntryTextSchema });
@@ -85,6 +106,19 @@ const answerCases = [
     ),
   }),
   Schema.Struct({ kind: Schema.Literal("started"), session: HostSessionIdSchema }),
+  Schema.Struct({
+    clipped: Clipped,
+    files: Schema.Array(ChangeSchema).check(Schema.isMaxLength(hostSessionAskRules.changes)),
+    kind: Schema.Literal("changes"),
+    repo: Schema.Boolean,
+  }),
+  Schema.Struct({
+    clipped: Clipped,
+    entries: Schema.Array(FolderEntrySchema).check(Schema.isMaxLength(hostSessionAskRules.folderEntries)),
+    kind: Schema.Literal("folder"),
+    path: PathSchema,
+  }),
+  Schema.Struct({ clipped: Clipped, kind: Schema.Literal("file"), path: PathSchema, text: ScreenSchema }),
 ] as const;
 
 const HostSessionAnswerSchema = matchesWire<HostSessionAnswer>()(Schema.Union([...answerCases, HostedAnswerSchema]));

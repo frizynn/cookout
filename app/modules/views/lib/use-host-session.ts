@@ -100,9 +100,11 @@ function tabsOf(route: SessionRoute): readonly SessionTab[] {
   ];
 }
 
-function useHostSession(route: SessionRoute): HostSessionView {
+type ChatPlace = "hostSession" | "hostSessionBeside";
+
+function useSessionOf(route: SessionRoute, place: ChatPlace): HostSessionView {
   const board = useBoardStore();
-  const store = board.calls.hostSession;
+  const store = board.calls[place];
   const { host, session, tab } = route;
   const subscribe = useMemo(() => store.subscribe({ host, session }, tab), [store, host, session, tab]);
   const chat = useSyncExternalStore(subscribe, store.snapshot);
@@ -125,4 +127,12 @@ function useHostSession(route: SessionRoute): HostSessionView {
   }, [chat, host, identities, me, route, session, sessions, store]);
 }
 
-export { type HostSessionView, useHostSession };
+function useHostSession(route: SessionRoute): HostSessionView {
+  return useSessionOf(route, "hostSession");
+}
+
+function useBesideSession(route: SessionRoute): HostSessionView {
+  return useSessionOf(route, "hostSessionBeside");
+}
+
+export { type HostSessionView, useBesideSession, useHostSession };

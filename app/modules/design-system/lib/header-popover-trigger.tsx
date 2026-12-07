@@ -1,9 +1,12 @@
+import { AgentIcon } from "./agent-icon.tsx";
+import type { AgentIconName } from "./agent-icon.tsx";
 import { DotsIcon } from "./dots-icon.tsx";
 import type { ReactNode } from "react";
 import { Trigger } from "@radix-ui/react-popover";
 
 interface HeaderPopoverTriggerParts {
   readonly label: string;
+  readonly icon: AgentIconName | null;
 }
 
 export function HeaderPopoverTrigger(parts: HeaderPopoverTriggerParts): ReactNode {
@@ -15,7 +18,8 @@ export function HeaderPopoverTrigger(parts: HeaderPopoverTriggerParts): ReactNod
         title={parts.label}
         type="button"
       >
-        <DotsIcon />
+        {parts.icon === null && <DotsIcon />}
+        {parts.icon !== null && <AgentIcon name={parts.icon} />}
       </button>
     </Trigger>
   );

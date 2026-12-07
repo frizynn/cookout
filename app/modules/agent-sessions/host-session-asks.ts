@@ -67,8 +67,10 @@ export interface HostSessionPrompt {
  * What a viewer asks about a session: `transcript`, the page of entries before `before` (the newest page without it);
  * `screen`, what its terminal shows now; `message`, text to send it; `answer`, a choice for the prompt it waits on;
  * `register`, the agent a mention of which reaches it; `templates`, the templates its host can open; `run`, a new
- * terminal from one of those templates (with its task, if any) beside the session, owned by whoever asked; and a
- * bot's asks (`hosted-agents.ts`).
+ * terminal from one of those templates (with its task, if any) beside the session, owned by whoever asked; `shell`, a
+ * new shell in the session's folder, owned by whoever asked; `changes`, the folder's changes against git; `folder`, the
+ * entries of one folder inside it (`""` for the session's own); `file`, one file's text inside it, read-only; and a
+ * bot's asks (`hosted-agents.ts`). The host decides who may read its folders and leaves out its secrets.
  */
 export type HostSessionAsk =
   | { readonly kind: "transcript"; readonly before?: string }
@@ -78,7 +80,30 @@ export type HostSessionAsk =
   | { readonly kind: "register"; readonly agent: IdentityName }
   | { readonly kind: "templates" }
   | { readonly kind: "run"; readonly template: string; readonly task?: string }
+  | { readonly kind: "shell" }
+  | { readonly kind: "changes" }
+  | { readonly kind: "folder"; readonly path: string }
+  | { readonly kind: "file"; readonly path: string }
   | HostedAsk;
+
+/** How a file changed against git: edited, new (not yet tracked) or deleted. */
+export type HostSessionChangeStatus = "changed" | "new" | "deleted";
+
+/** One changed file of a session's folder: its path inside the folder, its line counts and its unified diff. */
+export interface HostSessionChange {
+  readonly path: string;
+  readonly status: HostSessionChangeStatus;
+  readonly added: number;
+  readonly removed: number;
+  readonly patch: string;
+}
+
+/** One entry of a folder inside a session's folder: a folder, or a file with its size. */
+export interface HostSessionFolderEntry {
+  readonly name: string;
+  readonly folder: boolean;
+  readonly bytes?: number;
+}
 
 /** A template a host can open a terminal from: its name and what it starts. */
 export interface HostSessionTemplate {
@@ -90,7 +115,8 @@ export interface HostSessionTemplate {
  * A host's answer: `transcript`, a page oldest first with the cursor of the page before it (none at the start) and the
  * prompt the session waits on, if any; `screen`, its terminal's text; `done`, a message, answer or link carried out;
  * `refused`, why the host didn't (the session is gone, or doesn't take messages); `templates`, the templates it can
- * open; `started`, the session a `run` opened; and a bot's answers.
+ * open; `started`, the session a `run` or `shell` opened; `changes`, `folder` and `file`, what was read of the
+ * session's folder (`clipped` when the host left some out for size); and a bot's answers.
  */
 export type HostSessionAnswer =
   | {
@@ -104,6 +130,19 @@ export type HostSessionAnswer =
   | { readonly kind: "refused"; readonly reason: string }
   | { readonly kind: "templates"; readonly templates: readonly HostSessionTemplate[] }
   | { readonly kind: "started"; readonly session: HostSessionId }
+  | {
+      readonly kind: "changes";
+      readonly repo: boolean;
+      readonly files: readonly HostSessionChange[];
+      readonly clipped?: boolean;
+    }
+  | {
+      readonly kind: "folder";
+      readonly path: string;
+      readonly entries: readonly HostSessionFolderEntry[];
+      readonly clipped?: boolean;
+    }
+  | { readonly kind: "file"; readonly path: string; readonly text: string; readonly clipped?: boolean }
   | HostedAnswer;
 
 /** A mention of the agent a session is linked to, carried to its host to hand the session. */
@@ -157,11 +196,14 @@ export const hostSessionCollectSeconds = 25;
 
 /** The limits of an ask and an answer: a message's and an entry's longest text, a page's entries, a screen's text. */
 export const hostSessionAskRules = {
+  changes: 100,
   choice: 200,
   cursor: 200,
   entries: 50,
   entry: 20_000,
+  folderEntries: 500,
   message: 4000,
+  path: 1000,
   screen: 200_000,
   templates: 50,
 } as const;

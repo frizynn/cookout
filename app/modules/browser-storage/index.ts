@@ -20,7 +20,9 @@ export type BrowserStorage = Pick<Storage, "getItem" | "removeItem" | "setItem">
 /** The layout's keys in the browser's storage. */
 export const storageKeys = {
   hostedPanel: "cookout-hosted-panel",
+  sessionBeside: "cookout-session-beside",
   sessionFolds: "cookout-session-folds",
+  sessionPanel: "cookout-session-panel",
   sidebarCollapsed: "cookout-sidebar-collapsed",
   sidebarTab: "cookout-sidebar-tab",
   sidebarWidth: "cookout-sidebar-width",

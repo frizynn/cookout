@@ -37,7 +37,9 @@ function isChannel(route: Route): route is ChannelRoute {
 
 function otherPane(route: Route, stores: Stores): ReactNode {
   if (route.name === "session") {
-    return <SessionView key={`${route.host}/${route.session}`} route={route} />;
+    return (
+      <SessionView keymap={stores.keymap} key={`${route.host}/${route.session}`} layout={stores.layout} route={route} />
+    );
   }
   if (route.name === "hosted") {
     return <HostedView key={`${route.host}/${route.agent}`} layout={stores.layout} route={route} />;

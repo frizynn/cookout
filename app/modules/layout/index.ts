@@ -24,7 +24,8 @@
  * `sidebarWidths`' `min` and `max`, and keeps it in the browser's storage, so
  * a reload keeps it. `sidebarTab` (kept in the browser's storage),
  * `channelPanel` and `panelTab` (the tab open in a side panel: a channel's
- * details or a profile) are `SideTabs`' (lib/side-tabs.ts), `hostedPanel` hosted-panel.ts'.
+ * details or a profile) are `SideTabs`' (lib/side-tabs.ts), `hostedPanel` hosted-panel.ts',
+ * `sessionPanel` and `sessionBeside` (a session's side panel and the session beside it) session-panel.ts'.
  *
  * `createDisplayToggles` makes Settings' Display store (#1022): `displayToggles`
  * lists each on/off toggle's `name`, `label` and `hint`, its key in
@@ -34,17 +35,21 @@
 import type { DirectoryControls, KindChoice } from "./lib/directory-controls.ts";
 import type { HostedPanel, HostedPanelState } from "./lib/hosted-panel.ts";
 import type { SessionFolds, SessionFoldsState } from "./lib/session-folds.ts";
+import type { SessionPanel, SessionPanelState } from "./lib/session-panel.ts";
 import type { SideTabs, SideTabsState } from "./lib/side-tabs.ts";
 import { hostedPanel, storedHostedPanel } from "./lib/hosted-panel.ts";
+import { resizer, storedWidth } from "./lib/widths.ts";
 import { sessionFolds, storedSessionFolds } from "./lib/session-folds.ts";
+import { sessionPanel, storedSessionPanel } from "./lib/session-panel.ts";
 import { sideTabs, storedSideTabs } from "./lib/side-tabs.ts";
 import type { BrowserStorage } from "../browser-storage/index.ts";
+import type { Widths } from "./lib/widths.ts";
 import { directoryControls } from "./lib/directory-controls.ts";
 import { storageKeys } from "../browser-storage/index.ts";
 
 const themeChoices = ["system", "light", "dark"] as const;
 
-interface LayoutState extends SideTabsState, SessionFoldsState, HostedPanelState {
+interface LayoutState extends SideTabsState, SessionFoldsState, HostedPanelState, SessionPanelState {
   readonly theme: ThemeChoice;
   readonly sidebar: boolean;
   readonly collapsed: boolean;
@@ -53,13 +58,6 @@ interface LayoutState extends SideTabsState, SessionFoldsState, HostedPanelState
   readonly showDeactivated: boolean;
   readonly threadWidth: number;
   readonly sidebarWidth: number;
-}
-
-interface Widths {
-  readonly key: string;
-  readonly max: number;
-  readonly min: number;
-  readonly start: number;
 }
 
 interface LayoutOptions {
@@ -110,29 +108,12 @@ function keepCollapsed(storage: LayoutOptions["storage"], collapsed: boolean): v
 const THREAD: Widths = { ...threadWidths, key: THREAD_WIDTH_KEY };
 const SIDEBAR: Widths = { ...sidebarWidths, key: SIDEBAR_WIDTH_KEY };
 
-function withinBounds(widths: Widths, width: number): number {
-  return Math.min(widths.max, Math.max(widths.min, Math.round(width)));
-}
-
-function storedWidth(storage: LayoutOptions["storage"], widths: Widths): number {
-  const stored = Number(storage.getItem(widths.key) ?? Number.NaN);
-  if (Number.isFinite(stored)) {
-    return withinBounds(widths, stored);
-  }
-  return widths.start;
-}
-
-interface Resizing {
-  readonly storage: LayoutOptions["storage"];
-  readonly widths: Widths;
-  readonly current: () => number;
-  readonly publish: (width: number) => void;
-}
-
 const layoutKeys: readonly (keyof LayoutState)[] = [
   "channelPanel",
   "sessionFolds",
   "hostedPanel",
+  "sessionPanel",
+  "sessionBeside",
   "panelTab",
   "collapsed",
   "identityFilter",
@@ -150,30 +131,21 @@ function storedLayout(storage: LayoutOptions["storage"]): LayoutState {
     ...storedSideTabs(storage),
     ...storedSessionFolds(storage),
     ...storedHostedPanel(storage),
+    ...storedSessionPanel(storage),
     collapsed: storage.getItem(COLLAPSED_KEY) === COLLAPSED,
     identityFilter: "",
     identityKind: "all",
     showDeactivated: false,
     sidebar: false,
-    sidebarWidth: storedWidth(storage, SIDEBAR),
+    sidebarWidth: storedWidth({ storage, widths: SIDEBAR }),
     theme: storedTheme(storage),
-    threadWidth: storedWidth(storage, THREAD),
+    threadWidth: storedWidth({ storage, widths: THREAD }),
   };
 }
 
 function holds(current: LayoutState, next: Partial<LayoutState>): boolean {
   const changed: LayoutState = { ...current, ...next };
   return layoutKeys.every((key) => Object.is(changed[key], current[key]));
-}
-
-function resizer({ current, publish, storage, widths }: Resizing): (width: number) => void {
-  return (width) => {
-    const kept = withinBounds(widths, width);
-    if (kept !== current()) {
-      storage.setItem(widths.key, String(kept));
-      publish(kept);
-    }
-  };
 }
 
 type Resizers = Pick<Layout, "resizeSidebar" | "resizeThread">;
@@ -219,7 +191,7 @@ export type ThemeChoice = (typeof themeChoices)[number];
 export type { KindChoice } from "./lib/directory-controls.ts";
 
 /** The layout store. `subscribe` and `snapshot` are the two halves `useSyncExternalStore` takes. */
-export interface Layout extends SideTabs, DirectoryControls, SessionFolds, HostedPanel {
+export interface Layout extends SideTabs, DirectoryControls, SessionFolds, HostedPanel, SessionPanel {
   /** Calls `listener` after every change, until the returned function is called. */
   readonly subscribe: (listener: () => void) => () => void;
   /** The current snapshot: a new object whenever it changes, the same one until then. */
@@ -275,6 +247,7 @@ export function createLayout(options: LayoutOptions): Layout {
     ...tabs,
     ...sessionFolds({ publish, snapshot: () => current, storage: options.storage }),
     ...panel,
+    ...sessionPanel({ publish, snapshot: () => current, storage: options.storage }),
     snapshot: () => current,
     subscribe: (listener) => {
       listeners.add(listener);
@@ -295,6 +268,8 @@ export function createLayout(options: LayoutOptions): Layout {
 export * from "./lib/display-toggles.ts";
 
 export type { HostedPanelLayout, HostedPanelSection } from "./lib/hosted-panel.ts";
+export { besideWidths, sessionPanelWidths } from "./lib/session-panel.ts";
+export type { SessionBeside, SessionPanelLayout, SessionPanelTab } from "./lib/session-panel.ts";
 
 /** Which tab of a channel's details panel shows. */
 export type { PanelTab } from "./lib/side-tabs.ts";

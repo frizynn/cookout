@@ -1,45 +1,24 @@
+import { useCallback, useRef } from "react";
 import { Alert } from "../../design-system/content.tsx";
-import { FieldsForm } from "../../design-system/layout.tsx";
 import type { HostSessionView } from "./use-host-session.ts";
 import type { ReactNode } from "react";
+import { SessionTemplateButton } from "./session-template-button.tsx";
 import { hrefOf } from "../../paths/index.ts";
-import { useCallback } from "react";
 
 const TEXT = {
-  label: "Open a terminal or agent here",
+  heading: "New agent in this folder",
   opened: "Opened. Show its terminal",
-  submit: "Open",
   task: "Task (optional)",
-  template: "Template",
-  templates: (names: string) => `Templates on this host: ${names}`,
+  taskHint: "What it should do, if the template takes one",
 } as const;
 
-const SEPARATOR = ", ";
+const NONE = 0;
 
-interface OpenField {
-  readonly label: string;
-  readonly name: string;
-  readonly required: boolean;
-  readonly value: string;
-}
-
-function fieldsOf(first: string): readonly OpenField[] {
-  return [
-    { label: TEXT.template, name: "template", required: true, value: first },
-    { label: TEXT.task, name: "task", required: false, value: "" },
-  ];
-}
-
-function namesOf(templates: HostSessionView["chat"]["templates"]): readonly string[] {
-  if (templates === null) {
-    return [];
+function typed(input: Readonly<Pick<HTMLInputElement, "value">> | null): string {
+  if (input === null) {
+    return "";
   }
-  return templates.map((template) => template.name);
-}
-
-function firstOf(names: readonly string[]): string {
-  const [first = ""] = names;
-  return first;
+  return input.value.trim();
 }
 
 function hostOf(listed: HostSessionView["listed"]): string {
@@ -55,31 +34,45 @@ interface SessionOpenProps {
 
 export function SessionOpen(props: SessionOpenProps): ReactNode {
   const { chat, listed, store } = props.view;
-  const names = namesOf(chat.templates);
-  const first = firstOf(names);
-  const fields = fieldsOf(first);
-  const handleSubmit = useCallback(
-    (values: Readonly<Record<string, string>>) => {
-      store.open({ task: values["task"] ?? "", template: values["template"] ?? "" });
+  const task = useRef<HTMLInputElement>(null);
+  const handlePick = useCallback(
+    (template: string) => {
+      store.open({ task: typed(task.current), template });
     },
     [store],
   );
-  const host = hostOf(listed);
-  if (first === "") {
+  const templates = chat.templates ?? [];
+  if (templates.length === NONE) {
     return null;
   }
   return (
-    <FieldsForm busy={chat.opening} fields={fields} label={TEXT.label} onSubmit={handleSubmit} submit={TEXT.submit}>
-      <p className="text-[12.5px] text-muted-foreground">{TEXT.templates(names.join(SEPARATOR))}</p>
+    <section aria-label={TEXT.heading} className="flex flex-col gap-[6px]">
+      <h3 className="px-[6px] pt-[4px] text-[12px] font-medium text-muted-foreground">{TEXT.heading}</h3>
+      <input
+        aria-label={TEXT.task}
+        className="h-[32px] rounded-[8px] border bg-background px-[10px] text-[13px] outline-none focus-visible:border-link max-md:h-[44px]"
+        placeholder={TEXT.taskHint}
+        ref={task}
+        type="text"
+      />
+      {templates.map((template) => (
+        <SessionTemplateButton
+          busy={chat.opening}
+          description={template.description}
+          key={template.name}
+          name={template.name}
+          onPick={handlePick}
+        />
+      ))}
       {chat.openRefusal !== null && <Alert>{chat.openRefusal.message}</Alert>}
       {chat.opened !== null && (
         <a
-          className="text-[13px] text-online underline"
-          href={hrefOf({ host, name: "session", session: chat.opened, tab: "terminal" })}
+          className="px-[8px] text-[13px] text-online underline"
+          href={hrefOf({ host: hostOf(listed), name: "session", session: chat.opened, tab: "terminal" })}
         >
           {TEXT.opened}
         </a>
       )}
-    </FieldsForm>
+    </section>
   );
 }
