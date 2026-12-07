@@ -84,7 +84,7 @@ async function inboxOfOwnerWithWatchingAgent({ client = asItIs, live, owner }: O
   const watches = [await joinedWatch(human.client, agent)];
   const link = linked(human.client, live ?? null);
   const unmount = openAt({ client: client(human.client), hash: "#/inbox", live: link.live });
-  await screen.findByText("You're all caught up.");
+  await screen.findByText("Nothing open");
   watches.push(...(await link.streams));
   return {
     agent,

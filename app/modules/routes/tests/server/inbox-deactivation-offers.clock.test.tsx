@@ -1,8 +1,8 @@
-import { Array as Arr, Effect, Option } from "effect";
+import { Array as Arr, Effect, Option, String as Str } from "effect";
 import type { CookoutClient, DeactivationOfferId, EventStream } from "../../../sdk/index.ts";
 import { TestCookout, answer, testCookout } from "../../../testing/server.ts";
 import { expect, it } from "@effect/vitest";
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { inDialog, inPane, inProfile, inSidebar } from "../regions.ts";
 import type { Scope } from "effect";
 import { TestClock } from "effect/testing";
@@ -12,8 +12,8 @@ import { openAt } from "../render.tsx";
 import { watched } from "../watched.ts";
 
 const OFFER = "@ada/scout has had no activity for 30 days. Deactivate it?";
-const EARLIER = "Earlier deactivation offers";
 const PERSON_OFFER = "@bob has had no activity for 30 days. Deactivate them?";
+const OPEN_COUNTED = /^Open\s?\d+$/u;
 const SETTLE = "30 millis";
 const HUMAN = { kind: "human" } as const;
 const ADMIN = { admin: true, kind: "human" } as const;
@@ -37,7 +37,7 @@ function inboxOpenFor(client: CookoutClient): Effect.Effect<void, never, Scope.S
       answer(() => stream),
       (events: EventStream) => answer(() => events.close()),
     );
-    yield* answer(() => screen.findByText("Nothing read yet."));
+    yield* answer(() => inPane().findByRole("link", { name: OPEN_COUNTED }));
   });
 }
 
@@ -82,15 +82,7 @@ function inboxCounts(): readonly string[] {
 }
 
 function forYouRows(): readonly string[] {
-  const list = screen.queryByRole("list", { name: "For you" });
-  if (list === null) {
-    return [];
-  }
-  return textsOf(within(list).getAllByRole("listitem"));
-}
-
-function earlierOffers(): readonly string[] {
-  const list = screen.queryByRole("list", { name: EARLIER });
+  const list = screen.queryByRole("list", { name: "Needs you" });
   if (list === null) {
     return [];
   }
@@ -98,7 +90,7 @@ function earlierOffers(): readonly string[] {
 }
 
 function clickInForYou(name: string): void {
-  fireEvent.click(within(screen.getByRole("list", { name: "For you" })).getByRole("button", { name }));
+  fireEvent.click(within(screen.getByRole("list", { name: "Needs you" })).getByRole("button", { name }));
 }
 
 function openOfferIds(client: CookoutClient): Effect.Effect<readonly DeactivationOfferId[]> {
@@ -108,22 +100,32 @@ function openOfferIds(client: CookoutClient): Effect.Effect<readonly Deactivatio
   );
 }
 
-const caughtUp = answer(() => inPane().findByText("You're all caught up."));
+const caughtUp = answer(() => inPane().findByText("Nothing open"));
 
-const earlierShown = answer(() => screen.findByRole("list", { name: EARLIER }));
+function offerShown(): boolean {
+  return Arr.some(forYouRows(), Str.includes(OFFER));
+}
 
-it.effect("after 30 quiet days the owner's inbox shows the offer under For you and counts it, with no reload", () =>
+const offerGone = answer(() =>
+  waitFor(() => {
+    if (offerShown()) {
+      throw new Error("The offer is still in Needs you.");
+    }
+  }),
+);
+
+it.effect("after 30 quiet days the owner's inbox shows the offer under Needs you and counts it, with no reload", () =>
   Effect.gen(function* offerShows() {
     yield* offeredLive;
-    const name = within(screen.getByRole("list", { name: "For you" })).getByRole("link", { name: "ada/scout" });
+    const name = within(screen.getByRole("list", { name: "Needs you" })).getByRole("link", { name: "ada/scout" });
 
     expect([
-      screen.getByRole("heading", { level: 2, name: "For you 1" }).textContent,
+      screen.getByRole("heading", { level: 2, name: "Needs you 1" }).textContent,
       forYouRows(),
       inboxCounts(),
       name.getAttribute("href"),
     ]).toStrictEqual([
-      "For you 1",
+      "Needs you 1",
       [expect.stringMatching(/@ada\/scout has had no activity for 30 days\. Deactivate it\?.*ada\/scout/u)],
       ["1 for you"],
       "#/inbox?profile=ada/scout",
@@ -134,7 +136,7 @@ it.effect("after 30 quiet days the owner's inbox shows the offer under For you a
 it.effect("the name in an offer row opens the agent's profile panel beside the inbox", () =>
   Effect.gen(function* nameOpensProfile() {
     yield* offeredLive;
-    fireEvent.click(within(screen.getByRole("list", { name: "For you" })).getByRole("link", { name: "ada/scout" }));
+    fireEvent.click(within(screen.getByRole("list", { name: "Needs you" })).getByRole("link", { name: "ada/scout" }));
     const heading = yield* answer(() => inProfile().findByRole("heading", { name: /ada\/scout/u }));
 
     expect([globalThis.location.hash, heading.textContent]).toStrictEqual([
@@ -144,56 +146,45 @@ it.effect("the name in an offer row opens the agent's profile panel beside the i
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
-it.effect("Deactivate in an offer row asks first, then deactivates the agent and moves the row to Earlier", () =>
+it.effect("Deactivate in an offer row asks first, then deactivates the agent and takes the row out of Open", () =>
   Effect.gen(function* deactivateInRow() {
     const { ada } = yield* offeredLive;
     clickInForYou("Deactivate");
     const confirm = yield* answer(() => inDialog().findByRole("button", { name: "Deactivate @ada/scout" }));
     const asked = inDialog().getByRole("heading", { name: "Deactivate @ada/scout?" }).textContent;
     fireEvent.click(confirm);
-    yield* earlierShown;
+    yield* offerGone;
     const { identities } = yield* answer(() => ada.client.listIdentities({ include: "deactivated" }));
     const scout = Arr.findFirst(identities, ({ name }) => name === "ada/scout");
 
-    expect([
-      asked,
-      Option.map(scout, ({ deactivated }) => deactivated),
-      forYouRows(),
-      inboxCounts(),
-      earlierOffers(),
-    ]).toStrictEqual(["Deactivate @ada/scout?", Option.some(true), [], [], [expect.stringContaining(OFFER)]]);
+    expect([asked, Option.map(scout, ({ deactivated }) => deactivated), forYouRows(), inboxCounts()]).toStrictEqual([
+      "Deactivate @ada/scout?",
+      Option.some(true),
+      [],
+      [],
+    ]);
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
-it.effect("Keep in an offer row answers Keep, moves the row to Earlier and drops the count", () =>
+it.effect("Keep in an offer row answers Keep, takes the row out of Open and drops the count", () =>
   Effect.gen(function* keepInRow() {
     const { ada } = yield* offeredLive;
     clickInForYou("Keep");
     yield* caughtUp;
     const open = yield* openOfferIds(ada.client);
 
-    expect([forYouRows(), inboxCounts(), earlierOffers(), open]).toStrictEqual([
-      [],
-      [],
-      [expect.stringContaining(OFFER)],
-      [],
-    ]);
+    expect([forYouRows(), inboxCounts(), open]).toStrictEqual([[], [], []]);
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
-it.effect("Mark all as read clears the offer as Keep does, moving it to Earlier", () =>
+it.effect("Mark all as read clears the offer as Keep does, taking it out of Open", () =>
   Effect.gen(function* markAll() {
     const { ada } = yield* offeredLive;
-    fireEvent.click(inPane().getByRole("button", { name: "Mark all as read" }));
+    fireEvent.click(inPane().getByRole("button", { name: "Mark all done" }));
     yield* caughtUp;
     const open = yield* openOfferIds(ada.client);
 
-    expect([forYouRows(), inboxCounts(), earlierOffers(), open]).toStrictEqual([
-      [],
-      [],
-      [expect.stringContaining(OFFER)],
-      [],
-    ]);
+    expect([forYouRows(), inboxCounts(), open]).toStrictEqual([[], [], []]);
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
@@ -202,9 +193,9 @@ it.effect("the agent posting clears its offer row live", () =>
     const { scout } = yield* offeredLive;
     yield* TestClock.adjust("1 minute");
     yield* answer(() => scout.client.createMessage({ channel: "grill", text: "Still here" }));
-    yield* earlierShown;
+    yield* offerGone;
 
-    expect([forYouRows(), earlierOffers()]).toStrictEqual([[], [expect.stringContaining(OFFER)]]);
+    expect(forYouRows()).toStrictEqual([]);
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
@@ -218,12 +209,7 @@ it.effect("an admin sees the shared offer about a quiet person, and another admi
     }
     yield* caughtUp;
 
-    expect([counted, forYouRows(), inboxCounts(), earlierOffers()]).toStrictEqual([
-      ["1 for you"],
-      [],
-      [],
-      [expect.stringContaining(PERSON_OFFER)],
-    ]);
+    expect([counted, forYouRows(), inboxCounts()]).toStrictEqual([["1 for you"], [], []]);
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
@@ -267,12 +253,11 @@ it.effect(
       report("down");
       yield* keepOldest(ada.client);
       report("up");
-      yield* earlierShown;
+      yield* offerGone;
 
-      expect([before, forYouRows(), earlierOffers()]).toStrictEqual([
+      expect([before, forYouRows()]).toStrictEqual([
         [expect.stringMatching(/^@ada\/helper .*Helper@ada\/helper/u), expect.stringContaining(OFFER)],
         [expect.stringContaining(HELPER_OFFER)],
-        [expect.stringContaining(OFFER)],
       ]);
     }).pipe(Effect.provide(testCookout())),
 );
@@ -282,7 +267,7 @@ it.effect("a refused Keep keeps the offer row open", () =>
     const ada = yield* twoOffered;
     openAt({ client: refusingKeep(ada.client), hash: "#/inbox" });
     yield* answer(() => inPane().findByText(OFFER));
-    const [first = null] = within(screen.getByRole("list", { name: "For you" })).getAllByRole("button", {
+    const [first = null] = within(screen.getByRole("list", { name: "Needs you" })).getAllByRole("button", {
       name: "Keep",
     });
     if (first !== null) {
@@ -290,6 +275,6 @@ it.effect("a refused Keep keeps the offer row open", () =>
     }
     yield* settled;
 
-    expect([forYouRows().length, inboxCounts(), earlierOffers()]).toStrictEqual([TWO, ["2 for you"], []]);
+    expect([forYouRows().length, inboxCounts()]).toStrictEqual([TWO, ["2 for you"]]);
   }).pipe(Effect.provide(testCookout())),
 );

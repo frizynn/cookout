@@ -22,9 +22,9 @@ async function inboxTexts(owner: CookoutClient): Promise<readonly (string | null
   const events = await stream;
   const pane = within(inPane().element());
   const revoked = await pane.findByText(
-    /^An admin acted on your credentials: @admin revoked an agent key of @web-acts-bot, /u,
+    /^An admin acted on your credentials: @admin revoked an agent key of @web-acts-bot$/u,
   );
-  const deactivated = await pane.findByText(/^An admin acted on your credentials: @admin deactivated @web-acts-bot, /u);
+  const deactivated = await pane.findByText(/^An admin acted on your credentials: @admin deactivated @web-acts-bot$/u);
   unmount();
   await events.close();
   return [revoked.textContent, deactivated.textContent];

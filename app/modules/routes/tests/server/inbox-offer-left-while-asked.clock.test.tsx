@@ -3,13 +3,14 @@ import type { CookoutClient, DeactivateIdentityResponse, EventStream } from "../
 import { TestCookout, answer, testCookout } from "../../../testing/server.ts";
 import { expect, it } from "@effect/vitest";
 import { fireEvent, screen, waitFor, waitForElementToBeRemoved, within } from "@testing-library/react";
+import { inDialog, inPane } from "../regions.ts";
 import type { Scope } from "effect";
 import { TestClock } from "effect/testing";
 import { holdsCallsOpen } from "../../../testing/web.ts";
-import { inDialog } from "../regions.ts";
 import { openAt } from "../render.tsx";
 import { watched } from "../watched.ts";
 
+const OPEN_COUNTED = /^Open\s?\d+$/u;
 const SETTLE = "30 millis";
 const HUMAN = { kind: "human" } as const;
 const BOTH = 2;
@@ -64,7 +65,7 @@ function inboxOpenFor(client: CookoutClient): Effect.Effect<void, never, Scope.S
       answer(() => stream),
       (events: EventStream) => answer(() => events.close()),
     );
-    yield* answer(() => screen.findByText("Nothing read yet."));
+    yield* answer(() => inPane().findByRole("link", { name: OPEN_COUNTED }));
   });
 }
 
@@ -84,7 +85,7 @@ const offeredHeld: Effect.Effect<Pick<Held, "release">, never, TestCookout | Sco
 );
 
 function forYou(): HTMLElement {
-  return screen.getByRole("list", { hidden: true, name: "For you" });
+  return screen.getByRole("list", { hidden: true, name: "Needs you" });
 }
 
 function rowsBehindTheDialog(): readonly HTMLElement[] {
@@ -96,7 +97,7 @@ function rowSaying(text: string): HTMLElement {
 }
 
 const offerLeft: Effect.Effect<HTMLElement> = answer(() =>
-  waitFor(() => screen.getByRole("heading", { hidden: true, level: 2, name: "For you 1" })),
+  waitFor(() => screen.getByRole("heading", { hidden: true, level: 2, name: "Needs you 1" })),
 );
 
 function gone(text: string): Effect.Effect<void> {

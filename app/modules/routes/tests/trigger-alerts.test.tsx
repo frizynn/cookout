@@ -117,7 +117,7 @@ it("the profile shows the last call's answer, and a failed one turns the dot red
   ).resolves.toStrictEqual({ presence: "unreachable", tooltip: UNREACHABLE });
 });
 
-it("a failed call raises an inbox alert for the owner, which says why it failed and when the agent is reached again", {
+it("a failed call raises an inbox alert for the owner, which says why it failed, and it stays while the agent is reached again", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -128,14 +128,13 @@ it("a failed call raises an inbox alert for the owner, which says why it failed 
   const alert = `@${called.aide} is unreachable: its trigger URL answered ${NOT_FOUND} to message ${String(failed)}`;
 
   await expect(inPane().findByText(alert)).resolves.toBeDefined();
-  await expect(inPane().findByText("just now · Still unreachable")).resolves.toBeDefined();
 
   await called.owner.setTrigger(called.aide, {
     token: TOKEN,
     url: webTestCookout().receiverUrl,
   });
 
-  await expect(inPane().findByText(/Reached again/u)).resolves.toBeDefined();
+  await expect(inPane().findByText(alert)).resolves.toBeDefined();
 });
 
 it("an alert for a trigger URL that never answered says it couldn't be reached", { timeout: 5000 }, async () => {

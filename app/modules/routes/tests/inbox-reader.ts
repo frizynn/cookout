@@ -29,11 +29,12 @@ async function subscribedReader(channel: string, ...others: readonly string[]): 
 }
 
 const OWN_LOGIN = "New login from a login link";
+const OWN_LINK_LOGIN = "You signed in with a login link";
 
 function listedRows(label: string): readonly HTMLElement[] {
   const rows: HTMLElement[] = [];
   for (const row of within(screen.getByRole("list", { name: label })).getAllByRole("listitem")) {
-    if (!row.textContent.includes(OWN_LOGIN)) {
+    if (!row.textContent.includes(OWN_LOGIN) && !row.textContent.includes(OWN_LINK_LOGIN)) {
       rows.push(row);
     }
   }
