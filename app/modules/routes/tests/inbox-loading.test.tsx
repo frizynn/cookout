@@ -52,7 +52,7 @@ it("while Earlier loads, a read channel's conversation and the Earlier list wait
 
   const channel = "web-inbox-earlier-loading";
   const unmount = await openedLoading({ channel, loading: earlierLoading, read: true });
-  await screen.findByText("You're all caught up.");
+  await screen.findByText("Nothing open");
 
   expect([screen.queryByText("Ship it?"), screen.queryByText("Nothing read yet.")]).toStrictEqual([null, null]);
 

@@ -22,7 +22,7 @@ async function openWatched(channel: string): Promise<OpenInbox> {
   const { poster, reader } = await subscribedReader(channel, also);
   const { live, stream } = watched(reader);
   const unmount = openAt({ client: reader, hash: "#/inbox", live });
-  await screen.findByText("You're all caught up.");
+  await screen.findByText("Nothing open");
   const events: EventStream = await stream;
   return {
     also,
@@ -63,7 +63,7 @@ async function postedUnread({ also, channel, poster }: OpenInbox): Promise<void>
   await poster.createMessage({ channel, text: `@${channel}-reader look` });
   await poster.createMessage({ channel, text: "Anyone?" });
   await poster.createMessage({ channel: also, text: "Still here" });
-  await within(await screen.findByRole("list", { name: "For you" })).findByRole("link", { name: /^Mentioned you/u });
+  await within(await screen.findByRole("list", { name: "Updates" })).findByRole("link", { name: /^Mentioned you/u });
 }
 
 async function postedRead({ also, channel, poster, reader }: OpenInbox): Promise<void> {

@@ -46,7 +46,7 @@ async function openWatched(channel: string): Promise<OpenInbox> {
   const { poster, reader } = await subscribedReader(channel);
   const { live, stream } = watched(reader);
   const unmount = openWithClockStopped({ client: reader, hash: "#/inbox", live });
-  await screen.findByText("You're all caught up.");
+  await screen.findByText("Nothing open");
   await stream;
   return {
     close: async () => {
@@ -71,7 +71,7 @@ async function readAndComeBack(href: string): Promise<void> {
 async function timeShown(reader: CookoutClient, later: number): Promise<string> {
   vi.advanceTimersByTime(later);
   const unmount = openAt({ client: reader, hash: "#/inbox" });
-  const row = await within(await screen.findByRole("list", { name: "Activity" })).findByRole("listitem");
+  const row = await within(await screen.findByRole("list", { name: "Updates" })).findByRole("listitem");
   const shown = within(row).getByText(/ ago$|\d\d:\d\d$/u).textContent;
   unmount();
   return shown;
@@ -87,7 +87,7 @@ it("the inbox lists unread items for you, then activity, newest first, each with
   const { first, other, parent, reader, reply } = await postedIn(channel, also);
   const unmount = openWithClockStopped({ client: reader, hash: "#/inbox" });
 
-  await screen.findByRole("list", { name: "Activity" });
+  await screen.findByRole("list", { name: "Updates" });
 
   await waitFor(() => {
     expect([rowsOf("For you"), rowsOf("Activity")]).toStrictEqual([
@@ -111,7 +111,7 @@ it("a live mention appears under For you, and reading it moves it to Earlier", {
   const { close, poster } = await openWatched(channel);
   const { message } = await poster.createMessage({ channel, text: `@${channel}-reader look` });
 
-  const row = await within(await screen.findByRole("list", { name: "For you" })).findByRole("link", {
+  const row = await within(await screen.findByRole("list", { name: "Updates" })).findByRole("link", {
     name: /^Mentioned you/u,
   });
 
@@ -119,7 +119,7 @@ it("a live mention appears under For you, and reading it moves it to Earlier", {
 
   await readAndComeBack(String(row.getAttribute("href")));
 
-  expect([rowsOf("Earlier"), screen.getByText("You're all caught up.").tagName]).toStrictEqual([
+  expect([rowsOf("Earlier"), screen.getByText("Nothing open").tagName]).toStrictEqual([
     [`#/inbox/${channel} Mentioned you${agentShown(`${channel}-poster`)}posted in#${channel}just now${message.text}`],
     "P",
   ]);
@@ -153,7 +153,7 @@ it("clicking a reply's row selects its thread in the inbox", { timeout: 5000 }, 
   const channel = "web-inbox-open";
   const { parent, reader, reply } = await postedIn(channel, `${channel}-also`);
   const unmount = openWithClockStopped({ client: reader, hash: "#/inbox" });
-  const unread = await screen.findByRole("list", { name: "For you" });
+  const unread = await screen.findByRole("list", { name: "Updates" });
 
   fireEvent.click(within(unread).getByRole("link", { name: /replied in a thread/u }));
 

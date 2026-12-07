@@ -45,7 +45,7 @@ async function reactedThenFollowedUp(channel: string): Promise<CookoutClient> {
 }
 
 async function forYouShown(): Promise<void> {
-  await screen.findByRole("list", { name: "For you" });
+  await screen.findByRole("list", { name: "Updates" });
 }
 
 it('the author\'s Inbox shows a reaction under For you as "@name reacted with ðŸ‘", linking to the message', {
@@ -64,7 +64,7 @@ it('the author\'s Inbox shows a reaction under For you as "@name reacted with ðŸ
       .getByRole("link", { name: /reacted with/u })
       .getAttribute("href"),
     inPane().getByText(why).textContent,
-    inPane().queryByRole("list", { name: "Activity" }),
+    inPane().queryByRole("list", { name: "Updates" }),
   ]).toStrictEqual([`#/channels/${channel}`, why, null]);
 });
 
@@ -104,7 +104,7 @@ it("opening the channel of a reaction's message acks it, so it leaves the Inbox"
   globalThis.location.hash = "#/inbox";
 
   await waitFor(() => {
-    expect(inPane().queryByRole("list", { name: "For you" })).toBeNull();
+    expect(inPane().queryByRole("list", { name: "Updates" })).toBeNull();
   });
 
   await expect(reader.inbox()).resolves.toMatchObject({ items: [] });
@@ -125,5 +125,5 @@ it("opening a channel clears a reaction on an earlier message there too, so it s
   unmount();
   openAt({ client: reader, hash: "#/inbox" });
 
-  await expect(screen.findByText("You're all caught up.")).resolves.toBeDefined();
+  await expect(screen.findByText("Nothing open")).resolves.toBeDefined();
 });

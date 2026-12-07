@@ -49,7 +49,7 @@ it("for you shows 20 rows at a time, Show 2 more shows the rest (21 threads and 
     first,
     all,
     heading.getAttribute("aria-expanded"),
-    screen.queryByRole("list", { name: "For you" }),
+    screen.queryByRole("list", { name: "Updates" }),
   ]).toStrictEqual([PAGE, ROWS, "false", null]);
 
   unmount();

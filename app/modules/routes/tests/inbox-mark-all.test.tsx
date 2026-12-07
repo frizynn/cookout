@@ -34,11 +34,11 @@ it("marking all as read empties the inbox and clears the channel list's unread c
   const channel = "web-mark-all";
   const { reader } = await postedIn(channel, `${channel}-also`);
   const unmount = openAt({ client: reader, hash: "#/inbox" });
-  await screen.findByRole("heading", { level: 2, name: "For you 2" });
+  await screen.findByRole("heading", { level: 2, name: "Updates 2" });
 
-  fireEvent.click(inPane().getByRole("button", { name: "Mark all as read" }));
+  fireEvent.click(inPane().getByRole("button", { name: "Mark all done" }));
 
-  await screen.findByText("You're all caught up.");
+  await screen.findByText("Nothing open");
   const { items } = await reader.inbox();
 
   expect([countsOn(channel), countsOn(`${channel}-also`), items]).toStrictEqual([[], [], []]);
@@ -52,11 +52,11 @@ it("a message that arrives after marking all as read stays unread", { timeout: 5
   const channel = "web-mark-all-later";
   const { poster, reader } = await postedIn(channel, `${channel}-also`);
   const unmount = openAt({ client: reader, hash: "#/inbox" });
-  await screen.findByRole("heading", { level: 2, name: "For you 2" });
+  await screen.findByRole("heading", { level: 2, name: "Updates 2" });
   const { message } = await poster.createMessage({ channel, text: "Arrived since" });
 
-  fireEvent.click(inPane().getByRole("button", { name: "Mark all as read" }));
-  await screen.findByText("You're all caught up.");
+  fireEvent.click(inPane().getByRole("button", { name: "Mark all done" }));
+  await screen.findByText("Nothing open");
 
   await waitFor(async () => {
     const { items } = await reader.inbox();
@@ -72,9 +72,9 @@ it("marking all as read is off while nothing is unread", { timeout: 5000 }, asyn
 
   const { reader } = await subscribedReader("web-mark-all-none");
   const unmount = openAt({ client: reader, hash: "#/inbox" });
-  await screen.findByText("You're all caught up.");
+  await screen.findByText("Nothing open");
 
-  expect(inPane().getByRole("button", { name: "Mark all as read" }).getAttribute("aria-disabled")).toBe("true");
+  expect(inPane().getByRole("button", { name: "Mark all done" }).getAttribute("aria-disabled")).toBe("true");
 
   unmount();
 });
@@ -94,12 +94,12 @@ it("marking all as read that can't reach the server says why and leaves the inbo
     },
   };
   const unmount = openAt({ client, hash: "#/inbox" });
-  await screen.findByRole("heading", { level: 2, name: "For you 2" });
+  await screen.findByRole("heading", { level: 2, name: "Updates 2" });
 
-  fireEvent.click(inPane().getByRole("button", { name: "Mark all as read" }));
+  fireEvent.click(inPane().getByRole("button", { name: "Mark all done" }));
   const alert = await within(screen.getByRole("main")).findByRole("alert");
 
-  expect([alert.textContent, screen.getByRole("heading", { level: 2, name: "For you 2" }).tagName]).toStrictEqual([
+  expect([alert.textContent, screen.getByRole("heading", { level: 2, name: "Updates 2" }).tagName]).toStrictEqual([
     "Couldn't mark all as read (unreachable): Error: down",
     "H2",
   ]);

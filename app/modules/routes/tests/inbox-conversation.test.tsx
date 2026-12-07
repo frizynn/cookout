@@ -93,7 +93,7 @@ function isUnreadRow(row: string): boolean {
 }
 
 async function threadRowClicked(): Promise<HTMLElement | null> {
-  const activity = await screen.findByRole("list", { name: "Activity" });
+  const activity = await screen.findByRole("list", { name: "Updates" });
   const panel = screen.queryByRole("complementary", { name: "Conversation" });
   fireEvent.click(within(activity).getByRole("link", { name: /New reply in a thread you follow/u }));
   return panel;
@@ -242,7 +242,7 @@ it("an unknown thread's address says there is nothing there, beside the list", {
   const thread = await threadWithNews("web-conversation-unknown");
   const unmount = openWithClockStopped({ client: thread.reader, hash: `#/inbox/${thread.channel}/999999` });
   const nothing = await inConversation().findByText("Nothing here");
-  const list = await inPane().findByRole("list", { name: "Activity" });
+  const list = await inPane().findByRole("list", { name: "Updates" });
 
   expect([nothing.textContent, list.tagName]).toStrictEqual(["Nothing here", "UL"]);
 

@@ -49,14 +49,14 @@ it("a mention shows the strong badge in the sidebar and leads its Inbox row with
     text: `@${channel}-reader can you check?`,
   });
   const close = openAt({ client: reader, hash: "#/inbox" });
-  await screen.findByRole("list", { name: "For you" });
+  await screen.findByRole("list", { name: "Updates" });
 
   await waitFor(() => {
     expect([
       badgesOn("Inbox"),
       badgesOn(`#${channel}`),
       whysIn("For you"),
-      inPane().queryByRole("list", { name: "Activity" }),
+      inPane().queryByRole("list", { name: "Updates" }),
     ]).toStrictEqual([["1 for you, hidden: false"], ["1 for you, hidden: false"], ["Mentioned you"], null]);
   });
 
@@ -74,14 +74,14 @@ it("a followed-thread reply that doesn't mention you is activity only: bold, no 
   await reader.follow(parent.id);
   await post({ by: poster, channel, replyTo: parent, text: "Noon works" });
   const close = openAt({ client: reader, hash: "#/inbox" });
-  await screen.findByRole("list", { name: "Activity" });
+  await screen.findByRole("list", { name: "Updates" });
 
   expect([
     badgesOn("Inbox"),
     badgesOn(`#${channel}`),
     isBold(channel),
     whysIn("Activity"),
-    inPane().queryByRole("list", { name: "For you" }),
+    inPane().queryByRole("list", { name: "Updates" }),
   ]).toStrictEqual([
     ["1 unread, hidden: true"],
     ["1 unread, hidden: true"],
@@ -118,7 +118,7 @@ it("the Inbox lists For you before Activity, and a reply in your own thread is R
   const channel = "web-attention-order";
   const reader = await ownThreadAnswered(channel);
   const close = openAt({ client: reader, hash: "#/inbox" });
-  await screen.findByRole("list", { name: "Activity" });
+  await screen.findByRole("list", { name: "Updates" });
   await inPane().findByRole("heading", { level: 2, name: "Earlier" });
 
   expect([headings(), whysIn("For you"), whysIn("Activity")]).toStrictEqual([

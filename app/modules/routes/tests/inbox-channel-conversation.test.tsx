@@ -35,7 +35,7 @@ function shownTexts(): readonly string[] {
 }
 
 async function channelRowClicked(channel: string): Promise<void> {
-  const activity = await screen.findByRole("list", { name: "Activity" });
+  const activity = await screen.findByRole("list", { name: "Updates" });
   fireEvent.click(within(activity).getByRole("link", { name: new RegExp(`New in #${channel}`, "u") }));
   await inConversation().findByText("New two");
 }
@@ -126,7 +126,7 @@ it("a mention in a channel the reader doesn't subscribe to gets a row, and its c
 
   const { channel, reader } = await mentionedElsewhere("web-channel-conversation-mention");
   const unmount = openWithClockStopped({ client: reader, hash: "#/inbox" });
-  const forYou = await screen.findByRole("list", { name: "For you" });
+  const forYou = await screen.findByRole("list", { name: "Updates" });
   fireEvent.click(within(forYou).getByRole("link", { name: /^Mentioned you/u }));
   await inConversation().findByText("Old post");
 
@@ -156,9 +156,9 @@ it("a deleted channel's address says there is nothing there, beside the list", {
   await adminClient().deleteChannel(news.channel);
   const unmount = openWithClockStopped({ client: news.reader, hash: `#/inbox/${news.channel}` });
   const nothing = await inConversation().findByText("Nothing here");
-  const empty = await inPane().findByText("You're all caught up.");
+  const empty = await inPane().findByText("Nothing open");
 
-  expect([nothing.textContent, empty.textContent]).toStrictEqual(["Nothing here", "You're all caught up."]);
+  expect([nothing.textContent, empty.textContent]).toStrictEqual(["Nothing here", "Nothing open"]);
 
   unmount();
 });

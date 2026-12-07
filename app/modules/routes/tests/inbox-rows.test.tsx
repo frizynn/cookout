@@ -81,7 +81,7 @@ async function watchingTwoThreads(channel: string): Promise<TwoThreads> {
 async function readElsewhere(thread: Thread): Promise<readonly string[]> {
   await thread.reader.ack(thread.last.id);
   await waitFor(() => {
-    expect(screen.queryByRole("list", { name: "Activity" })).toBeNull();
+    expect(screen.queryByRole("list", { name: "Updates" })).toBeNull();
   });
   return rowsOf("Earlier");
 }
@@ -130,9 +130,9 @@ it("unread replies in one thread share one row, and new posts in one channel sha
   await other.client.createMessage({ channel, replyTo: thread.parent.id, text: "Three" });
   await postedTwice(thread);
   const { unmount } = await inboxOpened({ author: `${channel}-poster`, reader });
-  await screen.findByRole("heading", { level: 2, name: "Activity 2" });
+  await screen.findByRole("heading", { level: 2, name: "Updates 2" });
 
-  expect([rowsOf("Activity"), screen.queryByRole("list", { name: "For you" })]).toStrictEqual([
+  expect([rowsOf("Activity"), screen.queryByRole("list", { name: "Updates" })]).toStrictEqual([
     [
       channelRow(channel, "2 newjust nowTea?"),
       threadRow(
@@ -153,9 +153,9 @@ it("a thread with one reply that mentions the reader is one row under For you, l
 
   const thread = await followedThread("web-rows-mention", "@web-rows-mention-reader look", "Two", "Three");
   const { unmount } = await inboxOpened({ author: `${thread.channel}-poster`, reader: thread.reader });
-  await screen.findByRole("heading", { level: 2, name: "For you 1" });
+  await screen.findByRole("heading", { level: 2, name: "Updates 1" });
 
-  expect([rowsOf("For you"), screen.queryByRole("list", { name: "Activity" })]).toStrictEqual([
+  expect([rowsOf("For you"), screen.queryByRole("list", { name: "Updates" })]).toStrictEqual([
     [
       threadRow(
         thread,
@@ -178,7 +178,7 @@ it("a live reply joins its thread's row and moves it to the top, and a reply in 
   await repliesIn(thread, "Two");
   await screen.findByText("2 new");
   const { message: yes } = await poster.createMessage({ channel, replyTo: other.id, text: "Yes" });
-  await screen.findByRole("heading", { level: 2, name: "For you 1" });
+  await screen.findByRole("heading", { level: 2, name: "Updates 1" });
 
   expect([rowsOf("Activity"), rowsOf("For you")]).toStrictEqual([
     [followedRow(thread, "2 newjust nowre: Deploy at noon?Two"), channelRow(channel, "just nowLunch?")],
@@ -197,11 +197,11 @@ it("a row read in another session moves to Earlier live, and marking it unread t
 
   const thread = await followedThread("web-rows-elsewhere", "One", "Two");
   const { close } = await watching(thread, FULL_PAGE);
-  await screen.findByRole("heading", { level: 2, name: "Activity 1" });
+  await screen.findByRole("heading", { level: 2, name: "Updates 1" });
 
   const read = await readElsewhere(thread);
   await thread.reader.markUnread(thread.first.id);
-  await screen.findByRole("heading", { level: 2, name: "Activity 1" });
+  await screen.findByRole("heading", { level: 2, name: "Updates 1" });
 
   expect([read, rowsOf("Activity"), rowsOf("Earlier")]).toStrictEqual([
     [followedRow(thread, "just nowre: Deploy at noon?Two"), channelRow(thread.channel, "just nowDeploy at noon?")],
@@ -219,10 +219,10 @@ it("marking all as read empties For you and Activity, and their rows show in Ear
   const { channel, reader } = thread;
   await postedTwice(thread);
   const { answered, unmount } = await inboxOpened({ author: `${channel}-poster`, reader });
-  await screen.findByRole("heading", { level: 2, name: "For you 1" });
+  await screen.findByRole("heading", { level: 2, name: "Updates 1" });
 
-  await pressedAndAnswered({ answered, button: "Mark all as read", method: "ackAll" });
-  await screen.findByText("You're all caught up.");
+  await pressedAndAnswered({ answered, button: "Mark all done", method: "ackAll" });
+  await screen.findByText("Nothing open");
 
   expect(rowsOf("Earlier")).toStrictEqual([
     channelRow(channel, "just nowTea?"),

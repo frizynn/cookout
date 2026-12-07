@@ -158,8 +158,8 @@ it("with nothing in it, the inbox says it is all caught up and nothing is read y
 
   await screen.findByText("Nothing read yet.");
 
-  expect(screen.getByText("You're all caught up.")).toBeDefined();
-  expect(screen.queryByRole("list", { name: "Activity" })).toBeNull();
+  expect(screen.getByText("Nothing open")).toBeDefined();
+  expect(screen.queryByRole("list", { name: "Updates" })).toBeNull();
 
   unmount();
 });

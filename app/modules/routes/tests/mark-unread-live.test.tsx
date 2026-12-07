@@ -71,7 +71,7 @@ it("messages another session marks unread leave this tab's Earlier list and are 
       await reader.markUnread(id);
     }),
   );
-  await screen.findByRole("heading", { level: 2, name: "Activity 2" });
+  await screen.findByRole("heading", { level: 2, name: "Updates 2" });
 
   expect([before, earlierTexts()]).toStrictEqual([["Two", "One", "re: Deploy?Noon"], ["re: Deploy?Noon"]]);
 
