@@ -11,8 +11,15 @@ type ListedHostSession = Extract<CookoutEvent, { readonly type: "host-sessions" 
 
 type Folds = ReturnType<Layout["snapshot"]>["sessionFolds"];
 
-const TEXT = { done: "Done", noOwner: "No owner", other: "Other", waiting: "Waiting", working: "Working" } as const;
-const TONES = { done: "gray", waiting: "amber", working: "green" } as const;
+const TEXT = {
+  background: "Background",
+  done: "Done",
+  noOwner: "No owner",
+  other: "Other",
+  waiting: "Waiting",
+  working: "Working",
+} as const;
+const TONES = { background: "gray", done: "gray", waiting: "amber", working: "green" } as const;
 const SEPARATOR = " · ";
 const ONE = 1;
 const SLUG = /[^a-z0-9]+/gu;
@@ -50,8 +57,11 @@ function groupKey(group: string): string {
   return slug || "other";
 }
 
-function stateShown(session: ListedHostSession): string {
-  return TEXT[session.state];
+function stateOf(session: ListedHostSession): keyof typeof TONES {
+  if (session.state === "working" && session.activity === "background") {
+    return "background";
+  }
+  return session.state;
 }
 
 function ownerShown(session: ListedHostSession, names: ReadonlyMap<string, string>): string {
@@ -101,8 +111,8 @@ function rowOf({ manyHosts, names, route, session }: RowMaking): SessionRow {
     href: hrefOf({ host: session.host, name: "session", session: session.id, tab: "chat" }),
     key: keyOf(session),
     shown: session.name,
-    state: stateShown(session),
-    tone: TONES[session.state],
+    state: TEXT[stateOf(session)],
+    tone: TONES[stateOf(session)],
   };
 }
 
