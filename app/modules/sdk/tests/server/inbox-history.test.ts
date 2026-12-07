@@ -61,6 +61,7 @@ it.effect("the inbox history lists read and unread items newest first, with thei
         message,
         parent: message,
         read: true,
+        readAt: BOOT,
         reasons: ["mention"],
       }),
     );

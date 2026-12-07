@@ -71,7 +71,7 @@ async function postedAndCounted(poster: CookoutClient, text: string, count: stri
   return inboxLink().querySelector(".bg-mention-bar") !== null;
 }
 
-it("the Inbox link is bold for activity, and counts what is for you live, in the accent colour", {
+it("the Inbox link counts what Open shows, live, in the accent colour, for activity as for a mention", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -80,9 +80,9 @@ it("the Inbox link is bold for activity, and counts what is for you live, in the
   const { live, stream } = watched(reader);
   const close = openAt({ client: reader, hash: "#/", live });
   const events = await stream;
-  const plainIsLoud = await postedAndCounted(poster, "Plain news", "1 unread");
+  const plainIsLoud = await postedAndCounted(poster, "Plain news", "1 for you");
 
-  await expect(postedAndCounted(poster, "Over to @web-sidebar-total-reader", "1 for you")).resolves.toBe(!plainIsLoud);
+  await expect(postedAndCounted(poster, "Over to @web-sidebar-total-reader", "1 for you")).resolves.toBe(plainIsLoud);
 
   close();
   await events.close();
