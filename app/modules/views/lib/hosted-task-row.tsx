@@ -3,6 +3,7 @@ import type { HostedTask } from "../../agent-sessions/hosted-agents.ts";
 import type { HostedView } from "./use-hosted.ts";
 import { IconActionButton } from "../../design-system/controls.tsx";
 import type { ReactNode } from "react";
+import { timeAgo } from "../../format/index.ts";
 import { useCallback } from "react";
 
 const TEXT = {
@@ -24,7 +25,7 @@ const NONE = 0;
 
 function lastOf(task: HostedTask): string {
   if (typeof task.last === "string") {
-    return TEXT.last(task.last);
+    return TEXT.last(timeAgo(task.last));
   }
   return TEXT.never;
 }

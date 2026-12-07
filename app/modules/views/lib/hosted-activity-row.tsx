@@ -3,6 +3,7 @@ import type { HostedActivity } from "../../agent-sessions/hosted-agents.ts";
 import type { HostedView } from "./use-hosted.ts";
 import { IconActionButton } from "../../design-system/controls.tsx";
 import type { ReactNode } from "react";
+import { timeAgo } from "../../format/index.ts";
 import { useCallback } from "react";
 
 const TEXT = {
@@ -14,7 +15,7 @@ const SEPARATOR = " · ";
 const EMPTY = {} as const;
 
 function detailOf(line: HostedActivity): string {
-  const parts: string[] = [TEXT.kinds[line.kind], line.at];
+  const parts: string[] = [TEXT.kinds[line.kind], timeAgo(line.at)];
   if (typeof line.by === "string") {
     parts.push(line.by);
   }
