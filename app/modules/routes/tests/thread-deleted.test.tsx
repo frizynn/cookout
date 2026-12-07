@@ -8,7 +8,7 @@ import { subscribedReader } from "./inbox-reader.ts";
 import { watched } from "./watched.ts";
 
 const GONE = "This thread was deleted";
-const SECTIONS = ["For you", "Activity"] as const;
+const SECTIONS = ["Updates"] as const;
 const NONE = 0;
 
 interface Place {

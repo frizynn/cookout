@@ -33,7 +33,7 @@ async function allShown(): Promise<number> {
   return listedRows("For you").length;
 }
 
-it("for you shows 20 rows at a time, Show 2 more shows the rest (21 threads and the channel), and its heading folds it away", {
+it("updates shows 20 rows at a time, Show 2 more shows the rest (21 threads and the channel), and its heading folds it away", {
   timeout: 15_000,
 }, async () => {
   expect.hasAssertions();
@@ -42,7 +42,7 @@ it("for you shows 20 rows at a time, Show 2 more shows the rest (21 threads and 
   const { unmount } = await inboxOpened({ author: `${CHANNEL}-poster`, reader });
   const first = listedRows("For you").length;
   const all = await allShown();
-  const heading = inPane().getByRole("button", { name: /^For you/u });
+  const heading = inPane().getByRole("button", { name: /^Updates/u });
   fireEvent.click(heading);
 
   expect([

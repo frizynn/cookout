@@ -4,6 +4,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { people, post } from "./attention-posts.ts";
 import { inPane } from "./regions.ts";
 import { openAt } from "./render.tsx";
+import { sectionRows } from "./inbox-reader.ts";
 import { viewOpened } from "./view-opened.ts";
 import { watched } from "./watched.ts";
 
@@ -48,7 +49,7 @@ async function forYouShown(): Promise<void> {
   await screen.findByRole("list", { name: "Updates" });
 }
 
-it('the author\'s Inbox shows a reaction under For you as "@name reacted with 👍", linking to the message', {
+it('the author\'s Inbox shows a reaction under Updates, for you, as "@name reacted with 👍", linking to the message', {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -64,8 +65,8 @@ it('the author\'s Inbox shows a reaction under For you as "@name reacted with �
       .getByRole("link", { name: /reacted with/u })
       .getAttribute("href"),
     inPane().getByText(why).textContent,
-    inPane().queryByRole("list", { name: "Updates" }),
-  ]).toStrictEqual([`#/channels/${channel}`, why, null]);
+    sectionRows("Activity"),
+  ]).toStrictEqual([`#/channels/${channel}`, why, []]);
 });
 
 it("a reaction on your reply is For you, and doesn't count as a new reply in its thread", {

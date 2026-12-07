@@ -1,9 +1,10 @@
 import type { CookoutClient, EventStream } from "../../sdk/index.ts";
+import { doneTexts, openDone } from "./done-tab.ts";
 import { expect, it } from "vitest";
-import { inPane, inSidebar } from "./regions.ts";
-import { listedRows, subscribedReader } from "./inbox-reader.ts";
 import { screen, waitFor, within } from "@testing-library/react";
+import { sectionRows, subscribedReader } from "./inbox-reader.ts";
 import { adminClient } from "./identities.ts";
+import { inSidebar } from "./regions.ts";
 import { openAt } from "./render.tsx";
 import { watched } from "./watched.ts";
 
@@ -46,17 +47,17 @@ function inboxBadges(): readonly string[] {
 }
 
 function rowTexts(label: string): readonly string[] {
-  const list = inPane().queryByRole("list", { name: label });
   const texts: string[] = [];
-  if (list === null) {
-    return texts;
-  }
-  for (const row of within(list).queryAllByRole("listitem")) {
+  for (const row of sectionRows(label)) {
     if (!row.textContent.includes("New login from a login link")) {
       texts.push(row.textContent);
     }
   }
   return texts;
+}
+
+function readShown(): readonly string[] {
+  return doneTexts().filter((text) => text.includes("gone soon") || text.includes("kept"));
 }
 
 async function postedUnread({ also, channel, poster }: OpenInbox): Promise<void> {
@@ -71,9 +72,9 @@ async function postedRead({ also, channel, poster, reader }: OpenInbox): Promise
   const { message: kept } = await poster.createMessage({ channel: also, text: `@${channel}-reader kept` });
   await reader.ack(gone.id);
   await reader.ack(kept.id);
-  await screen.findByRole("list", { name: "Earlier" });
+  await openDone();
   await waitFor(() => {
-    expect(listedRows("Earlier")).toHaveLength(BOTH_READ);
+    expect(readShown()).toHaveLength(BOTH_READ);
   });
 }
 
@@ -90,14 +91,14 @@ it("a channel deleted while the Inbox is open takes its rows out of For you, Act
     expect([rowTexts("For you"), rowTexts("Activity"), inboxBadges()]).toStrictEqual([
       [],
       [expect.stringContaining("Still here")],
-      ["1 unread"],
+      ["1 for you"],
     ]);
   });
 
   await inbox.close();
 });
 
-it("a channel deleted while the Inbox is open takes its read rows out of Earlier, live", {
+it("a channel deleted while the Inbox is open takes its read rows out of Done, live", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -107,7 +108,7 @@ it("a channel deleted while the Inbox is open takes its read rows out of Earlier
   await adminClient().deleteChannel(inbox.channel);
 
   await waitFor(() => {
-    expect(rowTexts("Earlier")).toStrictEqual([expect.stringContaining("kept")]);
+    expect(readShown()).toStrictEqual([expect.stringContaining("kept")]);
   });
 
   await inbox.close();
