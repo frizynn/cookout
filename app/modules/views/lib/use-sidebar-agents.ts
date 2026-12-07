@@ -81,7 +81,12 @@ function groupOf(presence: Presence | null): AgentGroupKey {
 }
 
 function isListedAgent(identity: Identity): boolean {
-  return identity.kind === "agent" && identity.deactivated !== true && identity.handler !== true;
+  return (
+    identity.kind === "agent" &&
+    identity.deactivated !== true &&
+    identity.handler !== true &&
+    identity.hostReporter !== true
+  );
 }
 
 function detailOf(identity: Identity, presence: PresenceShown | null): string {

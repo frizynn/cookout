@@ -91,3 +91,22 @@ it.effect(
       expect(given).toStrictEqual({ kind: "page", page: PAGE });
     }).pipe(Effect.provide(testCookout())),
 );
+
+it.effect(
+  "an agent that ever reported a host's sessions stays marked as that host's reporter once its report is empty",
+  () =>
+    Effect.gen(function* reporterMarked() {
+      const on = yield* board;
+      const before = yield* answer(() => on.cookout.client.getIdentity("hosted-reporter"));
+      yield* answer(() => on.service.client.reportHostSessions("helpers", { sessions: [RADAR] }));
+      yield* answer(() => on.service.client.reportHostSessions("helpers", { sessions: [] }));
+      const after = yield* answer(() => on.cookout.client.getIdentity("hosted-reporter"));
+      const person = yield* answer(() => on.cookout.client.getIdentity("bob"));
+
+      expect([
+        "hostReporter" in before.identity,
+        after.identity.kind === "agent" && after.identity.hostReporter,
+        "hostReporter" in person.identity,
+      ]).toStrictEqual([false, true, false]);
+    }).pipe(Effect.provide(testCookout())),
+);

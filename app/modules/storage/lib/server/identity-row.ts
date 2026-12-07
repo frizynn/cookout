@@ -22,7 +22,7 @@ const ALERTS_OFF = 0;
 const ALERTS_ON = 1;
 
 const IDENTITY_COLUMNS =
-  "name, kind, owner, admin, created_at, display_name, description, deactivated, brought_in_by, avatar, feeder, offline_alerts";
+  "name, kind, owner, admin, created_at, display_name, description, deactivated, brought_in_by, avatar, feeder, offline_alerts, host_reporter";
 
 const OwnerColumn = Schema.String.pipe(Schema.refine(isOwner));
 
@@ -48,6 +48,7 @@ const HumanRow = Schema.Struct({
   brought_in_by: Schema.optionalKey(Schema.Null),
   description: Schema.optionalKey(Schema.Null),
   feeder: Schema.optionalKey(Schema.Literal(NOT_FEEDER)),
+  host_reporter: Schema.optionalKey(Schema.Literal(NOT_FEEDER)),
   kind: Schema.Literal("human"),
   offline_alerts: Schema.optionalKey(Schema.Literal(ALERTS_ON)),
   owner: Schema.Null,
@@ -58,6 +59,7 @@ const AgentRow = Schema.Struct({
   brought_in_by: Schema.NullOr(IdentityNameColumn),
   description: Schema.NullOr(DescriptionColumn),
   feeder: Schema.Literals([NOT_FEEDER, FEEDER]),
+  host_reporter: Schema.optionalKey(Schema.Literals([NOT_FEEDER, FEEDER])),
   kind: Schema.Literal("agent"),
   offline_alerts: Schema.Literals([ALERTS_OFF, ALERTS_ON]),
   owner: OwnerColumn,
@@ -107,6 +109,13 @@ function feederOf(feeder: typeof AgentRow.Type.feeder): { readonly feeder?: true
   return {};
 }
 
+function hostReporterOf(reporter: typeof AgentRow.Type.host_reporter): { readonly hostReporter?: true } {
+  if (reporter === FEEDER) {
+    return { hostReporter: true };
+  }
+  return {};
+}
+
 function offlineAlertsOf(offlineAlerts: typeof AgentRow.Type.offline_alerts): { readonly offlineAlerts?: false } {
   if (offlineAlerts === ALERTS_OFF) {
     return { offlineAlerts: false };
@@ -127,7 +136,7 @@ function toIdentity(row: typeof IdentityRow.Type): Identity {
     return { ...fields, kind: "human" };
   }
   const described = { ...fields, ...descriptionOf(row.description), ...feederOf(row.feeder) };
-  const alerted = { ...described, ...offlineAlertsOf(row.offline_alerts) };
+  const alerted = { ...described, ...offlineAlertsOf(row.offline_alerts), ...hostReporterOf(row.host_reporter) };
   return { ...alerted, ...broughtInByOf(row.brought_in_by), kind: "agent", owner: row.owner };
 }
 

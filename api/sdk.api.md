@@ -205,6 +205,11 @@ type AgentIdentity = Alerted<Fed<Described<IdentityFields>>> & {
   readonly broughtInBy?: IdentityName;
   /** Present, and true, on a command's handler identity in `GET /v1/identities`. */
   readonly handler?: true;
+  /**
+   * Present, and true, on an agent that has ever reported a host's sessions or hosted agents (`PUT
+   * /v1/host-sessions/:host`): a host's own bridge, kept marked once its reports lapse.
+   */
+  readonly hostReporter?: true;
 };
 /**
  * An identity as the server shows it: a human or an agent, never both. Its token is never part of it. A Deactivated

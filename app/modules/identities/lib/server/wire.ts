@@ -78,6 +78,7 @@ export const AgentIdentitySchema = Schema.Struct({
   displayName: Schema.optionalKey(DisplayNameSchema),
   feeder: Schema.optionalKey(Schema.Literal(true)),
   handler: Schema.optionalKey(Schema.Literal(true)),
+  hostReporter: Schema.optionalKey(Schema.Literal(true)),
   kind: Schema.Literal("agent"),
   name: IdentityNameSchema,
   offlineAlerts: Schema.optionalKey(Schema.Literal(false)),

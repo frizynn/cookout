@@ -1,3 +1,4 @@
+import { Caller, announced } from "../../../identities/server.ts";
 import { HttpServerRequest, HttpServerResponse } from "effect/http";
 import {
   ListHostSessionsResponseSchema,
@@ -6,14 +7,29 @@ import {
 } from "./host-session-wire.ts";
 import { defaultOwner, hostOf, ownedBy } from "./host-session-checks.ts";
 import { hostSessionsPath, hostSessionsReportPath } from "../../host-sessions.ts";
-import { Caller } from "../../../identities/server.ts";
 import { Effect } from "effect";
 import { HostSessions } from "./host-sessions.ts";
+import type { Identity } from "../../../identities/index.ts";
+import type { IdentityChanges } from "../../../identities/server.ts";
 import type { ListHostSessionsResponse } from "../../host-sessions.ts";
 import type { Route } from "../../../http/server.ts";
-import type { Storage } from "../../../storage/server.ts";
+import { Storage } from "../../../storage/server.ts";
+import type { StorageUnavailable } from "../../../storage/server.ts";
 
-type Needs = Caller | Storage | HostSessions;
+type Needs = Caller | Storage | HostSessions | IdentityChanges;
+
+function markedReporter(caller: Identity): Effect.Effect<void, StorageUnavailable, Storage | IdentityChanges> {
+  if (caller.kind !== "agent" || caller.hostReporter === true) {
+    return Effect.void;
+  }
+  return Effect.gen(function* markReporter() {
+    const storage = yield* Storage;
+    const result = yield* storage.setHostReporter(caller.name, true);
+    if (result.status === "set") {
+      yield* announced(result.identity);
+    }
+  });
+}
 
 const ALL_ERRORS = { errors: "all" } as const;
 
@@ -27,6 +43,7 @@ const reportRoute: Route<Needs> = {
       const sessions = yield* ownedBy({ owner, sessions: body.sessions });
       const hostSessions = yield* HostSessions;
       const answer = yield* hostSessions.report({ host, reporter: caller.name, sessions });
+      yield* markedReporter(caller);
       return yield* HttpServerResponse.schemaJson(ReportHostSessionsResponseSchema)(answer);
     }),
   method: "PUT",

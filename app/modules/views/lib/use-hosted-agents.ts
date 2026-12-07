@@ -11,7 +11,6 @@ type ListedHostSession = Extract<CookoutEvent, { readonly type: "host-sessions" 
 const TEXT = {
   last: (when: string) => `Último aviso ${when}`,
   mine: "My bots",
-  never: "Nunca publicó",
   paused: "Paused",
   team: "Team's bots",
 } as const;
@@ -74,17 +73,17 @@ function ownerOf({ mine, names, session }: RowMaking): readonly string[] {
   return [names.get(session.owner) ?? session.owner];
 }
 
-function postedOf(session: ListedHostSession): string {
+function postedOf(session: ListedHostSession): readonly string[] {
   if (typeof session.posted !== "string" || session.posted === "") {
-    return TEXT.never;
+    return [];
   }
-  return TEXT.last(agoIn({ iso: session.posted, timeZone: zoneOf("") }));
+  return [TEXT.last(agoIn({ iso: session.posted, timeZone: zoneOf("") }))];
 }
 
 function detailOf(making: RowMaking): string {
   const { session } = making;
   if (typeof session.notices === "string") {
-    return [postedOf(session), session.notices].join(SEPARATOR);
+    return [...postedOf(session), session.notices].join(SEPARATOR);
   }
   const description = making.session.description ?? "";
   return [...ownerOf(making), description].filter((part) => part !== "").join(SEPARATOR);
