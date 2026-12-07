@@ -1,11 +1,14 @@
 import type { CookoutClient, EventStream, Message } from "../../sdk/index.ts";
 import { agentShown, newIdentity } from "./identities.ts";
+import { doneMessages, openDone, openOpen } from "./done-tab.ts";
 import { expect, it } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { inboxOpened, rowsOf, subscribedReader } from "./inbox-reader.ts";
 import type { ClientMethod } from "./answering.ts";
 import type { OpenedInbox } from "./inbox-reader.ts";
+import { answering } from "./answering.ts";
 import { inPane } from "./regions.ts";
+import { openWithClockStopped } from "./clock.ts";
 import { watched } from "./watched.ts";
 
 const NONE = 0;
@@ -54,7 +57,6 @@ async function followedThread(channel: string, text: string, ...rest: readonly s
 async function watching({ channel, reader }: Started, pageSize: number): Promise<Watching> {
   const { live, stream } = watched(reader);
   const { answered, unmount } = await inboxOpened({ author: `${channel}-poster`, live, pageSize, reader });
-  await screen.findByRole("list", { name: "Earlier" });
   const events: EventStream = await stream;
   return {
     answered,
@@ -83,7 +85,14 @@ async function readElsewhere(thread: Thread): Promise<readonly string[]> {
   await waitFor(() => {
     expect(screen.queryByRole("list", { name: "Updates" })).toBeNull();
   });
-  return rowsOf("Earlier");
+  await openDone();
+  const done = doneMessages();
+  await openOpen();
+  return done;
+}
+
+function doneRow(channel: string, text: string): string {
+  return `@${channel}-poster in #${channel}${text}`;
 }
 
 interface Pressing {
@@ -95,6 +104,26 @@ interface Pressing {
 async function pressedAndAnswered({ answered, button, method }: Pressing): Promise<void> {
   fireEvent.click(inPane().getByRole("button", { name: button }));
   await answered(method);
+}
+
+async function doneAfterMarkingAll(answered: OpenedInbox["answered"]): Promise<void> {
+  await pressedAndAnswered({ answered, button: "Mark all done", method: "ackAll" });
+  await screen.findByText("Nothing open");
+  await openDone();
+}
+
+interface DoneInPages {
+  readonly answered: OpenedInbox["answered"];
+  readonly before: readonly string[];
+  readonly unmount: () => void;
+}
+
+async function doneInPages(reader: CookoutClient): Promise<DoneInPages> {
+  const { answered, client } = answering(reader);
+  const unmount = openWithClockStopped({ client, hash: "#/inbox-done", pageSize: TWO_A_PAGE });
+  await answered("inboxHistory");
+  await inPane().findByRole("button", { name: "Show earlier" });
+  return { answered, before: doneMessages(), unmount };
 }
 
 async function postedTwice({ channel, poster }: Started): Promise<void> {
@@ -132,7 +161,7 @@ it("unread replies in one thread share one row, and new posts in one channel sha
   const { unmount } = await inboxOpened({ author: `${channel}-poster`, reader });
   await screen.findByRole("heading", { level: 2, name: "Updates 2" });
 
-  expect([rowsOf("Activity"), screen.queryByRole("list", { name: "Updates" })]).toStrictEqual([
+  expect([rowsOf("Activity"), rowsOf("For you")]).toStrictEqual([
     [
       channelRow(channel, "2 newjust nowTea?"),
       threadRow(
@@ -140,7 +169,7 @@ it("unread replies in one thread share one row, and new posts in one channel sha
         `New reply in a thread you follow${channel}-otherreplied in a thread in#${channel}3 newjust nowre: Deploy at noon?Three`,
       ),
     ],
-    null,
+    [],
   ]);
 
   unmount();
@@ -155,14 +184,14 @@ it("a thread with one reply that mentions the reader is one row under For you, l
   const { unmount } = await inboxOpened({ author: `${thread.channel}-poster`, reader: thread.reader });
   await screen.findByRole("heading", { level: 2, name: "Updates 1" });
 
-  expect([rowsOf("For you"), screen.queryByRole("list", { name: "Updates" })]).toStrictEqual([
+  expect([rowsOf("For you"), rowsOf("Activity")]).toStrictEqual([
     [
       threadRow(
         thread,
         `Mentioned you${agentShown(`${thread.channel}-poster`)}replied in a thread in#${thread.channel}3 newjust nowre: Deploy at noon?Three`,
       ),
     ],
-    null,
+    [],
   ]);
 
   unmount();
@@ -178,7 +207,7 @@ it("a live reply joins its thread's row and moves it to the top, and a reply in 
   await repliesIn(thread, "Two");
   await screen.findByText("2 new");
   const { message: yes } = await poster.createMessage({ channel, replyTo: other.id, text: "Yes" });
-  await screen.findByRole("heading", { level: 2, name: "Updates 1" });
+  await screen.findByRole("heading", { level: 2, name: "Updates 3" });
 
   expect([rowsOf("Activity"), rowsOf("For you")]).toStrictEqual([
     [followedRow(thread, "2 newjust nowre: Deploy at noon?Two"), channelRow(channel, "just nowLunch?")],
@@ -190,7 +219,7 @@ it("a live reply joins its thread's row and moves it to the top, and a reply in 
   await close();
 });
 
-it("a row read in another session moves to Earlier live, and marking it unread there brings it back", {
+it("a row read in another session moves to Done live, and marking it unread there brings it back", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -203,56 +232,46 @@ it("a row read in another session moves to Earlier live, and marking it unread t
   await thread.reader.markUnread(thread.first.id);
   await screen.findByRole("heading", { level: 2, name: "Updates 1" });
 
-  expect([read, rowsOf("Activity"), rowsOf("Earlier")]).toStrictEqual([
-    [followedRow(thread, "just nowre: Deploy at noon?Two"), channelRow(thread.channel, "just nowDeploy at noon?")],
+  expect([read, rowsOf("Activity")]).toStrictEqual([
+    [doneRow(thread.channel, "Two"), doneRow(thread.channel, "Deploy at noon?")],
     [followedRow(thread, "2 newjust nowre: Deploy at noon?Two")],
-    [channelRow(thread.channel, "just nowDeploy at noon?")],
   ]);
 
   await close();
 });
 
-it("marking all as read empties For you and Activity, and their rows show in Earlier", { timeout: 5000 }, async () => {
+it("marking all done empties Updates, and its rows show in Done", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
   const thread = await followedThread("web-rows-mark-all", "@web-rows-mark-all-reader look", "Two");
   const { channel, reader } = thread;
   await postedTwice(thread);
   const { answered, unmount } = await inboxOpened({ author: `${channel}-poster`, reader });
-  await screen.findByRole("heading", { level: 2, name: "Updates 1" });
+  await screen.findByRole("heading", { level: 2, name: "Updates 2" });
 
-  await pressedAndAnswered({ answered, button: "Mark all done", method: "ackAll" });
-  await screen.findByText("Nothing open");
+  await doneAfterMarkingAll(answered);
 
-  expect(rowsOf("Earlier")).toStrictEqual([
-    channelRow(channel, "just nowTea?"),
-    threadRow(
-      thread,
-      `Mentioned you${agentShown(`${channel}-poster`)}replied in a thread in#${channel}just nowre: Deploy at noon?Two`,
-    ),
-  ]);
+  expect(doneMessages()).toStrictEqual([doneRow(channel, "Tea?"), doneRow(channel, "Two")]);
 
   unmount();
 });
 
-it("earlier groups read messages by thread or channel, and a thread across two pages stays one row", {
+it("done groups read messages by thread or channel, and a thread across two pages stays one row", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
 
   const thread = await followedThread("web-rows-earlier", "One", "Two", "Three");
   await thread.reader.ack(thread.last.id);
-  const { answered, close } = await watching(thread, TWO_A_PAGE);
-  const before = rowsOf("Earlier");
-  const [second = thread.first] = thread.after;
+  const { answered, before, unmount } = await doneInPages(thread.reader);
 
   await pressedAndAnswered({ answered, button: "Show earlier", method: "inboxHistory" });
   await screen.findByText("That's everything.");
 
-  expect([before, rowsOf("Earlier")]).toStrictEqual([
-    [followedRow(thread, "just nowre: Deploy at noon?Three", second)],
-    [followedRow(thread, "just nowre: Deploy at noon?Three"), channelRow(thread.channel, "just nowDeploy at noon?")],
+  expect([before, doneMessages()]).toStrictEqual([
+    [doneRow(thread.channel, "Three")],
+    [doneRow(thread.channel, "Three"), doneRow(thread.channel, "Deploy at noon?")],
   ]);
 
-  await close();
+  unmount();
 });

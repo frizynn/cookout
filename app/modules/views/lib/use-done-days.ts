@@ -6,8 +6,7 @@ import { doneDaysOf } from "./done-entries.ts";
 
 interface DoneShown {
   readonly days: readonly DoneDay[];
-  readonly loading: boolean;
-  readonly hasMore: boolean;
+  readonly earlier: EarlierState;
 }
 
 interface DoneOf {
@@ -42,10 +41,6 @@ function nudgesOf(state: NudgesState): DoneSources["nudges"] {
   return state.nudges;
 }
 
-function hasMoreOf(state: EarlierState): boolean {
-  return state.status === "loaded" && state.hasMore;
-}
-
 function useDoneDays({ me, unread }: DoneOf): DoneShown {
   const { alerts, earlier, markUnread, nudges } = unread;
   const earlierState = useSyncExternalStore(earlier.subscribe, earlier.snapshot);
@@ -64,7 +59,7 @@ function useDoneDays({ me, unread }: DoneOf): DoneShown {
       }),
     [alertState, alerts, earlierState, markUnread, me, nudgeState, nudges],
   );
-  return { days, hasMore: hasMoreOf(earlierState), loading: earlierState.status === "loading" };
+  return { days, earlier: earlierState };
 }
 
 export { useDoneDays };

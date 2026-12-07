@@ -162,20 +162,3 @@ it("a deleted channel's address says there is nothing there, beside the list", {
 
   unmount();
 });
-
-it("a read channel row selected from Earlier shows every read post it holds", {
-  timeout: 5000,
-}, async () => {
-  expect.hasAssertions();
-
-  const news = await channelWithNews("web-channel-conversation-earlier");
-  await news.reader.ack(news.newest);
-  const unmount = openWithClockStopped({ client: news.reader, hash: "#/inbox" });
-  const earlier = await screen.findByRole("list", { name: "Earlier" });
-  fireEvent.click(within(earlier).getByRole("link", { name: /New two/u }));
-  await inConversation().findByText("Oldest");
-
-  expect(shownTexts()).toStrictEqual(["Oldest", "Old post", "New one", "New two"]);
-
-  unmount();
-});

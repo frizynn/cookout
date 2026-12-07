@@ -10,11 +10,12 @@ const LOADING = { status: "loading" } as const;
 
 interface Loading {
   readonly channel: string;
+  readonly hash?: string;
   readonly loading: (unread: Unread) => Unread;
   readonly read: boolean;
 }
 
-async function openedLoading({ channel, loading, read }: Loading): Promise<() => void> {
+async function openedLoading({ channel, hash = `#/inbox/${channel}`, loading, read }: Loading): Promise<() => void> {
   const { poster, reader } = await subscribedReader(channel);
   const { message } = await poster.createMessage({ channel, text: "Ship it?" });
   if (read) {
@@ -24,7 +25,7 @@ async function openedLoading({ channel, loading, read }: Loading): Promise<() =>
   clockStopped();
   return openBoard({
     boardStore,
-    hash: `#/inbox/${channel}`,
+    hash,
     session: boardStore.session,
     unread: loading(createUnread({ boardStore })),
   });
@@ -45,7 +46,7 @@ function noticesLoading(unread: Unread): Unread {
   };
 }
 
-it("while Earlier loads, a read channel's conversation and the Earlier list wait for it", {
+it("while Done's history loads, a read channel's conversation and Done wait for it", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -59,14 +60,13 @@ it("while Earlier loads, a read channel's conversation and the Earlier list wait
   unmount();
 });
 
-it("while the notices load, Earlier lists no notices", { timeout: 5000 }, async () => {
+it("while the notices load, Done lists no notices", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
   const channel = "web-inbox-notices-loading";
-  const unmount = await openedLoading({ channel, loading: noticesLoading, read: false });
-  await screen.findAllByText("Ship it?");
+  const unmount = await openedLoading({ channel, hash: "#/inbox-done", loading: noticesLoading, read: false });
 
-  await expect(screen.findByText("Nothing read yet.")).resolves.toBeDefined();
+  await expect(screen.findByText("Nothing done in the last 30 days.")).resolves.toBeDefined();
 
   unmount();
 });

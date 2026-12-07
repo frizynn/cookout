@@ -207,6 +207,7 @@ export type {
   Alerts,
   DeactivatedQuietAgents,
   DeactivationOffers,
+  Earlier,
   EarlierState,
   MarkAllState,
   MessageMenu,

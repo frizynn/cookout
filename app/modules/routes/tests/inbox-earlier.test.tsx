@@ -1,8 +1,8 @@
 import type { CookoutClient, MessageId } from "../../sdk/index.ts";
 import { agentShown, anonymousClient, newIdentity } from "./identities.ts";
+import { doneTexts, openDone, rowsOf, subscribedReader } from "./inbox-reader.ts";
 import { expect, it } from "vitest";
 import { fireEvent, screen, within } from "@testing-library/react";
-import { rowsOf, subscribedReader } from "./inbox-reader.ts";
 import type { Answering } from "./answering.ts";
 import { alertSaying } from "./alerts.ts";
 import { answering } from "./answering.ts";
@@ -13,6 +13,7 @@ import { testAgentDisplayName } from "../../testing/index.ts";
 const NONE = 0;
 const ONE = 1;
 const TWO_A_PAGE = 2;
+const DONE = "#/inbox-done";
 
 async function postAll(poster: CookoutClient, channel: string, texts: readonly string[]): Promise<MessageId> {
   const [text, ...rest] = texts;
@@ -75,37 +76,37 @@ function postedRow(channel: string, text: string): string {
   return `#/inbox/${channel} New in #${channel}${agentShown(`${channel}-poster`)}posted in#${channel}just now${text}`;
 }
 
-function newRow(channel: string, text: string): string {
-  return `#/inbox/${channel} New in #${channel}${agentShown(`${channel}-poster`)}posted in#${channel}3 newjust now${text}`;
+function doneMessages(): readonly string[] {
+  return doneTexts().filter((text) => text.startsWith("@"));
 }
 
-it("earlier lists read rows, a page at a time, merging each page into the rows it shows, until there are no more", {
+function doneRow(channel: string, text: string): string {
+  return `@${channel}-poster in #${channel}${text}`;
+}
+
+it("done lists read rows, a page at a time, merging each page into the rows it shows, until there are no more", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
 
   const channel = "web-inbox-earlier";
   const { answered, client } = answering(await readThenUnread(channel));
-  const unmount = openWithClockStopped({ client, hash: "#/inbox", pageSize: TWO_A_PAGE });
+  const unmount = openWithClockStopped({ client, hash: DONE, pageSize: TWO_A_PAGE });
   await historyShown(answered, async () => {
-    await screen.findByRole("list", { name: "Earlier" });
+    await inPane().findByRole("button", { name: "Show earlier" });
   });
 
-  expect([rowsOf("Earlier"), screen.queryByText("That's everything.")]).toStrictEqual([
-    [postedRow(channel, "Three")],
-    null,
-  ]);
+  expect([doneMessages(), screen.queryByText("That's everything.")]).toStrictEqual([[doneRow(channel, "Three")], null]);
 
   fireEvent.click(inPane().getByRole("button", { name: "Show earlier" }));
   await historyShown(answered, async () => {
     await screen.findByText("That's everything.");
   });
 
-  expect([
-    rowsOf("Earlier"),
-    rowsOf("Activity"),
-    inPane().queryByRole("button", { name: "Show earlier" }),
-  ]).toStrictEqual([[postedRow(channel, "Three")], [newRow(channel, "Six")], null]);
+  expect([doneMessages(), inPane().queryByRole("button", { name: "Show earlier" })]).toStrictEqual([
+    [doneRow(channel, "Three")],
+    null,
+  ]);
 
   unmount();
 });
@@ -115,28 +116,28 @@ it("clicking Load more twice before it answers reads the next page once", { time
 
   const channel = "web-inbox-double-click";
   const reader = await readThenUnread(channel);
-  const unmount = openWithClockStopped({ client: reader, hash: "#/inbox", pageSize: TWO_A_PAGE });
+  const unmount = openWithClockStopped({ client: reader, hash: DONE, pageSize: TWO_A_PAGE });
   const more = await inPane().findByRole("button", { name: "Show earlier" });
 
   fireEvent.click(more);
   fireEvent.click(more);
   await screen.findByText("That's everything.");
 
-  expect(rowsOf("Earlier")).toStrictEqual([postedRow(channel, "Three")]);
+  expect(doneMessages()).toStrictEqual([doneRow(channel, "Three")]);
 
   unmount();
 });
 
-it("an Earlier page that can't be read says why, at first or on Load more", { timeout: 5000 }, async () => {
+it("a Done page that can't be read says why, at first or on Load more", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
   const reader = await readThenUnread("web-inbox-earlier-refused");
-  const unmount = openWithClockStopped({ client: historyRefusedAfter(reader, NONE), hash: "#/inbox" });
+  const unmount = openWithClockStopped({ client: historyRefusedAfter(reader, NONE), hash: DONE });
   const first = await alertSaying("Couldn't load what you've read (");
   unmount();
   const reopened = openWithClockStopped({
     client: historyRefusedAfter(reader, TWO_A_PAGE),
-    hash: "#/inbox",
+    hash: DONE,
     pageSize: TWO_A_PAGE,
   });
   fireEvent.click(await inPane().findByRole("button", { name: "Show earlier" }));
@@ -150,31 +151,35 @@ it("an Earlier page that can't be read says why, at first or on Load more", { ti
   reopened();
 });
 
-it("with nothing in it, the inbox says it is all caught up and nothing is read yet", { timeout: 5000 }, async () => {
+it("with nothing in it, Open says nothing is open and Done that nothing was done", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
   const { client } = await newIdentity({ kind: "agent", name: "web-inbox-empty-reader" });
   const unmount = openWithClockStopped({ client, hash: "#/inbox" });
+  await screen.findByText("Nothing open");
+  const updates = screen.queryByRole("list", { name: "Updates" });
+  await openDone();
 
-  await screen.findByText("Nothing read yet.");
-
-  expect(screen.getByText("Nothing open")).toBeDefined();
-  expect(screen.queryByRole("list", { name: "Updates" })).toBeNull();
+  expect([updates, screen.getByText("Nothing done in the last 30 days.").textContent]).toStrictEqual([
+    null,
+    "Nothing done in the last 30 days.",
+  ]);
 
   unmount();
 });
 
-it("an item read in another session after the inbox loaded stays in Activity, not Earlier, until it hears so", {
+it("an item read in another session after the inbox loaded stays in Updates, not Done, until it hears so", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
 
   const channel = "web-inbox-read-elsewhere";
   const unmount = openWithClockStopped({ client: await readElsewhere(channel), hash: "#/inbox" });
-  await screen.findByRole("list", { name: "Earlier" });
   await inPane().findByRole("link", { name: testAgentDisplayName(`${channel}-poster`) });
+  const updates = rowsOf("Updates");
+  await openDone();
 
-  expect([rowsOf("Activity"), rowsOf("Earlier")]).toStrictEqual([[postedRow(channel, "One")], []]);
+  expect([updates, doneMessages()]).toStrictEqual([[postedRow(channel, "One")], []]);
 
   unmount();
 });
@@ -197,25 +202,22 @@ function queriesAsked(reader: CookoutClient): Asking {
   return { client, queries };
 }
 
-function dayHeadings(list: () => HTMLElement): readonly string[] {
+function dayHeadings(): readonly string[] {
   const texts: string[] = [];
-  for (const heading of within(list()).getAllByRole("heading", { level: 3 })) {
+  for (const heading of within(inPane().getByRole("region", { name: "Done" })).getAllByRole("heading", { level: 2 })) {
     texts.push(heading.textContent);
   }
   return texts;
 }
 
-it("earlier asks for 20 read rows at a time and heads each day's rows with its day", { timeout: 5000 }, async () => {
+it("done asks for 20 read rows at a time and heads each day's rows with its day", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
   const { client, queries } = queriesAsked(await readThenUnread("web-inbox-earlier-days"));
-  const unmount = openWithClockStopped({ client, hash: "#/inbox" });
-  await screen.findByRole("list", { name: "Earlier" });
+  const unmount = openWithClockStopped({ client, hash: DONE });
+  await inPane().findByRole("heading", { name: "Today" });
 
-  expect([queries, dayHeadings(() => screen.getByRole("list", { name: "Earlier" }))]).toStrictEqual([
-    [{ limit: 20 }],
-    ["Today"],
-  ]);
+  expect([queries, dayHeadings()]).toStrictEqual([[{ limit: 20 }], ["Today"]]);
 
   unmount();
 });

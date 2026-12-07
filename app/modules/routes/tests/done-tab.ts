@@ -32,4 +32,8 @@ function doneTexts(): readonly string[] {
   return texts;
 }
 
-export { OPEN_COUNTED, doneRows, doneTexts, openDone, openOpen };
+function doneMessages(): readonly string[] {
+  return doneTexts().filter((text) => text.startsWith("@"));
+}
+
+export { OPEN_COUNTED, doneMessages, doneRows, doneTexts, openDone, openOpen };
