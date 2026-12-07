@@ -9,7 +9,9 @@ const TEXT = {
   delete: "Delete this bot",
   deleteDetail: "It stops and leaves the list. Its Activity keeps the change, to undo.",
   deleteQuestion: (name: string) => `Delete ${name}? It stops and leaves the list.`,
-  label: "Running",
+  label: "Owner and state",
+  noOwner: "No owner on this board: the team and the admins look after it.",
+  owner: "Owner",
   pause: "Pause",
   paused: "Paused: it runs no task and answers no one until resumed.",
   resume: "Resume",
@@ -31,6 +33,13 @@ function detailOf(paused: boolean): string {
   return TEXT.running;
 }
 
+function ownerOf(settings: HostedSettings): string {
+  if (typeof settings.owner === "string") {
+    return settings.owner;
+  }
+  return TEXT.noOwner;
+}
+
 export function HostedControls(props: HostedControlsProps): ReactNode {
   const { settings, view } = props;
   const { store } = view;
@@ -45,6 +54,7 @@ export function HostedControls(props: HostedControlsProps): ReactNode {
   }, [settings.name, store]);
   return (
     <PanelGroup label={TEXT.label}>
+      <ActionRow detail={ownerOf(settings)} title={TEXT.owner} />
       <ActionRow detail={detailOf(settings.paused)} title={TEXT.state}>
         {settings.paused && <IconActionButton icon="resume" label={TEXT.resume} onClick={handleResume} />}
         {!settings.paused && <IconActionButton icon="pause" label={TEXT.pause} onClick={handlePause} />}

@@ -108,13 +108,19 @@ function tabsOf(route: HostedRoute, sections: readonly HostedSection[]): readonl
   }));
 }
 
-function ownerShown(listed: ListedHostSession, identities: readonly Identity[]): string {
+interface OwnerShown {
+  readonly listed: ListedHostSession;
+  readonly identities: readonly Identity[];
+  readonly fallback: string;
+}
+
+function ownerShown({ fallback, identities, listed }: OwnerShown): string {
   for (const identity of identities) {
     if (identity.name === listed.owner) {
       return identity.displayName ?? identity.name;
     }
   }
-  return listed.owner ?? TEXT.noOwner;
+  return listed.owner ?? fallback;
 }
 
 interface Named {
@@ -129,11 +135,24 @@ function namedOf(listed: ListedHostSession | null, agent: string): Named {
   return { description: listed.description ?? "", title: listed.name };
 }
 
-function noteOf(listed: ListedHostSession | null, identities: readonly Identity[]): string {
+interface NoteOf {
+  readonly listed: ListedHostSession | null;
+  readonly identities: readonly Identity[];
+  readonly page: HostedPage | null;
+}
+
+function pageOwner(page: HostedPage | null): string {
+  if (page === null) {
+    return TEXT.noOwner;
+  }
+  return page.settings.owner ?? TEXT.noOwner;
+}
+
+function noteOf({ identities, listed, page }: NoteOf): string {
   if (listed === null) {
     return "";
   }
-  const parts: string[] = [ownerShown(listed, identities)];
+  const parts: string[] = [ownerShown({ fallback: pageOwner(page), identities, listed })];
   if (listed.paused === true) {
     parts.push(TEXT.paused);
   }
@@ -159,7 +178,7 @@ function useHosted(route: HostedRoute): HostedView {
       ...partsOf(state.page),
       listed,
       maker,
-      note: noteOf(listed, identities),
+      note: noteOf({ identities, listed, page: state.page }),
       page: state.page,
       route,
       state,

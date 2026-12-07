@@ -6,12 +6,12 @@ import { useCallback } from "react";
 
 const TEXT = {
   change: (name: string) => `Change ${name}`,
-  does: "What it does, such as: agente: send the week's sales summary",
+  does: "What it does",
   label: "New task",
   name: "Name: lowercase letters, digits and dashes",
   save: "Save task",
   until: "Until (optional), such as 2026-12-31",
-  when: "When, such as mon 09:00, lun-vie 10:45 or cada 30m",
+  when: "When it runs, as its host writes it",
 } as const;
 
 const DOES_ROWS = 3;
