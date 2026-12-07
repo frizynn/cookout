@@ -33,7 +33,7 @@ export { AgentChatColumn } from "./lib/agent-chat-column.tsx";
 export { AgentFact } from "./lib/agent-fact.tsx";
 export { AgentHeader } from "./lib/agent-header.tsx";
 export { AgentHeaderTools } from "./lib/agent-header-tools.tsx";
-export { AgentIcon, type AgentIconName } from "./lib/agent-icon.tsx";
+export type { AgentIconName } from "./lib/agent-icon.tsx";
 export { AgentLinkButton } from "./lib/agent-link-button.tsx";
 export { AgentPanel } from "./lib/agent-panel.tsx";
 export { AgentPanelBody } from "./lib/agent-panel-body.tsx";

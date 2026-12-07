@@ -99,4 +99,4 @@ function agoIn(time: ZonedTime): string {
   return whenIn(time);
 }
 
-export { agoIn, clockIn, dayIn, dayTitleIn, type ZonedTime, whenIn, zoneOf };
+export { agoIn, clockIn, dayIn, dayTitleIn, zoneOf };

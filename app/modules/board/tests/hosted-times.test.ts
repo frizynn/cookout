@@ -1,4 +1,4 @@
-import { clockIn, dayIn, whenIn } from "../../format/index.ts";
+import { clockIn, dayIn } from "../../format/index.ts";
 import { expect, it, vi } from "vitest";
 
 const ARGENTINA = "America/Argentina/Buenos_Aires";
@@ -24,5 +24,5 @@ it("a run late at night in the host's zone counts on the host's day, not the nex
   const late = { iso: "2026-12-07T02:30:00+00:00", timeZone: ARGENTINA };
 
   expect(dayIn(late)).toBe("2026-12-06");
-  expect(whenIn(late)).toMatch(/23:30$/u);
+  expect(clockIn(late)).toBe("23:30");
 });

@@ -142,4 +142,4 @@ function useHostedAgents(route: Route): HostedList {
   return useMemo(() => listOf({ identities, me, route, sessions }), [identities, me, route, sessions]);
 }
 
-export { type HostedGroup, type HostedList, type HostedRow, useHostedAgents };
+export { type HostedGroup, type HostedRow, useHostedAgents };

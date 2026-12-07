@@ -127,4 +127,4 @@ function heldChat(): Held {
   };
 }
 
-export { heldChat, type Held, type HostSessionChatState, type Outgoing, type HostSessionPlace, keyOf, type Tab };
+export { heldChat, type Held, type HostSessionChatState, type HostSessionPlace, keyOf, type Tab };

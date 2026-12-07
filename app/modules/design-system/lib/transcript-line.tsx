@@ -52,5 +52,3 @@ export function TranscriptLine(parts: TranscriptLineParts): ReactNode {
     </li>
   );
 }
-
-export type { TranscriptFace };

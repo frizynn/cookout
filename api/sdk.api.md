@@ -1680,7 +1680,7 @@ interface HostedConversation {
 }
 /** An action a hosted agent waits for its owner's yes or no to (`answer` change), and since when. */
 interface HostedPending {
-  readonly id: string;
+  readonly ref: string;
   readonly text: string;
   readonly at: string;
 }

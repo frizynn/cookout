@@ -124,6 +124,5 @@ export {
   type HostedPanelSection,
   type HostedPanelState,
   hostedPanel,
-  hostedPanelSections,
   storedHostedPanel,
 };
