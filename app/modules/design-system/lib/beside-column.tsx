@@ -18,7 +18,7 @@ export function BesideColumn(parts: BesideColumnParts): ReactNode {
   return (
     <section
       aria-label={parts.label}
-      className="relative flex min-h-0 w-(--beside-width) max-w-[60%] min-w-[320px] shrink-0 flex-col border-l bg-background motion-safe:animate-panel-in max-md:hidden"
+      className="relative flex min-h-0 w-(--beside-width) max-w-[60%] min-w-[280px] shrink flex-col border-l bg-background motion-safe:animate-panel-in max-md:hidden"
       style={style}
     >
       <PanelEdge edge={parts.edge} />

@@ -20,7 +20,9 @@ export function SessionHeaderTools(props: SessionHeaderToolsProps): ReactNode {
   const handleToggle = layout.toggleSessionPanel;
   return (
     <>
-      <SessionBesidePicker layout={layout} route={props.route} />
+      <span className="contents max-md:hidden">
+        <SessionBesidePicker layout={layout} route={props.route} />
+      </span>
       <PanelToggle label={TEXT.panel} onClick={handleToggle} pressed={props.open} />
       {view.chat.refusal === null && <SessionMore view={view} />}
     </>
