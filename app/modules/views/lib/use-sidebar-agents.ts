@@ -37,14 +37,22 @@ interface AgentGroup {
 const NONE = 0;
 const IDLE_DAYS = 7;
 
-function isIdle(presence: Presence | null): boolean {
-  if (presence === null) {
-    return true;
+function lastAlive(presence: Presence | null, identity: Identity): string {
+  if (presence === null || typeof presence.lastSeenAt !== "string") {
+    return identity.createdAt;
   }
-  if (presence.online) {
+  return presence.lastSeenAt;
+}
+
+function isOnline(presence: Presence | null): boolean {
+  if (presence === null) {
     return false;
   }
-  return typeof presence.lastSeenAt !== "string" || !isWithinDays({ days: IDLE_DAYS, iso: presence.lastSeenAt });
+  return presence.online;
+}
+
+function isIdle(presence: Presence | null, identity: Identity): boolean {
+  return !isOnline(presence) && !isWithinDays({ days: IDLE_DAYS, iso: lastAlive(presence, identity) });
 }
 
 interface Among {
@@ -102,7 +110,7 @@ function agentOf({ identity, presences }: AgentAmong): SidebarAgent {
   const presence = shownIn({ identity, presences });
   return {
     detail: detailOf(identity, presence),
-    idle: isIdle(presences.get(identity.name) ?? null),
+    idle: isIdle(presences.get(identity.name) ?? null, identity),
     name: identity.name,
     owner: ownerName(identity),
     presence,
