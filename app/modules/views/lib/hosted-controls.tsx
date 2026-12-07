@@ -7,8 +7,9 @@ import { useCallback } from "react";
 
 const TEXT = {
   delete: "Delete this bot",
-  deleteDetail: "It stops and leaves the list. Its Activity keeps the change, to undo.",
-  deleteQuestion: (name: string) => `Delete ${name}? It stops and leaves the list.`,
+  deleteDetail: "It stops and leaves the list. New bot's Activity keeps the deletion, to undo.",
+  deleteQuestion: (name: string) =>
+    `Delete ${name}? It stops and leaves the list; New bot's Activity can bring it back.`,
   label: "Owner and state",
   noOwner: "No owner on this board: the team and the admins look after it.",
   owner: "Owner",

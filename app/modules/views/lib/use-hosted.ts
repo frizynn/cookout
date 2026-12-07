@@ -66,9 +66,16 @@ function isMaker(listed: ListedHostSession | null): boolean {
   return listed.kind === "maker";
 }
 
+function makerSections(page: HostedPage | null): readonly HostedSection[] {
+  if (page === null || !("activity" in page)) {
+    return ["settings"];
+  }
+  return ["settings", "activity"];
+}
+
 function shownSections(page: HostedPage | null, maker: boolean): readonly HostedSection[] {
   if (maker) {
-    return ["settings"];
+    return makerSections(page);
   }
   if (page === null) {
     return ["chat", "settings"];

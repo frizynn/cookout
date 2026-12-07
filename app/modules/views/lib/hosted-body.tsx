@@ -24,7 +24,7 @@ const SECTIONS: Readonly<Record<HostedSection, ComponentType<SectionProps>>> = {
 };
 
 function sectionOf(view: HostedView): HostedSection {
-  if (view.maker) {
+  if (view.maker && view.route.section !== "activity") {
     return "settings";
   }
   return view.route.section;
