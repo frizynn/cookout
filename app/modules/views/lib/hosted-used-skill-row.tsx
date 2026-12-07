@@ -5,7 +5,7 @@ import { IconActionButton } from "../../design-system/controls.tsx";
 import type { ReactNode } from "react";
 import { useCallback } from "react";
 
-const TEXT = { remove: "Stop using it" } as const;
+const TEXT = { read: "Read its SKILL.md", remove: "Stop using it" } as const;
 const EMPTY = {} as const;
 
 interface HostedUsedSkillRowProps {
@@ -20,8 +20,12 @@ export function HostedUsedSkillRow(props: HostedUsedSkillRowProps): ReactNode {
   const handleRemove = useCallback(() => {
     store.change({ action: "skill-remove", fields: EMPTY, target });
   }, [store, target]);
+  const handleRead = useCallback(() => {
+    store.read("skill", target);
+  }, [store, target]);
   return (
-    <ActionRow detail={skill.slug} title={skill.title || skill.slug}>
+    <ActionRow detail={skill.description ?? skill.slug} title={skill.title || skill.slug}>
+      <IconActionButton icon="open" label={TEXT.read} onClick={handleRead} />
       <IconActionButton icon="delete" label={TEXT.remove} onClick={handleRemove} />
     </ActionRow>
   );

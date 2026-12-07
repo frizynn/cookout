@@ -27,6 +27,8 @@ const ChoiceSchema = Schema.Struct({ label: Line, value: Line });
 const SettingsSchema = Schema.Struct({
   avatar: Schema.optionalKey(maybeEmptyOf(hostedRules.avatar)),
   description: Line,
+  mode: OptionalLine,
+  modeChoices: Schema.optionalKey(Schema.Array(ChoiceSchema)),
   name: Name,
   owner: OptionalLine,
   paused: Schema.Boolean,
@@ -61,9 +63,14 @@ const MemorySchema = Schema.Struct({
   files: Schema.Array(MemoryFileSchema),
 });
 
-const SkillSchema = Schema.Struct({ slug: Name, title: Line });
+const SkillSchema = Schema.Struct({ description: OptionalLine, slug: Name, title: Line });
 
-const OwnSkillSchema = Schema.Struct({ scope: Schema.Literals(["agent", "agents", "host"]), slug: Name, title: Line });
+const OwnSkillSchema = Schema.Struct({
+  description: OptionalLine,
+  scope: Schema.Literals(["agent", "agents", "host"]),
+  slug: Name,
+  title: Line,
+});
 
 const ToolSchema = Schema.Struct({ name: Name, title: Line, writes: Schema.Boolean });
 
@@ -124,7 +131,8 @@ const hostedAskCases = [
 
 const hostedAnswerCases = [
   Schema.Struct({ kind: Schema.Literal("page"), page: HostedPageSchema }),
-  Schema.Struct({ kind: Schema.Literal("text"), text: maybeEmptyOf(hostedRules.text) }),
+  Schema.Struct({ kind: Schema.Literal("text"), text: maybeEmptyOf(hostedRules.text), version: OptionalLine }),
+  Schema.Struct({ kind: Schema.Literal("conflict"), reason: textOf(hostedRules.reason), version: Line }),
 ] as const;
 
 const HostedAskSchema = matchesWire<HostedAsk>()(Schema.Union(hostedAskCases));

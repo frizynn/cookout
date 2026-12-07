@@ -32,6 +32,10 @@ if (root !== null) {
   const boardStore = createBoardStore({ client, live, url });
   const unread = createUnread({ boardStore });
   const layout = createLayout({ root: globalThis.document.documentElement, storage });
+  layout.followRoute(globalThis.location.hash);
+  globalThis.addEventListener("hashchange", () => {
+    layout.followRoute(globalThis.location.hash);
+  });
   const displayToggles = createDisplayToggles({ root: globalThis.document.documentElement, storage });
   createRoot(root).render(
     <CookoutApp

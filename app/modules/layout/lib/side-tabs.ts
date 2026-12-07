@@ -7,6 +7,11 @@ const OLD_SESSIONS_TAB = "agents";
 
 const panelTabs = ["overview", "settings", "activity"] as const;
 
+const ROUTE_TABS = [
+  { prefix: "#/bots/", tab: "bots" },
+  { prefix: "#/sessions/", tab: "sessions" },
+] as const;
+
 type SidebarTab = (typeof sidebarTabs)[number];
 
 type PanelTab = (typeof panelTabs)[number];
@@ -19,6 +24,7 @@ interface SideTabsState {
 
 interface SideTabs {
   readonly showSidebarTab: (tab: string) => void;
+  readonly followRoute: (hash: string) => void;
   readonly toggleChannelPanel: () => void;
   readonly closeChannelPanel: () => void;
   readonly showPanelTab: (tab: string) => void;
@@ -55,10 +61,29 @@ interface SideTabsOf {
   readonly snapshot: () => SideTabsState;
 }
 
+function routeTab(hash: string): SidebarTab | null {
+  for (const { prefix, tab } of ROUTE_TABS) {
+    if (hash.startsWith(prefix)) {
+      return tab;
+    }
+  }
+  return null;
+}
+
 function sideTabs({ publish, snapshot, storage }: SideTabsOf): SideTabs {
+  function show(tab: SidebarTab): void {
+    storage.setItem(SIDEBAR_TAB_KEY, tab);
+    publish({ sidebarTab: tab });
+  }
   return {
     closeChannelPanel: () => {
       publish({ channelPanel: false });
+    },
+    followRoute: (hash) => {
+      const tab = routeTab(hash);
+      if (tab !== null && tab !== snapshot().sidebarTab) {
+        show(tab);
+      }
     },
     showPanelTab: (tab) => {
       if (isPanelTab(tab)) {
@@ -67,8 +92,7 @@ function sideTabs({ publish, snapshot, storage }: SideTabsOf): SideTabs {
     },
     showSidebarTab: (tab) => {
       if (isSidebarTab(tab)) {
-        storage.setItem(SIDEBAR_TAB_KEY, tab);
-        publish({ sidebarTab: tab });
+        show(tab);
       }
     },
     toggleChannelPanel: () => {

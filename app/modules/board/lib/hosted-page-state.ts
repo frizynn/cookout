@@ -17,6 +17,12 @@ interface HostedFile {
   readonly of: "memory" | "skill";
   readonly name: string;
   readonly text: string;
+  readonly version: string;
+}
+
+interface HostedConflict {
+  readonly reason: string;
+  readonly yours: string;
 }
 
 interface HostedPageState {
@@ -30,6 +36,7 @@ interface HostedPageState {
   readonly file: HostedFile | null;
   readonly confirming: HostedConfirming | null;
   readonly editing: string | null;
+  readonly conflict: HostedConflict | null;
 }
 
 interface HostedLive {
@@ -51,6 +58,7 @@ const EMPTY: HostedPageState = {
   changeRefusal: null,
   changed: 0,
   confirming: null,
+  conflict: null,
   editing: null,
   file: null,
   key: null,
@@ -101,6 +109,7 @@ function heldPage(): HeldPage {
 
 export {
   heldPage,
+  type HostedConflict,
   type HeldPage,
   type HostedChange,
   type HostedConfirming,

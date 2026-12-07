@@ -26,12 +26,20 @@ interface HostedSkillFormsProps {
   readonly skills: HostedSkills;
 }
 
+function isOwn(view: HostedView, slug: string): boolean {
+  const { skills } = view;
+  if (skills === null) {
+    return false;
+  }
+  return skills.own.some((skill) => skill.slug === slug);
+}
+
 function openSkill(view: HostedView): { readonly slug: string; readonly text: string } {
   const { file } = view.state;
   if (file === null) {
     return NO_SKILL;
   }
-  if (file.of !== "skill") {
+  if (file.of !== "skill" || !isOwn(view, file.name)) {
     return NO_SKILL;
   }
   return { slug: file.name, text: file.text };

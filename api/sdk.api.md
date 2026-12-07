@@ -1573,6 +1573,9 @@ interface HostedSettings {
   /** Where it answers: one of `replyChoices`' values. */
   readonly replies: string;
   readonly replyChoices: readonly HostedChoice[];
+  /** How it answers where `replies` names a channel of this board: one of `modeChoices`' values. */
+  readonly mode?: string;
+  readonly modeChoices?: readonly HostedChoice[];
 }
 /** A scheduled task of a hosted agent, read as a sentence: when, what it does, until when, and how its last run went. */
 interface HostedTask {
@@ -1609,6 +1612,7 @@ interface HostedMemory {
 interface HostedSkill {
   readonly slug: string;
   readonly title: string;
+  readonly description?: string;
 }
 /** Who else has a skill a hosted agent made: only this hosted agent, every hosted agent, or every session of the host too. */
 type HostedSkillScope = "agent" | "agents" | "host";
@@ -1684,13 +1688,21 @@ type HostedAsk = {
   readonly target?: string;
   readonly fields: Readonly<Record<string, string>>;
 };
-/** A host's answers to a hosted agent's asks: its page, or a file's text. A change answers `done`, or `refused` with why. */
+/**
+ * A host's answers to a hosted agent's asks: its page, or a file's text with the version it read. A change answers `done`,
+ * `refused` with why, or `conflict` when a file changed since the version it was edited from, with that file's version now.
+ */
 type HostedAnswer = {
   readonly kind: "page";
   readonly page: HostedPage;
 } | {
   readonly kind: "text";
   readonly text: string;
+  readonly version?: string;
+} | {
+  readonly kind: "conflict";
+  readonly reason: string;
+  readonly version: string;
 };
 declare const brand$1: unique symbol;
 /** A transcript entry's ID, as its host gives it: 1–200 characters, stable while the transcript lasts. */

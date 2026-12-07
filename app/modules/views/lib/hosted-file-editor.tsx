@@ -1,5 +1,6 @@
 import { FormArea, FormLine, FormToggle, OpenForm } from "../../design-system/layout.tsx";
 import type { HostedFile, HostedView } from "./use-hosted.ts";
+import { HostedConflictNotice } from "./hosted-conflict.tsx";
 import { IconActionButton } from "../../design-system/controls.tsx";
 import type { ReactNode } from "react";
 import { useCallback } from "react";
@@ -65,7 +66,9 @@ export function HostedFileEditor(props: HostedFileEditorProps): ReactNode {
       <div className="flex justify-end">
         <IconActionButton icon="dismiss" label={TEXT.close} onClick={handleClose} />
       </div>
+      <HostedConflictNotice view={view} />
       <input name="name" type="hidden" value={file.name} />
+      <input name="version" type="hidden" value={file.version} />
       <FormArea label={TEXT.edit(file.name)} mono name="text" rows={ROWS} value={file.text} />
       <FormToggle hint={TEXT.sharedHint} label={TEXT.shared} name="shared" on={sharedOf(view, file.name)} />
     </OpenForm>

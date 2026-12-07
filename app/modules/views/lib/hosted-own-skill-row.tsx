@@ -32,7 +32,7 @@ export function HostedOwnSkillRow(props: HostedOwnSkillRowProps): ReactNode {
     store.read("skill", target);
   }, [store, target]);
   return (
-    <ActionRow detail={skill.slug} title={skill.title || skill.slug}>
+    <ActionRow detail={skill.description ?? skill.slug} title={skill.title || skill.slug}>
       <IconActionButton icon="open" label={TEXT.open} onClick={handleOpen} />
       <RowSelect label={TEXT.scope(skill.slug)} onEdit={handleScope} options={SCOPES} value={skill.scope} />
     </ActionRow>

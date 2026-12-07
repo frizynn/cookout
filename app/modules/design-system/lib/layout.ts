@@ -18,6 +18,7 @@ export { HeadingLink } from "./heading-link.tsx";
 export { HeadingTools } from "./heading-tools.tsx";
 export { OpenForm } from "./open-form.tsx";
 export { FormSelect } from "./form-select.tsx";
+export { FormSegments } from "./form-segments.tsx";
 export { FormToggle } from "./form-toggle.tsx";
 export { FormArea } from "./form-area.tsx";
 export { FaceChoices } from "./face-choices.tsx";

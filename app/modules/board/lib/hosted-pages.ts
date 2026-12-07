@@ -1,6 +1,7 @@
 import type { HeldPage, HostedChange, HostedConfirming, HostedPageState } from "./hosted-page-state.ts";
 import { heldPage, placeKey } from "./hosted-page-state.ts";
 import type { AskClient } from "./host-session-reads.ts";
+import type { HostSessionAnswer } from "../../agent-sessions/host-session-asks.ts";
 import type { HostSessionPlace } from "./host-session-chat-state.ts";
 import { refusedAs } from "./subscriptions-slice.ts";
 
@@ -51,22 +52,6 @@ async function load(paging: Paging): Promise<void> {
   }
 }
 
-async function apply(paging: Paging, change: HostedChange): Promise<void> {
-  const { client, held } = paging;
-  const live = held.live();
-  if (live === null) {
-    return;
-  }
-  held.put({ busy: true, changeRefusal: null });
-  try {
-    await client.askHostSession(live.place, { ...change, kind: "change" });
-    held.put({ busy: false, changed: held.state().changed + NEXT, editing: null });
-    await load(paging);
-  } catch (error: unknown) {
-    held.put({ busy: false, changeRefusal: refusedAs(error) });
-  }
-}
-
 async function readFile({ client, held }: Paging, { name, of }: Reading): Promise<void> {
   const live = held.live();
   if (live === null) {
@@ -75,10 +60,48 @@ async function readFile({ client, held }: Paging, { name, of }: Reading): Promis
   try {
     const answer = await client.askHostSession(live.place, { file: name, kind: "read", of });
     if (answer.kind === "text") {
-      held.put({ changeRefusal: null, file: { name, of, text: answer.text } });
+      held.put({ changeRefusal: null, file: { name, of, text: answer.text, version: answer.version ?? "" } });
     }
   } catch (error: unknown) {
     held.put({ changeRefusal: refusedAs(error) });
+  }
+}
+
+async function reread(paging: Paging): Promise<void> {
+  const { file } = paging.held.state();
+  if (file !== null) {
+    await readFile(paging, { name: file.name, of: file.of });
+  }
+}
+
+interface Settling {
+  readonly change: HostedChange;
+  readonly answer: HostSessionAnswer;
+}
+
+async function settle(paging: Paging, { answer, change }: Settling): Promise<void> {
+  const { held } = paging;
+  if (answer.kind === "conflict") {
+    held.put({ busy: false, conflict: { reason: answer.reason, yours: change.fields["text"] ?? "" } });
+    await reread(paging);
+    return;
+  }
+  held.put({ busy: false, changed: held.state().changed + NEXT, conflict: null, editing: null, file: null });
+  await load(paging);
+}
+
+async function apply(paging: Paging, change: HostedChange): Promise<void> {
+  const { client, held } = paging;
+  const live = held.live();
+  if (live === null) {
+    return;
+  }
+  held.put({ busy: true, changeRefusal: null });
+  try {
+    const answer = await client.askHostSession(live.place, { ...change, kind: "change" });
+    await settle(paging, { answer, change });
+  } catch (error: unknown) {
+    held.put({ busy: false, changeRefusal: refusedAs(error) });
   }
 }
 
@@ -125,7 +148,7 @@ function createHostedPages(client: AskClient): HostedPagesStore {
       held.background(apply(paging, change));
     },
     closeFile: () => {
-      held.put({ file: null });
+      held.put({ conflict: null, file: null });
     },
     confirm: (confirming) => {
       held.put({ confirming });

@@ -30,8 +30,8 @@
  * - `NavHostedRow` is a link in a `NavCardList` to an agent a host runs on its own: its character, its name, a muted line under it and any state word on its right, such as Paused, highlighted when open.
  * - `HeadingTools` puts a `NavHeading`'s pieces after its label side by side, such as a count and a `HeadingLink`.
  * - `HeadingLink` is a plus named by its label that links to a page where something new is made, such as a hosted agent.
- * - `OpenForm` is an open, raised form of fields that hands every field's text to `onSubmit`, with its submit button at its end; its fields are `FormLine`, `FormSelect`, `FormToggle`, `FormArea` and `FaceChoices`, each holding its own text until sent.
- * - `FormLine` is a labelled line of text; `FormSelect` a labelled select; `FormToggle` a checkbox sending yes or no, with a hint under its label; `FormArea` a labelled box of a few lines, mono for code.
+ * - `OpenForm` is an open, raised form of fields that hands every field's text to `onSubmit`, with its submit button at its end; its fields are `FormLine`, `FormSelect`, `FormSegments`, `FormToggle`, `FormArea` and `FaceChoices`, each holding its own text until sent.
+ * - `FormLine` is a labelled line of text; `FormSelect` a labelled select; `FormSegments` a labelled row of a few choices, one picked, with a hint under it; `FormToggle` a checkbox sending yes or no, with a hint under its label; `FormArea` a labelled box of a few lines, mono for code.
  * - `FaceChoices` is a named radio group of characters, each drawn from its name with the name under it, the picked one outlined.
  * - `ActionRow` is a row of a card: a title, a muted line under it that wraps, and its actions on the right, shown on hover or focus (always on a narrow screen); `alert` draws its text in the destructive colour, such as a task that keeps failing.
  * - `PaneTabStrip` is a strip under a `PaneHeader` holding `PaneTabLinks` that are too many for the header, scrolling sideways on a narrow screen.
@@ -86,6 +86,7 @@ export {
   HeadingTools,
   OpenForm,
   FormLine,
+  FormSegments,
   FormSelect,
   FormToggle,
   FormArea,

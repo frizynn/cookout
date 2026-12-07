@@ -34,6 +34,9 @@ export interface HostedSettings {
   /** Where it answers: one of `replyChoices`' values. */
   readonly replies: string;
   readonly replyChoices: readonly HostedChoice[];
+  /** How it answers where `replies` names a channel of this board: one of `modeChoices`' values. */
+  readonly mode?: string;
+  readonly modeChoices?: readonly HostedChoice[];
 }
 
 /** A scheduled task of a hosted agent, read as a sentence: when, what it does, until when, and how its last run went. */
@@ -75,6 +78,7 @@ export interface HostedMemory {
 export interface HostedSkill {
   readonly slug: string;
   readonly title: string;
+  readonly description?: string;
 }
 
 /** Who else has a skill a hosted agent made: only this hosted agent, every hosted agent, or every session of the host too. */
@@ -200,10 +204,14 @@ export type HostedAsk =
       readonly fields: Readonly<Record<string, string>>;
     };
 
-/** A host's answers to a hosted agent's asks: its page, or a file's text. A change answers `done`, or `refused` with why. */
+/**
+ * A host's answers to a hosted agent's asks: its page, or a file's text with the version it read. A change answers `done`,
+ * `refused` with why, or `conflict` when a file changed since the version it was edited from, with that file's version now.
+ */
 export type HostedAnswer =
   | { readonly kind: "page"; readonly page: HostedPage }
-  | { readonly kind: "text"; readonly text: string };
+  | { readonly kind: "text"; readonly text: string; readonly version?: string }
+  | { readonly kind: "conflict"; readonly reason: string; readonly version: string };
 
 /** The limits of a hosted agent's report, page and changes. */
 export const hostedRules = {
@@ -213,5 +221,6 @@ export const hostedRules = {
   fieldName: 40,
   fields: 20,
   line: 2000,
+  reason: 200,
   text: 200_000,
 } as const;

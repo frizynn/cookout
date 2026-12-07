@@ -1,4 +1,4 @@
-import { FormSelect, FormToggle, OpenForm } from "../../design-system/layout.tsx";
+import { FormSegments, FormSelect, FormToggle, OpenForm } from "../../design-system/layout.tsx";
 import type { HostedPermissions } from "../../agent-sessions/hosted-agents.ts";
 import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
@@ -8,15 +8,17 @@ const TEXT = {
   computer: "Computer: none, its own, or one it shares, each isolated",
   label: "Permissions",
   level: "How much it does alone",
+  levelHint:
+    "Read only never writes, even with a tool that does. Ask first waits for your yes in its Chat. Alone acts.",
   reads: "It only reads.",
   save: "Save permissions",
   writes: "It writes: with Ask, it asks you first.",
 } as const;
 
 const LEVELS = [
-  { label: "Only reads: it never writes, even with a tool that does", value: "read" },
-  { label: "Asks before acting: you say yes in its Chat first", value: "ask" },
-  { label: "Acts alone", value: "act" },
+  { label: "Read only", value: "read" },
+  { label: "Ask first", value: "ask" },
+  { label: "Alone", value: "act" },
 ] as const;
 
 const TOOL = "tool:";
@@ -55,7 +57,7 @@ export function HostedPermissionsForm(props: HostedPermissionsFormProps): ReactN
   );
   return (
     <OpenForm busy={view.state.busy} label={TEXT.label} onSubmit={handleSubmit} submit={TEXT.save}>
-      <FormSelect choices={LEVELS} label={TEXT.level} name="level" value={permissions.level} />
+      <FormSegments choices={LEVELS} hint={TEXT.levelHint} label={TEXT.level} name="level" value={permissions.level} />
       {permissions.toolChoices.map((tool) => (
         <FormToggle
           hint={hintOf(tool.writes)}

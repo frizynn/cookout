@@ -13,7 +13,7 @@ function editorKey(view: HostedView): string {
   if (file === null) {
     return String(changed);
   }
-  return `${String(changed)}-${file.name}`;
+  return `${String(changed)}-${file.name}-${file.version}`;
 }
 
 interface HostedMemoryListsProps {

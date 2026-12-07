@@ -1,5 +1,6 @@
 import { FaceChoices, FormArea, FormLine, FormSelect, FormToggle, OpenForm } from "../../design-system/layout.tsx";
 import { useCallback, useMemo } from "react";
+import { HostedModeSelect } from "./hosted-mode-select.tsx";
 import type { HostedPage } from "../../agent-sessions/hosted-agents.ts";
 import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
@@ -64,6 +65,7 @@ export function HostedSettingsForm(props: HostedSettingsFormProps): ReactNode {
         <FaceChoices faces={faces} label={TEXT.avatar} name="avatar" value={settings.avatar ?? ""} />
       )}
       <FormSelect choices={settings.replyChoices} label={TEXT.replies} name="replies" value={settings.replies} />
+      <HostedModeSelect settings={settings} />
       <FormToggle hint={TEXT.teamHint} label={TEXT.team} name="team" on={settings.team} />
     </OpenForm>
   );
