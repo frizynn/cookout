@@ -37,6 +37,7 @@ export { ConversationPanel } from "./conversation-panel.tsx";
 export type { PanelAction } from "./panel-action-button.tsx";
 export type { AvatarEditing } from "./who-card-avatar.tsx";
 export type { NameEditing } from "./who-card-name-edit.tsx";
+export type { InlineEditing } from "./inline-edit-parts.ts";
 export type { ShortcutLinkParts } from "./shortcut-link.tsx";
 export { PaneHeader } from "./pane-header.tsx";
 export { Page } from "./page.tsx";

@@ -2,8 +2,7 @@
  * The design system's feed: the inbox's centred column of rows (`layout.tsx` has the design system as a whole).
  *
  * - `Feed` is a named, centred column that scrolls, such as the inbox, read from the top.
- * - `FeedHeading` heads a part of a `Feed` with a small muted label and any count.
- * - `FeedFoldHeading` is a `FeedHeading` that folds its part away: a button with a chevron, marked `aria-expanded` while `open`, calling `onToggle`; given `dismiss`, a quiet text button at its right, shown on hover or focus, calls `onDismiss` (such as marking the whole part read).
+ * - `FeedFoldHeading` heads a part of a `Feed` with a small muted label and any count, and folds the part away: a button with a chevron, marked `aria-expanded` while `open`, calling `onToggle`; given `dismiss`, a quiet text button at its right, shown on hover or focus, calls `onDismiss` (such as marking the whole part read).
  * - `FeedList` is a named list of `FeedRow`s in a raised card, its name shown above it when `titled`.
  * - `FeedAlertRow` is an alert in a `FeedList`: its text, a muted line under it, and its buttons on its right; an `inner` one, one of a group's alerts shown under the group's row, is indented.
  * - `FeedDay` starts a day's part of a `FeedList` with its label (`Today`, `Yesterday` or the date), outside the list's items.
@@ -20,7 +19,6 @@ export {
   ScheduledMark,
   MoreButton,
   Feed,
-  FeedHeading,
   FeedFoldHeading,
   FeedList,
   FeedAlertRow,
