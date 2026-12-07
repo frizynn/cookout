@@ -5,13 +5,13 @@ import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
 
 const TEXT = {
-  add: "Add a server skill",
-  addSubmit: "Add",
-  create: "New skill of its own",
-  createSubmit: "Save skill",
-  edit: (slug: string) => `Edit ${slug}`,
+  add: "Sumar una skill del catálogo",
+  addSubmit: "Sumar",
+  create: "Skill propia nueva",
+  createSubmit: "Guardar skill",
+  edit: (slug: string) => `Editar ${slug}`,
   pick: "Skill",
-  slug: "Slug: lowercase letters, digits and dashes",
+  slug: "Nombre corto: minúsculas, números y guiones",
   text: "SKILL.md",
 } as const;
 

@@ -1,17 +1,21 @@
 import type { CookoutEvent, Identity } from "../../sdk/index.ts";
 import type {
   HostedActivity,
+  HostedConversation,
   HostedMemory,
   HostedPage,
+  HostedPending,
   HostedPermissions,
   HostedSkills,
   HostedTask,
+  HostedUsage,
 } from "../../agent-sessions/hosted-agents.ts";
 import type { HostedRoute, HostedSection } from "../../paths/index.ts";
 import { useMemo, useSyncExternalStore } from "react";
 import { hrefOf } from "../../paths/index.ts";
 import { identityList } from "../../board/index.ts";
 import { useBoardStore } from "./use-board.ts";
+import { zoneOf } from "../../format/index.ts";
 
 type ListedHostSession = Extract<CookoutEvent, { readonly type: "host-sessions" }>["hostSessions"][number];
 
@@ -24,16 +28,16 @@ type PageState = ReturnType<PagesStore["snapshot"]>;
 type HostedFile = NonNullable<PageState["file"]>;
 
 const TEXT = {
-  activity: "Activity",
+  activity: "Actividad",
   chat: "Chat",
-  memory: "Memory",
-  noOwner: "Team",
-  paused: "Paused",
-  permissions: "Permissions",
-  settings: "Settings",
+  memory: "Memoria",
+  noOwner: "Equipo",
+  paused: "Pausado",
+  permissions: "Permisos",
+  settings: "Ajustes",
   skills: "Skills",
-  tasks: "Tasks",
-  working: "Working",
+  tasks: "Tareas",
+  working: "Trabajando",
 } as const;
 
 const SEPARATOR = " · ";
@@ -55,6 +59,8 @@ interface HostedView extends HostedParts {
   readonly state: PageState;
   readonly page: HostedPage | null;
   readonly store: PagesStore;
+  readonly face: string;
+  readonly zone: string;
 }
 
 const OPTIONAL = ["tasks", "memory", "skills", "permissions", "activity"] as const;
@@ -86,23 +92,45 @@ function shownSections(page: HostedPage | null, maker: boolean): readonly Hosted
 
 interface HostedParts {
   readonly tasks: readonly HostedTask[];
+  readonly conversations: readonly HostedConversation[];
+  readonly pending: readonly HostedPending[];
+  readonly usage: HostedUsage | null;
   readonly memory: HostedMemory | null;
   readonly skills: HostedSkills | null;
   readonly permissions: HostedPermissions | null;
   readonly activity: readonly HostedActivity[];
 }
 
-function listsOf(page: HostedPage): Pick<HostedParts, "activity" | "tasks"> {
-  return { activity: page.activity ?? [], tasks: page.tasks ?? [] };
+function listsOf(page: HostedPage): Pick<HostedParts, "activity" | "conversations" | "pending" | "tasks"> {
+  return {
+    activity: page.activity ?? [],
+    conversations: page.conversations ?? [],
+    pending: page.pending ?? [],
+    tasks: page.tasks ?? [],
+  };
 }
 
-function cardsOf(page: HostedPage): Pick<HostedParts, "memory" | "permissions" | "skills"> {
-  return { memory: page.memory ?? null, permissions: page.permissions ?? null, skills: page.skills ?? null };
+function cardsOf(page: HostedPage): Pick<HostedParts, "memory" | "permissions" | "skills" | "usage"> {
+  return {
+    memory: page.memory ?? null,
+    permissions: page.permissions ?? null,
+    skills: page.skills ?? null,
+    usage: page.usage ?? null,
+  };
 }
 
 function partsOf(page: HostedPage | null): HostedParts {
   if (page === null) {
-    return { activity: [], memory: null, permissions: null, skills: null, tasks: [] };
+    return {
+      activity: [],
+      conversations: [],
+      memory: null,
+      pending: [],
+      permissions: null,
+      skills: null,
+      tasks: [],
+      usage: null,
+    };
   }
   return { ...listsOf(page), ...cardsOf(page) };
 }
@@ -140,6 +168,31 @@ function namedOf(listed: ListedHostSession | null, agent: string): Named {
     return { description: "", title: agent };
   }
   return { description: listed.description ?? "", title: listed.name };
+}
+
+function pageFace(page: HostedPage | null): string {
+  if (page === null) {
+    return "";
+  }
+  return page.settings.avatar ?? "";
+}
+
+function listedFace(listed: ListedHostSession | null): string {
+  if (listed === null) {
+    return "";
+  }
+  return listed.avatar ?? "";
+}
+
+function faceOf(listed: ListedHostSession | null, page: HostedPage | null, agent: string): string {
+  return [pageFace(page), listedFace(listed)].find((face) => face !== "") ?? agent;
+}
+
+function zoneIn(page: HostedPage | null): string {
+  if (page === null) {
+    return zoneOf("");
+  }
+  return zoneOf(page.timeZone ?? "");
 }
 
 interface NoteOf {
@@ -183,6 +236,7 @@ function useHosted(route: HostedRoute): HostedView {
     return {
       ...namedOf(listed, agent),
       ...partsOf(state.page),
+      face: faceOf(listed, state.page, agent),
       listed,
       maker,
       note: noteOf({ identities, listed, page: state.page }),
@@ -191,6 +245,7 @@ function useHosted(route: HostedRoute): HostedView {
       state,
       store,
       tabs: tabsOf(route, shownSections(state.page, maker)),
+      zone: zoneIn(state.page),
     };
   }, [agent, host, identities, route, sessions, state, store]);
 }

@@ -22,7 +22,7 @@ export function SidebarContent(props: SidebarContentProps): ReactNode {
       <SidebarTabsView layout={layout} />
       <SidebarBody onFollow={handleFollow}>
         {sidebarTab === "sessions" && <SidebarSessions layout={layout} route={route} />}
-        {sidebarTab === "bots" && <SidebarAgents route={route} />}
+        {sidebarTab === "bots" && <SidebarAgents layout={layout} route={route} />}
         {sidebarTab === "channels" && (
           <SidebarLinks
             counts={props.counts}

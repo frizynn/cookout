@@ -42,15 +42,17 @@ function beforeOf(answer: Transcript): string | null {
 
 function pageApplied({ held }: Reading, answer: Transcript): void {
   const state = held.state();
-  let { before } = state;
+  let { before, settled } = state;
   if (!state.loaded) {
     before = beforeOf(answer);
+    settled = answer.entries.map((entry) => entry.id);
   }
   held.put({
     before,
     entries: merged(state.entries, answer.entries),
     loaded: true,
     refusal: null,
+    settled,
     waiting: answer.waiting ?? null,
   });
 }

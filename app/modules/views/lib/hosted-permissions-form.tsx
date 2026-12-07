@@ -5,14 +5,14 @@ import type { ReactNode } from "react";
 import { useCallback } from "react";
 
 const TEXT = {
-  computer: "Computer: none, its own, or one it shares, each isolated",
-  label: "Permissions",
-  level: "How much it does alone",
+  computer: "Computadora: ninguna, una propia o una compartida, cada una aislada",
+  label: "Permisos",
+  level: "Cuánto hace solo",
   levelHint:
-    "Read only never writes, even with a tool that does. Ask first waits for your yes in its Chat. Alone acts.",
-  reads: "It only reads.",
-  save: "Save permissions",
-  writes: "It writes: with Ask, it asks you first.",
+    "Sólo lectura nunca escribe, aunque tenga una herramienta que escribe. Preguntar antes espera tu sí en su chat. Solo actúa sin preguntar.",
+  reads: "Sólo lee.",
+  save: "Guardar permisos",
+  writes: "Escribe: en Preguntar antes, te pregunta cada vez.",
 } as const;
 
 const LEVELS = [

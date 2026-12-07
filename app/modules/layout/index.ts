@@ -24,7 +24,7 @@
  * `sidebarWidths`' `min` and `max`, and keeps it in the browser's storage, so
  * a reload keeps it. `sidebarTab` (kept in the browser's storage),
  * `channelPanel` and `panelTab` (the tab open in a side panel: a channel's
- * details or a profile) are `SideTabs`' (lib/side-tabs.ts).
+ * details or a profile) are `SideTabs`' (lib/side-tabs.ts), `hostedPanel` hosted-panel.ts'.
  *
  * `createDisplayToggles` makes Settings' Display store (#1022): `displayToggles`
  * lists each on/off toggle's `name`, `label` and `hint`, its key in
@@ -32,8 +32,10 @@
  * marks the root with its attribute (`data-wrap-code`), which the CSS follows.
  */
 import type { DirectoryControls, KindChoice } from "./lib/directory-controls.ts";
+import type { HostedPanel, HostedPanelState } from "./lib/hosted-panel.ts";
 import type { SessionFolds, SessionFoldsState } from "./lib/session-folds.ts";
 import type { SideTabs, SideTabsState } from "./lib/side-tabs.ts";
+import { hostedPanel, storedHostedPanel } from "./lib/hosted-panel.ts";
 import { sessionFolds, storedSessionFolds } from "./lib/session-folds.ts";
 import { sideTabs, storedSideTabs } from "./lib/side-tabs.ts";
 import type { BrowserStorage } from "../browser-storage/index.ts";
@@ -42,7 +44,7 @@ import { storageKeys } from "../browser-storage/index.ts";
 
 const themeChoices = ["system", "light", "dark"] as const;
 
-interface LayoutState extends SideTabsState, SessionFoldsState {
+interface LayoutState extends SideTabsState, SessionFoldsState, HostedPanelState {
   readonly theme: ThemeChoice;
   readonly sidebar: boolean;
   readonly collapsed: boolean;
@@ -130,6 +132,7 @@ interface Resizing {
 const layoutKeys: readonly (keyof LayoutState)[] = [
   "channelPanel",
   "sessionFolds",
+  "hostedPanel",
   "panelTab",
   "collapsed",
   "identityFilter",
@@ -146,6 +149,7 @@ function storedLayout(storage: LayoutOptions["storage"]): LayoutState {
   return {
     ...storedSideTabs(storage),
     ...storedSessionFolds(storage),
+    ...storedHostedPanel(storage),
     collapsed: storage.getItem(COLLAPSED_KEY) === COLLAPSED,
     identityFilter: "",
     identityKind: "all",
@@ -215,7 +219,7 @@ export type ThemeChoice = (typeof themeChoices)[number];
 export type { KindChoice } from "./lib/directory-controls.ts";
 
 /** The layout store. `subscribe` and `snapshot` are the two halves `useSyncExternalStore` takes. */
-export interface Layout extends SideTabs, DirectoryControls, SessionFolds {
+export interface Layout extends SideTabs, DirectoryControls, SessionFolds, HostedPanel {
   /** Calls `listener` after every change, until the returned function is called. */
   readonly subscribe: (listener: () => void) => () => void;
   /** The current snapshot: a new object whenever it changes, the same one until then. */
@@ -254,6 +258,8 @@ export function createLayout(options: LayoutOptions): Layout {
     }
   }
 
+  const tabs = sideTabs({ publish, snapshot: () => current, storage: options.storage });
+  const panel = hostedPanel({ follow: tabs.followRoute, publish, snapshot: () => current, storage: options.storage });
   return {
     chooseTheme: (theme) => {
       keepTheme(options, theme);
@@ -266,8 +272,9 @@ export function createLayout(options: LayoutOptions): Layout {
     },
     ...directoryControls({ publish, snapshot: () => current }),
     ...resizers(options.storage, publish, () => current),
-    ...sideTabs({ publish, snapshot: () => current, storage: options.storage }),
+    ...tabs,
     ...sessionFolds({ publish, snapshot: () => current, storage: options.storage }),
+    ...panel,
     snapshot: () => current,
     subscribe: (listener) => {
       listeners.add(listener);
@@ -286,6 +293,8 @@ export function createLayout(options: LayoutOptions): Layout {
 }
 
 export * from "./lib/display-toggles.ts";
+
+export type { AgentTidying, HostedPanelLayout, HostedPanelSection } from "./lib/hosted-panel.ts";
 
 /** Which tab of a channel's details panel shows. */
 export type { PanelTab } from "./lib/side-tabs.ts";

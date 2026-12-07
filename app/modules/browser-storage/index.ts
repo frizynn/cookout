@@ -7,7 +7,7 @@
  * `localStorage`); `storageKeys` names the layout's keys: the theme (which
  * `public/assets/theme.js` also reads before the first paint, so the two must
  * agree), whether the sidebar is collapsed, which of its tabs is shown, and the
- * thread panel's and the sidebar's widths, and how the sidebar sorts and folds the host sessions. `keptTextKey({ identity, box })` is the key for the text an
+ * thread panel's and the sidebar's widths, how the sidebar sorts and folds the host sessions, and whether a bot's side panel is open and on which section. `keptTextKey({ identity, box })` is the key for the text an
  * identity has typed in one message box and not sent yet (#600), one key per
  * identity and box, so a box shows only its own text, and only to the
  * identity that typed it.
@@ -19,6 +19,7 @@ export type BrowserStorage = Pick<Storage, "getItem" | "removeItem" | "setItem">
 
 /** The layout's keys in the browser's storage. */
 export const storageKeys = {
+  hostedPanel: "cookout-hosted-panel",
   sessionFolds: "cookout-session-folds",
   sidebarCollapsed: "cookout-sidebar-collapsed",
   sidebarTab: "cookout-sidebar-tab",

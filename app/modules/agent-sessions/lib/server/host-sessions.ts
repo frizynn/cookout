@@ -75,6 +75,8 @@ const FIELDS = [
   "avatar",
   "description",
   "paused",
+  "notices",
+  "posted",
 ] as const;
 
 function sameSession(first: ReportedHostSession, second: ReportedHostSession): boolean {

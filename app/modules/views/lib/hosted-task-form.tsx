@@ -5,13 +5,13 @@ import type { ReactNode } from "react";
 import { useCallback } from "react";
 
 const TEXT = {
-  change: (name: string) => `Change ${name}`,
-  does: "What it does",
-  label: "New task",
-  name: "Name: lowercase letters, digits and dashes",
-  save: "Save task",
-  until: "Until (optional), such as 2026-12-31",
-  when: "When it runs, as its host writes it",
+  change: (name: string) => `Cambiar ${name}`,
+  does: "Qué hace",
+  label: "Tarea nueva",
+  name: "Nombre: minúsculas, números y guiones",
+  save: "Guardar tarea",
+  until: "Hasta (opcional), como 2026-12-31",
+  when: "Cuándo corre, como lo escribe su motor",
 } as const;
 
 const DOES_ROWS = 3;

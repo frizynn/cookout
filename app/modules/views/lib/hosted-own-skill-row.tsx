@@ -11,7 +11,7 @@ const SCOPES = [
   { label: "Every bot and the server's sessions", value: "host" },
 ] as const;
 
-const TEXT = { open: "Open", scope: (slug: string) => `Who has ${slug}` } as const;
+const TEXT = { open: "Abrir", scope: (slug: string) => `Quién tiene ${slug}` } as const;
 
 interface HostedOwnSkillRowProps {
   readonly view: HostedView;

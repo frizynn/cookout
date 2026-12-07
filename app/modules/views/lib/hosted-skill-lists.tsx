@@ -6,7 +6,7 @@ import type { HostedView } from "./use-hosted.ts";
 import { PanelGroup } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
 
-const TEXT = { none: "None yet.", own: "Its own skills", used: "Server skills it uses" } as const;
+const TEXT = { none: "Ninguna todavía.", own: "Skills propias", used: "Skills del servidor que usa" } as const;
 const NONE = 0;
 
 interface HostedSkillListsProps {

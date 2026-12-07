@@ -5,7 +5,7 @@ import type { HostedView } from "./use-hosted.ts";
 import { PanelGroup } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
 
-const TEXT = { common: "Every bot's memory", mine: "Its files", none: "Nothing yet." } as const;
+const TEXT = { common: "Compartido por todos los bots", mine: "Sus archivos", none: "Nada todavía." } as const;
 const NONE = 0;
 
 function editorKey(view: HostedView): string {

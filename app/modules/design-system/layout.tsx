@@ -17,12 +17,13 @@
  * - `NavList` is a list of links under a `NavHeading`.
  * - `NavCard` raises the sidebar's lists into one card, a step lighter than the sidebar, as the channels are.
  * - `NavCardList` is a named list of links in a `NavCard`, such as the agents of one presence.
- * - `NavIdentityLink` is a link to an identity in the sidebar: its avatar with its presence dot, its name and a muted line under it, such as an agent's description.
- * - `TranscriptList` is a named, centred list of a session's `TranscriptLine`s: the person's words in a bubble on the right, the agent's as text, each tool call one muted mono line and a note one faint centred line.
+ * - `NavIdentityLink` is a link to an identity in the sidebar: its avatar with its presence dot, its name and a muted line under it, such as an agent's description, with any actions after it shown on hover.
+ * - `NavFold` is a folded group of the sidebar, closed until its label is pressed, with its count, holding a `NavCardList` of its rows.
+ * - `TranscriptList` is a named, centred list of a session's `TranscriptLine`s: the person's words in a bubble on the right, the agent's as text (given its `face`, its character and name beside the first of a run of its lines), each tool call one muted mono line and a note one faint centred line; a line that arrives after the list is drawn rises in.
  * - `TerminalScreen` is a named dark box under a status line that a live terminal draws in (`mount`), with anything after it, such as its `TerminalKeys`.
  * - `TerminalKeys` is a named bar of the special keys a phone's keyboard lacks, shown only on a phone, that calls `onPress` with a key's `value`.
  * - `PaneTabLinks` is a named segmented control of links in a `PaneHeader`, the current one raised.
- * - `PlainComposer` is a named form of one box to write in and a send button, where Enter sends and Shift+Enter starts a new line, with a hint under it.
+ * - `PlainComposer` is a named form of one box to write in and a send button, where Enter sends and Shift+Enter starts a new line, that grows with its text and holds while `busy`, with a hint under it.
  * - `ConfirmBar` asks again before an action, in the attention colours, with its confirm and cancel buttons.
  * - `PromptCard` is a named card of a question and one button per choice.
  * - `FieldsForm` is a folded form of labelled lines, opened by its label, that hands every field's text to `onSubmit`.
@@ -53,7 +54,7 @@
  * - `PaneHeader` is a pane's title (a level-1 heading that takes focus from a script, not from Tab), description and any action on its right, such as a `BellToggle`; its title is mono, as a channel's name, unless `sans`.
  * - `Page` is named and scrolls a centred column of `PageSection`s.
  * - `PageSection` is a small muted label, a link to itself focused when `focused` (such as Settings), over a raised card of rows, where anything that isn't a row is padded as one.
- * - `ScrollArea` is named and stays scrolled to the end as what it counts grows, unless scrolled up.
+ * - `ScrollArea` is named and stays scrolled to the end as what it counts grows, unless scrolled up; given `toEnd`, a button by that name shows while scrolled up and goes back to the end.
  * - `BoxFrame` holds a message box with its keyboard hint.
  * - `SidePanel` is a named column on the pane's right with a close link (without `onFiles` its body under the header scrolls on its own, since the page never does; given `onFiles`, that body is a drop zone as a `Pane`'s, holding its own scrolling list) (the whole width on a narrow screen), focusable by script and by a click on its own background, so its keys still apply there, its title an `ActionMenu`'s target given a `menu`. Given an `edge`, it is as wide as its edge says on a wide screen (never more than 60% of the space beside it), and its left edge is a `PanelEdge`. Given an `action`, an icon button named by its tooltip sits in its header before the links, such as a thread's Close thread. Given `alone`, a link just before its close link (shown only on a wide screen, where it lands focus on follow) goes to the panel on its own or back; while `alone.alone`, the panel fills the space, has no edge, and its back link is the header's first link, otherwise its close link is.
  * - `PanelEdge` is a focusable vertical separator, a line on hover and focus, that a drag or the arrow keys resize (Left widens), Home and End take to its narrowest and widest, and a drag released past its narrowest closes (`onClose`); it isn't shown on a narrow screen.
@@ -122,6 +123,7 @@ export {
   PageSection,
   FooterLink,
   SidePanel,
+  NavFold,
   ScrollArea,
   Sidebar,
   SidebarBody,

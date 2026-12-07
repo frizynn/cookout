@@ -15,6 +15,7 @@ interface HostedPagesStore {
   readonly confirmed: () => void;
   readonly cancel: () => void;
   readonly edit: (name: string | null) => void;
+  readonly draft: (form: "settings" | "task" | null) => void;
 }
 
 interface Paging {
@@ -86,7 +87,14 @@ async function settle(paging: Paging, { answer, change }: Settling): Promise<voi
     await reread(paging);
     return;
   }
-  held.put({ busy: false, changed: held.state().changed + NEXT, conflict: null, editing: null, file: null });
+  held.put({
+    busy: false,
+    changed: held.state().changed + NEXT,
+    conflict: null,
+    drafting: null,
+    editing: null,
+    file: null,
+  });
   await load(paging);
 }
 
@@ -154,8 +162,11 @@ function createHostedPages(client: AskClient): HostedPagesStore {
       held.put({ confirming });
     },
     confirmed: confirmedOf(paging),
+    draft: (form) => {
+      held.put({ drafting: form, editing: null });
+    },
     edit: (name) => {
-      held.put({ editing: name });
+      held.put({ drafting: null, editing: name });
     },
     read: (of, name) => {
       held.background(readFile(paging, { name, of }));

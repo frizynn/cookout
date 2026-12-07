@@ -6,14 +6,14 @@ import type { ReactNode } from "react";
 import { useCallback } from "react";
 
 const TEXT = {
-  close: "Close the file",
-  edit: (name: string) => `Edit ${name}`,
-  label: "New memory file",
-  name: "File name, such as clients.md",
-  save: "Save file",
-  shared: "Share with every bot",
-  sharedHint: "It goes to the memory every bot reads at the start of its runs.",
-  text: "What it says (Markdown)",
+  close: "Cerrar el archivo",
+  edit: (name: string) => `Editar ${name}`,
+  label: "Archivo nuevo de memoria",
+  name: "Nombre del archivo, como clientes.md",
+  save: "Guardar",
+  shared: "Todos los bots lo leen",
+  sharedHint: "Va a la memoria que todos los bots leen al empezar cada corrida.",
+  text: "Qué dice (Markdown)",
 } as const;
 
 const ROWS = 10;

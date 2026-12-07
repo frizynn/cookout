@@ -3,7 +3,7 @@ import { IconActionButton } from "../../design-system/controls.tsx";
 import { PanelGroup } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
 
-const TEXT = { close: "Close the skill", label: (slug: string) => `${slug}, as its SKILL.md says` } as const;
+const TEXT = { close: "Cerrar la skill", label: (slug: string) => `${slug}, según su SKILL.md` } as const;
 
 interface HostedSkillViewerProps {
   readonly view: HostedView;

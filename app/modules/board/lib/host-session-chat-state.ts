@@ -10,6 +10,11 @@ interface HostSessionPlace {
   readonly session: string;
 }
 
+interface Outgoing {
+  readonly text: string;
+  readonly failed: boolean;
+}
+
 interface HostSessionChatState {
   readonly key: string | null;
   readonly entries: readonly HostSessionEntry[];
@@ -19,6 +24,8 @@ interface HostSessionChatState {
   readonly refusal: Refusal | null;
   readonly pending: string | null;
   readonly sending: boolean;
+  readonly outgoing: Outgoing | null;
+  readonly settled: readonly string[];
   readonly sendRefusal: Refusal | null;
   readonly sent: number;
   readonly registering: boolean;
@@ -55,6 +62,7 @@ const EMPTY: HostSessionChatState = {
   openRefusal: null,
   opened: null,
   opening: false,
+  outgoing: null,
   pending: null,
   refusal: null,
   registerRefusal: null,
@@ -63,6 +71,7 @@ const EMPTY: HostSessionChatState = {
   sendRefusal: null,
   sending: false,
   sent: 0,
+  settled: [],
   templates: null,
   waiting: null,
 };
@@ -118,4 +127,4 @@ function heldChat(): Held {
   };
 }
 
-export { heldChat, type Held, type HostSessionChatState, type HostSessionPlace, keyOf, type Tab };
+export { heldChat, type Held, type HostSessionChatState, type Outgoing, type HostSessionPlace, keyOf, type Tab };

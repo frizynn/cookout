@@ -1,36 +1,31 @@
-import type { ComponentType, ReactNode } from "react";
 import { HostedActivityView } from "./hosted-activity.tsx";
-import { HostedChatSection } from "./hosted-chat-section.tsx";
-import { HostedMemoryView } from "./hosted-memory.tsx";
-import { HostedPermissionsView } from "./hosted-permissions.tsx";
-import type { HostedSection } from "../../paths/index.ts";
-import { HostedSettingsView } from "./hosted-settings.tsx";
-import { HostedSkillsView } from "./hosted-skills.tsx";
-import { HostedTasksView } from "./hosted-tasks.tsx";
+import { HostedNotices } from "./hosted-notices.tsx";
+import { HostedSettingsBody } from "./hosted-settings-body.tsx";
 import type { HostedView } from "./use-hosted.ts";
+import { Page } from "../../design-system/layout.tsx";
+import type { ReactNode } from "react";
 
-interface SectionProps {
+const TEXT = { activity: "Actividad", settings: "Nuevo bot" } as const;
+
+interface HostedBodyProps {
   readonly view: HostedView;
 }
 
-const SECTIONS: Readonly<Record<HostedSection, ComponentType<SectionProps>>> = {
-  activity: HostedActivityView,
-  chat: HostedChatSection,
-  memory: HostedMemoryView,
-  permissions: HostedPermissionsView,
-  settings: HostedSettingsView,
-  skills: HostedSkillsView,
-  tasks: HostedTasksView,
-};
-
-function sectionOf(view: HostedView): HostedSection {
-  if (view.maker && view.route.section !== "activity") {
-    return "settings";
+function labelOf(activity: boolean): string {
+  if (activity) {
+    return TEXT.activity;
   }
-  return view.route.section;
+  return TEXT.settings;
 }
 
-export function HostedBody(props: SectionProps): ReactNode {
-  const Section = SECTIONS[sectionOf(props.view)];
-  return <Section view={props.view} />;
+export function HostedBody(props: HostedBodyProps): ReactNode {
+  const { view } = props;
+  const activity = view.route.section === "activity";
+  return (
+    <Page label={labelOf(activity)}>
+      <HostedNotices view={view} />
+      {activity && <HostedActivityView view={view} />}
+      {!activity && view.page !== null && <HostedSettingsBody page={view.page} view={view} />}
+    </Page>
+  );
 }
