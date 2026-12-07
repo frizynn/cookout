@@ -14,11 +14,9 @@ interface SessionNewProps {
 
 export function SessionNew(props: SessionNewProps): ReactNode {
   return (
-    <span className="contents max-md:hidden">
-      <HeaderPopover icon="plus" label={TEXT.label}>
-        <SessionNewTerminal panel={props.panel} />
-        <SessionOpen view={props.view} />
-      </HeaderPopover>
-    </span>
+    <HeaderPopover icon="plus" label={TEXT.label}>
+      <SessionNewTerminal panel={props.panel} />
+      <SessionOpen view={props.view} />
+    </HeaderPopover>
   );
 }

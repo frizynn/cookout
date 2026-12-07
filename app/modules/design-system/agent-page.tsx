@@ -28,7 +28,8 @@
  * - `WorkPanel` is a session's side panel, as wide as its `edge` (which resizes it by drag or arrow keys), on a quieter
  *   ground while it shows nothing; on a phone the same sheet as `AgentPanel`. `PanelBar` is its toolbar row, `PanelEmpty`
  *   and `PanelEmptyRow` the list of what it can show, each with its icon and its keys, while it shows nothing;
- *   `PanelEmptyMenuRow` a row of it that opens a list to pick from, such as a session to open beside.
+ *   `PanelEmptyMenuRow` a row of it that opens a list to pick from, such as a session to open beside, where each pick
+ *   wrapped in `PopoverPick` closes the list.
  * - `FileRow` is a folder's or a file's row of a folder listing; `CodeView` a file's text, read-only, with line numbers
  *   and a light colouring.
  * - `TerminalTab` is a terminal's tab, with its close button; `BesideColumn` a second column beside the page's, resized
@@ -60,6 +61,7 @@ export { PanelBar } from "./lib/panel-bar.tsx";
 export { PanelEmpty } from "./lib/panel-empty.tsx";
 export { PanelEmptyMenuRow } from "./lib/panel-empty-menu-row.tsx";
 export { PanelEmptyRow } from "./lib/panel-empty-row.tsx";
+export { PopoverPick } from "./lib/popover-pick.tsx";
 export type { PanelEdgeParts } from "./lib/panel-edge-parts.ts";
 export { TerminalTab } from "./lib/terminal-tab.tsx";
 export { WorkPanel } from "./lib/work-panel.tsx";
