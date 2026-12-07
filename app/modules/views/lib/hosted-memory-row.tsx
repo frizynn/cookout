@@ -2,6 +2,7 @@ import { ActionRow } from "../../design-system/layout.tsx";
 import type { HostedView } from "./use-hosted.ts";
 import { IconActionButton } from "../../design-system/controls.tsx";
 import type { ReactNode } from "react";
+import { timeAgo } from "../../format/index.ts";
 import { useCallback } from "react";
 
 const TEXT = {
@@ -46,7 +47,7 @@ function detailOf(file: MemoryLine, common: string | null): string {
     parts.push(TEXT.bytes(file.bytes));
   }
   if (typeof file.changed === "string") {
-    parts.push(TEXT.changed(file.changed));
+    parts.push(TEXT.changed(timeAgo(file.changed)));
   }
   return parts.join(SEPARATOR);
 }
