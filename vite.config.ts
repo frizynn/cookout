@@ -33,10 +33,30 @@ function buildStamp(): Plugin {
   };
 }
 
+const XTERM = "/@xterm/xterm/lib/xterm.mjs";
+const XTERM_INLINE_STYLE = `_addStyle(t,e){t.setAttribute("style",\`\${t.getAttribute("style")||""}\${e};\`)}`;
+const XTERM_CSSOM_STYLE = `_addStyle(t,e){t.style.cssText+=\`\${e};\`}`;
+const toCssom = Str.replace(XTERM_INLINE_STYLE, XTERM_CSSOM_STYLE);
+
+function xtermWithoutInlineStyles(): Plugin {
+  return {
+    name: "cookout-xterm-cssom-styles",
+    transform(code, id) {
+      if (!Str.endsWith(XTERM)(id)) {
+        return null;
+      }
+      if (!Str.includes(XTERM_INLINE_STYLE)(code)) {
+        this.error("xterm.js changed: update xtermWithoutInlineStyles in vite.config.ts");
+      }
+      return toCssom(code);
+    },
+  };
+}
+
 export default defineConfig({
   build: { emptyOutDir: true, outDir: "dist/web" },
   clearScreen: false,
   logLevel: "warn",
-  plugins: [tailwindcss(), buildStamp()],
+  plugins: [tailwindcss(), buildStamp(), xtermWithoutInlineStyles()],
   server: { watch: { ignored: WRITTEN_BY_OTHER_CHECKS } },
 });

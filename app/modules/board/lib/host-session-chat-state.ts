@@ -1,4 +1,8 @@
-import type { HostSessionEntry, HostSessionPrompt } from "../../agent-sessions/host-session-asks.ts";
+import type {
+  HostSessionEntry,
+  HostSessionPrompt,
+  HostSessionTemplate,
+} from "../../agent-sessions/host-session-asks.ts";
 import type { IdentityName, Refusal } from "../../sdk/index.ts";
 
 interface HostSessionPlace {
@@ -11,7 +15,6 @@ interface HostSessionChatState {
   readonly entries: readonly HostSessionEntry[];
   readonly before: string | null;
   readonly waiting: HostSessionPrompt | null;
-  readonly screen: string | null;
   readonly loaded: boolean;
   readonly refusal: Refusal | null;
   readonly pending: string | null;
@@ -21,6 +24,10 @@ interface HostSessionChatState {
   readonly registering: boolean;
   readonly registered: IdentityName | null;
   readonly registerRefusal: Refusal | null;
+  readonly templates: readonly HostSessionTemplate[] | null;
+  readonly opening: boolean;
+  readonly opened: string | null;
+  readonly openRefusal: Refusal | null;
 }
 
 type Tab = "chat" | "terminal";
@@ -45,15 +52,18 @@ const EMPTY: HostSessionChatState = {
   entries: [],
   key: null,
   loaded: false,
+  openRefusal: null,
+  opened: null,
+  opening: false,
   pending: null,
   refusal: null,
   registerRefusal: null,
   registered: null,
   registering: false,
-  screen: null,
   sendRefusal: null,
   sending: false,
   sent: 0,
+  templates: null,
   waiting: null,
 };
 

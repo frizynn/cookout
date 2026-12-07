@@ -20,7 +20,6 @@ interface ReadingTab extends Reading {
 }
 
 const TRANSCRIPT_EVERY = 2000;
-const SCREEN_EVERY = 1000;
 
 function merged(held: readonly HostSessionEntry[], page: readonly HostSessionEntry[]): readonly HostSessionEntry[] {
   const known = new Set(held.map((entry) => entry.id));
@@ -72,45 +71,19 @@ async function readTranscript({ client, held, place }: ReadingAt): Promise<void>
   }
 }
 
-async function readScreen({ client, held, place }: ReadingAt): Promise<void> {
-  const reading = { client, held };
-  const answer = await reading.client.askHostSession(place, { kind: "screen" }).catch(() => null);
-  if (answer === null) {
-    return;
-  }
-  if (answer.kind === "screen" && isFor(reading, place)) {
-    reading.held.put({ screen: answer.text });
-  }
-}
-
-function readerOf(tab: Tab): typeof readTranscript {
-  if (tab === "chat") {
-    return readTranscript;
-  }
-  return readScreen;
-}
-
-function everyOf(tab: Tab): number {
-  if (tab === "chat") {
-    return TRANSCRIPT_EVERY;
-  }
-  return SCREEN_EVERY;
-}
-
 function startReading({ client, held, tab }: ReadingTab): void {
   const reading = { client, held };
   const live = reading.held.live();
-  if (live === null || live.timers.has(tab)) {
+  if (live === null || live.timers.has(tab) || tab !== "chat") {
     return;
   }
-  const read = readerOf(tab);
   const { place } = live;
-  reading.held.background(read({ ...reading, place }));
+  reading.held.background(readTranscript({ ...reading, place }));
   live.timers.set(
     tab,
     globalThis.setInterval(() => {
-      reading.held.background(read({ ...reading, place }));
-    }, everyOf(tab)),
+      reading.held.background(readTranscript({ ...reading, place }));
+    }, TRANSCRIPT_EVERY),
   );
 }
 

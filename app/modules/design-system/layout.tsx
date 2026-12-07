@@ -19,7 +19,8 @@
  * - `NavCardList` is a named list of links in a `NavCard`, such as the agents of one presence.
  * - `NavIdentityLink` is a link to an identity in the sidebar: its avatar with its presence dot, its name and a muted line under it, such as an agent's description.
  * - `TranscriptList` is a named, centred list of a session's `TranscriptLine`s: the person's words in a bubble on the right, the agent's as text, each tool call one muted mono line and a note one faint centred line.
- * - `TerminalScreen` is a named dark box of a terminal's text in mono under a status line, scrolling on its own.
+ * - `TerminalScreen` is a named dark box under a status line that a live terminal draws in (`mount`), with anything after it, such as its `TerminalKeys`.
+ * - `TerminalKeys` is a named bar of the special keys a phone's keyboard lacks, shown only on a phone, that calls `onPress` with a key's `value`.
  * - `PaneTabLinks` is a named segmented control of links in a `PaneHeader`, the current one raised.
  * - `PlainComposer` is a named form of one box to write in and a send button, where Enter sends and Shift+Enter starts a new line, with a hint under it.
  * - `ConfirmBar` asks again before an action, in the attention colours, with its confirm and cancel buttons.
@@ -75,6 +76,7 @@ export {
   TranscriptLine,
   TranscriptList,
   TerminalScreen,
+  TerminalKeys,
   PaneTabLinks,
   PlainComposer,
   ConfirmBar,
