@@ -7,7 +7,7 @@ const TEXT = {
   fiveHour: "5-hour limit",
   resets: (when: string) => `Resets ${when}`,
   sevenDay: "Weekly limit",
-  tokens: (used: string, size: string) => `${used} of ${size} tokens`,
+  tokens: (used: string) => `${used} tokens in context`,
 } as const;
 
 const THOUSAND = 1000;
@@ -62,7 +62,7 @@ function rowsOf(status: HostSessionStatus): readonly Row[] {
   if (context === null) {
     return [];
   }
-  const tokens = TEXT.tokens(tokensOf(context.tokens), tokensOf(context.size));
+  const tokens = TEXT.tokens(tokensOf(context.tokens));
   return [{ detail: tokens, label: TEXT.context, percent: context.percent }, ...limitRows(status)];
 }
 
