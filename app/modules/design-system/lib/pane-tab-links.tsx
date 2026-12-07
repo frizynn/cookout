@@ -26,11 +26,25 @@ function currentOf(current: boolean): "page" | false {
   return false;
 }
 
+const NEAREST = { block: "nearest", inline: "nearest" } as const;
+
+function revealCurrent(link: unknown): void {
+  if (link instanceof HTMLElement && link.getAttribute("aria-current") === "page") {
+    link.scrollIntoView(NEAREST);
+  }
+}
+
 export function PaneTabLinks(parts: PaneTabLinksParts): ReactNode {
   return (
     <nav aria-label={parts.label} className="flex shrink-0 items-center gap-[2px] rounded-[9px] bg-tint p-[3px]">
       {parts.tabs.map((tab) => (
-        <a aria-current={currentOf(tab.current)} className={lookOf(tab.current)} href={tab.href} key={tab.href}>
+        <a
+          aria-current={currentOf(tab.current)}
+          className={lookOf(tab.current)}
+          href={tab.href}
+          key={tab.href}
+          ref={revealCurrent}
+        >
           {tab.label}
         </a>
       ))}
