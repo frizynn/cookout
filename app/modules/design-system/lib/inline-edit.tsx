@@ -4,7 +4,17 @@ import type { InlineEditParts } from "./inline-edit-parts.ts";
 import type { ReactNode } from "react";
 import { useCallback } from "react";
 
-const TEXT = { hint: "Enter saves · Esc cancels" } as const;
+const TEXT = {
+  hint: "Enter saves · Esc cancels",
+  lines: "Enter saves · Shift+Enter adds a line · Esc cancels",
+} as const;
+
+function hintOf(multiline: boolean): string {
+  if (multiline) {
+    return TEXT.lines;
+  }
+  return TEXT.hint;
+}
 
 export function InlineEdit(parts: InlineEditParts): ReactNode {
   const { onSubmit } = parts;
@@ -35,7 +45,7 @@ export function InlineEdit(parts: InlineEditParts): ReactNode {
           {parts.error}
         </span>
       )}
-      <span className="text-[11px] leading-[1.4] text-faint max-md:hidden">{TEXT.hint}</span>
+      <span className="text-[11px] leading-[1.4] text-faint max-md:hidden">{hintOf(parts.multiline)}</span>
     </form>
   );
 }
