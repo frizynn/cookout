@@ -30,10 +30,6 @@ function alertGroupsOf(alerts: readonly InboxAlert[]): readonly AlertGroup[] {
   return [...groups.keys()].map((text) => ({ alerts: groups.get(text) ?? [], key: text, text }));
 }
 
-function isGrouped(group: AlertGroup): boolean {
-  return group.alerts.length > ONE;
-}
-
 function spanOf(group: AlertGroup): string {
   const times = group.alerts.map((alert) => alert.raisedAt).toSorted();
   const first = times.at(FIRST) ?? "";
@@ -51,4 +47,4 @@ function groupDetailOf(group: AlertGroup): string {
   return `${String(group.alerts.length)} alerts, ${spanOf(group)}`;
 }
 
-export { type AlertGroup, alertGroupsOf, groupDetailOf, isGrouped };
+export { type AlertGroup, alertGroupsOf, groupDetailOf };

@@ -174,18 +174,14 @@ function inboxStoresOf(board: InboxBoard): InboxStores {
 export {
   type AgentJoinRequests,
   type Alerts,
-  type AlertsState,
   type DeactivatedQuietAgents,
-  type DeactivatedQuietAgentsState,
   type DeactivationOffers,
-  type DeactivationOffersState,
   type Earlier,
   type EarlierState,
   type InboxBoard,
   type MarkChannel,
   type MessageMenu,
   type Nudges,
-  type NudgesState,
   type UnreadState,
   inboxStoresOf,
 };

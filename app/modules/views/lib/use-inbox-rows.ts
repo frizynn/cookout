@@ -72,11 +72,4 @@ function useInboxRows({ me, selected, unread }: RowsOf): InboxRows {
   return useMemo(() => shownWith(rows, heldOf({ gone, kept, me, rows, selected })), [gone, kept, me, rows, selected]);
 }
 
-function heldKey(rows: InboxRows): string | null {
-  if (rows.held === null) {
-    return null;
-  }
-  return rows.held.key;
-}
-
-export { type InboxRows, heldKey, isSelected, useInboxRows };
+export { type InboxRows, isSelected, useInboxRows };

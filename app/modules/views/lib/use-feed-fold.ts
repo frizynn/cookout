@@ -39,4 +39,4 @@ function moreTextOf({ left, page = PAGE }: MoreLeft): string {
   return `Show ${String(Math.min(left, page))} more`;
 }
 
-export { type FeedFold, moreTextOf, useFeedFold };
+export { moreTextOf, useFeedFold };

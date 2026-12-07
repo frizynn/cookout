@@ -205,21 +205,16 @@ export function createUnread(options: UnreadOptions): Unread {
 export type {
   AgentJoinRequests,
   Alerts,
-  AlertsState,
   DeactivatedQuietAgents,
-  DeactivatedQuietAgentsState,
   DeactivationOffers,
-  DeactivationOffersState,
-  Earlier,
   EarlierState,
   MarkAllState,
   MessageMenu,
   Nudges,
-  NudgesState,
   UnreadState,
 } from "./lib/inbox-stores.ts";
 export type { Selection } from "./lib/selection.ts";
-export type { DoneNote, DoneNoteState } from "./lib/done-note.ts";
+export type { DoneNote } from "./lib/done-note.ts";
 export {
   type InboxRow,
   NO_COUNTS,

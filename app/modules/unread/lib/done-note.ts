@@ -56,4 +56,4 @@ function createDoneNote(): DoneNote {
   };
 }
 
-export { type DoneNote, type DoneNoteShown, type DoneNoteState, createDoneNote };
+export { type DoneNote, createDoneNote };

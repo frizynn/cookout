@@ -67,7 +67,6 @@ export {
   type InboxSelection,
   type InboxThreadSelection,
   type ThreadSelection,
-  inboxHref,
   inboxPageHref,
   isInboxPage,
   messageIdOf,
