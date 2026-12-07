@@ -48,5 +48,8 @@ export function HostedConversations(props: HostedConversationsProps): ReactNode 
       })),
     [conversations, title, zone],
   );
+  if (view.page !== null && typeof view.page.notices === "string") {
+    return null;
+  }
   return <ConversationPicker current={TEXT.mine(title)} label={TEXT.label} note={TEXT.note} others={others} />;
 }

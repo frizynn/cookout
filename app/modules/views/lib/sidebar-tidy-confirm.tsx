@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react";
-import { ConfirmBar } from "../../design-system/layout.tsx";
 import type { Layout } from "../../layout/index.ts";
+import { NavConfirm } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
 import type { SidebarAgent } from "./use-sidebar-agents.ts";
 import { createTidier } from "./sidebar-tidy.ts";
@@ -49,7 +49,7 @@ export function SidebarTidyConfirm(props: SidebarTidyConfirmProps): ReactNode {
   }
   const words = wordsOf(tidying.action);
   return (
-    <ConfirmBar
+    <NavConfirm
       cancel={TEXT.cancel}
       confirm={words.verb}
       detail={words.detail}
