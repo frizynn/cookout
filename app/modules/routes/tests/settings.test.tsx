@@ -241,11 +241,11 @@ it("the Account section has your display name, Set avatar and Send a login link,
   const sent = await inSettings().findByText(/^It logs you in once/u);
 
   expect([
-    inSettings().getByRole("form", { name: "Your display name" }).getAttribute("aria-label"),
+    inSettings().getByRole("button", { name: "Edit display name" }).textContent,
     within(avatar).getByRole("button", { name: "Set avatar" }).textContent,
     sent.textContent.startsWith("It logs you in once"),
     within(inSettings().element()).queryByText(/web-settings-account-bot/u),
-  ]).toStrictEqual(["Your display name", "Set avatar", true, null]);
+  ]).toStrictEqual(["Edit display name", "Set avatar", true, null]);
 
   close();
 });

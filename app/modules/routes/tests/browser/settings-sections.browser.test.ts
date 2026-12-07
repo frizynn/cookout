@@ -40,7 +40,7 @@ test("Settings shows exactly Account, Appearance and Sessions, and nothing of th
   await logIn({ page, token: me.token, url: "/#/settings" });
 
   await expect(sections(page)).toHaveText(["Account", "Appearance", "Sessions"]);
-  await expect(inPane(page).getByRole("form", { exact: true, name: "Your display name" })).toBeVisible();
+  await expect(inPane(page).getByRole("button", { exact: true, name: "Edit display name" })).toBeVisible();
   await expect(inPane(page).getByRole("button", { exact: true, name: "Set avatar" })).toBeVisible();
   await expect(inPane(page).getByRole("button", { exact: true, name: "Send a login link" })).toBeVisible();
   await expect(inPane(page)).not.toContainText(agent);

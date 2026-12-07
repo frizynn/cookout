@@ -55,12 +55,15 @@ function fieldIn(label: string): unknown {
   return within(screen.getByRole("form", { name: label })).getByRole("textbox");
 }
 
-async function saveIn(label: string, text: string): Promise<void> {
+async function saveIn(label: string, text: string): Promise<readonly (string | null)[]> {
+  fireEvent.click(await inSettings().findByRole("button", { name: "Edit display name" }));
   const form = await screen.findByRole("form", { name: label });
+  const forms = formNames();
   fireEvent.change(within(form).getByRole("textbox"), {
     target: { value: text },
   });
   fireEvent.click(within(form).getByRole("button", { name: "Save" }));
+  return forms;
 }
 
 function rowOf(name: string): string {
@@ -122,8 +125,7 @@ it("settings saves your own display name and shows it at once, with no form for 
 
   const { human } = await crewOf("web-names-save");
   const close = await openSettings(human);
-  await saveIn("Your display name", "  Ada Lovelace ");
-  const forms = formNames();
+  const forms = await saveIn("Your display name", "  Ada Lovelace ");
   await inSidebar().findByRole("link", { name: /Ada Lovelace/u });
   await openPeople();
 
@@ -144,12 +146,12 @@ it("saving an empty display name clears it", { timeout: 5000 }, async () => {
   const close = await openSettings(human);
   await saveIn("Your display name", "");
   await inSidebar().findByRole("link", { name: /^web-names-clear-human/u });
-  const field = fieldIn("Your display name");
+  const shown = await inSettings().findByText("Not set, so people see @web-names-clear-human");
   await openPeople();
 
-  expect([rowOf("web-names-clear-human"), field]).toStrictEqual([
+  expect([rowOf("web-names-clear-human"), shown.textContent]).toStrictEqual([
     "web-names-clear-human(you)Human",
-    expect.objectContaining({ value: "" }),
+    "Not set, so people see @web-names-clear-human",
   ]);
 
   close();

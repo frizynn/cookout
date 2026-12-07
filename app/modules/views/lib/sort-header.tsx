@@ -10,7 +10,7 @@ interface SortHeaderProps<Column extends string> {
   readonly onSort: (column: Column) => void;
 }
 
-const HEADER = "px-3 py-2 text-left font-normal";
+const HEADER = "px-3 py-2 text-left font-normal whitespace-nowrap";
 const ACTIVE = "inline-flex items-center gap-1 rounded-sm text-foreground";
 const IDLE = "inline-flex items-center gap-1 rounded-sm text-muted-foreground hover:text-foreground";
 

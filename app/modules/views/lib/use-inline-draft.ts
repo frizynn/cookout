@@ -23,11 +23,22 @@ function errorOf({ state, what }: { readonly state: DraftState; readonly what: s
   return `Couldn't save the ${what} (${save.code}): ${save.message}`;
 }
 
+function pencilOf(name: string): HTMLButtonElement | null {
+  for (const button of globalThis.document.querySelectorAll("button")) {
+    if (button.getAttribute("aria-label") === name || button.textContent === name) {
+      return button;
+    }
+  }
+  return null;
+}
+
 export function useInlineDraft(drafting: InlineDraft): InlineEditing | null {
   const { draft, place } = drafting;
   const state = useSyncExternalStore(draft.subscribe, draft.snapshot);
   const { watch } = useContext(LandingContext);
-  const back = `button[aria-label="${drafting.pencil}"]`;
+  function back(): unknown {
+    return pencilOf(drafting.pencil);
+  }
   if (!place.open) {
     return null;
   }
