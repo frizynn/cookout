@@ -62,7 +62,9 @@ export function HostedFileEditor(props: HostedFileEditorProps): ReactNode {
   }
   return (
     <OpenForm busy={view.state.busy} label={TEXT.edit(file.name)} onSubmit={handleSubmit} submit={TEXT.save}>
-      <IconActionButton icon="close" label={TEXT.close} onClick={handleClose} />
+      <div className="flex justify-end">
+        <IconActionButton icon="dismiss" label={TEXT.close} onClick={handleClose} />
+      </div>
       <input name="name" type="hidden" value={file.name} />
       <FormArea label={TEXT.edit(file.name)} mono name="text" rows={ROWS} value={file.text} />
       <FormToggle hint={TEXT.sharedHint} label={TEXT.shared} name="shared" on={sharedOf(view, file.name)} />
