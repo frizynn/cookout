@@ -34,6 +34,7 @@ export function SidebarFolds(props: SidebarFoldsProps): ReactNode {
           ))}
         </NavFold>
       )}
+      <SidebarTidyConfirm idle={idle} layout={layout} />
       {idle.length > NONE && (
         <NavFold count={idle.length} label={TEXT.idle}>
           {idle.map((agent) => (
@@ -41,7 +42,6 @@ export function SidebarFolds(props: SidebarFoldsProps): ReactNode {
           ))}
         </NavFold>
       )}
-      <SidebarTidyConfirm idle={idle} layout={layout} />
     </>
   );
 }

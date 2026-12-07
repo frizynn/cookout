@@ -36,7 +36,7 @@ interface HostedPageState {
   readonly file: HostedFile | null;
   readonly confirming: HostedConfirming | null;
   readonly editing: string | null;
-  readonly drafting: "settings" | "task" | null;
+  readonly drafting: "file" | "settings" | "skill" | "task" | null;
   readonly conflict: HostedConflict | null;
 }
 

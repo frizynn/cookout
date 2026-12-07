@@ -45,18 +45,29 @@ it("a bot's side panel starts closed, opens on a section, closes from the same s
   expect(layoutOn(storage).snapshot().hostedPanel).toMatchObject({ open: false, section: "activity" });
 });
 
-it("an address to a bot's old tab opens its panel on that section, its settings and tasks on the card", {
+it("a link opened to a bot's old tab opens its panel on that section, its tasks on the card, and keeps nothing", {
+  timeout: 5000,
+}, () => {
+  expect.hasAssertions();
+
+  const storage = memoryStorage();
+  const shown = layoutOn(storage);
+  shown.followRoute("#/bots/bots/radar/tasks");
+
+  expect(shown.snapshot().hostedPanel).toMatchObject({ open: true, section: "card" });
+  expect(shown.snapshot().sidebarTab).toBe("bots");
+  expect(layoutOn(storage).snapshot().hostedPanel).toMatchObject({ open: false });
+});
+
+it("going to New bot's settings or activity within the page leaves every bot's panel as it was", {
   timeout: 5000,
 }, () => {
   expect.hasAssertions();
 
   const shown = layoutOn(memoryStorage());
-  shown.followRoute("#/bots/bots/radar/memory");
+  shown.followRoute("#/bots/bots/radar");
+  shown.followRoute("#/bots/bots/nuevo/settings");
+  shown.followRoute("#/bots/bots/nuevo/activity");
 
-  expect(shown.snapshot().hostedPanel).toMatchObject({ open: true, section: "memory" });
-
-  shown.followRoute("#/bots/bots/radar/tasks");
-
-  expect(shown.snapshot().hostedPanel).toMatchObject({ open: true, section: "card" });
-  expect(shown.snapshot().sidebarTab).toBe("bots");
+  expect(shown.snapshot().hostedPanel).toMatchObject({ open: false });
 });

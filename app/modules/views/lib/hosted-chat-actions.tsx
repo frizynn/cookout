@@ -1,3 +1,4 @@
+import { Alert } from "../../design-system/content.tsx";
 import type { HostSessionView } from "./use-host-session.ts";
 import { HostedPendingCard } from "./hosted-pending-card.tsx";
 import type { HostedView } from "./use-hosted.ts";
@@ -10,6 +11,8 @@ const TEXT = {
   label: (name: string) => `Escribile a ${name}`,
   send: "Mandar",
 } as const;
+
+const NONE = 0;
 
 interface HostedChatActionsProps {
   readonly view: HostedView;
@@ -30,6 +33,9 @@ export function HostedChatActions(props: HostedChatActionsProps): ReactNode {
       {view.pending.map((pending) => (
         <HostedPendingCard key={pending.ref} pending={pending} view={view} />
       ))}
+      {view.pending.length > NONE && view.state.changeRefusal !== null && (
+        <Alert>{view.state.changeRefusal.message}</Alert>
+      )}
       <PlainComposer
         busy={chat.chat.sending}
         hint={TEXT.hint}

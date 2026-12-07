@@ -84,15 +84,17 @@ export function HostedSkillForms(props: HostedSkillFormsProps): ReactNode {
           <FormSelect choices={choices} label={TEXT.pick} name="slug" value={firstOf(choices)} />
         </OpenForm>
       )}
-      <OpenForm
-        busy={view.state.busy}
-        label={createLabel(open.slug)}
-        onSubmit={handleCreate}
-        submit={TEXT.createSubmit}
-      >
-        <FormLine label={TEXT.slug} name="slug" required value={open.slug} />
-        <FormArea label={TEXT.text} mono name="text" rows={ROWS} value={open.text} />
-      </OpenForm>
+      {(open.slug !== "" || view.state.drafting === "skill") && (
+        <OpenForm
+          busy={view.state.busy}
+          label={createLabel(open.slug)}
+          onSubmit={handleCreate}
+          submit={TEXT.createSubmit}
+        >
+          <FormLine label={TEXT.slug} name="slug" required value={open.slug} />
+          <FormArea label={TEXT.text} mono name="text" rows={ROWS} value={open.text} />
+        </OpenForm>
+      )}
     </>
   );
 }

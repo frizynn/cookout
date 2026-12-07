@@ -85,6 +85,7 @@ interface HostedPanelOf {
 function hostedPanel({ follow, publish, snapshot, storage }: HostedPanelOf): HostedPanel & {
   readonly followRoute: (hash: string) => void;
 } {
+  let followed = false;
   function keep(next: HostedPanelLayout): void {
     storage.setItem(KEY, JSON.stringify({ open: next.open, section: next.section }));
     publish({ hostedPanel: next });
@@ -99,9 +100,10 @@ function hostedPanel({ follow, publish, snapshot, storage }: HostedPanelOf): Hos
     followRoute: (hash) => {
       follow(hash);
       const section = routeSection(hash);
-      if (section !== null) {
-        keep({ ...snapshot().hostedPanel, open: true, section });
+      if (!followed && section !== null) {
+        publish({ hostedPanel: { ...snapshot().hostedPanel, open: true, section } });
       }
+      followed = true;
     },
     showHostedSection: (section) => {
       const shown = snapshot().hostedPanel;

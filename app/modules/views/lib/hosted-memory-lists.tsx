@@ -1,11 +1,17 @@
 import { HostedFileEditor } from "./hosted-file-editor.tsx";
 import type { HostedMemory } from "../../agent-sessions/hosted-agents.ts";
 import { HostedMemoryRow } from "./hosted-memory-row.tsx";
+import { HostedNewButton } from "./hosted-new-button.tsx";
 import type { HostedView } from "./use-hosted.ts";
 import { PanelGroup } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
 
-const TEXT = { common: "Compartido por todos los bots", mine: "Sus archivos", none: "Nada todavía." } as const;
+const TEXT = {
+  add: "Archivo nuevo",
+  common: "Compartido por todos los bots",
+  mine: "Sus archivos",
+  none: "Nada todavía.",
+} as const;
 const NONE = 0;
 
 function editorKey(view: HostedView): string {
@@ -25,6 +31,7 @@ export function HostedMemoryLists(props: HostedMemoryListsProps): ReactNode {
   const { memory, view } = props;
   return (
     <>
+      <HostedNewButton form="file" label={TEXT.add} view={view} />
       <PanelGroup label={TEXT.mine}>
         {memory.files.length === NONE && <p className="px-[8px] py-[10px] text-[13px] text-faint">{TEXT.none}</p>}
         {memory.files.map((file) => (
@@ -38,7 +45,9 @@ export function HostedMemoryLists(props: HostedMemoryListsProps): ReactNode {
           ))}
         </PanelGroup>
       )}
-      <HostedFileEditor key={editorKey(view)} view={view} />
+      {(view.state.file !== null || view.state.drafting === "file") && (
+        <HostedFileEditor key={editorKey(view)} view={view} />
+      )}
     </>
   );
 }
