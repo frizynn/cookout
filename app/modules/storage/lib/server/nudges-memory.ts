@@ -11,13 +11,9 @@ import { isoTimeOf } from "../../../time/server.ts";
 import { nudgesOn } from "./nudges.ts";
 import { openMemoryState } from "./memory-state.ts";
 
-interface KeptRecord extends NudgeRecord {
-  readonly readAt: IsoTime | null;
-}
-
 interface Kept {
   readonly last: number;
-  readonly records: readonly KeptRecord[];
+  readonly records: readonly NudgeRecord[];
 }
 
 interface Marking {
@@ -54,8 +50,8 @@ function clearedIn(data: Kept, before: IsoTime): Kept {
   return { ...data, records };
 }
 
-function inserted(data: Kept, record: Omit<NudgeRecord, "id" | "read">): readonly [NudgeRecord, Kept] {
-  const stored: KeptRecord = { ...record, id: asNudgeId(data.last + NEXT), read: false, readAt: null };
+function inserted(data: Kept, record: Omit<NudgeRecord, "id" | "read" | "readAt">): readonly [NudgeRecord, Kept] {
+  const stored: NudgeRecord = { ...record, id: asNudgeId(data.last + NEXT), read: false, readAt: null };
   return [stored, { last: data.last + NEXT, records: [...data.records, stored] }];
 }
 

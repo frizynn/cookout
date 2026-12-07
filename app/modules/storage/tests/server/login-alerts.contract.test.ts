@@ -14,6 +14,7 @@ import { isOfflineAlertId } from "../../../presence/index.ts";
 import { isPublicId } from "../../../logins/index.ts";
 import { tokenHash } from "../../../identities/index.ts";
 
+const READ_AT_START = isoTime("1970-01-01T00:00:00.000Z");
 const FIRST_PARAMETER = 0;
 
 type NewLoginAlert = Parameters<Storage["Service"]["recordLoginAlert"]>[typeof FIRST_PARAMETER];
@@ -200,7 +201,7 @@ it.effect.each(storageLayers)(
         ],
         notTheirs: null,
         offline: SECOND,
-        one: { ...storedOf(laptop, THIRD), read: true },
+        one: { ...storedOf(laptop, THIRD), read: true, readAt: READ_AT_START },
         upTo: [
           [FIRST, true],
           [SECOND, true],

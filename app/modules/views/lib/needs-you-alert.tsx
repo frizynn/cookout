@@ -1,15 +1,14 @@
 import type { Alerts, DoneNote } from "../../unread/index.ts";
-import { isLoginAlert, liveSessionOf } from "./alert-text.ts";
 import type { AlertGroup } from "./alert-groups.ts";
 import { NeedsYouAlertRow } from "./needs-you-alert-row.tsx";
 import { NeedsYouButton } from "./needs-you-button.tsx";
 import type { ReactNode } from "react";
 import { RevokeConfirm } from "./revoke-confirm.tsx";
 import type { SessionList } from "../../board/index.ts";
-import { groupDetailOf } from "./alert-groups.ts";
+import { isLoginAlert } from "./alert-text.ts";
+import { useAlertShown } from "./use-alert-shown.ts";
 import { useAsking } from "./use-asking.ts";
 import { useCallback } from "react";
-import { useLoginSessions } from "./use-login-sessions.ts";
 
 const NONE = 0;
 const DONE_KEY = "e";
@@ -32,7 +31,8 @@ interface NeedsYouAlertProps {
 
 export function NeedsYouAlert(props: NeedsYouAlertProps): ReactNode {
   const { doneNote, group, store } = props;
-  const live = useLoginSessions({ alerts: group.alerts, sessionOf: liveSessionOf });
+  const shown = useAlertShown(group);
+  const { live } = shown;
   const handleDone = useCallback(() => {
     for (const alert of group.alerts) {
       store.markRead(alert.id);
@@ -56,7 +56,7 @@ export function NeedsYouAlert(props: NeedsYouAlertProps): ReactNode {
     }
   }, [asking, live, store]);
   return (
-    <NeedsYouAlertRow detail={groupDetailOf(group)} title={group.text}>
+    <NeedsYouAlertRow detail={shown.detail} title={shown.title}>
       <NeedsYouButton keys={DONE_KEY} onClick={handleDone}>
         {doneLabelOf(group)}
       </NeedsYouButton>

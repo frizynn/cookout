@@ -11,7 +11,7 @@ type Fails<Value> = Effect.Effect<Value, StorageUnavailable>;
 
 type StoredInboxItem = Omit<InboxItem, "channel">;
 
-type StoredHistoryItem = StoredInboxItem & { readonly read: boolean };
+type StoredHistoryItem = StoredInboxItem & { readonly read: boolean; readonly readAt?: IsoTime };
 
 interface HistoryPageRequest {
   readonly before?: MessageId;

@@ -1,5 +1,6 @@
 import type { InboxAlert, LoginAlert, OfflineAlert, PublicId, TriggerFailure } from "../../sdk/index.ts";
 import { answerTextOf } from "./trigger-answer.ts";
+import { timeOf } from "../../format/index.ts";
 
 const TEXT = {
   adminActed: "An admin acted on your credentials: ",
@@ -26,6 +27,28 @@ function alertTextOf(alert: OfflineAlert): string {
   }
   const message = String(trigger.message);
   return `@${alert.agent} is unreachable: its trigger URL answered ${outcomeOf(trigger)} to message ${message}`;
+}
+
+function triggerBackText(alert: OfflineAlert, ago: string): string {
+  if ("backOnlineAt" in alert) {
+    return `${TEXT.reachedAgain}${ago}`;
+  }
+  return TEXT.stillUnreachable;
+}
+
+interface Back {
+  readonly alert: OfflineAlert;
+  readonly ago: string;
+}
+
+function backTextOf({ ago, alert }: Back): string {
+  if (alert.offlineReason === "trigger failed") {
+    return triggerBackText(alert, ago);
+  }
+  if ("backOnlineAt" in alert) {
+    return `${TEXT.backOnline}${ago}`;
+  }
+  return TEXT.stillOffline;
 }
 
 function isLoginAlert(alert: InboxAlert): alert is LoginAlert {
@@ -74,6 +97,15 @@ function joinedOf(parts: readonly string[], tail: string): string {
   return `${lead}${[rest, tail].filter(Boolean).join(", ")}`;
 }
 
+function loginTextOf(alert: LoginAlert): string {
+  const at = timeOf(alert.raisedAt).short;
+  const parts = loginPartsOf(alert);
+  if (alert.login.kind === "admin act") {
+    return `${joinedOf(parts, "")}, ${at}`;
+  }
+  return joinedOf(parts, at);
+}
+
 function untimedTextOf(alert: InboxAlert): string {
   if (isLoginAlert(alert)) {
     return joinedOf(loginPartsOf(alert), "");
@@ -88,4 +120,14 @@ function liveSessionOf({ login }: LoginAlert): PublicId | null {
   return login.session;
 }
 
-export { isLoginAlert, liveSessionOf, untimedTextOf };
+function sessionTextOf({ login }: LoginAlert): string {
+  if (login.kind === "admin act") {
+    return "";
+  }
+  if (login.ended) {
+    return ` · ${TEXT.ended}`;
+  }
+  return ` · ${TEXT.live}`;
+}
+
+export { alertTextOf, backTextOf, isLoginAlert, liveSessionOf, loginTextOf, sessionTextOf, untimedTextOf };

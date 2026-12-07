@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Number as Num, Option } from "effect";
+import { Array as Arr, Clock, DateTime, Effect, Number as Num, Option } from "effect";
 import type { CookoutClient, InboxAlert, Message, Nudge } from "../../index.ts";
 import { TestCookout, answer, refusal, testCookout } from "../../../testing/server.ts";
 import type { TestCookoutService, TestIdentity } from "../../../testing/server.ts";
@@ -11,6 +11,8 @@ const A_MOMENT = "1 millis";
 const HUMAN = { kind: "human" } as const;
 const SETTLE = "30 millis";
 const ONE = 1;
+const A_DAY_MS = 86_400_000;
+const NEVER = "1970-01-01T00:00:00.000Z";
 
 const settled: Effect.Effect<void> = TestClock.withLive(Effect.sleep(SETTLE));
 
@@ -143,4 +145,51 @@ it.effect("a Login alert marked done is cleared 30 days on, and one still open s
     expect(ids(before.alerts)).toStrictEqual(ids(alerts));
     expect(ids(after.alerts)).toStrictEqual(ids(Arr.filter(alerts, ({ id }) => id !== done.id)));
   }).pipe(Effect.provide(testCookout())),
+);
+
+interface Resolved {
+  readonly message: Message;
+  readonly nudge: Nudge;
+}
+
+function oldMessageAndNudge({
+  ada,
+  bob,
+}: {
+  readonly ada: TestIdentity;
+  readonly bob: TestIdentity;
+}): Effect.Effect<Resolved> {
+  return Effect.gen(function* raiseOld() {
+    yield* answer(() => bob.client.createChannel({ name: "plans" }));
+    const { message } = yield* answer(() => bob.client.createMessage({ channel: "plans", text: "@ada ping" }));
+    yield* quietFor("37 days");
+    yield* post(ada, "who owns the roadmap?");
+    const nudges = yield* Effect.andThen(quietFor("3 days"), nudgesOnceThere(ada.client, ONE));
+    return { message, nudge: first(nudges) };
+  });
+}
+
+function millis(iso: string | undefined): number {
+  return DateTime.toEpochMillis(DateTime.makeUnsafe(iso ?? NEVER));
+}
+
+it.effect("an old message marked done today is dated today in the history, and a Nudge by when it was read", () =>
+  Effect.gen(function* resolvedToday() {
+    const { ada, bob } = yield* board;
+    const { message, nudge } = yield* oldMessageAndNudge({ ada, bob });
+    yield* Effect.andThen(
+      answer(() => ada.client.ack(message.id)),
+      answer(() => ada.client.markNudgeRead(nudge.id)),
+    );
+    const history = yield* answer(() => ada.client.inboxHistory());
+    const item = first(Arr.filter(history.items, (each) => each.message.id === message.id));
+    const today = (yield* Clock.currentTimeMillis) - A_DAY_MS;
+
+    expect([item.read, millis(item.readAt) >= today, millis(message.createdAt) < today]).toStrictEqual([
+      true,
+      true,
+      true,
+    ]);
+    expect([first(history.nudges).read, millis(first(history.nudges).readAt) >= today]).toStrictEqual([true, true]);
+  }).pipe(Effect.provide(testCookout({ storage: "sqlite" }))),
 );

@@ -109,20 +109,38 @@ function firstOrNull(alerts: readonly StoredInboxAlert[]): StoredInboxAlert | nu
   return Option.getOrNull(Arr.head(alerts));
 }
 
-function readTimes(): {
+interface ReadTimes {
   readonly stamped: (read: readonly StoredInboxAlert[]) => Effect.Effect<readonly StoredInboxAlert[]>;
   readonly keeps: (before: IsoTime) => (alert: StoredAlert) => boolean;
-} {
+  readonly shown: (alert: StoredInboxAlert) => StoredInboxAlert;
+  readonly unstamped: (unread: readonly StoredInboxAlert[]) => readonly StoredInboxAlert[];
+}
+
+function readTimes(): ReadTimes {
   const readAt = new Map<OfflineAlertId, IsoTime>();
+  function shown(alert: StoredInboxAlert): StoredInboxAlert {
+    const at = readAt.get(alert.id);
+    if (!alert.read || typeof at !== "string") {
+      return alert;
+    }
+    return { ...alert, readAt: at };
+  }
   return {
     keeps: (before) => (alert) => !alert.read || (readAt.get(alert.id) ?? before) >= before,
+    shown,
     stamped: (read) =>
       Effect.map(DateTime.now, (now) => {
         for (const alert of read) {
           readAt.set(alert.id, isoTimeOf(now));
         }
-        return read;
+        return Arr.map(read, shown);
       }),
+    unstamped: (unread) => {
+      for (const alert of unread) {
+        readAt.delete(alert.id);
+      }
+      return unread;
+    },
   };
 }
 
@@ -131,10 +149,11 @@ type ReadMarks = Pick<OfflineAlertsSection, "markAlertRead" | "markAlertUnread" 
 interface Marks {
   readonly open: <Value>(work: () => Value) => Fails<Value>;
   readonly changed: (change: Change) => readonly StoredInboxAlert[];
-  readonly stamped: ReturnType<typeof readTimes>["stamped"];
+  readonly times: ReadTimes;
 }
 
-function readMarks({ changed, open, stamped }: Marks): ReadMarks {
+function readMarks({ changed, open, times }: Marks): ReadMarks {
+  const { stamped } = times;
   function one(owner: IdentityName, id: OfflineAlertId, change: Change["change"]): readonly StoredInboxAlert[] {
     return changed({ change, matches: (alert) => alert.owner === owner && alert.id === id });
   }
@@ -147,7 +166,7 @@ function readMarks({ changed, open, stamped }: Marks): ReadMarks {
         ),
         firstOrNull,
       ),
-    markAlertUnread: (owner, id) => open(() => firstOrNull(one(owner, id, markedUnread))),
+    markAlertUnread: (owner, id) => open(() => firstOrNull(times.unstamped(one(owner, id, markedUnread)))),
     markAlertsRead: (owner, upTo) =>
       Effect.flatMap(
         open(() =>
@@ -180,7 +199,7 @@ function memoryOfflineAlerts(state: MemoryState): MemoryOfflineAlertsSection {
     return shown;
   }
   return {
-    ...readMarks({ changed, open, stamped: times.stamped }),
+    ...readMarks({ changed, open, times }),
     clearReadAlerts: (before) =>
       open(() => {
         alerts = Arr.filter(alerts, times.keeps(before));
@@ -193,7 +212,7 @@ function memoryOfflineAlerts(state: MemoryState): MemoryOfflineAlertsSection {
       open(() =>
         Arr.map(
           Arr.filter(alerts, (alert) => alert.owner === owner),
-          withoutOwner,
+          (alert) => times.shown(withoutOwner(alert)),
         ),
       ),
     markBackOnline: (agent, at) => open(() => offlineOnly(changed(backAt(agent, at, false)))),

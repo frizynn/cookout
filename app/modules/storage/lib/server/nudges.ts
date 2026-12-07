@@ -20,9 +20,10 @@ interface NudgeRecord {
   readonly kind: NudgeKind;
   readonly raisedAt: IsoTime;
   readonly read: boolean;
+  readonly readAt: IsoTime | null;
 }
 
-type NewNudgeRecord = Omit<NudgeRecord, "id" | "read">;
+type NewNudgeRecord = Omit<NudgeRecord, "id" | "read" | "readAt">;
 
 interface StoredNudge extends Omit<InboxHistoryNudge, "channel" | "text"> {
   readonly recipient: IdentityName;
@@ -170,6 +171,13 @@ function raise({ due, now, on }: Raising): Fails<readonly StoredNudge[]> {
   });
 }
 
+function readAtOf({ readAt }: NudgeRecord): { readonly readAt?: IsoTime } {
+  if (readAt === null) {
+    return {};
+  }
+  return { readAt };
+}
+
 function isStillQuiet(open: ReadonlyMap<MessageId, OpenThread>, record: NudgeRecord): boolean {
   const thread = open.get(record.thread);
   return Predicate.isNotUndefined(thread) && thread.lastActivityAt < record.raisedAt;
@@ -185,6 +193,7 @@ function shownNudge({ on, recipient }: Shown): (record: NudgeRecord) => Fails<re
         raisedAt: record.raisedAt,
         read: record.read,
         recipient,
+        ...readAtOf(record),
       })),
     );
 }
