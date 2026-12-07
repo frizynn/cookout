@@ -34,7 +34,7 @@
  * - `SubmitButton` sends a `Form`.
  * - `SendButton` is its paper-plane icon form, named and tooltipped by `label`.
  * - `AttachButton` is a paperclip icon button, named by `label` and tooltipped by it with its `keys` (a `Shortcut`, also in `aria-keyshortcuts`), that opens the file picker for several files and hands what is picked to `onFiles`.
- * - `AvatarField` is a named group for setting an avatar: a `pick` button that opens the file picker for one file of the `accept` types and hands it to `onFile`, and anything under it, such as an `AvatarPreview`, its buttons and an `Alert`.
+ * - `AvatarField` is a named group for setting an avatar: its `label`, any `detail` under it, and a `pick` button at its right that calls `onPick`, such as to open a `CharacterPicker` in a dialog.
  * - `CharacterPicker` is the avatar library: a style choice, a grid of 12 characters drawn from `seed` in that style, the picked one ringed, More like these for another 12, and Upload an image… for a file of the `accept` types; a picked character, drawn as the PNG an avatar takes, or an uploaded file goes to `onImage`, and anything given goes under the grid.
  * - `InlineEdit` edits a text where it stands, in the `look` of a `title` or a `note`: one line, or growing lines when `multiline`, of at most `limit` characters; Enter (without Shift) or a small check saves through `onSubmit`, Escape or a small cross calls `onCancel`, and any `error` shows under it.
  * - `AvatarPreview` is a picked avatar before it is saved, at a profile's size, a circle for a human and a rounded square for an agent.

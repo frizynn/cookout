@@ -35,7 +35,7 @@ export function YouSection(props: YouSectionProps): ReactNode {
   return (
     <>
       <DisplayNameField draft={composer.displayName(me)} field={TEXT.own} label={TEXT.own} saved={savedNameOf(mine)} />
-      <AvatarChoiceField agent={false} choice={composer.avatar(me)} />
+      <AvatarChoiceField agent={false} choice={composer.avatar(me)} name={me} />
       {mine !== null && ownLoginLinkBy({ identity: mine, me }) && (
         <OwnLoginLink actions={composer.identities.actions(me)} name={me} />
       )}
