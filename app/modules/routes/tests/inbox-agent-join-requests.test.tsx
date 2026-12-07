@@ -23,7 +23,7 @@ async function inboxOpenFor(name: string): Promise<Opened> {
   const { live, stream } = watched(owner.client);
   const unmount = openAt({ client: owner.client, hash: "#/inbox", live });
   const events = await stream;
-  await screen.findByText("You're all caught up.");
+  await screen.findByText("Nothing open");
   return {
     agent,
     close: async () => {
@@ -41,7 +41,7 @@ async function asked(agent: string): Promise<AgentJoinRequestStartedResponse> {
 }
 
 function forYou(): HTMLElement {
-  return screen.getByRole("list", { name: "For you" });
+  return screen.getByRole("list", { name: "Needs you" });
 }
 
 async function refusedApprove(): Promise<string> {
@@ -69,17 +69,17 @@ it("a pending join request for an agent you own shows under For you, counted, an
   const shown = [
     within(forYou()).getByRole("listitem").textContent,
     inboxCounts(),
-    screen.getByRole("heading", { level: 2, name: "For you 1" }).textContent,
+    screen.getByRole("heading", { level: 2, name: "Needs you 1" }).textContent,
   ];
   fireEvent.click(within(forYou()).getByRole("button", { name: "Approve" }));
-  await screen.findByText("You're all caught up.");
+  await screen.findByText("Nothing open");
   const collected = await anonymousClient().collectAgentJoin(started.requestId);
   await opened.close();
 
   expect(shown).toStrictEqual([
     expect.stringContaining(`@${opened.agent} asks to join from build-box.`),
     ["1 for you"],
-    "For you 1",
+    "Needs you 1",
   ]);
   expect(collected).toMatchObject({ agentSession: { identity: opened.agent }, status: "approved" });
 });
@@ -109,7 +109,7 @@ it("dismiss clears a pending join request from the row, and the waiting join is 
   const opened = await inboxOpenFor("web-join-inbox-dismiss");
   const started = await asked(opened.agent);
   fireEvent.click(within(forYou()).getByRole("button", { name: "Dismiss" }));
-  await screen.findByText("You're all caught up.");
+  await screen.findByText("Nothing open");
   const refused = await anonymousClient()
     .collectAgentJoin(started.requestId)
     .catch((error: unknown) => error);
@@ -140,7 +140,7 @@ it("a join request for an agent already joined in another session says so, and R
   const opened = await inboxOpenFor("web-join-inbox-replace");
   const { approve, row, started } = await liveAsked(opened);
   fireEvent.click(within(forYou()).getByRole("button", { name: "Replace" }));
-  await screen.findByText("You're all caught up.");
+  await screen.findByText("Nothing open");
   const collected = await anonymousClient().collectAgentJoin(started.requestId);
   await opened.close();
 

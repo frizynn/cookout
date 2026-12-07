@@ -12,6 +12,8 @@ interface HistoryReads {
   readonly settled: () => Promise<void>;
 }
 
+const NONE = 0;
+
 function historyReads(): HistoryReads {
   const out = new Set<Promise<unknown>>();
   return {
@@ -25,7 +27,9 @@ function historyReads(): HistoryReads {
       },
     }),
     settled: async () => {
-      await screen.findByRole("list", { name: "Earlier" });
+      await waitFor(() => {
+        expect(out.size).toBeGreaterThan(NONE);
+      });
       await Promise.allSettled(out);
     },
   };
@@ -52,7 +56,7 @@ it("an offline alert raised while the live link was down shows in the inbox once
   await raisedWhileDown(report, open);
 
   await expect(inPane().findByText(open.row)).resolves.toBeDefined();
-  expect(screen.queryByText("You're all caught up.")).toBeNull();
+  expect(screen.queryByText("Nothing open")).toBeNull();
 
   await open.close();
 });

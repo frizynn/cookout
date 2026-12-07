@@ -149,7 +149,7 @@ it("← in the Inbox's empty reply box focuses the conversation's newest message
 }, async () => {
   expect.hasAssertions();
 
-  const { address, unmount } = await firstRowSelected({ channel: "web-box-left-inbox", section: "Earlier" });
+  const { address, unmount } = await firstRowSelected({ channel: "web-box-left-inbox", section: "Activity" });
   pressed("r");
   const reply = textArea(inConversation().getByRole("textbox", { name: "Reply" }));
   const handled = pressedIn(reply, LEFT);

@@ -1,9 +1,10 @@
+import { Array as Arr, Effect } from "effect";
 import type { CookoutClient, EventStream, Message } from "../../../sdk/index.ts";
 import { TestCookout, answer, testCookout } from "../../../testing/server.ts";
 import { expect, it } from "@effect/vitest";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { inPane, inSidebar } from "../regions.ts";
-import { Effect } from "effect";
+import { OPEN_COUNTED } from "../done-tab.ts";
 import type { Scope } from "effect";
 import { TestClock } from "effect/testing";
 import type { TestIdentity } from "../../../testing/server.ts";
@@ -33,7 +34,7 @@ function inboxOpenFor(who: TestIdentity, client: CookoutClient = who.client): Ef
       answer(() => stream),
       (events: EventStream) => answer(() => events.close()),
     );
-    yield* answer(() => screen.findByText("Nothing read yet."));
+    yield* answer(() => inPane().findByRole("link", { name: OPEN_COUNTED }));
   });
 }
 
@@ -74,23 +75,26 @@ function inboxCounts(): readonly string[] {
 }
 
 function forYouRows(): readonly string[] {
-  const list = screen.queryByRole("list", { name: "For you" });
+  const list = screen.queryByRole("list", { name: "Needs you" });
   if (list === null) {
     return [];
   }
   return textsOf(within(list).getAllByRole("listitem"));
 }
 
-function earlierNudges(): readonly string[] {
-  const list = screen.queryByRole("list", { name: "Quiet threads" });
-  if (list === null) {
-    return [];
-  }
-  return textsOf(within(list).getAllByRole("listitem"));
+function readNudges(client: CookoutClient): Effect.Effect<readonly string[]> {
+  return Effect.map(
+    answer(() => client.inboxHistory()),
+    ({ nudges }) =>
+      Arr.map(
+        Arr.filter(nudges, ({ read }) => read),
+        ({ parent }) => parent.text,
+      ),
+  );
 }
 
 function clickInForYou(name: string): void {
-  fireEvent.click(within(screen.getByRole("list", { name: "For you" })).getByRole("button", { name }));
+  fireEvent.click(within(screen.getByRole("list", { name: "Needs you" })).getByRole("button", { name }));
 }
 
 function refusingClose(client: CookoutClient): CookoutClient {
@@ -114,20 +118,20 @@ const twoNudgedWithCloseRefused: Effect.Effect<TestIdentity, never, TestCookout 
   },
 );
 
-const caughtUp = answer(() => inPane().findByText("You're all caught up."));
+const caughtUp = answer(() => inPane().findByText("Nothing open"));
 
-it.effect("after 3 quiet days the starter's inbox shows the nudge under For you and counts it, with no reload", () =>
+it.effect("after 3 quiet days the starter's inbox shows the nudge under Needs you and counts it, with no reload", () =>
   Effect.gen(function* nudgeShows() {
     const { thread } = yield* nudgedLive;
-    const link = within(screen.getByRole("list", { name: "For you" })).getByRole("link", { name: /grill/u });
+    const link = within(screen.getByRole("list", { name: "Needs you" })).getByRole("link", { name: /grill/u });
 
     expect([
-      screen.getByRole("heading", { level: 2, name: "For you 1" }).textContent,
+      screen.getByRole("heading", { level: 2, name: "Needs you 1" }).textContent,
       forYouRows(),
       inboxCounts(),
       link.getAttribute("href"),
     ]).toStrictEqual([
-      "For you 1",
+      "Needs you 1",
       [expect.stringMatching(/Quiet for 3 days.*#grill.*Who owns the release notes\?/u)],
       ["1 for you"],
       `#/channels/grill/threads/${String(thread.id)}`,
@@ -135,71 +139,77 @@ it.effect("after 3 quiet days the starter's inbox shows the nudge under For you 
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
-it.effect("Close in a nudge row closes the thread as the reader, and the row leaves the inbox, Earlier too", () =>
-  Effect.gen(function* closeInRow() {
-    const { ada, thread } = yield* nudgedLive;
-    clickInForYou("Close");
-    yield* caughtUp;
-    const { parent } = yield* answer(() => ada.client.getThread(thread.id));
+it.effect(
+  "Close thread in a nudge row closes the thread as the reader, and the row leaves the inbox and its history",
+  () =>
+    Effect.gen(function* closeInRow() {
+      const { ada, thread } = yield* nudgedLive;
+      clickInForYou("Close thread");
+      yield* caughtUp;
+      const { parent } = yield* answer(() => ada.client.getThread(thread.id));
+      const read = yield* readNudges(ada.client);
 
-    expect([parent.closedBy, forYouRows(), inboxCounts(), earlierNudges()]).toStrictEqual(["ada", [], [], []]);
+      expect([parent.closedBy, forYouRows(), inboxCounts(), read]).toStrictEqual(["ada", [], [], []]);
 
-    yield* Effect.map(
-      answer(() => ada.client.inbox()),
-      ({ nudges }) => {
-        expect(nudges).toStrictEqual([]);
-      },
-    );
-  }).pipe(Effect.scoped, Effect.provide(testCookout())),
+      yield* Effect.map(
+        answer(() => ada.client.inbox()),
+        ({ nudges }) => {
+          expect(nudges).toStrictEqual([]);
+        },
+      );
+    }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
-it.effect("Mark read in a nudge row moves it to Earlier and drops the count", () =>
+it.effect("Done in a nudge row marks it read, out of Open, and drops the count", () =>
   Effect.gen(function* markRead() {
     const { ada } = yield* nudgedLive;
-    clickInForYou("Mark read");
+    clickInForYou("Done");
     yield* caughtUp;
     const { nudges } = yield* answer(() => ada.client.inbox());
+    const read = yield* readNudges(ada.client);
 
-    expect([forYouRows(), inboxCounts(), earlierNudges(), nudges]).toStrictEqual([
+    expect([forYouRows(), inboxCounts(), read, nudges]).toStrictEqual([
       [],
       [],
-      [expect.stringContaining(NUDGE)],
+      [expect.stringContaining("release notes")],
       [],
     ]);
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
-it.effect("Mark all as read marks the nudge read with the rest, moving it to Earlier", () =>
+it.effect("Mark all done marks the nudge read with the rest", () =>
   Effect.gen(function* markAll() {
     const { ada } = yield* nudgedLive;
-    fireEvent.click(inPane().getByRole("button", { name: "Mark all as read" }));
+    fireEvent.click(inPane().getByRole("button", { name: "Mark all done" }));
     yield* caughtUp;
     const { nudges } = yield* answer(() => ada.client.inbox());
+    const read = yield* readNudges(ada.client);
 
-    expect([forYouRows(), inboxCounts(), earlierNudges(), nudges]).toStrictEqual([
+    expect([forYouRows(), inboxCounts(), read, nudges]).toStrictEqual([
       [],
       [],
-      [expect.stringContaining(NUDGE)],
+      [expect.stringContaining("release notes")],
       [],
     ]);
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
-it.effect("a reply by someone else in the thread clears the nudge row live, from Earlier too", () =>
+it.effect("a reply by someone else in the thread clears the nudge row live, and from the history", () =>
   Effect.gen(function* replyClears() {
-    const { bob, thread } = yield* nudgedLive;
+    const { ada, bob, thread } = yield* nudgedLive;
     yield* answer(() => bob.client.createMessage({ channel: "grill", replyTo: thread.id, text: "I do" }));
     yield* answer(() => inPane().findByText("I do"));
+    const read = yield* readNudges(ada.client);
 
-    expect([forYouRows(), earlierNudges()]).toStrictEqual([[expect.not.stringContaining(NUDGE)], []]);
+    expect([forYouRows(), read]).toStrictEqual([[], []]);
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
 it.effect("two quiet threads give two nudge rows, newest first, and a refused Close keeps the row unread", () =>
   Effect.gen(function* refusedClose() {
     const ada = yield* twoNudgedWithCloseRefused;
-    const [newest = null] = within(screen.getByRole("list", { name: "For you" })).getAllByRole("button", {
-      name: "Close",
+    const [newest = null] = within(screen.getByRole("list", { name: "Needs you" })).getAllByRole("button", {
+      name: "Close thread",
     });
     if (newest !== null) {
       fireEvent.click(newest);
@@ -220,29 +230,15 @@ it.effect("deleting the nudged thread's channel takes the nudge row and its coun
     yield* nudgedLive;
     const cookout = yield* TestCookout;
     yield* answer(() => cookout.client.deleteChannel("grill"));
-    yield* answer(() => screen.findByText("You're all caught up."));
+    yield* answer(() => screen.findByText("Nothing open"));
 
-    expect([forYouRows(), inboxCounts(), screen.queryByRole("list", { name: "Quiet threads" })]).toStrictEqual([
-      [],
-      [],
-      null,
-    ]);
+    expect([forYouRows(), inboxCounts()]).toStrictEqual([[], []]);
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
 const SEVEN_MORE_DAYS = "7 days";
 const TEN_DAYS = /Quiet for 10 days/u;
 const TEN_DAYS_SINCE_DAY_ONE = /^Quiet for 10 days.*#grill1 Jan /u;
-
-function openEarlier(): void {
-  const fold = inPane().queryByRole("button", { name: /^Earlier/u });
-  if (fold === null) {
-    return;
-  }
-  if (fold.getAttribute("aria-expanded") === "false") {
-    fireEvent.click(fold);
-  }
-}
 
 const quietTenDays: Effect.Effect<void, never, TestCookout | Scope.Scope> = Effect.gen(function* passSevenMore() {
   yield* Effect.andThen(Effect.andThen(settled, TestClock.adjust(SEVEN_MORE_DAYS)), settled);
@@ -253,11 +249,11 @@ it.effect(
   "a thread quiet for 10 days is one nudge row, timed by its last activity, not by when the nudge was raised",
   () =>
     Effect.gen(function* tenDays() {
-      yield* nudgedLive;
+      const { ada } = yield* nudgedLive;
       yield* quietTenDays;
-      openEarlier();
+      const read = yield* readNudges(ada.client);
 
-      expect([forYouRows(), inboxCounts(), earlierNudges()]).toStrictEqual([
+      expect([forYouRows(), inboxCounts(), read]).toStrictEqual([
         [expect.stringMatching(TEN_DAYS_SINCE_DAY_ONE)],
         ["1 for you"],
         [],
@@ -265,14 +261,13 @@ it.effect(
     }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
-it.effect("a first nudge marked read doesn't come back under Earlier once the second is raised", () =>
+it.effect("a first nudge marked done comes back to Open as the second once it is raised", () =>
   Effect.gen(function* readFirst() {
     yield* nudgedLive;
-    clickInForYou("Mark read");
+    clickInForYou("Done");
     yield* caughtUp;
     yield* quietTenDays;
-    openEarlier();
 
-    expect([forYouRows(), earlierNudges()]).toStrictEqual([[expect.stringMatching(TEN_DAYS)], []]);
+    expect(forYouRows()).toStrictEqual([expect.stringMatching(TEN_DAYS)]);
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );

@@ -28,12 +28,44 @@ async function subscribedReader(channel: string, ...others: readonly string[]): 
   return { poster: poster.client, reader: reader.client };
 }
 
+const UPDATES = "Updates";
+const FOR_YOU = "For you";
+const ACTIVITY = "Activity";
+const FOR_YOU_WHY = ".text-mention-fg";
+
+function isLevel(label: string): boolean {
+  return label === FOR_YOU || label === ACTIVITY;
+}
+
+function itemsIn(label: string): readonly HTMLElement[] {
+  const list = screen.queryByRole("list", { name: label });
+  if (list === null) {
+    return [];
+  }
+  return within(list).queryAllByRole("listitem");
+}
+
+function sectionRows(label: string): readonly HTMLElement[] {
+  if (!isLevel(label)) {
+    return itemsIn(label);
+  }
+  const forYou = label === FOR_YOU;
+  const rows: HTMLElement[] = [];
+  for (const row of itemsIn(UPDATES)) {
+    if ((row.querySelector(FOR_YOU_WHY) !== null) === forYou) {
+      rows.push(row);
+    }
+  }
+  return rows;
+}
+
 const OWN_LOGIN = "New login from a login link";
+const OWN_LINK_LOGIN = "You signed in with a login link";
 
 function listedRows(label: string): readonly HTMLElement[] {
   const rows: HTMLElement[] = [];
-  for (const row of within(screen.getByRole("list", { name: label })).getAllByRole("listitem")) {
-    if (!row.textContent.includes(OWN_LOGIN)) {
+  for (const row of sectionRows(label)) {
+    if (!row.textContent.includes(OWN_LOGIN) && !row.textContent.includes(OWN_LINK_LOGIN)) {
       rows.push(row);
     }
   }
@@ -70,4 +102,4 @@ async function inboxOpened({ author, hash = "#/inbox", reader, ...opening }: Inb
   return { answered, unmount };
 }
 
-export { type InboxReader, type OpenedInbox, inboxOpened, listedRows, rowsOf, subscribedReader };
+export { type InboxReader, type OpenedInbox, inboxOpened, listedRows, rowsOf, sectionRows, subscribedReader };

@@ -1,8 +1,9 @@
 import type { CookoutClient, EventStream, Message } from "../../sdk/index.ts";
 import { expect, it } from "vitest";
-import { inConversation, inSidebar } from "./regions.ts";
+import { inConversation, inPane, inSidebar } from "./regions.ts";
 import { inboxOpened, rowsOf, subscribedReader } from "./inbox-reader.ts";
 import { screen, waitFor, within } from "@testing-library/react";
+import { OPEN_COUNTED } from "./done-tab.ts";
 import { agentShown } from "./identities.ts";
 import { watched } from "./watched.ts";
 
@@ -36,7 +37,7 @@ interface InboxOf {
 async function openInbox({ channel, reader }: InboxOf, hash = "#/inbox"): Promise<() => Promise<void>> {
   const { live, stream } = watched(reader);
   const { unmount } = await inboxOpened({ author: `${channel}-poster`, hash, live, reader });
-  await screen.findByRole("list", { name: "Earlier" });
+  await inPane().findByRole("link", { name: OPEN_COUNTED });
   const events: EventStream = await stream;
   return async () => {
     unmount();
@@ -68,14 +69,14 @@ function shownWith({ channel, mention, parent }: Thread, { marker }: Look): read
     [
       `#/inbox/${channel}/${String(parent.id)}/messages/${String(mention.id)} Mentioned you${agentShown(`${channel}-poster`)}replied in a thread in#${channel}${marker}2 newjust nowre: Deploy at noon?Two`,
     ],
-    ["1 unread", "1 for you"],
+    ["1 for you"],
   ];
 }
 
 async function shown({ marks }: Look): Promise<readonly unknown[]> {
-  await screen.findByRole("heading", { level: 2, name: "For you 1" });
+  await screen.findByRole("heading", { level: 2, name: "Updates 1" });
   await waitFor(() => {
-    expect(within(screen.getByRole("list", { name: "For you" })).queryAllByText(CLOSED)).toHaveLength(marks);
+    expect(within(screen.getByRole("list", { name: "Updates" })).queryAllByText(CLOSED)).toHaveLength(marks);
   });
   return [rowsOf("For you"), inboxBadges()];
 }
@@ -136,6 +137,7 @@ async function reactedInClosedThread(channel: string): Promise<InboxOf> {
   await reader.ack(reply.id);
   await poster.react(reply.id, "thumbs_up");
   await poster.closeThread(parent.id);
+  await poster.createMessage({ channel, text: "Lunch is here" });
   return { channel, reader };
 }
 
@@ -144,7 +146,7 @@ it("a reaction to your reply in a closed thread shows in For you, marked Closed"
 
   const channel = "web-closed-reacted";
   const close = await openInbox(await reactedInClosedThread(channel));
-  const forYou = within(await screen.findByRole("list", { name: "For you" }));
+  const forYou = within(await screen.findByRole("list", { name: "Updates" }));
 
   expect([
     forYou.getByText(`@${channel}-poster reacted with 👍`).textContent,

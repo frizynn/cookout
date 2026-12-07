@@ -1,14 +1,14 @@
 import type { Answering, ClientMethod } from "./answering.ts";
 import type { CookoutClient, EventStream, Message } from "../../sdk/index.ts";
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, waitFor, within } from "@testing-library/react";
 import { inConversation, inPane, inSidebar } from "./regions.ts";
+import { sectionRows, subscribedReader } from "./inbox-reader.ts";
 import type { HandReading } from "./hand-reading.ts";
 import { answering } from "./answering.ts";
 import { clockStopped } from "./clock.ts";
 import { expect } from "vitest";
 import { handReading } from "./hand-reading.ts";
 import { openAt } from "./render.tsx";
-import { subscribedReader } from "./inbox-reader.ts";
 import { watched } from "./watched.ts";
 
 const NONE = 0;
@@ -111,12 +111,8 @@ interface RowLookup {
 }
 
 function rowsAt({ label, thread }: RowLookup): readonly string[] {
-  const list = screen.queryByRole("list", { name: label });
   const rows: string[] = [];
-  if (list === null) {
-    return rows;
-  }
-  for (const row of within(list).getAllByRole("listitem")) {
+  for (const row of sectionRows(label)) {
     if (row.querySelector(`a[href="${thread.address}"]`) !== null) {
       rows.push(row.textContent);
     }

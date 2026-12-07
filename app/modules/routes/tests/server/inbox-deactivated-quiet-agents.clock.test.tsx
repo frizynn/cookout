@@ -1,6 +1,5 @@
 import { Array as Arr, Effect, Option } from "effect";
 import {
-  EARLIER,
   ENTRY,
   FOR_YOU,
   HUMAN,
@@ -41,18 +40,18 @@ function activeOf(client: CookoutClient): Effect.Effect<Option.Option<boolean>> 
   );
 }
 
-it.effect("after 90 quiet days the owner's inbox shows the entry under For you and counts it, with no reload", () =>
+it.effect("after 90 quiet days the owner's inbox shows the entry under Needs you and counts it, with no reload", () =>
   Effect.gen(function* entryShows() {
     yield* deactivatedLive;
     const name = within(screen.getByRole("list", { name: FOR_YOU })).getByRole("link", { name: "triage-agent" });
 
     expect([
-      screen.getByRole("heading", { level: 2, name: "For you 1" }).textContent,
+      screen.getByRole("heading", { level: 2, name: "Needs you 1" }).textContent,
       rowsIn(FOR_YOU),
       inboxCounts(),
       name.getAttribute("href"),
     ]).toStrictEqual([
-      "For you 1",
+      "Needs you 1",
       [expect.stringMatching(/^@triage-agent was deactivated after 90 days with no activity\..*triage-agent/u)],
       ["1 for you"],
       "#/inbox?profile=triage-agent",
@@ -61,7 +60,7 @@ it.effect("after 90 quiet days the owner's inbox shows the entry under For you a
 );
 
 it.effect(
-  "Reactivate in the row asks first, reactivates the agent with no token to show, and moves the row to Earlier",
+  "Reactivate in the row asks first, reactivates the agent with no token to show, and takes the row out of Open",
   () =>
     Effect.gen(function* reactivateInRow() {
       const ada = yield* deactivatedLive;
@@ -76,51 +75,40 @@ it.effect(
         active,
         rowsIn(FOR_YOU),
         inboxCounts(),
-        rowsIn(EARLIER),
         inPane().queryByRole("button", { name: "Copy token" }),
-      ]).toStrictEqual([Option.some(true), [], [], [expect.stringContaining(ENTRY)], null]);
+      ]).toStrictEqual([Option.some(true), [], [], null]);
     }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
-it.effect("Mark read in the row moves it to Earlier and drops the count", () =>
+it.effect("Mark read in the row takes it out of Open and drops the count", () =>
   Effect.gen(function* markReadInRow() {
     const ada = yield* deactivatedLive;
     clickInForYou("Mark read");
     yield* caughtUp;
     const unread = yield* unreadIds(ada.client);
 
-    expect([rowsIn(FOR_YOU), inboxCounts(), rowsIn(EARLIER), unread]).toStrictEqual([
-      [],
-      [],
-      [expect.stringContaining(ENTRY)],
-      [],
-    ]);
+    expect([rowsIn(FOR_YOU), inboxCounts(), unread]).toStrictEqual([[], [], []]);
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
-it.effect("Mark all as read reads the entry, moving it to Earlier", () =>
+it.effect("Mark all as read reads the entry, taking it out of Open", () =>
   Effect.gen(function* markAll() {
     const ada = yield* deactivatedLive;
-    fireEvent.click(inPane().getByRole("button", { name: "Mark all as read" }));
+    fireEvent.click(inPane().getByRole("button", { name: "Mark all done" }));
     yield* caughtUp;
     const unread = yield* unreadIds(ada.client);
 
-    expect([rowsIn(FOR_YOU), inboxCounts(), rowsIn(EARLIER), unread]).toStrictEqual([
-      [],
-      [],
-      [expect.stringContaining(ENTRY)],
-      [],
-    ]);
+    expect([rowsIn(FOR_YOU), inboxCounts(), unread]).toStrictEqual([[], [], []]);
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
-it.effect("a second tab drops the row from For you as soon as another session's Reactivate reads the entry", () =>
+it.effect("a second tab drops the row from Needs you as soon as another session's Reactivate reads the entry", () =>
   Effect.gen(function* reactivateElsewhere() {
     const ada = yield* deactivatedLive;
     yield* answer(() => ada.client.reactivateIdentity("triage-agent"));
     yield* caughtUp;
 
-    expect([rowsIn(FOR_YOU), inboxCounts(), rowsIn(EARLIER)]).toStrictEqual([[], [], [expect.stringContaining(ENTRY)]]);
+    expect([rowsIn(FOR_YOU), inboxCounts()]).toStrictEqual([[], []]);
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
@@ -137,7 +125,7 @@ function refusingMarkRead(client: CookoutClient): CookoutClient {
   return { ...client, markDeactivatedQuietAgentRead: () => Promise.reject(new Error("refused")) };
 }
 
-it.effect("an entry read in another session while the live link was down leaves For you once it is back", () =>
+it.effect("an entry read in another session while the live link was down leaves Needs you once it is back", () =>
   Effect.gen(function* readWhileDown() {
     const ada = yield* deactivated;
     const { live, report } = cuttable();
@@ -152,7 +140,7 @@ it.effect("an entry read in another session while the live link was down leaves 
   }).pipe(Effect.provide(testCookout())),
 );
 
-it.effect("a refused Mark read keeps the row in For you", () =>
+it.effect("a refused Mark read keeps the row in Needs you", () =>
   Effect.gen(function* refusedMarkRead() {
     const ada = yield* deactivated;
     openAt({ client: refusingMarkRead(ada.client), hash: "#/inbox" });
@@ -160,11 +148,7 @@ it.effect("a refused Mark read keeps the row in For you", () =>
     clickInForYou("Mark read");
     yield* settled;
 
-    expect([rowsIn(FOR_YOU), inboxCounts(), rowsIn(EARLIER)]).toStrictEqual([
-      [expect.stringContaining(ENTRY)],
-      ["1 for you"],
-      [],
-    ]);
+    expect([rowsIn(FOR_YOU), inboxCounts()]).toStrictEqual([[expect.stringContaining(ENTRY)], ["1 for you"]]);
   }).pipe(Effect.provide(testCookout())),
 );
 
@@ -225,12 +209,12 @@ it.effect("a refused Reactivate shows its error on the row and keeps Reactivate,
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );
 
-it.effect("after a refused Reactivate, the row leaves For you once the entry is read elsewhere", () =>
+it.effect("after a refused Reactivate, the row leaves Needs you once the entry is read elsewhere", () =>
   Effect.gen(function* refusedThenReadElsewhere() {
     const ada = yield* reactivateRefused;
     yield* readOldest(ada.client);
     yield* caughtUp;
 
-    expect([rowsIn(FOR_YOU), inboxCounts(), rowsIn(EARLIER)]).toStrictEqual([[], [], [expect.stringContaining(ENTRY)]]);
+    expect([rowsIn(FOR_YOU), inboxCounts()]).toStrictEqual([[], []]);
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );

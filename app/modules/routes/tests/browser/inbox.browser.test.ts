@@ -121,7 +121,7 @@ test("acking in one tab moves the item from Activity to Earlier in another", asy
 
   await openChannel(page, channel, "Deploy at noon?");
 
-  await expect(second.getByText("You're all caught up.", { exact: true })).toBeVisible();
+  await expect(second.getByText("Nothing open", { exact: true })).toBeVisible();
   await expect(rows(second, "Earlier")).toContainText(["Deploy at noon?"]);
 });
 

@@ -6,7 +6,7 @@ import { inProfile } from "./regions.ts";
 import { testAgentDisplayName } from "../../testing/index.ts";
 
 async function forYouRow(): Promise<HTMLElement> {
-  const list = await screen.findByRole("list", { name: "For you" });
+  const list = await screen.findByRole("list", { name: "Updates" });
   return within(list).getByRole("listitem");
 }
 

@@ -7,7 +7,6 @@ import { screen } from "@testing-library/react";
 
 const NONE = 0;
 const THREE = 3;
-const TWO = 2;
 const ONE = 1;
 
 it("j and k (or the down and up arrows) step through the rows, from the first with nothing selected, stopping at the ends", {
@@ -15,9 +14,9 @@ it("j and k (or the down and up arrows) step through the rows, from the first wi
 }, async () => {
   expect.hasAssertions();
 
-  const { reader } = await threadsWithReplies({ channel: "web-inbox-keys-steps", read: THREE, unread: NONE });
+  const { reader } = await threadsWithReplies({ channel: "web-inbox-keys-steps", read: NONE, unread: THREE });
   const unmount = openWithClockStopped({ client: reader, hash: INBOX });
-  const [first = "", second = "", third = ""] = await rowAddresses({ count: THREE, label: "Earlier" });
+  const [first = "", second = "", third = ""] = await rowAddresses({ count: THREE, label: "Updates" });
   const lettered = [pressed("k"), pressed("j"), focusedHref(), pressed("j"), pressed("k")];
   const arrowed = [pressed("ArrowDown"), pressed("ArrowDown"), pressed("ArrowDown"), pressed("ArrowUp")];
   const ends = [pressed("j"), pressed("j"), pressed("k"), pressed("k"), pressed("k")];
@@ -31,29 +30,16 @@ it("j and k (or the down and up arrows) step through the rows, from the first wi
   unmount();
 });
 
-it("j moves from the last Activity row to the first Earlier row", { timeout: 8000 }, async () => {
-  expect.hasAssertions();
-
-  const { reader } = await threadsWithReplies({ channel: "web-inbox-keys-sections", read: TWO, unread: ONE });
-  const unmount = openWithClockStopped({ client: reader, hash: INBOX });
-  const [activity = ""] = await rowAddresses({ count: ONE, label: "Activity" });
-  const [earlier = ""] = await rowAddresses({ count: TWO, label: "Earlier" });
-
-  expect([pressed("j"), pressed("j"), focusedHref()]).toStrictEqual([activity, earlier, earlier]);
-
-  unmount();
-});
-
 it("o opens the selected row's thread", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
   const { channel, parents, reader } = await threadsWithReplies({
     channel: "web-inbox-keys-open",
-    read: ONE,
-    unread: NONE,
+    read: NONE,
+    unread: ONE,
   });
   const unmount = openWithClockStopped({ client: reader, hash: INBOX });
-  await rowAddresses({ count: ONE, label: "Earlier" });
+  await rowAddresses({ count: ONE, label: "Updates" });
   pressed("j");
   const open = await inConversation().findByRole("link", { name: "Open thread" });
   pressed("o");
@@ -70,9 +56,9 @@ it("o opens the selected row's thread", { timeout: 5000 }, async () => {
 it("keys held with Ctrl or Meta do nothing", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
-  const { reader } = await threadsWithReplies({ channel: "web-inbox-keys-held", read: ONE, unread: NONE });
+  const { reader } = await threadsWithReplies({ channel: "web-inbox-keys-held", read: NONE, unread: ONE });
   const unmount = openWithClockStopped({ client: reader, hash: INBOX });
-  await rowAddresses({ count: ONE, label: "Earlier" });
+  await rowAddresses({ count: ONE, label: "Updates" });
 
   expect([pressed({ ctrlKey: true, key: "j" }), pressed({ key: "ArrowDown", metaKey: true })]).toStrictEqual([
     INBOX,
@@ -87,7 +73,7 @@ it("keys outside the map, and j with no rows, do nothing", { timeout: 5000 }, as
 
   const { client } = await newIdentity({ kind: "agent", name: "web-inbox-keys-empty-reader" });
   const unmount = openWithClockStopped({ client, hash: INBOX });
-  await screen.findByText("Nothing read yet.");
+  await screen.findByText("Nothing open");
 
   expect([pressed("x"), pressed("j")]).toStrictEqual([INBOX, INBOX]);
 
@@ -99,9 +85,9 @@ it("esc goes back to the list from a conversation on a narrow window, and does n
 }, async () => {
   expect.hasAssertions();
 
-  const { reader } = await threadsWithReplies({ channel: "web-inbox-keys-escape", read: ONE, unread: NONE });
+  const { reader } = await threadsWithReplies({ channel: "web-inbox-keys-escape", read: NONE, unread: ONE });
   const unmount = openWithClockStopped({ client: reader, hash: INBOX });
-  const [address = ""] = await rowAddresses({ count: ONE, label: "Earlier" });
+  const [address = ""] = await rowAddresses({ count: ONE, label: "Updates" });
   pressed("j");
   await inConversation().findByText("Thread 0");
   const wide = pressed("Escape");

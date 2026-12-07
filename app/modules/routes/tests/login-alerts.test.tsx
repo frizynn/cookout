@@ -2,9 +2,10 @@ import type { CookoutClient, IdentityName, InboxAlert } from "../../sdk/index.ts
 import { adminClient, anonymousClient, clientWith, newIdentity } from "./identities.ts";
 import { expect, it } from "vitest";
 import { fireEvent, waitFor, within } from "@testing-library/react";
-import { inPane } from "./regions.ts";
+import { inDialog, inPane } from "./regions.ts";
 import { loginLinkWebPath } from "../../logins/index.ts";
 import { openAt } from "./render.tsx";
+import { openDone } from "./done-tab.ts";
 import { token } from "../../identities/index.ts";
 import { watched } from "./watched.ts";
 
@@ -28,10 +29,10 @@ async function closed(unmount: () => void, events: { readonly close: () => Promi
   await events.close();
 }
 
-async function liveInAlerts(shown: Readonly<RegExp>): Promise<number> {
-  const alerts = within(await inPane().findByRole("list", { name: "Alerts" }));
+async function revokesIn(shown: Readonly<RegExp>): Promise<number> {
+  const alerts = within(await inPane().findByRole("list", { name: "Needs you" }));
   await alerts.findByText(shown);
-  return alerts.queryAllByText(/Session live$/u).length;
+  return alerts.queryAllByRole("button", { name: "Revoke sessions" }).length;
 }
 
 async function laptopEnded(owner: CookoutClient): Promise<boolean> {
@@ -49,15 +50,18 @@ async function revokedFromInbox(owner: CookoutClient): Promise<readonly [number,
   const { live, stream } = watched(owner);
   const unmount = openAt({ client: owner, hash: "#/inbox", live });
   const events = await stream;
-  const shownLive = await liveInAlerts(/^New login: cookout CLI on web-login-laptop, /u);
-  fireEvent.click(inPane().getByRole("button", { name: "Revoke" }));
-  await within(inPane().element()).findByText(/Session ended$/u);
-  const revokeLeft = inPane().queryByRole("button", { name: "Revoke" });
+  const shownLive = await revokesIn(/^New login: cookout CLI on web-login-laptop/u);
+  fireEvent.click(inPane().getByRole("button", { name: "Revoke sessions" }));
+  fireEvent.click(await inDialog().findByRole("button", { name: "Revoke sessions" }));
+  await waitFor(() => {
+    expect(inPane().queryByRole("button", { name: "Revoke sessions" })).toBeNull();
+  });
+  const revokeLeft = inPane().queryByRole("button", { name: "Revoke sessions" });
   await closed(unmount, events);
   return [shownLive, revokeLeft];
 }
 
-it("a Login alert's Revoke ends its session, and then the alert shows the session ended with no Revoke", {
+it("a Login alert's Revoke sessions asks first, ends its session, and then the row has no Revoke sessions", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -107,10 +111,10 @@ async function shownAlerts(owner: CookoutClient): Promise<readonly [number, numb
   const events = await stream;
   const pane = within(inPane().element());
   const shown = [
-    await pane.findByText(/^An admin acted on your credentials: @web-login-admin revoked a session, /u),
-    await pane.findByText(/^New login: web browser, \d/u),
+    await pane.findByText(/^An admin acted on your credentials: @web-login-admin revoked a session$/u),
+    await pane.findByText(/^New login: web browser$/u),
   ];
-  const revokes = pane.getAllByRole("button", { name: "Revoke" }).length;
+  const revokes = pane.getAllByRole("button", { name: "Revoke sessions" }).length;
   await closed(unmount, events);
   return [shown.length, revokes];
 }
@@ -131,14 +135,15 @@ async function earlierLogin(owner: CookoutClient): Promise<HTMLElement | null> {
   const { live, stream } = watched(owner);
   const unmount = openAt({ client: owner, hash: "#/inbox", live });
   const events = await stream;
-  const earlier = within(await inPane().findByRole("list", { name: "Earlier" }));
-  await earlier.findByText(/^New login: cookout CLI on web-login-earlier, /u);
-  const revoke = earlier.queryByRole("button", { name: "Revoke" });
+  await openDone();
+  const done = within(await inPane().findByRole("region", { name: "Done" }));
+  await done.findByText(/^New login: cookout CLI on web-login-earlier/u);
+  const revoke = done.queryByRole("button", { name: "Revoke sessions" });
   await closed(unmount, events);
   return revoke;
 }
 
-it("a read Login alert moves to Earlier, with no Revoke even while its session lives", {
+it("a read Login alert moves to Done, with no Revoke sessions even while its session lives", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -159,14 +164,15 @@ async function linkedLogin(owner: CookoutClient): Promise<readonly [string, numb
   const { live, stream } = watched(owner);
   const unmount = openAt({ client: owner, hash: "#/inbox", live });
   const events = await stream;
-  const alerts = within(await inPane().findByRole("list", { name: "Alerts" }));
-  const shown = await alerts.findByText(/^New login from a login link: /u);
-  const revokes = alerts.getAllByRole("button", { name: "Revoke" }).length;
+  const alerts = within(await inPane().findByRole("list", { name: "Needs you" }));
+  await alerts.findByText("You signed in with a login link");
+  const shown = await alerts.findByText(/^web browser · /u);
+  const revokes = alerts.getAllByRole("button", { name: "Revoke sessions" }).length;
   await closed(unmount, events);
   return [shown.textContent, revokes];
 }
 
-it("a Login alert for a session a login link made says it came from a login link, with Revoke while it lives", {
+it("a Login alert for a session a login link made says you signed in with a login link, with Revoke sessions while it lives", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -177,7 +183,7 @@ it("a Login alert for a session a login link made says it came from a login link
   await anonymousClient().redeemLoginLink(token(secret));
 
   await expect(linkedLogin(owner.client)).resolves.toStrictEqual([
-    expect.stringMatching(/^New login from a login link: web browser, /u),
+    expect.stringMatching(/^web browser · .*1 session live/u),
     ONE,
   ]);
 });
@@ -200,9 +206,7 @@ async function consoleActShown(owner: CookoutClient): Promise<HTMLElement> {
   };
   const unmount = openAt({ client, hash: "#/inbox", live });
   const events = await stream;
-  const shown = await within(inPane().element()).findByText(
-    /^The server console acted on your credentials: sent a login link, /u,
-  );
+  const shown = await within(inPane().element()).findByText(/1 link sent from the server console/u);
   await closed(unmount, events);
   return shown;
 }

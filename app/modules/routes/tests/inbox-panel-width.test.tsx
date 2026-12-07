@@ -62,7 +62,7 @@ it("a channel row and a thread row in the Inbox open at one width, and dragging 
 
   const rows = await inboxWithBothRows("web-inbox-panel-width");
   const unmount = openWithClockStopped({ client: rows.reader, hash: "#/inbox" });
-  await screen.findByRole("list", { name: "Activity" });
+  await screen.findByRole("list", { name: "Updates" });
   const channelAtStart = await openedRow(rows.channel);
   const threadAtStart = await openedRow(rows.thread);
   const [widened, channelWidened] = await draggedThenOpened(WIDENED, rows.channel);

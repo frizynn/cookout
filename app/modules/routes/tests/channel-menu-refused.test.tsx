@@ -129,7 +129,7 @@ it("a channel's next Mark all as read clears the alert of the last one", { timeo
   await chooseFor(channel, "Mark all as read");
   await inSidebar().findByRole("alert");
   await chooseFor(channel, "Mark all as read");
-  await screen.findByText("You're all caught up.");
+  await screen.findByText("Nothing open");
 
   expect(inSidebar().queryByRole("alert")).toBeNull();
 

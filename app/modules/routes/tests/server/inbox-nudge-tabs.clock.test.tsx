@@ -34,14 +34,6 @@ function pagesShowing(name: string): number {
   return screen.queryAllByRole("list", { name }).length;
 }
 
-function earlierNudgesPerPage(): readonly number[] {
-  const counts: number[] = [];
-  for (const list of screen.getAllByRole("list", { name: "Quiet threads" })) {
-    counts.push(within(list).getAllByRole("listitem").length);
-  }
-  return counts;
-}
-
 function twoNudgesOneRead(ada: TestIdentity): Effect.Effect<void> {
   return Effect.gen(function* nudgeTwiceReadOne() {
     yield* answer(() => ada.client.createMessage({ channel: "grill", text: "Who owns the release notes?" }));
@@ -70,25 +62,25 @@ const twoPagesNudged: Effect.Effect<void, never, TestCookout | Scope.Scope> = Ef
 function clickMarkReadInFirstPage(): void {
   const [firstPane = null] = screen.getAllByRole("main");
   if (firstPane !== null) {
-    fireEvent.click(within(firstPane).getByRole("button", { name: "Mark read" }));
+    fireEvent.click(within(firstPane).getByRole("button", { name: "Done" }));
   }
 }
 
-it.effect("a nudge marked read in one page leaves For you in the person's other page too, with no reload", () =>
+it.effect("a nudge marked done in one page leaves Needs you in the person's other page too, with no reload", () =>
   Effect.gen(function* markedReadElsewhere() {
     yield* twoPagesNudged;
     yield* answer(() =>
       waitFor(() => {
-        expect([pagesShowing("For you"), pagesShowing("Quiet threads")]).toStrictEqual([TWO, TWO]);
+        expect(pagesShowing("Needs you")).toBe(TWO);
       }),
     );
     clickMarkReadInFirstPage();
     yield* answer(() =>
       waitFor(() => {
-        expect(screen.queryAllByText("You're all caught up.")).toHaveLength(TWO);
+        expect(screen.queryAllByText("Nothing open")).toHaveLength(TWO);
       }),
     );
 
-    expect([pagesShowing("For you"), earlierNudgesPerPage()]).toStrictEqual([NONE, [TWO, TWO]]);
+    expect(pagesShowing("Needs you")).toBe(NONE);
   }).pipe(Effect.scoped, Effect.provide(testCookout())),
 );

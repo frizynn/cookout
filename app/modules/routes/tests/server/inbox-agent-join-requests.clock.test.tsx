@@ -27,7 +27,7 @@ function inboxOpenFor(client: CookoutClient): Effect.Effect<void, never, Scope.S
       answer(() => stream),
       (events: EventStream) => answer(() => events.close()),
     );
-    yield* answer(() => inPane().findByText("You're all caught up."));
+    yield* answer(() => inPane().findByText("Nothing open"));
   });
 }
 
@@ -40,7 +40,7 @@ it.effect("a pending join request leaves the owner's inbox when it expires, with
     yield* answer(() => cookout.clientFor().startAgentJoin({ as: "ada/scout", host: "build-box" }));
     const shown = yield* answer(() => inPane().findByText(ROW));
     yield* Effect.andThen(settled, TestClock.adjust(LIFETIME));
-    yield* answer(() => inPane().findByText("You're all caught up."));
+    yield* answer(() => inPane().findByText("Nothing open"));
 
     expect([shown.textContent, screen.queryByText(ROW)]).toStrictEqual([ROW, null]);
   }).pipe(Effect.scoped, Effect.provide(testCookout())),

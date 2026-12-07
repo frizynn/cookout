@@ -3,6 +3,7 @@ import type { CookoutClient, DeactivatedQuietAgentId, EventStream } from "../../
 import { TestCookout, answer } from "../../../testing/server.ts";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { inPane, inSidebar } from "../regions.ts";
+import { OPEN_COUNTED } from "../done-tab.ts";
 import type { Scope } from "effect";
 import { TestClock } from "effect/testing";
 import type { TestIdentity } from "../../../testing/server.ts";
@@ -10,8 +11,7 @@ import { openAt } from "../render.tsx";
 import { watched } from "../watched.ts";
 
 const ENTRY = "@triage-agent was deactivated after 90 days with no activity.";
-const EARLIER = "Earlier deactivated agents";
-const FOR_YOU = "For you";
+const FOR_YOU = "Needs you";
 const SETTLE = "30 millis";
 const HUMAN = { kind: "human" } as const;
 
@@ -37,7 +37,7 @@ function inboxOpenFor(client: CookoutClient): Effect.Effect<void, never, Scope.S
       answer(() => stream),
       (events: EventStream) => answer(() => events.close()),
     );
-    yield* answer(() => screen.findByText("Nothing read yet."));
+    yield* answer(() => inPane().findByRole("link", { name: OPEN_COUNTED }));
   });
 }
 
@@ -106,10 +106,9 @@ function readOldest(client: CookoutClient): Effect.Effect<void> {
   });
 }
 
-const caughtUp = answer(() => inPane().findByText("You're all caught up."));
+const caughtUp = answer(() => inPane().findByText("Nothing open"));
 
 export {
-  EARLIER,
   ENTRY,
   FOR_YOU,
   HUMAN,
