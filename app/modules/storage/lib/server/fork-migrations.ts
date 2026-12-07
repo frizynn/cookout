@@ -11,6 +11,18 @@ const READ_AT_MIGRATION = `ALTER TABLE nudges ADD COLUMN read_at TEXT;
    ALTER TABLE offline_alerts ADD COLUMN read_at TEXT;
    UPDATE offline_alerts SET read_at = raised_at WHERE read = 1;`;
 
+const READ_POSITION_AT_MIGRATION = `ALTER TABLE channel_read_positions ADD COLUMN read_at TEXT;
+   ALTER TABLE thread_read_positions ADD COLUMN read_at TEXT;
+   UPDATE channel_read_positions SET read_at = (SELECT created_at FROM messages WHERE id = message_id);
+   UPDATE thread_read_positions SET read_at = (SELECT created_at FROM messages WHERE id = message_id);`;
+
+const POSTGRES_READ_POSITION_AT_MIGRATION: readonly string[] = [
+  'ALTER TABLE channel_read_positions ADD COLUMN read_at text COLLATE "C"',
+  'ALTER TABLE thread_read_positions ADD COLUMN read_at text COLLATE "C"',
+  "UPDATE channel_read_positions SET read_at = (SELECT created_at FROM messages WHERE id = message_id)",
+  "UPDATE thread_read_positions SET read_at = (SELECT created_at FROM messages WHERE id = message_id)",
+];
+
 const POSTGRES_READ_AT_MIGRATION: readonly string[] = [
   'ALTER TABLE nudges ADD COLUMN read_at text COLLATE "C"',
   "UPDATE nudges SET read_at = raised_at WHERE read",
@@ -23,6 +35,7 @@ export const forkMigrations: readonly string[] = [
   WAKE_MIGRATION,
   CHANNEL_LAYOUT_MIGRATION,
   READ_AT_MIGRATION,
+  READ_POSITION_AT_MIGRATION,
 ];
 
 export const forkPostgresMigrations: readonly (readonly string[])[] = [
@@ -30,4 +43,5 @@ export const forkPostgresMigrations: readonly (readonly string[])[] = [
   POSTGRES_WAKE_MIGRATION,
   POSTGRES_CHANNEL_LAYOUT_MIGRATION,
   POSTGRES_READ_AT_MIGRATION,
+  POSTGRES_READ_POSITION_AT_MIGRATION,
 ];

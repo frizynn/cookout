@@ -961,6 +961,7 @@ interface OfflineAlert {
   readonly offlineReason: OfflineReason;
   readonly raisedAt: IsoTime;
   readonly read: boolean;
+  readonly readAt?: IsoTime;
   readonly backOnlineAt?: IsoTime;
   readonly trigger?: TriggerFailure;
 }
@@ -993,6 +994,7 @@ interface LoginAlert {
   readonly login: LoginAlertEvent;
   readonly raisedAt: IsoTime;
   readonly read: boolean;
+  readonly readAt?: IsoTime;
 }
 /** Any alert an Inbox holds: an offline alert or a Login alert. */
 type InboxAlert = OfflineAlert | LoginAlert;
@@ -1079,6 +1081,7 @@ interface Nudge {
 /** A nudge in the inbox history: `read` says it has been read. */
 interface InboxHistoryNudge extends Nudge {
   readonly read: boolean;
+  readonly readAt?: IsoTime;
 }
 /** The answer to marking a nudge read: the nudge, now read. */
 interface NudgeResponse {
@@ -1126,6 +1129,7 @@ interface InboxResponse {
 /** An item in the inbox history: `read` says the identity's read position for its scope is at or after it. */
 interface InboxHistoryItem extends InboxItem {
   readonly read: boolean;
+  readonly readAt?: IsoTime;
 }
 /** The query of an inbox history page. With no `before`, the page is the newest items. */
 interface InboxHistoryQuery {

@@ -36,6 +36,7 @@ const AlertRow = Schema.Struct({
   offline_reason: Schema.NullOr(Schema.Literals(offlineReasons)),
   raised_at: IsoTimeSchema,
   read: Schema.Literals([UNREAD, READ]),
+  read_at: Schema.NullOr(IsoTimeSchema),
   trigger_error: Schema.NullOr(Schema.String),
   trigger_message: Schema.NullOr(MessageIdColumn),
   trigger_status: Schema.NullOr(Schema.Int),
@@ -76,8 +77,15 @@ function offlineAlertOf(row: Row, fields: Pick<OfflineAlert, "id" | "raisedAt" |
   }).pipe(Option.map((offline) => ({ ...offline, ...fields, ...triggerOf(row), ...backOnlineOf(row) })));
 }
 
+function readAtOf(row: Row): { readonly readAt?: IsoTime } {
+  if (Predicate.isNull(row.read_at)) {
+    return {};
+  }
+  return { readAt: row.read_at };
+}
+
 function alertOf(row: Row): Option.Option<StoredInboxAlert> {
-  const fields = { id: row.id, raisedAt: row.raised_at, read: row.read === READ };
+  const fields = { id: row.id, raisedAt: row.raised_at, read: row.read === READ, ...readAtOf(row) };
   if (Predicate.isNull(row.login_kind)) {
     return offlineAlertOf(row, fields);
   }
@@ -109,7 +117,7 @@ function isStoredLoginAlert(alert: StoredInboxAlert): alert is StoredLoginAlert 
   return "login" in alert;
 }
 
-const COLUMNS = `id, agent_name, offline_reason, raised_at, read, back_online_at, trigger_message, trigger_status,
+const COLUMNS = `id, agent_name, offline_reason, raised_at, read, read_at, back_online_at, trigger_message, trigger_status,
   trigger_error, ${LOGIN_COLUMNS}`;
 
 type TriggerColumns = readonly [SqlValue, SqlValue, SqlValue];

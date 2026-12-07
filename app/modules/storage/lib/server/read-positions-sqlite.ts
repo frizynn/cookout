@@ -122,11 +122,15 @@ interface MoveSql {
 
 function moveSql(greatest: string): MoveSql {
   return {
-    channel: `INSERT INTO channel_read_positions (identity_name, channel, message_id) VALUES (?, ?, ?)
-  ON CONFLICT (identity_name, channel) DO UPDATE SET message_id = ${greatest}(channel_read_positions.message_id, excluded.message_id)
+    channel: `INSERT INTO channel_read_positions (identity_name, channel, message_id, read_at) VALUES (?, ?, ?, ?)
+  ON CONFLICT (identity_name, channel) DO UPDATE SET message_id = ${greatest}(channel_read_positions.message_id, excluded.message_id),
+    read_at = CASE WHEN excluded.message_id > channel_read_positions.message_id THEN excluded.read_at
+      ELSE channel_read_positions.read_at END
   RETURNING message_id`,
-    thread: `INSERT INTO thread_read_positions (identity_name, thread_id, message_id) VALUES (?, ?, ?)
-  ON CONFLICT (identity_name, thread_id) DO UPDATE SET message_id = ${greatest}(thread_read_positions.message_id, excluded.message_id)
+    thread: `INSERT INTO thread_read_positions (identity_name, thread_id, message_id, read_at) VALUES (?, ?, ?, ?)
+  ON CONFLICT (identity_name, thread_id) DO UPDATE SET message_id = ${greatest}(thread_read_positions.message_id, excluded.message_id),
+    read_at = CASE WHEN excluded.message_id > thread_read_positions.message_id THEN excluded.read_at
+      ELSE thread_read_positions.read_at END
   RETURNING message_id`,
   };
 }
@@ -146,11 +150,11 @@ interface Acking extends Reading {
   readonly message: Message;
 }
 
-function movePosition({ db, identity, message }: Acking, scope: Scope): Fails<unknown> {
+function movePosition({ at, db, identity, message }: Acking, scope: Scope): Fails<unknown> {
   if (Predicate.isNull(scope.thread)) {
-    return db.get(MOVE_SQL[db.dialect].channel, identity, scope.channel, message.id);
+    return db.get(MOVE_SQL[db.dialect].channel, identity, scope.channel, message.id, at);
   }
-  return db.get(MOVE_SQL[db.dialect].thread, identity, scope.thread, message.id);
+  return db.get(MOVE_SQL[db.dialect].thread, identity, scope.thread, message.id, at);
 }
 
 function ackIn(acking: Acking): Fails<AckedMessage> {

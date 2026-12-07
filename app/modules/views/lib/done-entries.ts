@@ -1,6 +1,6 @@
 import type { InboxAlert, InboxHistoryNudge, InboxItem } from "../../sdk/index.ts";
 import { alertGroupsOf, groupDetailOf } from "./alert-groups.ts";
-import { dayLabel, dayOf, isWithinDays, millisOf } from "../../format/index.ts";
+import { dayLabel, dayOf, isWithinDays, millisOf, nowIso } from "../../format/index.ts";
 import { firstLineOf } from "./first-line.ts";
 import { oldestOf } from "./use-inbox-row-menu.ts";
 import { rowsOf } from "../../unread/index.ts";
@@ -43,12 +43,23 @@ function latestOf(times: readonly string[]): string {
   return times.toSorted().at(LAST) ?? "";
 }
 
+function resolvedAt(done: { readonly readAt?: string }): string {
+  return done.readAt ?? nowIso();
+}
+
+function itemResolvedAt(item: InboxItem): string {
+  if ("readAt" in item && typeof item.readAt === "string") {
+    return item.readAt;
+  }
+  return nowIso();
+}
+
 function messageEntries(sources: DoneSources): readonly DoneEntry[] {
   return rowsOf({ items: sources.items, me: sources.me }).map((row) => {
     const { channel, message } = row.latest;
     const first = oldestOf(row).message.id;
     return {
-      at: message.createdAt,
+      at: latestOf(row.items.map(itemResolvedAt)),
       back: () => {
         sources.markUnread(first);
       },
@@ -64,7 +75,7 @@ function nudgeEntries(sources: DoneSources): readonly DoneEntry[] {
   return sources.nudges
     .filter(({ read }) => read)
     .map((nudge) => ({
-      at: nudge.raisedAt,
+      at: resolvedAt(nudge),
       back: () => {
         sources.markNudgeUnread(nudge.id);
       },
@@ -76,18 +87,18 @@ function nudgeEntries(sources: DoneSources): readonly DoneEntry[] {
 }
 
 function alertEntries(sources: DoneSources): readonly DoneEntry[] {
-  const read = sources.alerts.filter((alert) => alert.read && isKept(alert.raisedAt));
-  const days = Map.groupBy(read, ({ raisedAt }) => dayOf(raisedAt));
+  const read = sources.alerts.filter((alert) => alert.read && isKept(resolvedAt(alert)));
+  const days = Map.groupBy(read, (alert) => dayOf(resolvedAt(alert)));
   return [...days.values()].flatMap((alerts: readonly InboxAlert[]) =>
     alertGroupsOf(alerts).map((group) => ({
-      at: latestOf(group.alerts.map(({ raisedAt }) => raisedAt)),
+      at: latestOf(group.alerts.map(resolvedAt)),
       back: () => {
         for (const alert of group.alerts) {
           sources.markAlertUnread(alert.id);
         }
       },
       detail: groupDetailOf(group),
-      key: `alert ${dayOf(latestOf(group.alerts.map(({ raisedAt }) => raisedAt)))} ${group.key}`,
+      key: `alert ${dayOf(latestOf(group.alerts.map(resolvedAt)))} ${group.key}`,
       kind: "alert",
       title: group.text,
     })),
@@ -105,9 +116,4 @@ function doneDaysOf(sources: DoneSources): readonly DoneDay[] {
   }));
 }
 
-function isOlderThanKept(items: readonly InboxItem[]): boolean {
-  const oldest = items.map(({ message }) => message.createdAt).at(LAST);
-  return typeof oldest === "string" && !isKept(oldest);
-}
-
-export { type DoneDay, type DoneEntry, type DoneKind, type DoneSources, doneDaysOf, isOlderThanKept };
+export { type DoneDay, type DoneEntry, type DoneKind, type DoneSources, doneDaysOf };

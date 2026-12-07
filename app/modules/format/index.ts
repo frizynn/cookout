@@ -122,6 +122,14 @@ export function millisOf(iso: string): number {
 }
 
 /**
+ * The current time as an ISO time.
+ * @returns It, such as `2026-12-07T12:00:00.000Z`.
+ */
+export function nowIso(): string {
+  return new Date().toISOString();
+}
+
+/**
  * Whether a time is less than some days old, by the current time, such as what the Inbox's Done keeps.
  * @param time The ISO time and the days.
  * @returns `true` while fewer than `days` days have passed since it.

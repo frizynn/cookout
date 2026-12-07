@@ -159,6 +159,7 @@ export interface OfflineAlert {
   readonly offlineReason: OfflineReason;
   readonly raisedAt: IsoTime;
   readonly read: boolean;
+  readonly readAt?: IsoTime;
   readonly backOnlineAt?: IsoTime;
   readonly trigger?: TriggerFailure;
 }
@@ -219,6 +220,7 @@ export interface LoginAlert {
   readonly login: LoginAlertEvent;
   readonly raisedAt: IsoTime;
   readonly read: boolean;
+  readonly readAt?: IsoTime;
 }
 
 /** Any alert an Inbox holds: an offline alert or a Login alert. */

@@ -1,8 +1,8 @@
 import type { DoneDay, DoneSources } from "./done-entries.ts";
-import { doneDaysOf, isOlderThanKept } from "./done-entries.ts";
 import { useMemo, useSyncExternalStore } from "react";
 import type { InboxItem } from "../../sdk/index.ts";
 import type { Unread } from "../../unread/index.ts";
+import { doneDaysOf } from "./done-entries.ts";
 
 interface DoneShown {
   readonly days: readonly DoneDay[];
@@ -43,7 +43,7 @@ function nudgesOf(state: NudgesState): DoneSources["nudges"] {
 }
 
 function hasMoreOf(state: EarlierState): boolean {
-  return state.status === "loaded" && state.hasMore && !isOlderThanKept(state.items);
+  return state.status === "loaded" && state.hasMore;
 }
 
 function useDoneDays({ me, unread }: DoneOf): DoneShown {

@@ -8,6 +8,8 @@ import type {
   StoredInboxItem,
 } from "./inbox.ts";
 import type { Message, MessageId, ReadReceipt, TopLevelMessage } from "../../../messages/index.ts";
+import { READ_AT, reasonOf, stamped } from "./inbox-history-read-at.ts";
+import type { ReadAt, Reason } from "./inbox-history-read-at.ts";
 import {
   ackAllIn,
   ackIn,
@@ -18,10 +20,8 @@ import {
 } from "./read-positions-sqlite.ts";
 import { followersOf, mentionsOwnAuthor, newestPerScope, reasonsIn, routeReasonOf, routedTo } from "./inbox.ts";
 import type { IdentityName } from "../../../identities/index.ts";
-import type { InboxReason } from "../../../inbox/index.ts";
 import type { SqlDatabase } from "./adapters/sql-database.ts";
 import type { StorageUnavailable } from "./errors.ts";
-import { inboxReasons } from "../../../inbox/index.ts";
 import { isFalse } from "./adapters/sql-database.ts";
 import { threadIdOf } from "./messages.ts";
 import { unreadable } from "./errors.ts";
@@ -47,7 +47,8 @@ interface InboxOn {
 interface Reasoned {
   readonly message: Message;
   readonly read: boolean;
-  readonly reasons: readonly InboxReason[];
+  readonly readAt: ReadAt;
+  readonly reasons: readonly Reason["reason"][];
 }
 
 const ONE_AT_A_TIME = { concurrency: 1 } as const;
@@ -56,11 +57,9 @@ const FOLLOW = "INSERT INTO follows (identity_name, thread_id) VALUES (?, ?) ON 
 
 const ROUTE = "INSERT INTO message_routes (identity_name, message_id, reason) VALUES (?, ?, ?) ON CONFLICT DO NOTHING";
 
-const READ = 1;
 const UNREAD = 0;
 const ALL_IDS = Number.MAX_SAFE_INTEGER;
 const ONE_MORE = 1;
-const ReasonRow = Schema.Struct({ read: Schema.Literals([UNREAD, READ]), reason: Schema.Literals(inboxReasons) });
 const FOUND = 1;
 const NOTHING_SEEN = 0;
 const isFoundRow = Schema.is(Schema.Struct({ found: Schema.Literal(FOUND) }));
@@ -109,7 +108,8 @@ function historySql(db: SqlDatabase, columns: string): string {
       WHERE ${SHOWN} UNION ALL ${REACTED}),
     page (id) AS (SELECT DISTINCT id FROM listed WHERE id < ?2 ORDER BY id DESC LIMIT ?3)
     SELECT ${columns}, listed.reason AS reason,
-      CASE WHEN listed.reason = 'reaction' THEN ${seenReactionsSql(db)} ELSE messages.id <= ${MARKER} END AS read
+      CASE WHEN listed.reason = 'reaction' THEN ${seenReactionsSql(db)} ELSE messages.id <= ${MARKER} END AS read,
+      ${READ_AT} AS read_at
     FROM messages JOIN page USING (id) JOIN listed USING (id)
     ORDER BY messages.id DESC, listed.reason`;
 }
@@ -144,8 +144,8 @@ function recordAppended({ db, message }: Appended): Fails<readonly ReadReceipt[]
 function reasonedRow(reader: MessageReader, row: unknown): Fails<Reasoned> {
   return Effect.gen(function* readReasonedRow() {
     const message = yield* reader.toMessage(row);
-    const { read, reason } = yield* Schema.decodeUnknownEffect(ReasonRow)(row).pipe(Effect.mapError(unreadable));
-    return { message, read: read === READ, reasons: [reason] };
+    const { read, readAt, reason } = yield* reasonOf(row);
+    return { message, read, readAt, reasons: [reason] };
   });
 }
 
@@ -154,11 +154,13 @@ function grouped(rows: readonly Reasoned[]): readonly Reasoned[] {
   return Arr.flatMap(ids, (id) => {
     const same = Arr.filter(rows, (row) => row.message.id === id);
     const reasons = reasonsIn(Arr.flatMap(same, (row) => row.reasons));
-    return Option.toArray(Option.map(Arr.head(same), ({ message, read }) => ({ message, read, reasons })));
+    return Option.toArray(
+      Option.map(Arr.head(same), ({ message, read, readAt }) => ({ message, read, readAt, reasons })),
+    );
   });
 }
 
-function withParent(reader: MessageReader, { message, read, reasons }: Reasoned): Fails<StoredHistoryItem> {
+function withParent(reader: MessageReader, { message, read, readAt, reasons }: Reasoned): Fails<StoredHistoryItem> {
   return reader.findMessage(threadIdOf(message)).pipe(
     Effect.filterOrFail(
       (parent): parent is TopLevelMessage => Predicate.isNotUndefined(parent) && parent.kind === "top-level",
@@ -166,9 +168,9 @@ function withParent(reader: MessageReader, { message, read, reasons }: Reasoned)
     ),
     Effect.map((parent): StoredHistoryItem => {
       if (message.kind === "top-level") {
-        return { message: parent, parent, read, reasons };
+        return { message: parent, parent, read, reasons, ...stamped(readAt) };
       }
-      return { message, parent, read, reasons };
+      return { message, parent, read, reasons, ...stamped(readAt) };
     }),
   );
 }

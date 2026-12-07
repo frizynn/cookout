@@ -99,16 +99,16 @@ function withChannels<Item extends StoredItem>(
 }
 
 function historyNudgeIn(channels: readonly Channel[]): (stored: StoredNudge) => readonly InboxHistoryNudge[] {
-  return ({ id, kind, parent, raisedAt, read }) =>
+  return ({ recipient: _recipient, ...stored }) =>
     Option.toArray(
       Option.map(
-        Arr.findFirst(channels, (channel) => channel.name === parent.channel),
-        (channel) => ({ channel, id, kind, parent, raisedAt, read, text: nudgeTexts[kind] }),
+        Arr.findFirst(channels, (channel) => channel.name === stored.parent.channel),
+        (channel) => ({ ...stored, channel, text: nudgeTexts[stored.kind] }),
       ),
     );
 }
 
-function withoutRead({ read: _read, ...nudge }: InboxHistoryNudge): Nudge {
+function withoutRead({ read: _read, readAt: _readAt, ...nudge }: InboxHistoryNudge): Nudge {
   return nudge;
 }
 

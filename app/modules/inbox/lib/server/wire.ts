@@ -69,7 +69,7 @@ const nudgeFields = {
 const NudgeSchema = matchesWire<Nudge>()(Schema.Struct(nudgeFields));
 
 const InboxHistoryNudgeSchema = matchesWire<InboxHistoryNudge>()(
-  Schema.Struct({ ...nudgeFields, read: Schema.Boolean }),
+  Schema.Struct({ ...nudgeFields, read: Schema.Boolean, readAt: Schema.optionalKey(IsoTimeSchema) }),
 );
 
 const NudgeResponseSchema = matchesWire<NudgeResponse>()(Schema.Struct({ nudge: InboxHistoryNudgeSchema }));
@@ -124,7 +124,7 @@ const InboxAgentJoinRequestSchema = matchesWire<InboxAgentJoinRequest>()(
 );
 
 const InboxHistoryItemSchema = matchesWire<InboxHistoryItem>()(
-  Schema.Struct({ ...inboxItemFields, read: Schema.Boolean }),
+  Schema.Struct({ ...inboxItemFields, read: Schema.Boolean, readAt: Schema.optionalKey(IsoTimeSchema) }),
 );
 
 const TriggerFailureSchema = matchesWire<TriggerFailure>()(
@@ -143,6 +143,7 @@ const OfflineAlertSchema = matchesWire<OfflineAlert>()(
     offlineReason: Schema.Literals(offlineReasons),
     raisedAt: IsoTimeSchema,
     read: Schema.Boolean,
+    readAt: Schema.optionalKey(IsoTimeSchema),
     trigger: Schema.optionalKey(TriggerFailureSchema),
   }),
 );
@@ -175,6 +176,7 @@ const LoginAlertSchema = matchesWire<LoginAlert>()(
     login: LoginAlertEventSchema,
     raisedAt: IsoTimeSchema,
     read: Schema.Boolean,
+    readAt: Schema.optionalKey(IsoTimeSchema),
   }),
 );
 

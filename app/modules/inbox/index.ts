@@ -73,6 +73,7 @@ export interface Nudge {
 /** A nudge in the inbox history: `read` says it has been read. */
 export interface InboxHistoryNudge extends Nudge {
   readonly read: boolean;
+  readonly readAt?: IsoTime;
 }
 
 /** The answer to marking a nudge read: the nudge, now read. */
@@ -138,6 +139,7 @@ export interface InboxResponse {
 /** An item in the inbox history: `read` says the identity's read position for its scope is at or after it. */
 export interface InboxHistoryItem extends InboxItem {
   readonly read: boolean;
+  readonly readAt?: IsoTime;
 }
 
 /** The query of an inbox history page. With no `before`, the page is the newest items. */

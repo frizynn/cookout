@@ -14,6 +14,7 @@ import { tokenHash } from "../../../identities/index.ts";
 
 type NewOfflineAlert = Parameters<Storage["Service"]["recordOfflineAlert"]>["0"];
 
+const READ_AT_START = isoTime("1970-01-01T00:00:00.000Z");
 const HASH_LENGTH = 64;
 const ONE_AT_A_TIME = { concurrency: 1, discard: true } as const;
 
@@ -143,7 +144,7 @@ it.effect.each(storageLayers)(
       const ada = yield* storage.listAlerts(nameOf("ada"));
       const bob = yield* storage.listAlerts(nameOf("bob"));
 
-      expect(upTo).toStrictEqual([{ ...adasDropStored, read: true }]);
+      expect(upTo).toStrictEqual([{ ...adasDropStored, read: true, readAt: READ_AT_START }]);
       expect(again).toMatchObject([{ id: third, read: true }]);
       expect([readFlags(ada), readFlags(bob)]).toStrictEqual([[true, true], [false]]);
     }),

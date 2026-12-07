@@ -32,7 +32,7 @@ const NUDGES_MIGRATION = `CREATE TABLE nudges (
      since TEXT NOT NULL
    ) STRICT;`;
 
-const COLUMNS = "id, thread, recipient, kind, raised_at, read";
+const COLUMNS = "id, thread, recipient, kind, raised_at, read, read_at";
 
 const IdentityNameColumn = Schema.String.pipe(Schema.refine(isIdentityName));
 
@@ -41,6 +41,7 @@ const NudgeRow = Schema.Struct({
   kind: Schema.Literals(nudgeKinds),
   raised_at: IsoTimeSchema,
   read: Schema.Literals([UNREAD, READ]),
+  read_at: Schema.NullOr(IsoTimeSchema),
   recipient: Schema.NullOr(IdentityNameColumn),
   thread: Schema.Int.pipe(Schema.refine(isMessageId)),
 });
@@ -56,6 +57,7 @@ function nudgeRow(row: unknown): Fails<NudgeRecord> {
         kind: decoded.kind,
         raisedAt: decoded.raised_at,
         read: decoded.read === READ,
+        readAt: decoded.read_at,
         recipient: decoded.recipient,
         thread: decoded.thread,
       }),
