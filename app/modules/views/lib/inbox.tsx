@@ -15,6 +15,7 @@ const CONVERSATION = "Conversation";
 
 interface InboxProps {
   readonly composer: Composer;
+  readonly done: boolean;
   readonly edge: PanelEdgeParts;
   readonly keymap: InboxKeys["keymap"];
   readonly unread: Unread;
@@ -28,17 +29,18 @@ export function InboxView(props: InboxProps): ReactNode {
   const { composer, keymap, me, selected, unread } = props;
   const state = useSyncExternalStore(unread.subscribe, unread.snapshot);
   const rows = useInboxRows({ me, selected, state, unread });
-  const { agentJoinRequests, deactivatedQuietAgents, deactivationOffers, nudges } = unread;
+  const { agentJoinRequests, deactivatedQuietAgents, deactivationOffers, doneNote, nudges } = unread;
   const { identities } = composer;
   const notices = useMemo(
-    () => ({ agentJoinRequests, deactivatedQuietAgents, deactivationOffers, identities, nudges }),
-    [agentJoinRequests, deactivatedQuietAgents, deactivationOffers, nudges, identities],
+    () => ({ agentJoinRequests, deactivatedQuietAgents, deactivationOffers, doneNote, identities, nudges }),
+    [agentJoinRequests, deactivatedQuietAgents, deactivationOffers, doneNote, nudges, identities],
   );
   const { watch } = useContext(LandingContext);
   useInboxKeys({ conversation: CONVERSATION, keymap, selected, watch });
   return (
     <>
       <InboxList
+        done={props.done}
         keymap={keymap}
         me={me}
         notices={notices}

@@ -1,14 +1,16 @@
 import type { ComponentProps, ReactNode } from "react";
+import type { DoneNote, UnreadState } from "../../unread/index.ts";
 import { ForYouNotices } from "./for-you-notices.tsx";
 import type { InboxRows } from "./use-inbox-rows.ts";
 import { InboxSection } from "./inbox-section.tsx";
 import type { InboxSelection } from "../../paths/index.ts";
+import { NeedsYouAlerts } from "./needs-you-alerts.tsx";
 import type { NoticeActions } from "./for-you-notices.tsx";
-import type { UnreadState } from "../../unread/index.ts";
+import { needsYouCountOf } from "./open-count.ts";
 
 const NONE = 0;
 
-const TEXT = { activity: "Activity", forYou: "For you" } as const;
+const TEXT = { needsYou: "Needs you", updates: "Updates" } as const;
 
 type Loaded = Extract<UnreadState, { readonly status: "loaded" }>;
 
@@ -19,7 +21,8 @@ interface InboxSectionsProps {
   readonly rows: InboxRows;
   readonly selected: InboxSelection | null;
   readonly notices: NoticeActions;
-  readonly besides: number;
+  readonly alertStore: ComponentProps<typeof NeedsYouAlerts>["store"];
+  readonly doneNote: DoneNote;
 }
 
 export function InboxSections(props: InboxSectionsProps): ReactNode {
@@ -28,12 +31,12 @@ export function InboxSections(props: InboxSectionsProps): ReactNode {
     <>
       <InboxSection
         actions={props.actions}
-        besides={props.besides}
-        forYou
+        besides={needsYouCountOf(unread)}
         me={me}
         rows={rows}
         selected={selected}
-        title={TEXT.forYou}
+        title={TEXT.needsYou}
+        withRows={false}
       >
         <ForYouNotices
           actions={props.notices}
@@ -42,15 +45,16 @@ export function InboxSections(props: InboxSectionsProps): ReactNode {
           nudges={unread.nudges}
           offers={unread.deactivationOffers}
         />
+        <NeedsYouAlerts alerts={unread.alerts} doneNote={props.doneNote} store={props.alertStore} />
       </InboxSection>
       <InboxSection
         actions={props.actions}
         besides={NONE}
-        forYou={false}
         me={me}
         rows={rows}
         selected={selected}
-        title={TEXT.activity}
+        title={TEXT.updates}
+        withRows
       />
     </>
   );

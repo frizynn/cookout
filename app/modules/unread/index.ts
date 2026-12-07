@@ -104,6 +104,8 @@ import type {
 import type { ChannelName, MessageId } from "../sdk/index.ts";
 import type { NewLine, WithNewLines } from "./lib/new-lines.ts";
 import { inboxMovesBack, inboxNewLine } from "../board/index.ts";
+import type { DoneNote } from "./lib/done-note.ts";
+import { createDoneNote } from "./lib/done-note.ts";
 import { inboxStoresOf } from "./lib/inbox-stores.ts";
 import { withNewLines } from "./lib/new-lines.ts";
 
@@ -157,6 +159,8 @@ export interface Unread {
    * refused: a store of its own.
    */
   readonly agentJoinRequests: AgentJoinRequests;
+  /** The last thing marked done in the Inbox and its Undo, until the next one, an Undo or a dismissal. */
+  readonly doneNote: DoneNote;
 }
 
 /** What the unread store is made with: the board store, whose client, page size and live stream it reads by. */
@@ -178,6 +182,7 @@ export function createUnread(options: UnreadOptions): Unread {
     alerts: stores.alerts,
     deactivatedQuietAgents: stores.deactivatedQuietAgents,
     deactivationOffers: stores.deactivationOffers,
+    doneNote: createDoneNote(),
     earlier: stores.earlier,
     heard: boardStore.subscribeShowing("inbox"),
     lineAt: (channel, thread) => inboxNewLine({ channel, state: boardStore.snapshot(), thread }),
@@ -214,6 +219,7 @@ export type {
   UnreadState,
 } from "./lib/inbox-stores.ts";
 export type { Selection } from "./lib/selection.ts";
+export type { DoneNote, DoneNoteState } from "./lib/done-note.ts";
 export {
   type InboxRow,
   NO_COUNTS,

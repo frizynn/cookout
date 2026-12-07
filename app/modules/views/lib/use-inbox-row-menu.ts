@@ -5,10 +5,11 @@ import type { Keymap } from "../../keymap/index.ts";
 import { hrefOf } from "../../paths/index.ts";
 import { useMemo } from "react";
 
-const TEXT = { label: "Inbox row actions", markRead: "Mark read", markUnread: "Mark unread", open: "Open in channel" };
+const TEXT = { label: "Inbox row actions", markRead: "Mark done", markUnread: "Back to Open", open: "Open in channel" };
 
 interface InboxRowActions {
   readonly ack: (id: MessageId) => void;
+  readonly markDone: (row: InboxRow) => void;
   readonly markUnread: (id: MessageId) => void;
   readonly shortcutOf: Keymap["shortcutOf"];
 }
@@ -48,7 +49,7 @@ function readChoice({ actions, row, unread }: ReadChoiceOf): MenuChoice {
       keys: actions.shortcutOf("markRowRead"),
       label: TEXT.markRead,
       onSelect: () => {
-        actions.ack(row.latest.message.id);
+        actions.markDone(row);
       },
     };
   }
@@ -84,4 +85,4 @@ function useInboxRowMenu({ actions, row, unread }: InboxRowMenuOf): ActionMenuPa
   }, [actions, row, unread]);
 }
 
-export { type InboxRowActions, useInboxRowMenu };
+export { type InboxRowActions, oldestOf, useInboxRowMenu };

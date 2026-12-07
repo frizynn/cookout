@@ -2,6 +2,7 @@ import { FeedRow, FeedText } from "../../design-system/feed.tsx";
 import { contextOf, whyText } from "./inbox-row-text.ts";
 import type { InboxRow } from "../../unread/index.ts";
 import type { InboxRowActions } from "./use-inbox-row-menu.ts";
+import { InboxRowDone } from "./inbox-row-done.tsx";
 import { MentionText } from "./mention-text.tsx";
 import type { ReactNode } from "react";
 import { hrefOf } from "../../paths/index.ts";
@@ -79,6 +80,7 @@ export function InboxRowView(props: InboxRowViewProps): ReactNode {
       <FeedText unread={props.unread}>
         <MentionText me={props.me} message={message} />
       </FeedText>
+      {props.unread && <InboxRowDone actions={props.actions} row={row} />}
     </FeedRow>
   );
 }

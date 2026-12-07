@@ -1,30 +1,45 @@
-import { RowActions, RowIconButton } from "../../design-system/feed.tsx";
+import type { DoneNote, Nudges } from "../../unread/index.ts";
+import { RowActions, RowButton } from "../../design-system/feed.tsx";
 import type { Nudge } from "../../sdk/index.ts";
 import { NudgeRow } from "./nudge-row.tsx";
-import type { Nudges } from "../../unread/index.ts";
 import type { ReactNode } from "react";
+import { firstLineOf } from "./first-line.ts";
 import { useCallback } from "react";
 
-const TEXT = { close: "Close", markRead: "Mark read" } as const;
+const TEXT = { close: "Close thread", closed: "Closed: ", done: "Done", marked: "Done: " } as const;
 
 interface UnreadNudgeRowProps {
   readonly nudge: Nudge;
-  readonly nudges: Pick<Nudges, "close" | "markRead">;
+  readonly nudges: Pick<Nudges, "close" | "markRead" | "markUnread" | "reopen">;
+  readonly doneNote: DoneNote;
 }
 
 export function UnreadNudgeRow(props: UnreadNudgeRowProps): ReactNode {
-  const { nudge, nudges } = props;
+  const { doneNote, nudge, nudges } = props;
+  const line = firstLineOf(nudge.parent.text);
   const handleClose = useCallback(() => {
     nudges.close(nudge);
-  }, [nudges, nudge]);
+    doneNote.show({
+      text: `${TEXT.closed}${line}`,
+      undo: () => {
+        nudges.reopen(nudge);
+      },
+    });
+  }, [doneNote, line, nudges, nudge]);
   const handleMarkRead = useCallback(() => {
     nudges.markRead(nudge.id);
-  }, [nudges, nudge]);
+    doneNote.show({
+      text: `${TEXT.marked}${line}`,
+      undo: () => {
+        nudges.markUnread(nudge.id);
+      },
+    });
+  }, [doneNote, line, nudges, nudge]);
   return (
     <NudgeRow nudge={nudge} unread>
       <RowActions>
-        <RowIconButton icon="close" label={TEXT.close} onClick={handleClose} />
-        <RowIconButton icon="mark-read" label={TEXT.markRead} onClick={handleMarkRead} />
+        <RowButton onClick={handleClose}>{TEXT.close}</RowButton>
+        <RowButton onClick={handleMarkRead}>{TEXT.done}</RowButton>
       </RowActions>
     </NudgeRow>
   );

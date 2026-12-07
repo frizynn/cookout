@@ -41,8 +41,8 @@ interface Filled {
 function setUp(storage: Storage["Service"]): Effect.Effect<void, StorageUnavailable> {
   return Effect.all(
     [
-      storage.createIdentity(identity("ann"), hashA),
-      storage.createIdentity(identity("bob"), hashB),
+      storage.createIdentity(identity("ann", { kind: "human" }), hashA),
+      storage.createIdentity(identity("bob", { kind: "human" }), hashB),
       storage.addWebhookCommand(command("deploy"), handler("deploy")),
       storage.createChannel(channel("grill", { description: "Grill it" })),
       storage.createChannel(channel("lounge")),

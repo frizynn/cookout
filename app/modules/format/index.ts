@@ -26,6 +26,7 @@
  * This is the web UI's one reader of `Date` and its one clock.
  */
 const DAY = 1;
+const DAY_MS = 86_400_000;
 const SECOND = 1000;
 const TEN_SECONDS = 10;
 const SECONDS_IN_MINUTE = 60;
@@ -118,6 +119,15 @@ export function dayOf(iso: string): string {
  */
 export function millisOf(iso: string): number {
   return Date.parse(iso);
+}
+
+/**
+ * Whether a time is less than some days old, by the current time, such as what the Inbox's Done keeps.
+ * @param time The ISO time and the days.
+ * @returns `true` while fewer than `days` days have passed since it.
+ */
+export function isWithinDays(time: { readonly iso: string; readonly days: number }): boolean {
+  return Date.parse(time.iso) + time.days * DAY_MS > Date.now();
 }
 
 /**

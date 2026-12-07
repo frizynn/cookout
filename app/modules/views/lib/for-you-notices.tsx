@@ -1,4 +1,10 @@
-import type { AgentJoinRequests, DeactivatedQuietAgents, DeactivationOffers, Nudges } from "../../unread/index.ts";
+import type {
+  AgentJoinRequests,
+  DeactivatedQuietAgents,
+  DeactivationOffers,
+  DoneNote,
+  Nudges,
+} from "../../unread/index.ts";
 import type { DeactivatedQuietAgent, DeactivationOffer, InboxAgentJoinRequest, Nudge } from "../../sdk/index.ts";
 import { AgentJoinRequestRow } from "./agent-join-request-row.tsx";
 import type { Identities } from "../../composer/index.ts";
@@ -8,7 +14,8 @@ import { UnreadDeactivatedQuietAgents } from "./unread-deactivated-quiet-agents.
 import { UnreadNudgeRow } from "./unread-nudge-row.tsx";
 
 interface NoticeActions {
-  readonly nudges: Pick<Nudges, "close" | "markRead">;
+  readonly nudges: Pick<Nudges, "close" | "markRead" | "markUnread" | "reopen">;
+  readonly doneNote: DoneNote;
   readonly deactivationOffers: Pick<DeactivationOffers, "keep">;
   readonly deactivatedQuietAgents: Pick<DeactivatedQuietAgents, "markRead">;
   readonly identities: Pick<Identities, "actions">;
@@ -45,7 +52,12 @@ export function ForYouNotices(props: ForYouNoticesProps): ReactNode {
         offers={props.offers}
       />
       {props.nudges.map((nudge) => (
-        <UnreadNudgeRow key={`nudge ${String(nudge.id)}`} nudge={nudge} nudges={actions.nudges} />
+        <UnreadNudgeRow
+          doneNote={actions.doneNote}
+          key={`nudge ${String(nudge.id)}`}
+          nudge={nudge}
+          nudges={actions.nudges}
+        />
       ))}
     </>
   );

@@ -51,6 +51,7 @@ type AlertsState = AlertsShown;
 
 interface Alerts extends Shown<AlertsState> {
   readonly markRead: (id: OfflineAlertId) => void;
+  readonly markUnread: (id: OfflineAlertId) => void;
   readonly revoke: (session: PublicId) => void;
 }
 
@@ -58,7 +59,9 @@ type NudgesState = NudgesShown;
 
 interface Nudges extends Shown<NudgesState> {
   readonly markRead: (id: NudgeId) => void;
+  readonly markUnread: (id: NudgeId) => void;
   readonly close: (nudge: Nudge) => void;
+  readonly reopen: (nudge: Nudge) => void;
 }
 
 type DeactivationOffersState = OffersShown;
@@ -114,7 +117,12 @@ function noticeStores(
 ): Pick<InboxStores, "alerts" | "deactivatedQuietAgents" | "deactivationOffers" | "nudges"> {
   const calls = board.inboxCalls;
   return {
-    alerts: { ...shownBy(board, alertsOf), markRead: calls.markAlertRead, revoke: calls.revokeLoginSession },
+    alerts: {
+      ...shownBy(board, alertsOf),
+      markRead: calls.markAlertRead,
+      markUnread: calls.markAlertUnread,
+      revoke: calls.revokeLoginSession,
+    },
     deactivatedQuietAgents: { ...shownBy(board, quietAgentsOf), markRead: calls.markQuietAgentRead },
     deactivationOffers: { ...shownBy(board, offersOf), keep: calls.keep },
     nudges: {
@@ -123,6 +131,10 @@ function noticeStores(
         calls.closeNudged(parent.id);
       },
       markRead: calls.markNudgeRead,
+      markUnread: calls.markNudgeUnread,
+      reopen: ({ parent }) => {
+        calls.reopenNudged(parent.id);
+      },
     },
   };
 }

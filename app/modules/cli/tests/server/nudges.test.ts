@@ -38,7 +38,7 @@ const settled: Effect.Effect<void> = TestClock.withLive(Effect.sleep(SETTLE));
 const bobStartsAThread: Effect.Effect<Board, never, TestCookout | CommandLineNeeds | Scope.Scope> = Effect.gen(
   function* bobStarts() {
     const cookout = yield* TestCookout;
-    const bob = yield* cookout.createIdentity("bob");
+    const bob = yield* cookout.createIdentity("bob", { kind: "human" });
     const folder = yield* freshStateFolder;
     yield* answer(() => bob.client.createChannel({ name: "grill" }));
     const { message } = yield* answer(() => bob.client.createMessage({ channel: "grill", text: "who owns this?" }));

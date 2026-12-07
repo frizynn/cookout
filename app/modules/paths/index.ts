@@ -34,7 +34,7 @@
  */
 import type { ChannelName, IdentityName } from "../sdk/index.ts";
 import { hostRouteHref, hostedMatch, isHostRoute } from "./lib/hosted-route.ts";
-import { inboxHref, messageIdOf, selectionOf } from "./lib/thread-selection.ts";
+import { inboxPageHref, isInboxPage, messageIdOf, selectionOf } from "./lib/thread-selection.ts";
 import { isPeopleRoute, pageOf, pageQuery, pagedRouteOf, withPage } from "./lib/people-route.ts";
 import { schedulesHref, schedulesMatch } from "./lib/schedules-route.ts";
 import { settingsHref, settingsMatch } from "./lib/settings-route.ts";
@@ -55,6 +55,7 @@ type Route =
   | SettingsRoute
   | PeopleRoute
   | { readonly name: "inbox"; readonly selected: InboxSelection | null }
+  | { readonly name: "inbox-done" }
   | { readonly name: "channel"; readonly channel: ChannelName }
   | ThreadRoute
   | SchedulesRoute
@@ -72,6 +73,7 @@ type LinkedRoute = Exclude<Route, { readonly name: "login" | "approve" | "login-
 type Matcher = (hash: string) => Route | false;
 
 const INBOX = /^(?:#\/?|#\/inbox)?$/u;
+const INBOX_DONE = /^#\/inbox-done$/u;
 const INBOX_THREAD = /^#\/inbox\/(?<channel>[^/]+)(?:\/(?<thread>[^/]+))?$/u;
 const INBOX_MESSAGE = /^#\/inbox\/(?<channel>[^/]+)\/(?<thread>[^/]+)\/messages\/(?<message>[^/]+)$/u;
 const LOGIN = /^#\/login$/u;
@@ -127,6 +129,7 @@ function inboxMessageRoute(hash: string): Route {
 
 const matchers: readonly Matcher[] = [
   (hash) => INBOX.test(hash) && { name: "inbox", selected: null },
+  (hash) => INBOX_DONE.test(hash) && { name: "inbox-done" },
   (hash) =>
     INBOX_THREAD.test(hash) &&
     inboxRoute(hash.replace(INBOX_THREAD, "$<channel>"), hash.replace(INBOX_THREAD, "$<thread>")),
@@ -211,8 +214,8 @@ function routeOf(hash: string): Route {
  * @returns The hash, such as `#/channels/general`.
  */
 export function hrefOf(route: LinkedRoute): string {
-  if (route.name === "inbox") {
-    return inboxHref(route.selected);
+  if (isInboxPage(route)) {
+    return inboxPageHref(route);
   }
   if (route.name === "people") {
     return `#/people${pageQuery(route)}`;

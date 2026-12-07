@@ -50,4 +50,26 @@ function inboxHref(selected: InboxSelection | null): string {
   return `${thread}/messages/${String(selected.message)}`;
 }
 
-export { type InboxSelection, type InboxThreadSelection, type ThreadSelection, inboxHref, messageIdOf, selectionOf };
+type InboxPage = { readonly name: "inbox"; readonly selected: InboxSelection | null } | { readonly name: "inbox-done" };
+
+function isInboxPage(route: { readonly name: string }): route is InboxPage {
+  return route.name === "inbox" || route.name === "inbox-done";
+}
+
+function inboxPageHref(route: InboxPage): string {
+  if (route.name === "inbox-done") {
+    return "#/inbox-done";
+  }
+  return inboxHref(route.selected);
+}
+
+export {
+  type InboxSelection,
+  type InboxThreadSelection,
+  type ThreadSelection,
+  inboxHref,
+  inboxPageHref,
+  isInboxPage,
+  messageIdOf,
+  selectionOf,
+};

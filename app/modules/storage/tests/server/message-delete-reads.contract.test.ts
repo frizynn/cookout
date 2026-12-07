@@ -55,7 +55,8 @@ function storeWithPeople<Failure, Needs>(
     yield* pipe(
       PEOPLE,
       Effect.forEach(
-        ([name, letter]) => storage.createIdentity(identity(name), tokenHash(Str.repeat(HASH_LENGTH)(letter))),
+        ([name, letter]) =>
+          storage.createIdentity(identity(name, { kind: "human" }), tokenHash(Str.repeat(HASH_LENGTH)(letter))),
         ONE_AT_A_TIME,
       ),
     );

@@ -21,10 +21,10 @@ type PeopleRoute = Extract<Route, { readonly name: "people" | "profile" }>;
 
 type ChannelRoute = Extract<Route, { readonly name: "channel" | "thread" }>;
 
-type PageRoute = Extract<Route, { readonly name: "inbox" | "login" | "settings" }>;
+type PageRoute = Extract<Route, { readonly name: "inbox" | "inbox-done" | "login" | "settings" }>;
 
 function isPage(route: Route): route is PageRoute {
-  return route.name === "inbox" || route.name === "login" || route.name === "settings";
+  return route.name === "inbox" || route.name === "inbox-done" || route.name === "login" || route.name === "settings";
 }
 
 function isPeople(route: Route): route is PeopleRoute {

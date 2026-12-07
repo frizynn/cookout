@@ -1,3 +1,4 @@
+import { LOGIN_LINK_TITLE, isLoginLink, loginLinkDetailOf } from "./login-link-group.ts";
 import { dateTimeOf, dayOf, timeOf } from "../../format/index.ts";
 import type { InboxAlert } from "../../sdk/index.ts";
 import { untimedTextOf } from "./alert-text.ts";
@@ -11,10 +12,17 @@ interface AlertGroup {
   readonly alerts: readonly InboxAlert[];
 }
 
+function textOf(alert: InboxAlert): string {
+  if (isLoginLink(alert)) {
+    return LOGIN_LINK_TITLE;
+  }
+  return untimedTextOf(alert);
+}
+
 function alertGroupsOf(alerts: readonly InboxAlert[]): readonly AlertGroup[] {
   const groups = new Map<string, InboxAlert[]>();
   for (const alert of alerts) {
-    const text = untimedTextOf(alert);
+    const text = textOf(alert);
     const group = groups.get(text) ?? [];
     group.push(alert);
     groups.set(text, group);
@@ -37,6 +45,9 @@ function spanOf(group: AlertGroup): string {
 }
 
 function groupDetailOf(group: AlertGroup): string {
+  if (group.key === LOGIN_LINK_TITLE) {
+    return loginLinkDetailOf({ alerts: group.alerts.filter(isLoginLink), span: spanOf(group) });
+  }
   return `${String(group.alerts.length)} alerts, ${spanOf(group)}`;
 }
 

@@ -5,7 +5,7 @@ import { besideCountOf } from "./beside-count.ts";
 
 const NONE = 0;
 
-const TEXT = { markAll: "Mark all as read" } as const;
+const TEXT = { markAll: "Mark all done" } as const;
 
 type LoadedState = Extract<UnreadState, { readonly status: "loaded" }>;
 
@@ -18,11 +18,13 @@ export function MarkAllRead(props: MarkAllReadProps): ReactNode {
   const { state } = props;
   const handleClick = props.unread.markAllRead;
   return (
-    <Button
-      unavailable={state.items.length + besideCountOf(state) === NONE || state.markAll.status === "marking"}
-      onClick={handleClick}
-    >
-      {TEXT.markAll}
-    </Button>
+    <span className="ml-auto flex shrink-0 max-md:hidden">
+      <Button
+        unavailable={state.items.length + besideCountOf(state) === NONE || state.markAll.status === "marking"}
+        onClick={handleClick}
+      >
+        {TEXT.markAll}
+      </Button>
+    </span>
   );
 }

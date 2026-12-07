@@ -2,7 +2,6 @@ import type { ComponentProps, ReactNode } from "react";
 import type { Unread, UnreadState } from "../../unread/index.ts";
 import { Feed } from "../../design-system/feed.tsx";
 import { InboxBody } from "./inbox-body.tsx";
-import { InboxEarlier } from "./inbox-earlier.tsx";
 import type { InboxRows } from "./use-inbox-rows.ts";
 import type { InboxSelection } from "../../paths/index.ts";
 import { MarkAllFailed } from "./mark-all-failed.tsx";
@@ -22,8 +21,6 @@ interface InboxFeedProps {
 
 export function InboxFeed(props: InboxFeedProps): ReactNode {
   const { me, rows, selected, state } = props;
-  const handleMarkAlertRead = props.unread.alerts.markRead;
-  const handleRevokeSession = props.unread.alerts.revoke;
   return (
     <Feed label={props.label}>
       {state.status === "loaded" && <MarkAllFailed markAll={state.markAll} />}
@@ -31,13 +28,12 @@ export function InboxFeed(props: InboxFeedProps): ReactNode {
         actions={props.actions}
         me={me}
         notices={props.notices}
-        onMarkAlertRead={handleMarkAlertRead}
-        onRevokeSession={handleRevokeSession}
+        alertStore={props.unread.alerts}
+        doneNote={props.unread.doneNote}
         rows={rows}
         selected={selected}
         unread={state}
       />
-      {state.status === "loaded" && <InboxEarlier me={me} rows={rows} selected={selected} unread={props.unread} />}
     </Feed>
   );
 }

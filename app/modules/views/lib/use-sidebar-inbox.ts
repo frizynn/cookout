@@ -17,7 +17,7 @@ interface SidebarInbox {
 
 function useSidebarInbox({ me, route }: SidebarInboxOptions): SidebarInbox {
   const { channels, inbox } = useSidebarCounts({ me });
-  const current = route.name === "inbox";
+  const current = route.name === "inbox" || route.name === "inbox-done";
   return useMemo(
     () => ({ channels, inbox: { current, forYou: inbox.forYou, href: HOME, unread: inbox.activity } }),
     [channels, current, inbox.activity, inbox.forYou],

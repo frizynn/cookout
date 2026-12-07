@@ -35,7 +35,10 @@ type InboxCallsClient = InboxClient &
     | "keepDeactivationOffer"
     | "markDeactivatedQuietAgentRead"
     | "markNudgeRead"
+    | "markNudgeUnread"
     | "markOfflineAlertRead"
+    | "markOfflineAlertUnread"
+    | "reopenThread"
     | "markUnread"
     | "revokeSession"
   >;
@@ -51,7 +54,10 @@ interface Calling {
 interface NoticeCalls {
   readonly markAlertRead: (id: OfflineAlertId) => void;
   readonly markNudgeRead: (id: NudgeId) => void;
+  readonly markNudgeUnread: (id: NudgeId) => void;
+  readonly markAlertUnread: (id: OfflineAlertId) => void;
   readonly closeNudged: (thread: MessageId) => void;
+  readonly reopenNudged: (thread: MessageId) => void;
   readonly keep: (id: DeactivationOfferId) => void;
   readonly markQuietAgentRead: (id: DeactivatedQuietAgentId) => void;
   readonly revokeLoginSession: (session: PublicId) => void;
@@ -79,7 +85,9 @@ function queued(): Queue {
   };
 }
 
-function nudgeCalls({ apply, client, held }: Calling): Pick<NoticeCalls, "closeNudged" | "markNudgeRead"> {
+type NudgeCalls = Pick<NoticeCalls, "closeNudged" | "markNudgeRead" | "markNudgeUnread" | "reopenNudged">;
+
+function nudgeCalls({ apply, client, held }: Calling): NudgeCalls {
   const after = queued();
   return {
     closeNudged: (thread) => {
@@ -93,6 +101,17 @@ function nudgeCalls({ apply, client, held }: Calling): Pick<NoticeCalls, "closeN
       after(async () => {
         const { nudge } = await client.markNudgeRead(id);
         apply({ nudgeIds: [nudge.id], type: "nudge-read" });
+      });
+    },
+    markNudgeUnread: (id) => {
+      after(async () => {
+        const { nudge } = await client.markNudgeUnread(id);
+        apply({ nudge, type: "nudge" });
+      });
+    },
+    reopenNudged: (thread) => {
+      after(async () => {
+        await client.reopenThread(thread);
       });
     },
   };
@@ -112,6 +131,12 @@ function noticeCalls(calling: Calling): NoticeCalls {
     markAlertRead: (id) => {
       after(async () => {
         const { alert } = await client.markOfflineAlertRead(id);
+        apply({ alert, type: "offline-alert" });
+      });
+    },
+    markAlertUnread: (id) => {
+      after(async () => {
+        const { alert } = await client.markOfflineAlertUnread(id);
         apply({ alert, type: "offline-alert" });
       });
     },
