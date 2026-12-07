@@ -9,7 +9,7 @@ interface FeedListParts extends ListParts {
 export function FeedList(parts: FeedListParts): ReactNode {
   return (
     <>
-      {parts.titled === true && <h3 className={`mt-[14px] ${GROUP_LABEL}`}>{parts.label}</h3>}
+      {parts.titled === true && <h3 className={`mt-5 ${GROUP_LABEL}`}>{parts.label}</h3>}
       <ul aria-label={parts.label} className="flex flex-col rounded-[14px] border bg-raised p-[4px]" data-look="card">
         {parts.children}
       </ul>

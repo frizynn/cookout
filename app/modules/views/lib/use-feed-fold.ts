@@ -5,24 +5,38 @@ const PAGE = 20;
 interface FeedFold {
   readonly open: boolean;
   readonly shown: number;
+  readonly page: number;
   readonly onToggle: () => void;
   readonly onShowMore: () => void;
 }
 
-function useFeedFold(): FeedFold {
-  const [open, setOpen] = useState(true);
-  const [shown, setShown] = useState(PAGE);
+interface FeedFoldStart {
+  readonly open: boolean;
+  readonly page: number;
+}
+
+const OPEN_BY_PAGES: FeedFoldStart = { open: true, page: PAGE };
+
+function useFeedFold(start: FeedFoldStart = OPEN_BY_PAGES): FeedFold {
+  const { page } = start;
+  const [open, setOpen] = useState(start.open);
+  const [shown, setShown] = useState(page);
   const onToggle = useCallback(() => {
     setOpen((before) => !before);
   }, []);
   const onShowMore = useCallback(() => {
-    setShown((before) => before + PAGE);
-  }, []);
-  return { onShowMore, onToggle, open, shown };
+    setShown((before) => before + page);
+  }, [page]);
+  return { onShowMore, onToggle, open, page, shown };
 }
 
-function moreTextOf(left: number): string {
-  return `Show ${String(Math.min(left, PAGE))} more`;
+interface MoreLeft {
+  readonly left: number;
+  readonly page?: number;
 }
 
-export { moreTextOf, useFeedFold };
+function moreTextOf({ left, page = PAGE }: MoreLeft): string {
+  return `Show ${String(Math.min(left, page))} more`;
+}
+
+export { type FeedFold, moreTextOf, useFeedFold };

@@ -1,52 +1,22 @@
-import type { ChangeEvent, ReactNode } from "react";
-import { useCallback, useRef } from "react";
+import type { ReactNode } from "react";
 import { SECONDARY_BUTTON } from "./button-look.ts";
 import { TwoLines } from "./two-lines.tsx";
 
 interface AvatarFieldParts {
-  readonly accept: readonly string[];
   readonly label: string;
   readonly pick: string;
-  readonly onFile: (file: File) => void;
-  readonly children?: ReactNode;
+  readonly detail: string | null;
+  readonly onPick: () => void;
 }
 
 export function AvatarField(parts: AvatarFieldParts): ReactNode {
-  const { onFile } = parts;
-  const picker = useRef<HTMLInputElement>(null);
-  const handleClick = useCallback(() => {
-    if (picker.current !== null) {
-      picker.current.click();
-    }
-  }, []);
-  const handlePicked = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
-      const input = event.currentTarget;
-      for (const file of input.files ?? []) {
-        onFile(file);
-      }
-      input.value = "";
-    },
-    [onFile],
-  );
+  const handlePick = parts.onPick;
   return (
-    <fieldset aria-label={parts.label} className="flex flex-col gap-2">
-      <span className="flex items-center gap-[10px]">
-        <TwoLines detail={null} title={parts.label} />
-        <button className={SECONDARY_BUTTON} data-avatar-picker="" onClick={handleClick} type="button">
-          {parts.pick}
-        </button>
-      </span>
-      <input
-        accept={parts.accept.join(",")}
-        aria-hidden="true"
-        className="hidden"
-        onChange={handlePicked}
-        ref={picker}
-        tabIndex={-1}
-        type="file"
-      />
-      {parts.children}
+    <fieldset aria-label={parts.label} className="flex items-center gap-[10px]">
+      <TwoLines detail={parts.detail} title={parts.label} wraps />
+      <button className={`shrink-0 ${SECONDARY_BUTTON}`} data-avatar-picker="" onClick={handlePick} type="button">
+        {parts.pick}
+      </button>
     </fieldset>
   );
 }

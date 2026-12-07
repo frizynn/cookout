@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@xterm/xterm/css/xterm.css";
 
 /*
  * Colour roles (#152). The accent means "this needs you" and nothing else:

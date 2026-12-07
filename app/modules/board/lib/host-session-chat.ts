@@ -1,6 +1,6 @@
-import type { ChatClient, Sending, SessionRegistration } from "./host-session-sends.ts";
+import type { ChatClient, Opening, Sending, SessionRegistration } from "./host-session-sends.ts";
 import type { HostSessionChatState, HostSessionPlace, Tab } from "./host-session-chat-state.ts";
-import { answerPrompt, deliver, register } from "./host-session-sends.ts";
+import { answerPrompt, deliver, loadTemplates, openTerminal, register } from "./host-session-sends.ts";
 import { heldChat, keyOf } from "./host-session-chat-state.ts";
 import { readOlder, startReading } from "./host-session-reads.ts";
 
@@ -12,6 +12,7 @@ interface HostSessionChatStore {
   readonly cancel: () => void;
   readonly answer: (choice: string) => void;
   readonly register: (registration: SessionRegistration) => void;
+  readonly open: (opening: Pick<Opening, "template" | "task">) => void;
 }
 
 const NONE = 0;
@@ -28,6 +29,7 @@ function subscriberOf(sending: Sending) {
       const opened = live;
       opened.listeners.add(listener);
       startReading({ ...sending, tab: "chat" });
+      held.background(loadTemplates(sending));
       startReading({ ...sending, tab });
       return () => {
         opened.listeners.delete(listener);
@@ -50,6 +52,9 @@ function createHostSessionChat(client: ChatClient): HostSessionChatStore {
     },
     older: () => {
       held.background(readOlder(sending));
+    },
+    open: (opening) => {
+      held.background(openTerminal({ ...sending, ...opening }));
     },
     register: (registration) => {
       held.background(register({ ...sending, registration }));

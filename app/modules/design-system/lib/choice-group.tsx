@@ -7,7 +7,7 @@ export function ChoiceGroup(parts: ChoiceGroupParts): ReactNode {
   return (
     <div
       aria-label={parts.label}
-      className="flex min-w-0 gap-[2px] rounded-[10px] border bg-raised p-[3px] max-md:flex-1"
+      className="flex min-w-0 gap-[2px] rounded-[10px] border bg-raised p-[3px]"
       role="radiogroup"
     >
       {parts.choices.map((choice) => (

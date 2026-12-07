@@ -231,14 +231,17 @@ async function escapedInDisplayName(text: string): Promise<readonly unknown[]> {
   fireEvent.change(field, { target: { value: text } });
   field.focus();
   fireEvent.keyDown(field, { key: "Escape" });
+  await waitFor(() => {
+    expect(inProfile().queryByRole("form", { name: "Display name" })).toBeNull();
+  });
   return [
     profilePanels(),
-    globalThis.document.activeElement === inProfile().element(),
-    within(form).getByDisplayValue(text) === field,
+    inProfile().element().contains(globalThis.document.activeElement),
+    within(inProfile().element()).queryByDisplayValue(text),
   ];
 }
 
-it("the first Escape in a field of the panel leaves it for the panel, keeping the text, and the next closes it", {
+it("the first Escape in the display name cancels the edit in place, keeping the panel, and the next closes it", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -255,7 +258,7 @@ it("the first Escape in a field of the panel leaves it for the panel, keeping th
     expect(profilePanels()).toBe(NONE);
   });
 
-  expect(kept).toStrictEqual([ONE, true, true]);
+  expect(kept).toStrictEqual([ONE, true, null]);
 
   close();
 });

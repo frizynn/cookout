@@ -40,7 +40,6 @@ export function InboxBody(props: InboxBodyProps): ReactNode {
   return (
     <>
       {unread.items.length + besideCountOf(unread) === NONE && <FeedNote place="empty">{TEXT.empty}</FeedNote>}
-      <InboxAlerts alerts={unread.alerts} onMarkRead={props.onMarkAlertRead} onRevoke={props.onRevokeSession} />
       <InboxSections
         actions={props.actions}
         besides={besideCountOf(unread) - unread.alerts.length}
@@ -50,6 +49,7 @@ export function InboxBody(props: InboxBodyProps): ReactNode {
         selected={props.selected}
         unread={unread}
       />
+      <InboxAlerts alerts={unread.alerts} onMarkRead={props.onMarkAlertRead} onRevoke={props.onRevokeSession} />
     </>
   );
 }

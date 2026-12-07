@@ -5,8 +5,7 @@ import type { ReactNode } from "react";
 
 interface AvatarEditing {
   readonly label: string;
-  readonly accept: readonly string[];
-  readonly onFile: (file: File) => void;
+  readonly onEdit: () => void;
 }
 
 interface WhoCardAvatarParts {
@@ -21,9 +20,9 @@ export function WhoCardAvatar(parts: WhoCardAvatarParts): ReactNode {
   if (edit === null) {
     return <Avatar agent={parts.agent} name={parts.name} presence={parts.presence} size="card" />;
   }
-  const handleFile = edit.onFile;
+  const handleEdit = edit.onEdit;
   return (
-    <AvatarEdit accept={edit.accept} label={edit.label} onFile={handleFile}>
+    <AvatarEdit label={edit.label} onEdit={handleEdit}>
       <Avatar agent={parts.agent} name={parts.name} presence={parts.presence} size="card" />
     </AvatarEdit>
   );

@@ -14,7 +14,7 @@ function colourOf(unread: boolean): string {
 
 export function FeedText(parts: FeedTextParts): ReactNode {
   return (
-    <span className={`mt-1 line-clamp-2 text-sm leading-relaxed whitespace-pre-wrap ${colourOf(parts.unread)}`}>
+    <span className={`mt-0.5 line-clamp-2 text-sm leading-snug whitespace-pre-wrap ${colourOf(parts.unread)}`}>
       {parts.children}
     </span>
   );

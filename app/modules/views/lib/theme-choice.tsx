@@ -33,7 +33,7 @@ export function ThemeChoice(props: ThemeChoiceProps): ReactNode {
     [layout],
   );
   return (
-    <PanelRow detail={TEXT.detail} title={TEXT.theme}>
+    <PanelRow detail={TEXT.detail} title={TEXT.theme} wraps>
       <ChoiceGroup choices={THEMES} label={TEXT.theme} onChoose={handleChoose} value={state.theme} />
     </PanelRow>
   );

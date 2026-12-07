@@ -121,6 +121,13 @@ export { hostSessionRoutes } from "./lib/server/host-session-routes.ts";
 export { HostSessionAsks, hostSessionAsksLayer } from "./lib/server/host-session-asks.ts";
 export { hostSessionAskRoutes } from "./lib/server/host-session-ask-routes.ts";
 
+/**
+ * A session's terminal, live: the streams viewers open, held in memory until the host's reporter claims them
+ * (`HostTerminals`), and the routes a viewer opens one with and the reporter claims it with.
+ */
+export { hostTerminalsLayer } from "./lib/server/host-terminals.ts";
+export { hostTerminalRoutes } from "./lib/server/host-terminal-routes.ts";
+
 /** The Schemas of the host session ask routes' answers, for the SDK's generated validators. */
 export { hostSessionAskResponseSchemas } from "./lib/server/host-session-ask-wire.ts";
 

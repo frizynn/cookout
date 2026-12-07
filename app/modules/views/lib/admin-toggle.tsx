@@ -3,10 +3,17 @@ import { useCallback, useSyncExternalStore } from "react";
 import { Alert } from "../../design-system/content.tsx";
 import { Button } from "../../design-system/controls.tsx";
 import type { Identities } from "../../composer/index.ts";
+import { PanelRow } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
 import { adminChangeableBy } from "./profile-rights.ts";
 
-const TEXT = { make: "Make admin", remove: "Remove admin" } as const;
+const TEXT = {
+  admin: "Can manage every person and agent here",
+  make: "Make admin",
+  member: "A member, managing only what they own",
+  remove: "Remove admin",
+  title: "Admin",
+} as const;
 
 interface AdminToggleProps {
   readonly identities: Identities;
@@ -21,6 +28,13 @@ function labelOf(admin: boolean): string {
     return TEXT.remove;
   }
   return TEXT.make;
+}
+
+function detailOf(admin: boolean): string {
+  if (admin) {
+    return TEXT.admin;
+  }
+  return TEXT.member;
 }
 
 function refusalOf(change: AdminChange, name: IdentityName): string | null {
@@ -43,9 +57,11 @@ export function AdminToggle(props: AdminToggleProps): ReactNode {
   const refusal = refusalOf(change, identity.name);
   return (
     <>
-      <Button disabled={change.status === "changing"} onClick={handleClick}>
-        {labelOf(identity.admin)}
-      </Button>
+      <PanelRow detail={detailOf(identity.admin)} title={TEXT.title} wraps>
+        <Button disabled={change.status === "changing"} onClick={handleClick}>
+          {labelOf(identity.admin)}
+        </Button>
+      </PanelRow>
       {refusal !== null && <Alert>{refusal}</Alert>}
     </>
   );

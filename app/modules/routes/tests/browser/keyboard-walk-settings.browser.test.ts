@@ -42,10 +42,10 @@ function sectionSteps(page: Page, name: string): readonly Step[] {
 function youSteps(page: Page): readonly Step[] {
   return [
     ...sectionSteps(page, "Account"),
-    { focused: field(page, "Your display name"), keys: "Tab" },
+    { focused: button(page, "Edit display name"), keys: "Tab" },
+    { focused: field(page, "Your display name"), keys: "Enter" },
     { focused: field(page, "Your display name"), keys: "Walker", typed: true },
-    { focused: button(page, "Save"), keys: "Tab" },
-    { focused: button(page, "Save"), keys: "Enter" },
+    { focused: button(page, "Edit display name"), keys: "Enter" },
     { focused: button(page, "Set avatar"), keys: "Tab" },
     { focused: button(page, "Send a login link"), keys: "Tab" },
     { focused: link(page, "Appearance"), keys: "Tab" },

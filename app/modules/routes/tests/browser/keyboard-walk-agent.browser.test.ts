@@ -12,7 +12,6 @@ import { unique } from "./names.ts";
 const test = base.extend(probeFixtures);
 
 const HEADERS = "Extra headers (values write-only), one name: value per line. Saving replaces them all.";
-const SECOND = 1;
 
 interface Cast {
   readonly aide: string;
@@ -53,18 +52,21 @@ async function agentProfileOpen(page: Page): Promise<Cast> {
 }
 
 function textSteps({ page }: Walking): readonly Step[] {
-  const saves = inProfile(page).getByRole("button", { exact: true, name: "Save" });
+  const name = button(page, "Edit display name");
+  const description = button(page, "Edit description");
   return [
-    { focused: button(page, "Set avatar"), keys: "Tab" },
-    { focused: textbox(page, "Display name"), keys: "Tab" },
+    { focused: inProfile(page).getByRole("button", { exact: true, name: "Overview" }), keys: "Tab" },
+    { focused: inProfile(page).getByRole("button", { exact: true, name: "Activity" }), keys: "Tab" },
+    { focused: button(page, "Change avatar"), keys: "Tab" },
+    { focused: name, keys: "Tab" },
+    { focused: textbox(page, "Display name"), keys: "Enter" },
     { focused: textbox(page, "Display name"), keys: "ControlOrMeta+a" },
     { focused: textbox(page, "Display name"), keys: "Walked Bot", typed: true },
-    { focused: saves.first(), keys: "Tab" },
-    { focused: saves.first(), keys: "Enter", shows: [inProfile(page).getByText("Walked Bot", { exact: true })] },
-    { focused: textbox(page, "Description"), keys: "Tab" },
+    { focused: name, keys: "Enter", shows: [inProfile(page).getByText("Walked Bot", { exact: true })] },
+    { focused: description, keys: "Tab" },
+    { focused: textbox(page, "Description"), keys: "Enter" },
     { focused: textbox(page, "Description"), keys: "Walks the board.", typed: true },
-    { focused: saves.nth(SECOND), keys: "Tab" },
-    { focused: saves.nth(SECOND), keys: "Enter" },
+    { focused: description, keys: "Enter", shows: [inProfile(page).getByText("Walks the board.", { exact: true })] },
   ];
 }
 
@@ -124,17 +126,18 @@ function revokeKeySteps({ page }: Walking): readonly Step[] {
 }
 
 function transferSteps({ cast, page }: Walking): readonly Step[] {
-  const field = textbox(page, "Transfer to (a human's name)");
+  const field = inProfile(page).getByRole("combobox", { exact: true, name: "New owner" });
+  const transfer = button(page, "Transfer");
   return [
     { focused: inProfile(page).getByRole("switch", { exact: true, name: "Offline alerts" }), keys: "Tab" },
     { focused: button(page, "Make feeder"), keys: "Tab" },
-    { focused: button(page, "Delete"), keys: "Tab" },
     { focused: field, keys: "Tab" },
-    { focused: field, keys: cast.heir, typed: true },
+    { focused: field, keys: `@${cast.heir}`, typed: true },
+    { focused: transfer, keys: "Tab" },
     { focused: inConfirm(page, "Cancel"), keys: "Enter" },
     { focused: inConfirm(page, `Transfer to @${cast.heir}`), keys: "Tab" },
     {
-      focused: field,
+      focused: transfer,
       keys: "Enter",
       shows: [inProfile(page).getByText(`Agent · owned by ${cast.heir}`, { exact: true })],
     },
@@ -145,7 +148,7 @@ function deleteSteps({ cast, page }: Walking): readonly Step[] {
   const remove = button(page, "Delete");
   const deleted = page.getByText(`@${cast.aide} was deleted, so its profile closed.`, { exact: true });
   return [
-    { focused: remove, keys: "Shift+Tab" },
+    { focused: remove, keys: "Tab" },
     { focused: inConfirm(page, "Cancel"), keys: "Enter" },
     { focused: remove, gone: [inDialog(page)], keys: "Escape" },
     { focused: inConfirm(page, "Cancel"), keys: "Enter" },

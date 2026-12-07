@@ -19,7 +19,8 @@
  * - `NavCardList` is a named list of links in a `NavCard`, such as the agents of one presence.
  * - `NavIdentityLink` is a link to an identity in the sidebar: its avatar with its presence dot, its name and a muted line under it, such as an agent's description.
  * - `TranscriptList` is a named, centred list of a session's `TranscriptLine`s: the person's words in a bubble on the right, the agent's as text, each tool call one muted mono line and a note one faint centred line.
- * - `TerminalScreen` is a named dark box of a terminal's text in mono under a status line, scrolling on its own.
+ * - `TerminalScreen` is a named dark box under a status line that a live terminal draws in (`mount`), with anything after it, such as its `TerminalKeys`.
+ * - `TerminalKeys` is a named bar of the special keys a phone's keyboard lacks, shown only on a phone, that calls `onPress` with a key's `value`.
  * - `PaneTabLinks` is a named segmented control of links in a `PaneHeader`, the current one raised.
  * - `PlainComposer` is a named form of one box to write in and a send button, where Enter sends and Shift+Enter starts a new line, with a hint under it.
  * - `ConfirmBar` asks again before an action, in the attention colours, with its confirm and cancel buttons.
@@ -44,7 +45,7 @@
  * - `PanelLinkRow` is a `PanelRow` that is a link, with anything before its title, such as an avatar.
  * - `PanelItem` is a padded row in a `PanelCard` that holds a control, such as a `SwitchField` or an `AgentField`.
  * - `PanelFooter` is a raised bar stuck to the bottom of a side panel's body, holding its actions, such as Save.
- * - `WhoCard` is a side panel's first card: who it is about, a larger avatar with its name and a muted line under it, and anything on its right, such as a `StatusPill`; given `avatarEdit`, a pencil on the avatar opens a file picker, and given `nameEdit`, a pencil beside the name calls its `onEdit`, both shown on hover or focus (always on a narrow screen).
+ * - `WhoCard` is a side panel's first card: who it is about, a larger avatar with its name and a muted line under it, and anything on its right, such as a `StatusPill`; given `avatarEdit`, a pencil on the avatar calls its `onEdit` (the profile opens the avatar library), and given `nameEdit`, a pencil beside the name calls its `onEdit`, both shown on hover or focus (always on a narrow screen); given `nameField`, the name is edited in place instead: a line of text where it stands, Enter or the check saving it and Escape or the cross cancelling it, with any error under it.
  * - `StatusPill` is a small rounded state word, green, amber or grey, such as Online.
  * - `HeadingButton` is a plus named by its label that starts something new, such as a channel. It takes focus while `focused`, and calls any `onFocused` whenever it takes focus.
  * - `FooterLink` is an icon link in the footer, a gear or two people (`icon` `people`), named by its `label` (also its tooltip), such as Settings and People & agents, highlighted when open.
@@ -94,6 +95,7 @@ export {
   TranscriptLine,
   TranscriptList,
   TerminalScreen,
+  TerminalKeys,
   PaneTabLinks,
   PlainComposer,
   ConfirmBar,
@@ -136,6 +138,7 @@ export type {
   AvatarEditing,
   InboxShown,
   NameEditing,
+  InlineEditing,
   NavDrop,
   PanelAction,
   PanelAloneParts,

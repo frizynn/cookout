@@ -4,6 +4,8 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { inSettings, inSidebar } from "./regions.ts";
 import { openAt } from "./render.tsx";
 
+const TWELVE = 12;
+
 async function openSettings(): Promise<void> {
   fireEvent.click(await inSidebar().findByRole("link", { name: "Settings" }));
   await inSettings().findByRole("heading", { level: 2, name: "Appearance" });
@@ -207,6 +209,25 @@ it("the settings page's Appearance section has Wrap code, off, which turns on at
   close();
 });
 
+it("set avatar in the Account section opens the same avatar library as a profile's pencil", {
+  timeout: 5000,
+}, async () => {
+  expect.hasAssertions();
+
+  const human = await newIdentity({ kind: "human", name: "web-settings-avatar-human" });
+  const close = openAt({ client: human.client, hash: "#/settings/account" });
+  const avatar = await inSettings().findByRole("group", { name: "Avatar" });
+  fireEvent.click(within(avatar).getByRole("button", { name: "Set avatar" }));
+  const dialog = await screen.findByRole("dialog", { name: "Change avatar" });
+
+  expect([
+    within(dialog).getAllByRole("radio", { name: /^Character \d+$/u }).length,
+    within(dialog).getByRole("button", { name: "Save avatar" }),
+  ]).toStrictEqual([TWELVE, expect.objectContaining({ disabled: true })]);
+
+  close();
+});
+
 it("the Account section has your display name, Set avatar and Send a login link, and nothing of your agents", {
   timeout: 5000,
 }, async () => {
@@ -220,11 +241,11 @@ it("the Account section has your display name, Set avatar and Send a login link,
   const sent = await inSettings().findByText(/^It logs you in once/u);
 
   expect([
-    inSettings().getByRole("form", { name: "Your display name" }).getAttribute("aria-label"),
+    inSettings().getByRole("button", { name: "Edit display name" }).textContent,
     within(avatar).getByRole("button", { name: "Set avatar" }).textContent,
     sent.textContent.startsWith("It logs you in once"),
     within(inSettings().element()).queryByText(/web-settings-account-bot/u),
-  ]).toStrictEqual(["Your display name", "Set avatar", true, null]);
+  ]).toStrictEqual(["Edit display name", "Set avatar", true, null]);
 
   close();
 });

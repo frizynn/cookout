@@ -1447,7 +1447,7 @@ declare const agentSessionExpired = "agent_session_expired";
  * 401s any request sent with an ended agent session token gets, and the 404 `join_code_not_found` (a join code that
  * was used, expired or never issued).
  */
-declare const agentSessionErrorCodes: readonly ["not_your_identity", "identity_kind", "agent_session_live", "identity_deactivated", "idle_expiry_too_long", "agent_session_required", "display_name_required", "display_name_on_existing_agent", "agent_join_request_not_found", "join_code_not_found", "not_brought_in", "agent_not_found", "agent_join_request_denied", "host_session_not_found", "host_unreachable", "host_session_refused", "agent_session_revoked", "agent_session_expired"];
+declare const agentSessionErrorCodes: readonly ["not_your_identity", "identity_kind", "agent_session_live", "identity_deactivated", "idle_expiry_too_long", "agent_session_required", "display_name_required", "display_name_on_existing_agent", "agent_join_request_not_found", "join_code_not_found", "not_brought_in", "agent_not_found", "agent_join_request_denied", "host_session_not_found", "host_unreachable", "host_terminal_not_found", "host_session_refused", "agent_session_revoked", "agent_session_expired"];
 /**
  * `POST /v1/agent-join-requests` (no token): a box with no Login asks to join as an agent (Matt, 2026-11-23,
  * mattpocock/cookout#120). The server answers a user code and a secret request ID, valid 10 minutes unapproved.
@@ -1715,7 +1715,9 @@ interface HostSessionPrompt {
 /**
  * What a viewer asks about a session: `transcript`, the page of entries before `before` (the newest page without it);
  * `screen`, what its terminal shows now; `message`, text to send it; `answer`, a choice for the prompt it waits on;
- * `register`, the agent a mention of which reaches it; and a bot's asks (`hosted-agents.ts`).
+ * `register`, the agent a mention of which reaches it; `templates`, the templates its host can open; `run`, a new
+ * terminal from one of those templates (with its task, if any) beside the session, owned by whoever asked; and a
+ * bot's asks (`hosted-agents.ts`).
  */
 type HostSessionAsk = {
   readonly kind: "transcript";
@@ -1731,11 +1733,23 @@ type HostSessionAsk = {
 } | {
   readonly kind: "register";
   readonly agent: IdentityName;
+} | {
+  readonly kind: "templates";
+} | {
+  readonly kind: "run";
+  readonly template: string;
+  readonly task?: string;
 } | HostedAsk;
+/** A template a host can open a terminal from: its name and what it starts. */
+interface HostSessionTemplate {
+  readonly name: string;
+  readonly description: string;
+}
 /**
  * A host's answer: `transcript`, a page oldest first with the cursor of the page before it (none at the start) and the
  * prompt the session waits on, if any; `screen`, its terminal's text; `done`, a message, answer or link carried out;
- * `refused`, why the host didn't (the session is gone, or doesn't take messages); and a bot's answers.
+ * `refused`, why the host didn't (the session is gone, or doesn't take messages); `templates`, the templates it can
+ * open; `started`, the session a `run` opened; and a bot's answers.
  */
 type HostSessionAnswer = {
   readonly kind: "transcript";
@@ -1750,6 +1764,12 @@ type HostSessionAnswer = {
 } | {
   readonly kind: "refused";
   readonly reason: string;
+} | {
+  readonly kind: "templates";
+  readonly templates: readonly HostSessionTemplate[];
+} | {
+  readonly kind: "started";
+  readonly session: HostSessionId;
 } | HostedAnswer;
 interface HostSession extends Omit<ReportedHostSession, "owner"> {
   readonly owner?: string;
@@ -1843,7 +1863,7 @@ interface HealthResponse {
   readonly time: IsoTime;
 }
 /** Every code a cookout server refuses with. */
-declare const errorCodes: readonly ["token_missing", "token_unknown", "token_revoked", "token_expired", "outside_command_thread", "agent_as_human", "admin_only", "human_only", "identity_exists", "identity_not_found", "last_admin", "not_owner", "owner_not_human", "name_not_owned", "not_deactivated", "has_messages", "owns_agents", "avatar_too_large", "avatar_not_png", "avatar_wrong_size", "avatar_not_found", "login_request_not_found", "login_link_not_found", "setup_link_not_found", "channel_exists", "channel_not_found", "routing_agent_invalid", "routing_conflict", "routing_wake_invalid", "agent_mention_limit", "agent_turn_limit", "channel_layout_invalid", "channel_layout_stale", "message_not_found", "reply_in_other_channel", "reaction_not_found", "nudge_not_found", "deactivation_offer_not_found", "deactivated_quiet_agent_not_found", "not_your_identity", "identity_kind", "agent_session_live", "identity_deactivated", "idle_expiry_too_long", "agent_session_required", "display_name_required", "display_name_on_existing_agent", "agent_join_request_not_found", "join_code_not_found", "not_brought_in", "agent_not_found", "agent_join_request_denied", "host_session_not_found", "host_unreachable", "host_session_refused", "agent_session_revoked", "agent_session_expired", "command_exists", "handler_not_agent", "command_not_found", "rate_limited", "too_many_streams", "watch_replaced", "offline_alert_not_found", "trigger_url_invalid", "trigger_token_missing", "trigger_header_invalid", "empty_query", "unknown_identity", "unknown_channel", "invalid_date", "attachment_too_large", "too_many_attachments", "attachment_empty", "attachment_unnamed", "message_empty", "thread_moved", "thread_deleted", "attachment_not_found", "login_expired", "session_not_found", "agent_key_name_invalid", "agent_key_expiry_invalid", "agent_key_name_taken", "agent_key_not_found", "agent_key_expired", "agent_keys_instead", "log_out_everywhere_instead", "cron_invalid", "cron_too_frequent", "cron_never_runs", "time_zone_invalid", "at_in_past", "cron_or_at", "scheduled_message_not_found", "creator_deactivated", "not_found", "method_not_allowed", "invalid_path", "invalid_json", "invalid_request", "body_too_large", "foreign_host", "foreign_origin", "storage_unavailable", "internal_error"];
+declare const errorCodes: readonly ["token_missing", "token_unknown", "token_revoked", "token_expired", "outside_command_thread", "agent_as_human", "admin_only", "human_only", "identity_exists", "identity_not_found", "last_admin", "not_owner", "owner_not_human", "name_not_owned", "not_deactivated", "has_messages", "owns_agents", "avatar_too_large", "avatar_not_png", "avatar_wrong_size", "avatar_not_found", "login_request_not_found", "login_link_not_found", "setup_link_not_found", "channel_exists", "channel_not_found", "routing_agent_invalid", "routing_conflict", "routing_wake_invalid", "agent_mention_limit", "agent_turn_limit", "channel_layout_invalid", "channel_layout_stale", "message_not_found", "reply_in_other_channel", "reaction_not_found", "nudge_not_found", "deactivation_offer_not_found", "deactivated_quiet_agent_not_found", "not_your_identity", "identity_kind", "agent_session_live", "identity_deactivated", "idle_expiry_too_long", "agent_session_required", "display_name_required", "display_name_on_existing_agent", "agent_join_request_not_found", "join_code_not_found", "not_brought_in", "agent_not_found", "agent_join_request_denied", "host_session_not_found", "host_unreachable", "host_terminal_not_found", "host_session_refused", "agent_session_revoked", "agent_session_expired", "command_exists", "handler_not_agent", "command_not_found", "rate_limited", "too_many_streams", "watch_replaced", "offline_alert_not_found", "trigger_url_invalid", "trigger_token_missing", "trigger_header_invalid", "empty_query", "unknown_identity", "unknown_channel", "invalid_date", "attachment_too_large", "too_many_attachments", "attachment_empty", "attachment_unnamed", "message_empty", "thread_moved", "thread_deleted", "attachment_not_found", "login_expired", "session_not_found", "agent_key_name_invalid", "agent_key_expiry_invalid", "agent_key_name_taken", "agent_key_not_found", "agent_key_expired", "agent_keys_instead", "log_out_everywhere_instead", "cron_invalid", "cron_too_frequent", "cron_never_runs", "time_zone_invalid", "at_in_past", "cron_or_at", "scheduled_message_not_found", "creator_deactivated", "not_found", "method_not_allowed", "invalid_path", "invalid_json", "invalid_request", "body_too_large", "foreign_host", "foreign_origin", "storage_unavailable", "internal_error"];
 /** A code a cookout server refuses with. */
 type ErrorCode = (typeof errorCodes)[number];
 /**

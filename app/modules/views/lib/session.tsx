@@ -18,7 +18,7 @@ export function SessionView(props: SessionViewProps): ReactNode {
       <PaneHeader description={view.folder} note={view.note} sans title={view.title}>
         <PaneTabLinks label={TEXT.tabs} tabs={view.tabs} />
       </PaneHeader>
-      <SessionBody tab={route.tab} view={view} />
+      <SessionBody route={route} view={view} />
     </Pane>
   );
 }

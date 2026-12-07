@@ -16,9 +16,8 @@
  * - `OptionRows` is a labelled radio group drawn as rows, each its label with any muted hint under it, each choice's `name` its value, led by a harness's brand tile when it names a `mark` (a lettered tile for a harness with no brand), and checked when chosen; a few to several choices, such as models.
  * - `DividerButton` is a divider line led by a quiet button, such as one that shows the replies folded under it.
  * - `LineForm` is a named form of one labelled line of text, whose text its owner holds, with a Save button (disabled while saving; `submit` names its button, `Save` unless given) and anything under it, such as an `Alert`; with `submitLast` the button comes after what is under it, so Tab reaches a field there first, and with `bare` it has no button: Enter still saves, and a save bar elsewhere saves the rest. With `onCancel`, a Cancel button follows Save; with `focused`, its line takes the focus when it opens; `choice` is a `RowSelect` on the same line after the text, before Save, and the line wraps on a narrow screen.
- * - `AreaForm` is `LineForm`'s form of a few growing lines of text, up to `limit` characters shown as a counter, where Enter starts a new line and Ctrl/Cmd+Enter saves; with `bare` it has no Save button of its own.
- * - `ActionGroup` is a named group of what can be done to one thing.
- * - `ButtonRow` puts buttons side by side, and takes no space while it holds none. A `Button` is outlined on the surface (`secondary`, any `icon` before its text on one line) unless its `tone` is `solid` (filled, the one action of a form), `quiet` (borderless and muted, such as a row's actions) `destructive` (borderless, in the destructive colour, for an action that removes something) or `outlined-destructive` (the same, outlined, standing on its own, such as Revoke all others). A `Button` (and a `HeadingButton`) takes focus whenever `focused` turns true, such as when it appears; while `unavailable` it does nothing and says it is disabled, yet keeps focus, unlike a `disabled` one. A `Button`, a `SubmitButton` and the Save of a `LineForm` or `AreaForm` that had focus when it was disabled (while saving) takes it back when enabled again, if nothing else took it meanwhile.
+ * - `PickForm` is a named form that picks one of `options` in a labelled select, starting on a `placeholder` that picks nothing, with a button named `submit` beside it that does nothing until something is picked, disabled while `saving` (and taking its focus back after).
+ * - `ButtonRow` puts buttons side by side, and takes no space while it holds none. A `Button` is outlined on the surface (`secondary`, any `icon` before its text on one line) unless its `tone` is `solid` (filled, the one action of a form), `quiet` (borderless and muted, such as a row's actions) `destructive` (borderless, in the destructive colour, for an action that removes something) or `outlined-destructive` (the same, outlined, standing on its own, such as Revoke all others). A `Button` (and a `HeadingButton`) takes focus whenever `focused` turns true, such as when it appears; while `unavailable` it does nothing and says it is disabled, yet keeps focus, unlike a `disabled` one. A `Button`, a `SubmitButton` and the Save of a `LineForm` that had focus when it was disabled (while saving) takes it back when enabled again, if nothing else took it meanwhile.
  * - `TokenText` shows a secret, such as a fresh token, to copy.
  * - `ConfirmDialog` asks before an action, in a modal shadcn AlertDialog on Radix's primitives (ADR 0080), the one part built on a library: its title, a body naming exactly what happens, Cancel and a confirm button, in the destructive colour when the action can't be undone. It holds focus inside while open, Escape or Cancel calls `onCancel`, and focus goes back to what opened it when it closes, or, if that is gone (a deleted identity's Delete), to the element the CSS selector `returnTo` names, or with `returnTo` null to the first control left in the nearest part of the page that held it, or, when that part holds none, to the next control after it in the nearest part that does (its last when none follows); then it calls `onCloseFocused`, if given, so its owner can keep what opened it on the page until focus is back. While `pending` both buttons are disabled and the confirm button says so; an `error` shows inside it. Its owner decides when it is `open`, so it never closes.
  * - `FormDialog` is a Radix modal form.
@@ -35,8 +34,9 @@
  * - `SubmitButton` sends a `Form`.
  * - `SendButton` is its paper-plane icon form, named and tooltipped by `label`.
  * - `AttachButton` is a paperclip icon button, named by `label` and tooltipped by it with its `keys` (a `Shortcut`, also in `aria-keyshortcuts`), that opens the file picker for several files and hands what is picked to `onFiles`.
- * - `AvatarGroup` is a named group, hidden while empty, for what an avatar picked elsewhere (such as a `WhoCard`'s pencil) shows under it: its preview, buttons and any `Alert`.
- * - `AvatarField` is a named group for setting an avatar: a `pick` button that opens the file picker for one file of the `accept` types and hands it to `onFile`, and anything under it, such as an `AvatarPreview`, its buttons and an `Alert`.
+ * - `AvatarField` is a named group for setting an avatar: its `label`, any `detail` under it, and a `pick` button at its right that calls `onPick`, such as to open a `CharacterPicker` in a dialog.
+ * - `CharacterPicker` is the avatar library: a style choice, a grid of 12 characters drawn from `seed` in that style, the picked one ringed, More like these for another 12, and Upload an image… for a file of the `accept` types; a picked character, drawn as the PNG an avatar takes, or an uploaded file goes to `onImage`, and anything given goes under the grid.
+ * - `InlineEdit` edits a text where it stands, in the `look` of a `title` or a `note`: one line, or growing lines when `multiline`, of at most `limit` characters; Enter (without Shift) or a small check saves through `onSubmit`, Escape or a small cross calls `onCancel`, and any `error` shows under it.
  * - `AvatarPreview` is a picked avatar before it is saved, at a profile's size, a circle for a human and a rounded square for an agent.
  * - `PendingList` is a box's named list of files waiting to be sent, above its text, each in a `PendingItem`: its children (a thumbnail or a chip) with a small remove button named by `removeLabel` at its corner.
  * - `Suggestions` is a named listbox of options under a box, such as mentions or Webhook commands (each with any muted detail), one selected, which leaves the box focused even when a pointer picks one; it lists every option, shows about 8 rows at most and scrolls the rest; it floats above the box (or below it, with `place` `below`), out of its layout, over all in the pane.
@@ -54,7 +54,6 @@
  * - `CheckField` is an `InputField` for a checkbox.
  */
 export {
-  ActionGroup,
   ConfirmDialog,
   FormDialog,
   ShortcutList,
@@ -73,7 +72,7 @@ export {
   LinesArea,
   Form,
   LineForm,
-  AreaForm,
+  PickForm,
   InputField,
   DividerButton,
   BellToggle,
@@ -97,8 +96,9 @@ export {
   SendButton,
   AttachButton,
   AvatarField,
-  AvatarGroup,
   AvatarPreview,
+  CharacterPicker,
+  InlineEdit,
   PendingItem,
   PendingList,
   SubmitButton,

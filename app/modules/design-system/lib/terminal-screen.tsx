@@ -3,10 +3,12 @@ import type { ReactNode } from "react";
 interface TerminalScreenParts {
   readonly label: string;
   readonly status: string;
-  readonly text: string;
+  readonly mount: (element: EventTarget | null) => () => void;
+  readonly children?: ReactNode;
 }
 
 export function TerminalScreen(parts: TerminalScreenParts): ReactNode {
+  const { mount } = parts;
   return (
     <section
       aria-label={parts.label}
@@ -15,9 +17,8 @@ export function TerminalScreen(parts: TerminalScreenParts): ReactNode {
       <p className="shrink-0 border-b border-white/10 px-[14px] py-[8px] font-mono text-[12px] text-[#9aa1ad]">
         {parts.status}
       </p>
-      <pre className="min-h-0 flex-1 overflow-auto px-[14px] py-[10px] font-mono text-[12.5px] leading-[1.45] whitespace-pre max-md:text-[10.5px]">
-        {parts.text}
-      </pre>
+      <div className="min-h-0 flex-1 overflow-hidden py-[6px] pl-[10px] max-md:pl-[4px]" ref={mount} />
+      {parts.children}
     </section>
   );
 }

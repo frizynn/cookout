@@ -58,7 +58,7 @@ export function InboxSection(props: InboxSectionProps): ReactNode {
         )}
         {fold.open && left > NONE && (
           <MoreButton loading={false} onClick={handleShowMore}>
-            {moreTextOf(left)}
+            {moreTextOf({ left })}
           </MoreButton>
         )}
       </>

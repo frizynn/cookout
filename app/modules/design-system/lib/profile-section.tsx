@@ -9,7 +9,15 @@ interface ProfileSectionParts {
   readonly label: string;
   readonly info?: string | null;
   readonly action?: SectionActionParts | null;
+  readonly danger?: boolean;
   readonly children: ReactNode;
+}
+
+function cardOf(danger: boolean): string {
+  if (danger) {
+    return `${GROUP_CARD} border-destructive/35`;
+  }
+  return GROUP_CARD;
 }
 
 export function ProfileSection(parts: ProfileSectionParts): ReactNode {
@@ -21,7 +29,7 @@ export function ProfileSection(parts: ProfileSectionParts): ReactNode {
         {typeof parts.info === "string" && <InfoButton label={`About ${parts.label}`} text={parts.info} />}
         <ProfileSectionAction action={parts.action ?? null} />
       </span>
-      <div className={GROUP_CARD}>{parts.children}</div>
+      <div className={cardOf(parts.danger === true)}>{parts.children}</div>
     </section>
   );
 }

@@ -19,6 +19,14 @@ export type HostSessionEntryId = string & { readonly [brand]: "HostSessionEntryI
 /** An ask's ID, which the board gives it so the reporter that collected it can answer it: 1–200 characters. */
 export type HostSessionAskId = string & { readonly [brand]: "HostSessionAskId" };
 
+/** What the board asks the host's reporter for a terminal stream: open stream `stream` at the viewer's size. */
+export interface HostTerminalAttach {
+  readonly kind: "attach";
+  readonly stream: HostSessionAskId;
+  readonly cols: number;
+  readonly rows: number;
+}
+
 /** Who is in a transcript entry: the person, the harness, one of its tool calls, or a line the harness noted. */
 export type HostSessionEntryRole = "person" | "agent" | "tool" | "note";
 
@@ -40,7 +48,9 @@ export interface HostSessionPrompt {
 /**
  * What a viewer asks about a session: `transcript`, the page of entries before `before` (the newest page without it);
  * `screen`, what its terminal shows now; `message`, text to send it; `answer`, a choice for the prompt it waits on;
- * `register`, the agent a mention of which reaches it; and a bot's asks (`hosted-agents.ts`).
+ * `register`, the agent a mention of which reaches it; `templates`, the templates its host can open; `run`, a new
+ * terminal from one of those templates (with its task, if any) beside the session, owned by whoever asked; and a
+ * bot's asks (`hosted-agents.ts`).
  */
 export type HostSessionAsk =
   | { readonly kind: "transcript"; readonly before?: string }
@@ -48,12 +58,21 @@ export type HostSessionAsk =
   | { readonly kind: "message"; readonly text: string }
   | { readonly kind: "answer"; readonly choice: string }
   | { readonly kind: "register"; readonly agent: IdentityName }
+  | { readonly kind: "templates" }
+  | { readonly kind: "run"; readonly template: string; readonly task?: string }
   | HostedAsk;
+
+/** A template a host can open a terminal from: its name and what it starts. */
+export interface HostSessionTemplate {
+  readonly name: string;
+  readonly description: string;
+}
 
 /**
  * A host's answer: `transcript`, a page oldest first with the cursor of the page before it (none at the start) and the
  * prompt the session waits on, if any; `screen`, its terminal's text; `done`, a message, answer or link carried out;
- * `refused`, why the host didn't (the session is gone, or doesn't take messages); and a bot's answers.
+ * `refused`, why the host didn't (the session is gone, or doesn't take messages); `templates`, the templates it can
+ * open; `started`, the session a `run` opened; and a bot's answers.
  */
 export type HostSessionAnswer =
   | {
@@ -65,6 +84,8 @@ export type HostSessionAnswer =
   | { readonly kind: "screen"; readonly text: string }
   | { readonly kind: "done" }
   | { readonly kind: "refused"; readonly reason: string }
+  | { readonly kind: "templates"; readonly templates: readonly HostSessionTemplate[] }
+  | { readonly kind: "started"; readonly session: HostSessionId }
   | HostedAnswer;
 
 /** A mention of the agent a session is linked to, carried to its host to hand the session. */
@@ -81,7 +102,7 @@ export interface CollectedHostSessionAsk {
   readonly session: HostSessionId;
   readonly from: IdentityName;
   readonly fromName: string;
-  readonly ask: HostSessionAsk | HostSessionWake;
+  readonly ask: HostSessionAsk | HostSessionWake | HostTerminalAttach;
 }
 
 /** The answer to `GET /v1/host-sessions/:host/asks`: the asks waiting for the host, oldest first, maybe none. */
@@ -124,6 +145,7 @@ export const hostSessionAskRules = {
   entry: 20_000,
   message: 4000,
   screen: 200_000,
+  templates: 50,
 } as const;
 
 /**

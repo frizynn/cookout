@@ -1,17 +1,13 @@
-import { Alert, Skeleton } from "../../design-system/content.tsx";
-import { EarlierItems } from "./earlier-items.tsx";
-import { EarlierMore } from "./earlier-more.tsx";
-import { EarlierNotices } from "./earlier-notices.tsx";
-import { FeedHeading } from "../../design-system/feed.tsx";
+import { EarlierBody } from "./earlier-body.tsx";
+import { FeedFoldHeading } from "../../design-system/feed.tsx";
 import type { InboxRows } from "./use-inbox-rows.ts";
 import type { InboxSelection } from "../../paths/index.ts";
 import type { ReactNode } from "react";
 import type { Unread } from "../../unread/index.ts";
-import { heldKey } from "./use-inbox-rows.ts";
-import { sinceOf } from "./earlier-since.ts";
-import { useSyncExternalStore } from "react";
+import { useFeedFold } from "./use-feed-fold.ts";
 
 const TITLE = "Earlier";
+const OPEN_BY_TENS = { open: true, page: 10 } as const;
 
 interface InboxEarlierProps {
   readonly unread: Pick<Unread, "alerts" | "deactivatedQuietAgents" | "deactivationOffers" | "earlier" | "nudges">;
@@ -21,29 +17,21 @@ interface InboxEarlierProps {
 }
 
 export function InboxEarlier(props: InboxEarlierProps): ReactNode {
-  const { unread } = props;
-  const { earlier } = unread;
-  const state = useSyncExternalStore(earlier.subscribe, earlier.snapshot);
-  if (state.status === "loading") {
-    return <Skeleton width="long" />;
-  }
-  if (state.status === "failed") {
-    return <Alert>{`Couldn't load what you've read (${state.code}): ${state.message}`}</Alert>;
-  }
+  const fold = useFeedFold(OPEN_BY_TENS);
+  const handleToggle = fold.onToggle;
   return (
     <>
-      <FeedHeading count={null} title={TITLE} />
-      <EarlierNotices since={sinceOf(state)} unread={unread} />
-      <EarlierItems
-        alerts={unread.alerts}
-        hasMore={state.hasMore}
-        hidden={heldKey(props.rows)}
-        items={state.items}
-        label={TITLE}
-        me={props.me}
-        selected={props.selected}
-      />
-      <EarlierMore earlier={earlier} state={state} />
+      <FeedFoldHeading count={null} onToggle={handleToggle} open={fold.open} title={TITLE} />
+      {fold.open && (
+        <EarlierBody
+          fold={fold}
+          label={TITLE}
+          me={props.me}
+          rows={props.rows}
+          selected={props.selected}
+          unread={props.unread}
+        />
+      )}
     </>
   );
 }

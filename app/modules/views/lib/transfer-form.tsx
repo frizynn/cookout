@@ -1,30 +1,44 @@
+import { heirsOf, ownerOf } from "./transfer-choices.ts";
+import type { Identity } from "../../sdk/index.ts";
 import type { IdentityActions } from "../../composer/index.ts";
-import type { IdentityName } from "../../sdk/index.ts";
-import { LineForm } from "../../design-system/controls.tsx";
+import { PanelRow } from "../../design-system/layout.tsx";
+import { PickForm } from "../../design-system/controls.tsx";
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
 
-const TEXT = { field: "Transfer to (a human's name)", submit: "Transfer" } as const;
+const TEXT = {
+  detail: "Owned by",
+  field: "New owner",
+  none: "Pick a person",
+  submit: "Transfer",
+  title: "Transfer",
+} as const;
 
 interface TransferFormProps {
   readonly actions: IdentityActions;
-  readonly name: IdentityName;
+  readonly agent: Identity;
+  readonly listed: readonly Identity[];
 }
 
 export function TransferForm(props: TransferFormProps): ReactNode {
-  const { actions } = props;
+  const { actions, agent } = props;
   const state = useSyncExternalStore(actions.subscribe, actions.snapshot);
   const handleEdit = actions.editTransfer;
   const handleTransfer = actions.ask.transfer;
   return (
-    <LineForm
-      field={TEXT.field}
-      label={`Transfer @${props.name}`}
-      onEdit={handleEdit}
-      onSubmit={handleTransfer}
-      saving={state.action.status === "sending"}
-      submit={TEXT.submit}
-      value={state.transferTo}
-    />
+    <>
+      <PanelRow detail={`${TEXT.detail} @${ownerOf(agent) ?? ""}`} title={TEXT.title} wraps />
+      <PickForm
+        field={TEXT.field}
+        label={`Transfer @${agent.name}`}
+        onEdit={handleEdit}
+        onSubmit={handleTransfer}
+        options={heirsOf({ agent, listed: props.listed })}
+        placeholder={TEXT.none}
+        saving={state.action.status === "sending"}
+        submit={TEXT.submit}
+        value={state.transferTo}
+      />
+    </>
   );
 }

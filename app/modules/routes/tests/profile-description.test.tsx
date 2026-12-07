@@ -133,7 +133,7 @@ async function typeDescription(text: string): Promise<HTMLElement> {
   return box;
 }
 
-it("an owner writes a multi-line description, Enter adding a line and Ctrl+Enter saving it", {
+it("an owner writes a multi-line description, Shift+Enter adding a line and Enter saving it", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
@@ -141,12 +141,11 @@ it("an owner writes a multi-line description, Enter adding a line and Ctrl+Enter
   const aide = "web-describe-lines-bot";
   const { close, human } = await ownerOpens("web-describe-lines");
   const box = await typeDescription("To-dos\nLife admin");
-  fireEvent.keyDown(box, { key: "Enter" });
+  fireEvent.keyDown(box, { key: "Enter", shiftKey: true });
 
-  await expect(inProfile().findByText("17/500")).resolves.toBeDefined();
   await expect(human.getIdentity(aide)).resolves.not.toHaveProperty("identity.description");
 
-  fireEvent.keyDown(box, { ctrlKey: true, key: "Enter" });
+  fireEvent.keyDown(box, { key: "Enter" });
 
   await waitFor(async () => {
     await expect(human.getIdentity(aide)).resolves.toHaveProperty("identity.description", "To-dos\nLife admin");
