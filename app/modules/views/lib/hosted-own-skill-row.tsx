@@ -1,0 +1,40 @@
+import { IconActionButton, RowSelect } from "../../design-system/controls.tsx";
+import { ActionRow } from "../../design-system/layout.tsx";
+import type { HostedOwnSkill } from "../../agent-sessions/hosted-agents.ts";
+import type { HostedView } from "./use-hosted.ts";
+import type { ReactNode } from "react";
+import { useCallback } from "react";
+
+const SCOPES = [
+  { label: "Only this bot", value: "agent" },
+  { label: "Every bot", value: "agents" },
+  { label: "Every bot and the server's sessions", value: "host" },
+] as const;
+
+const TEXT = { open: "Open", scope: (slug: string) => `Who has ${slug}` } as const;
+
+interface HostedOwnSkillRowProps {
+  readonly view: HostedView;
+  readonly skill: HostedOwnSkill;
+}
+
+export function HostedOwnSkillRow(props: HostedOwnSkillRowProps): ReactNode {
+  const { skill, view } = props;
+  const { store } = view;
+  const target = skill.slug;
+  const handleScope = useCallback(
+    (scope: string) => {
+      store.change({ action: "skill-scope", fields: { scope }, target });
+    },
+    [store, target],
+  );
+  const handleOpen = useCallback(() => {
+    store.read("skill", target);
+  }, [store, target]);
+  return (
+    <ActionRow detail={skill.slug} title={skill.title || skill.slug}>
+      <IconActionButton icon="open" label={TEXT.open} onClick={handleOpen} />
+      <RowSelect label={TEXT.scope(skill.slug)} onEdit={handleScope} options={SCOPES} value={skill.scope} />
+    </ActionRow>
+  );
+}

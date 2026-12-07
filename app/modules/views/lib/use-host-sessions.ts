@@ -145,7 +145,8 @@ interface HostSessionsNeeds {
 
 function useHostSessions({ layout, route }: HostSessionsNeeds): readonly SessionsGroup[] {
   const store = useBoardStore();
-  const sessions = useSyncExternalStore(store.subscribeShowing("hostSessions"), () => store.snapshot().hostSessions);
+  const listed = useSyncExternalStore(store.subscribeShowing("hostSessions"), () => store.snapshot().hostSessions);
+  const sessions = useMemo(() => listed.filter((session) => typeof session.kind !== "string"), [listed]);
   const identities = useSyncExternalStore(store.subscribeShowing("identities"), () => identityList(store.snapshot()));
   const { sessionFolds } = useSyncExternalStore(layout.subscribe, layout.snapshot);
   return useMemo(

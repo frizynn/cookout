@@ -82,6 +82,7 @@ export {
   IconActionButton,
   TimerLink,
   SwitchField,
+  RowSelect,
   PickField,
   AgentField,
   type AgentChoice,

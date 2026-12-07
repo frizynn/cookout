@@ -23,6 +23,7 @@ export { PanelChoices } from "./panel-choices.tsx";
 export { IconActionButton } from "./icon-action-button.tsx";
 export { TimerLink } from "./timer-link.tsx";
 export { SwitchField } from "./switch-field.tsx";
+export { RowSelect } from "./row-select.tsx";
 export { PickField } from "./pick-field.tsx";
 export { AgentField } from "./agent-field.tsx";
 export type { AgentChoice } from "./picker-parts.ts";

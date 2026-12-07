@@ -3,7 +3,7 @@ import type { Layout } from "../../layout/index.ts";
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
 
-const TEXT = { agents: "Agents", channels: "Channels", tabs: "Show in the sidebar" } as const;
+const TEXT = { bots: "Bots", channels: "Channels", sessions: "Sessions", tabs: "Show in the sidebar" } as const;
 
 interface SidebarTabsViewProps {
   readonly layout: Layout;
@@ -16,7 +16,8 @@ export function SidebarTabsView(props: SidebarTabsViewProps): ReactNode {
   return (
     <SidebarTabs label={TEXT.tabs}>
       <SegmentButton label={TEXT.channels} onPress={handlePress} pressed={sidebarTab === "channels"} value="channels" />
-      <SegmentButton label={TEXT.agents} onPress={handlePress} pressed={sidebarTab === "agents"} value="agents" />
+      <SegmentButton label={TEXT.sessions} onPress={handlePress} pressed={sidebarTab === "sessions"} value="sessions" />
+      <SegmentButton label={TEXT.bots} onPress={handlePress} pressed={sidebarTab === "bots"} value="bots" />
     </SidebarTabs>
   );
 }

@@ -20,6 +20,7 @@ const NONE = 0;
 
 const FIXED: Readonly<Record<Exclude<Route["name"], "channel" | "profile" | "schedules" | "thread">, string>> = {
   approve: "Approve a device",
+  hosted: "Bot",
   inbox: "Inbox",
   login: "Logged in",
   "login-link": "Log in",

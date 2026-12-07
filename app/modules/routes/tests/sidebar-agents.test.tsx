@@ -12,7 +12,7 @@ async function agentsShown(): Promise<void> {
   onTestFinished(() => {
     globalThis.localStorage.removeItem(storageKeys.sidebarTab);
   });
-  fireEvent.click(await inSidebar().findByRole("button", { name: "Agents" }));
+  fireEvent.click(await inSidebar().findByRole("button", { name: "Bots" }));
 }
 
 async function agentLink(agent: string): Promise<HTMLElement> {
@@ -45,7 +45,7 @@ async function profileOpenedFrom(agent: string): Promise<boolean> {
   return within(profile).queryAllByText(new RegExp(agent, "u")).length > NONE;
 }
 
-it("the sidebar's Agents tab lists the active agents grouped by presence, each linking to its profile", {
+it("the sidebar's Bots tab lists the active agents grouped by presence, each linking to its profile", {
   timeout: 10_000,
 }, async () => {
   expect.hasAssertions();
@@ -72,7 +72,7 @@ it("the sidebar keeps the chosen tab on the next load, with the Inbox link on bo
   const inboxOnAgents = inSidebar().queryByRole("link", { name: /^Inbox/u }) !== null;
   close();
   const reopened = openAt({ client: adminClient(), hash: "#/people" });
-  const agents = await inSidebar().findByRole("button", { name: "Agents" });
+  const agents = await inSidebar().findByRole("button", { name: "Bots" });
 
   expect([
     inboxOnAgents,
@@ -108,8 +108,8 @@ it("the Inbox icon link is the current page on the Inbox while the tabs keep the
   await inSidebar().findByRole("link", { current: false, name: /^Inbox/u });
 
   expect([onInbox, marked()]).toStrictEqual([
-    ["Channels: false", "Agents: true", "Inbox: page"],
-    ["Channels: false", "Agents: true", "Inbox: false"],
+    ["Channels: false", "Sessions: false", "Bots: true", "Inbox: page"],
+    ["Channels: false", "Sessions: false", "Bots: true", "Inbox: false"],
   ]);
 
   close();

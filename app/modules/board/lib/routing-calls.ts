@@ -8,8 +8,10 @@ import type { ChannelLayoutStore, LayoutClient } from "./channel-layout-store.ts
 import type { ChannelName, CookoutClient, CookoutEvent, Refusal } from "../../sdk/index.ts";
 import type { ChatClient } from "./host-session-sends.ts";
 import type { HostSessionChatStore } from "./host-session-chat.ts";
+import type { HostedPagesStore } from "./hosted-pages.ts";
 import { createChannelLayoutStore } from "./channel-layout-store.ts";
 import { createHostSessionChat } from "./host-session-chat.ts";
+import { createHostedPages } from "./hosted-pages.ts";
 import { refusedAs } from "./subscriptions-slice.ts";
 
 type RoutingClient = LayoutClient &
@@ -28,6 +30,7 @@ interface RoutingCalls {
   readonly wakeOptions: () => Promise<Answer<WakeOptions>>;
   readonly channelLayout: ChannelLayoutStore;
   readonly hostSession: HostSessionChatStore;
+  readonly hosted: HostedPagesStore;
 }
 
 interface RoutingOptions {
@@ -55,6 +58,7 @@ function routingCalls({ client, heard }: RoutingOptions): RoutingCalls {
     },
     channelLayout: createChannelLayoutStore(client),
     hostSession: createHostSessionChat(client),
+    hosted: createHostedPages(client),
     setBoardLimits: async (wanted) => {
       const limits = await answered(async () => {
         const set = await client.setBoardLimits(wanted);

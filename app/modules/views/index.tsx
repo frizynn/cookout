@@ -44,7 +44,7 @@ export { ProfileLinks } from "./lib/profile-links.tsx";
 export { ProfileView } from "./lib/profile.tsx";
 export { ReconnectingView } from "./lib/reconnecting.tsx";
 export { SettingsView } from "./lib/settings.tsx";
-export { SessionView } from "./lib/session.tsx";
+export { HostedView, SessionView } from "./lib/host-views.ts";
 export { SearchBox } from "./lib/search-box.tsx";
 export { ShortcutListView } from "./lib/shortcut-list.tsx";
 export { SidebarView } from "./lib/sidebar.tsx";

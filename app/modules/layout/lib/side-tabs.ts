@@ -1,7 +1,9 @@
 import type { BrowserStorage } from "../../browser-storage/index.ts";
 import { storageKeys } from "../../browser-storage/index.ts";
 
-const sidebarTabs = ["channels", "agents"] as const;
+const sidebarTabs = ["channels", "sessions", "bots"] as const;
+
+const OLD_SESSIONS_TAB = "agents";
 
 const panelTabs = ["overview", "settings", "activity"] as const;
 
@@ -36,6 +38,9 @@ function storedTab(storage: BrowserStorage): SidebarTab {
   const stored = storage.getItem(SIDEBAR_TAB_KEY);
   if (isSidebarTab(stored)) {
     return stored;
+  }
+  if (stored === OLD_SESSIONS_TAB) {
+    return "sessions";
   }
   return "channels";
 }

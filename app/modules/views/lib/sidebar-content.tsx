@@ -3,6 +3,7 @@ import type { Layout } from "../../layout/index.ts";
 import { SidebarAgents } from "./sidebar-agents.tsx";
 import { SidebarBody } from "../../design-system/layout.tsx";
 import { SidebarLinks } from "./sidebar-links.tsx";
+import { SidebarSessions } from "./sidebar-sessions.tsx";
 import { SidebarTabsView } from "./sidebar-tabs-view.tsx";
 import { useSyncExternalStore } from "react";
 
@@ -20,7 +21,8 @@ export function SidebarContent(props: SidebarContentProps): ReactNode {
     <>
       <SidebarTabsView layout={layout} />
       <SidebarBody onFollow={handleFollow}>
-        {sidebarTab === "agents" && <SidebarAgents layout={layout} route={route} />}
+        {sidebarTab === "sessions" && <SidebarSessions layout={layout} route={route} />}
+        {sidebarTab === "bots" && <SidebarAgents route={route} />}
         {sidebarTab === "channels" && (
           <SidebarLinks
             counts={props.counts}

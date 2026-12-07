@@ -1,0 +1,145 @@
+import type { HeldPage, HostedChange, HostedConfirming, HostedPageState } from "./hosted-page-state.ts";
+import { heldPage, placeKey } from "./hosted-page-state.ts";
+import type { AskClient } from "./host-session-reads.ts";
+import type { HostSessionPlace } from "./host-session-chat-state.ts";
+import { refusedAs } from "./subscriptions-slice.ts";
+
+interface HostedPagesStore {
+  readonly subscribe: (place: HostSessionPlace) => (listener: () => void) => () => void;
+  readonly snapshot: () => HostedPageState;
+  readonly change: (change: HostedChange) => void;
+  readonly read: (of: "memory" | "skill", name: string) => void;
+  readonly closeFile: () => void;
+  readonly confirm: (confirming: HostedConfirming) => void;
+  readonly confirmed: () => void;
+  readonly cancel: () => void;
+  readonly edit: (name: string | null) => void;
+}
+
+interface Paging {
+  readonly client: AskClient;
+  readonly held: HeldPage;
+}
+
+interface Reading {
+  readonly of: "memory" | "skill";
+  readonly name: string;
+}
+
+const NONE = 0;
+const NEXT = 1;
+
+function isFor(held: HeldPage, place: HostSessionPlace): boolean {
+  return held.state().key === placeKey(place);
+}
+
+async function loadAt({ client, held }: Paging, place: HostSessionPlace): Promise<void> {
+  try {
+    const answer = await client.askHostSession(place, { kind: "page" });
+    if (answer.kind === "page" && isFor(held, place)) {
+      held.put({ loaded: true, page: answer.page, refusal: null });
+    }
+  } catch (error: unknown) {
+    held.put({ loaded: true, refusal: refusedAs(error) });
+  }
+}
+
+async function load(paging: Paging): Promise<void> {
+  const live = paging.held.live();
+  if (live !== null) {
+    await loadAt(paging, live.place);
+  }
+}
+
+async function apply(paging: Paging, change: HostedChange): Promise<void> {
+  const { client, held } = paging;
+  const live = held.live();
+  if (live === null) {
+    return;
+  }
+  held.put({ busy: true, changeRefusal: null });
+  try {
+    await client.askHostSession(live.place, { ...change, kind: "change" });
+    held.put({ busy: false, changed: held.state().changed + NEXT, editing: null });
+    await load(paging);
+  } catch (error: unknown) {
+    held.put({ busy: false, changeRefusal: refusedAs(error) });
+  }
+}
+
+async function readFile({ client, held }: Paging, { name, of }: Reading): Promise<void> {
+  const live = held.live();
+  if (live === null) {
+    return;
+  }
+  try {
+    const answer = await client.askHostSession(live.place, { file: name, kind: "read", of });
+    if (answer.kind === "text") {
+      held.put({ changeRefusal: null, file: { name, of, text: answer.text } });
+    }
+  } catch (error: unknown) {
+    held.put({ changeRefusal: refusedAs(error) });
+  }
+}
+
+function subscriberOf(paging: Paging) {
+  const { held } = paging;
+  return (place: HostSessionPlace) =>
+    (listener: () => void): (() => void) => {
+      const current = held.live();
+      let live = current;
+      if (live === null || placeKey(live.place) !== placeKey(place)) {
+        live = held.open(place);
+        held.background(load(paging));
+      }
+      const opened = live;
+      opened.listeners.add(listener);
+      return () => {
+        opened.listeners.delete(listener);
+        if (opened.listeners.size === NONE && held.live() === opened) {
+          held.close();
+        }
+      };
+    };
+}
+
+function confirmedOf(paging: Paging): () => void {
+  const { held } = paging;
+  return () => {
+    const { confirming } = held.state();
+    held.put({ confirming: null });
+    if (confirming !== null) {
+      held.background(apply(paging, confirming.change));
+    }
+  };
+}
+
+function createHostedPages(client: AskClient): HostedPagesStore {
+  const paging: Paging = { client, held: heldPage() };
+  const { held } = paging;
+  return {
+    cancel: () => {
+      held.put({ confirming: null });
+    },
+    change: (change) => {
+      held.background(apply(paging, change));
+    },
+    closeFile: () => {
+      held.put({ file: null });
+    },
+    confirm: (confirming) => {
+      held.put({ confirming });
+    },
+    confirmed: confirmedOf(paging),
+    edit: (name) => {
+      held.put({ editing: name });
+    },
+    read: (of, name) => {
+      held.background(readFile(paging, { name, of }));
+    },
+    snapshot: held.state,
+    subscribe: subscriberOf(paging),
+  };
+}
+
+export { createHostedPages, type HostedPagesStore };
