@@ -2,7 +2,9 @@ import type { CookoutClient, EventStream, Message } from "../../sdk/index.ts";
 import { expect, it } from "vitest";
 import { inboxOpened, rowsOf, subscribedReader } from "./inbox-reader.ts";
 import { screen, waitFor } from "@testing-library/react";
+import { OPEN_COUNTED } from "./done-tab.ts";
 import { agentShown } from "./identities.ts";
+import { inPane } from "./regions.ts";
 import { watched } from "./watched.ts";
 
 const TITLE = "**Deploy** plan with @grace";
@@ -37,7 +39,7 @@ interface InboxOf {
 async function openInbox({ channel, reader }: InboxOf): Promise<() => Promise<void>> {
   const { live, stream } = watched(reader);
   const { unmount } = await inboxOpened({ author: `${channel}-poster`, live, reader });
-  await screen.findByRole("list", { name: "Earlier" });
+  await inPane().findByRole("link", { name: OPEN_COUNTED });
   const events: EventStream = await stream;
   return async () => {
     unmount();
@@ -144,7 +146,7 @@ it("a titled top-level message's row shows its title", { timeout: 5000 }, async 
 
   const inbox = await titledTopLevel("web-titled-top");
   const close = await openInbox(inbox);
-  await screen.findByRole("list", { name: "For you" });
+  await screen.findByRole("list", { name: "Updates" });
 
   expect(rowsOf("For you")).toStrictEqual([
     expect.stringContaining(`just nowre: ${TITLE}@${inbox.channel}-reader Deploy at noon?`),

@@ -6,6 +6,7 @@ import { inConversation } from "./regions.ts";
 import { openWithClockStopped } from "./clock.ts";
 
 const INBOX = "#/inbox";
+const UPDATES = "Updates";
 const NONE = 0;
 const ONE = 1;
 
@@ -145,17 +146,17 @@ interface Selected extends Threads {
 
 interface Selecting {
   readonly channel: string;
-  readonly section: "Activity" | "Earlier";
+  readonly section: "Activity";
 }
 
-async function firstRowSelected({ channel, section }: Selecting): Promise<Selected> {
+async function firstRowSelected({ channel }: Selecting): Promise<Selected> {
   const threads = await threadsWithReplies({
     channel,
-    read: Number(section === "Earlier"),
-    unread: Number(section === "Activity"),
+    read: NONE,
+    unread: ONE,
   });
   const unmount = openWithClockStopped({ client: threads.reader, hash: INBOX });
-  await rowAddresses({ count: ONE, label: section });
+  await rowAddresses({ count: ONE, label: UPDATES });
   const address = pressed("j");
   await inConversation().findByRole("textbox", { name: "Reply" });
   return { ...threads, address, unmount };

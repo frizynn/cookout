@@ -15,9 +15,9 @@ interface Ahead {
 }
 
 async function onFirstRow(channel: string): Promise<Ahead> {
-  const { reader } = await threadsWithReplies({ channel, read: TWO, unread: NONE });
+  const { reader } = await threadsWithReplies({ channel, read: NONE, unread: TWO });
   const unmount = openWithClockStopped({ client: reader, hash: "#/inbox" });
-  const [first = "", second = ""] = await rowAddresses({ count: TWO, label: "Earlier" });
+  const [first = "", second = ""] = await rowAddresses({ count: TWO, label: "Updates" });
   pressed("j");
   const before = await inConversation().findByRole("textbox", { name: "Reply" });
   return { before, first, second, unmount };

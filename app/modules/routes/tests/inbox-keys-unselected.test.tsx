@@ -8,9 +8,9 @@ const NONE = 0;
 it("with no row selected, r, Enter, e, u and o are left to the page", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
-  const { reader } = await threadsWithReplies({ channel: "web-inbox-keys-unselected", read: ONE, unread: NONE });
+  const { reader } = await threadsWithReplies({ channel: "web-inbox-keys-unselected", read: NONE, unread: ONE });
   const unmount = openWithClockStopped({ client: reader, hash: INBOX });
-  await rowAddresses({ count: ONE, label: "Earlier" });
+  await rowAddresses({ count: ONE, label: "Updates" });
   const left = ["r", "Enter", "e", "u", "o"].map((key) => typedHere(key));
 
   expect([left, globalThis.location.hash]).toStrictEqual([[true, true, true, true, true], INBOX]);

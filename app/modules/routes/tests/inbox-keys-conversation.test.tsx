@@ -19,7 +19,7 @@ it("r and Enter focus the reply box, where j, e and u are typed, and Esc returns
 }, async () => {
   expect.hasAssertions();
 
-  const { address, unmount } = await firstRowSelected({ channel: "web-inbox-keys-reply", section: "Earlier" });
+  const { address, unmount } = await firstRowSelected({ channel: "web-inbox-keys-reply", section: "Activity" });
   pressed("r");
   const typing = [focusedTag(), typedHere("j"), typedHere("e"), typedHere("u"), globalThis.location.hash];
   fireEvent.change(replyBox(), { target: { value: "Half a draft" } });
@@ -42,7 +42,7 @@ it("the @ suggestions keep the up and down arrows and Enter while they show", { 
 
   const { address, channel, unmount } = await firstRowSelected({
     channel: "web-inbox-keys-suggest",
-    section: "Earlier",
+    section: "Activity",
   });
   pressed("r");
   fireEvent.change(replyBox(), { target: { value: `Ping @${channel}-po` } });
@@ -82,7 +82,7 @@ it("e reads the selected row at once, and u puts it back", { timeout: 8000 }, as
 it("enter on a focused button is left to the button, not taken to the reply box", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
-  const { unmount } = await firstRowSelected({ channel: "web-inbox-keys-enter-button", section: "Earlier" });
+  const { unmount } = await firstRowSelected({ channel: "web-inbox-keys-enter-button", section: "Activity" });
   inConversation().getByRole("button", { name: "Mark unread" }).focus();
 
   expect([typedHere("Enter"), focusedTag()]).toStrictEqual([true, "BUTTON"]);
@@ -110,7 +110,7 @@ it("mark read, Mark unread and Open thread name their keys in aria-keyshortcuts 
 }, async () => {
   expect.hasAssertions();
 
-  const { unmount } = await firstRowSelected({ channel: "web-inbox-keys-named", section: "Earlier" });
+  const { unmount } = await firstRowSelected({ channel: "web-inbox-keys-named", section: "Activity" });
   const read = await namedKeysOf(() => inConversation().getByRole("button", { name: "Mark conversation read" }));
   const unread = await namedKeysOf(() => inConversation().getByRole("button", { name: "Mark unread" }));
   const open = await namedKeysOf(() => inConversation().getByRole("link", { name: "Open thread" }));
