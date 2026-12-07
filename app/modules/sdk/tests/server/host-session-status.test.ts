@@ -17,7 +17,7 @@ function sessionId(value: string): HostSessionId {
 
 const PLACE = { host: "box-1", session: "t1" };
 
-const SHOP: HostSession = { activity: "background", id: sessionId("t1"), name: "shop", owner: "ada", state: "working" };
+const SHOP: HostSession = { background: 3, id: sessionId("t1"), name: "shop", owner: "ada", state: "done" };
 
 const STATUS: HostSessionStatus = {
   context: { percent: 48, size: 1_000_000, tokens: 191_485 },
@@ -39,31 +39,35 @@ const board = Effect.gen(function* boardWithAda() {
 it.effect.each([
   { ask: { kind: "transcript" }, body: { entries: [], kind: "transcript", status: STATUS } },
   { ask: { kind: "stop" }, body: { kind: "done" } },
-] as const)("a session's status and a stop cross the board whole, and its list keeps its activity", ({ ask, body }) =>
-  Effect.gen(function* statusRoundTrip() {
-    const on = yield* board;
-    const [baseUrl, headers] = [on.cookout.url, { authorization: `Bearer ${on.service.token}` }];
-    const listed = yield* answer(() =>
-      on.service.client.reportHostSessions("box-1", { sessions: [SHOP] }).then(() => on.ada.client.listHostSessions()),
-    );
-    const asking = yield* Effect.forkChild(answer(() => on.ada.client.askHostSession(PLACE, ask)));
-    const collected = yield* answer(() =>
-      request({ baseUrl, headers, method: "GET", path: "/v1/host-sessions/box-1/asks" }),
-    );
-    yield* answer(() =>
-      request({
-        baseUrl,
-        body,
-        headers,
-        method: "PUT",
-        params: { ask: Str.replace(ASK_ID, "$<id>")(collected.text) },
-        path: "/v1/host-session-asks/:ask",
-      }),
-    );
-    const given = yield* Fiber.join(asking);
+] as const)(
+  "a session's status and a stop cross the board whole, and its list keeps how much runs in the background",
+  ({ ask, body }) =>
+    Effect.gen(function* statusRoundTrip() {
+      const on = yield* board;
+      const [baseUrl, headers] = [on.cookout.url, { authorization: `Bearer ${on.service.token}` }];
+      const listed = yield* answer(() =>
+        on.service.client
+          .reportHostSessions("box-1", { sessions: [SHOP] })
+          .then(() => on.ada.client.listHostSessions()),
+      );
+      const asking = yield* Effect.forkChild(answer(() => on.ada.client.askHostSession(PLACE, ask)));
+      const collected = yield* answer(() =>
+        request({ baseUrl, headers, method: "GET", path: "/v1/host-sessions/box-1/asks" }),
+      );
+      yield* answer(() =>
+        request({
+          baseUrl,
+          body,
+          headers,
+          method: "PUT",
+          params: { ask: Str.replace(ASK_ID, "$<id>")(collected.text) },
+          path: "/v1/host-session-asks/:ask",
+        }),
+      );
+      const given = yield* Fiber.join(asking);
 
-    expect(listed).toMatchObject({ hostSessions: [{ activity: "background", id: "t1" }] });
-    expect(collected.json).toMatchObject({ asks: [{ ask, from: "ada" }] });
-    expect(given).toStrictEqual(body);
-  }).pipe(Effect.provide(testCookout())),
+      expect(listed).toMatchObject({ hostSessions: [{ background: 3, id: "t1" }] });
+      expect(collected.json).toMatchObject({ asks: [{ ask, from: "ada" }] });
+      expect(given).toStrictEqual(body);
+    }).pipe(Effect.provide(testCookout())),
 );

@@ -61,7 +61,14 @@ export const hostSessionsLifetimeSeconds = 90;
 export const hostSessionStates = ["working", "waiting", "done"] as const satisfies readonly HostSessionState[];
 
 /** The limits of a host's report: sessions per report and each text's longest length. */
-export const hostSessionRules = { folder: 1024, group: 120, id: 64, name: 120, sessions: 200 } as const;
+export const hostSessionRules = {
+  background: 200,
+  folder: 1024,
+  group: 120,
+  id: 64,
+  name: 120,
+  sessions: 200,
+} as const;
 
 /**
  * Whether `value` has a host session ID's length.

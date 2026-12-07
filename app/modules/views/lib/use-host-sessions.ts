@@ -12,16 +12,16 @@ type ListedHostSession = Extract<CookoutEvent, { readonly type: "host-sessions" 
 type Folds = ReturnType<Layout["snapshot"]>["sessionFolds"];
 
 const TEXT = {
-  background: "Background",
   done: "Done",
   noOwner: "No owner",
   other: "Other",
   waiting: "Waiting",
   working: "Working",
 } as const;
-const TONES = { background: "gray", done: "gray", waiting: "amber", working: "green" } as const;
+const TONES = { done: "gray", waiting: "amber", working: "green" } as const;
 const SEPARATOR = " · ";
 const ONE = 1;
+const NONE = 0;
 const SLUG = /[^a-z0-9]+/gu;
 const EDGES = /^-+|-+$/gu;
 const SLUG_LENGTH = 40;
@@ -33,6 +33,7 @@ interface SessionRow {
   readonly detail: string;
   readonly state: string;
   readonly tone: (typeof TONES)[keyof typeof TONES];
+  readonly background: number;
   readonly href: string;
   readonly current: boolean;
   readonly drop: string;
@@ -58,9 +59,6 @@ function groupKey(group: string): string {
 }
 
 function stateOf(session: ListedHostSession): keyof typeof TONES {
-  if (session.state === "working" && session.activity === "background") {
-    return "background";
-  }
   return session.state;
 }
 
@@ -105,6 +103,7 @@ interface RowMaking {
 
 function rowOf({ manyHosts, names, route, session }: RowMaking): SessionRow {
   return {
+    background: session.background ?? NONE,
     current: isOpen(route, session),
     detail: detailOf(session, names, manyHosts),
     drop: `${SESSION}${keyOf(session)}`,

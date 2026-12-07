@@ -1,3 +1,4 @@
+import { PaneHeaderNote } from "./pane-header-note.tsx";
 import type { PaneHeaderParts } from "./parts.ts";
 import type { ReactNode } from "react";
 
@@ -13,7 +14,11 @@ function fontOf(sans: boolean): string {
   return "font-mono ";
 }
 
-export function PaneHeader(parts: PaneHeaderParts): ReactNode {
+interface BriefPaneHeaderParts extends PaneHeaderParts {
+  readonly brief?: string | null;
+}
+
+export function PaneHeader(parts: BriefPaneHeaderParts): ReactNode {
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 border-b px-[18px] max-md:pr-14 max-md:pl-12">
       <div className="flex shrink-0 items-baseline gap-3 max-md:min-w-0 max-md:shrink max-md:flex-col max-md:gap-0">
@@ -23,9 +28,7 @@ export function PaneHeader(parts: PaneHeaderParts): ReactNode {
         >
           {parts.title}
         </h1>
-        {(parts.note ?? null) !== null && (
-          <p className="max-w-full truncate text-xs text-muted-foreground">{parts.note}</p>
-        )}
+        <PaneHeaderNote brief={parts.brief ?? null} note={parts.note ?? null} />
       </div>
       {parts.description !== null && parts.description !== "" && (
         <p className="min-w-0 grow basis-0 truncate border-l pl-3 text-xs text-muted-foreground max-md:hidden">

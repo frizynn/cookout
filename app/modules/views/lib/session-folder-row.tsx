@@ -23,6 +23,7 @@ export function SessionFolderRow(props: SessionFolderRowProps): ReactNode {
   );
   return (
     <NavSessionRow
+      background={row.background}
       current={row.current}
       detail={row.detail}
       drop={drop}

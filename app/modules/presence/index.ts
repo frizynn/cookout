@@ -255,8 +255,8 @@ export interface ListedHostSession {
   readonly owner?: IdentityName;
   /** `working` on a turn, `waiting` for a person (a prompt, a question), or `done` and idle until its next one. */
   readonly state: "working" | "waiting" | "done";
-  /** `background` while it is `working` only on background work it started, its own turn over. */
-  readonly activity?: "background";
+  /** How many background tasks it started still run (commands, agents), its own turn over or not. */
+  readonly background?: number;
   /** The group its host puts it in, such as a workspace's name, shown as a folder. */
   readonly group?: string;
   /** The agent it is linked to: a mention of that agent reaches it through its host. */
