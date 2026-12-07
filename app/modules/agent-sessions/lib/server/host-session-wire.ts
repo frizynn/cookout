@@ -21,6 +21,7 @@ const HostSessionIdSchema = textOf(hostSessionRules.id).pipe(
 
 const hostSessionFields = {
   ...hostedFields,
+  activity: Schema.optionalKey(Schema.Literal("background")),
   agent: Schema.optionalKey(IdentityNameSchema),
   folder: Schema.optionalKey(textOf(hostSessionRules.folder)),
   group: Schema.optionalKey(textOf(hostSessionRules.group)),

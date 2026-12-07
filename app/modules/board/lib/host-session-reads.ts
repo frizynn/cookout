@@ -54,6 +54,7 @@ function pageApplied({ held }: Reading, answer: Transcript): void {
     refusal: null,
     settings: answer.settings ?? {},
     settled,
+    status: answer.status ?? {},
     waiting: answer.waiting ?? null,
   });
 }

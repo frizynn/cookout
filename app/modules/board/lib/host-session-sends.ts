@@ -69,6 +69,20 @@ async function answerPrompt({ client, held, reply }: Answering): Promise<void> {
   }
 }
 
+async function stopTurn({ client, held }: Sending): Promise<void> {
+  const live = held.live();
+  if (live === null) {
+    return;
+  }
+  try {
+    await client.askHostSession(live.place, { kind: "stop" });
+    held.put({ sendRefusal: null });
+    await readTranscript({ client, held, place: live.place });
+  } catch (error: unknown) {
+    held.put({ sendRefusal: refusedAs(error) });
+  }
+}
+
 async function createdAgent({ client, registration }: Registering): Promise<IdentityName> {
   const { identity } = await client.createIdentity({
     displayName: registration.displayName,
@@ -144,4 +158,4 @@ async function openTerminal({ client, held, task, template }: Opening): Promise<
 }
 
 export { type PromptAnswer, loadTemplates, openTerminal, type Opening };
-export { answerPrompt, type ChatClient, deliver, register, type Sending, type SessionRegistration };
+export { answerPrompt, type ChatClient, deliver, register, type Sending, type SessionRegistration, stopTurn };

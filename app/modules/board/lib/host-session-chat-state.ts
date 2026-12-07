@@ -2,6 +2,7 @@ import type {
   HostSessionEntry,
   HostSessionPrompt,
   HostSessionSettings,
+  HostSessionStatus,
   HostSessionTemplate,
 } from "../../agent-sessions/host-session-asks.ts";
 import type { IdentityName, Refusal } from "../../sdk/index.ts";
@@ -22,6 +23,7 @@ interface HostSessionChatState {
   readonly before: string | null;
   readonly waiting: HostSessionPrompt | null;
   readonly settings: HostSessionSettings;
+  readonly status: HostSessionStatus;
   readonly loaded: boolean;
   readonly refusal: Refusal | null;
   readonly pending: string | null;
@@ -75,6 +77,7 @@ const EMPTY: HostSessionChatState = {
   sent: 0,
   settings: {},
   settled: [],
+  status: {},
   templates: null,
   waiting: null,
 };

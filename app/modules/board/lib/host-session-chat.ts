@@ -1,6 +1,6 @@
 import type { ChatClient, Opening, PromptAnswer, Sending, SessionRegistration } from "./host-session-sends.ts";
 import type { HostSessionChatState, HostSessionPlace, Tab } from "./host-session-chat-state.ts";
-import { answerPrompt, deliver, loadTemplates, openTerminal, register } from "./host-session-sends.ts";
+import { answerPrompt, deliver, loadTemplates, openTerminal, register, stopTurn } from "./host-session-sends.ts";
 import { heldChat, keyOf } from "./host-session-chat-state.ts";
 import { readOlder, startReading } from "./host-session-reads.ts";
 
@@ -14,6 +14,7 @@ interface HostSessionChatStore {
   readonly answer: (reply: PromptAnswer) => void;
   readonly register: (registration: SessionRegistration) => void;
   readonly open: (opening: Pick<Opening, "template" | "task">) => void;
+  readonly stop: () => void;
 }
 
 const NONE = 0;
@@ -79,6 +80,9 @@ function createHostSessionChat(client: ChatClient): HostSessionChatStore {
       held.background(deliver({ ...sending, text }));
     },
     snapshot: held.state,
+    stop: () => {
+      held.background(stopTurn(sending));
+    },
     subscribe: subscriberOf(sending),
   };
 }

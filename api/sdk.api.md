@@ -1019,6 +1019,8 @@ interface ListedHostSession {
   readonly owner?: IdentityName;
   /** `working` on a turn, `waiting` for a person (a prompt, a question), or `done` and idle until its next one. */
   readonly state: "working" | "waiting" | "done";
+  /** `background` while it is `working` only on background work it started, its own turn over. */
+  readonly activity?: "background";
   /** The group its host puts it in, such as a workspace's name, shown as a folder. */
   readonly group?: string;
   /** The agent it is linked to: a mention of that agent reaches it through its host. */
@@ -1782,18 +1784,41 @@ interface HostSessionEntry {
   /** A `tool` entry's call, when its host reads it; `text` stays its one line for a host or viewer that doesn't. */
   readonly tool?: HostSessionToolCall;
 }
-/** A prompt the session waits on, such as a permission it asks for, and the choices it offers. */
+/** A question a session asks, under its short header, taking one option or (`multiple`) any of them. */
+interface HostSessionQuestion {
+  readonly question: string;
+  readonly header: string;
+  readonly multiple: boolean;
+  readonly options: readonly {
+    readonly label: string;
+    readonly description: string;
+  }[];
+}
+/**
+ * A prompt the session waits on, such as a permission it asks for, and the choices it offers. A host that reads more
+ * also says which prompt it is (`ref`, to answer it and no other), its `kind`, the `tool` asking, what it asks to do in
+ * full (`detail`: the command, the edit, the URL, the plan in markdown), the choice that takes the person's own words
+ * (`typed`), and a question dialog's `questions`.
+ */
 interface HostSessionPrompt {
   readonly question: string;
   readonly choices: readonly string[];
+  readonly ref?: string;
+  readonly kind?: "permission" | "question" | "plan" | "other";
+  readonly tool?: string;
+  readonly detail?: string;
+  readonly typed?: string;
+  readonly questions?: readonly HostSessionQuestion[];
 }
 /**
  * What a viewer asks about a session: `transcript`, the page of entries before `before` (the newest page without it);
- * `screen`, what its terminal shows now; `message`, text to send it; `answer`, a choice for the prompt it waits on;
+ * `screen`, what its terminal shows now; `message`, text to send it; `answer`, a choice for the prompt it waits on
+ * (with the person's words for its `typed` choice), or the picks for each of its questions, for prompt `prompt` only;
  * `register`, the agent a mention of which reaches it; `templates`, the templates its host can open; `run`, a new
  * terminal from one of those templates (with its task, if any) beside the session, owned by whoever asked; `shell`, a
- * new shell in the session's folder, owned by whoever asked; `folder`, the entries of one folder inside it (`""` for the session's own); `file`, one file's text inside it, read-only; and a
- * bot's asks (`hosted-agents.ts`). The host decides who may read its folders and leaves out its secrets.
+ * new shell in the session's folder, owned by whoever asked; `folder`, the entries of one folder inside it (`""` for
+ * the session's own); `file`, one file's text inside it, read-only; `stop`, Escape for the turn it runs (refused when
+ * none runs); and a bot's asks (`hosted-agents.ts`). The host decides who may read its folders and leaves out its secrets.
  */
 type HostSessionAsk = {
   readonly kind: "transcript";
@@ -1806,6 +1831,12 @@ type HostSessionAsk = {
 } | {
   readonly kind: "answer";
   readonly choice: string;
+  readonly prompt?: string;
+  readonly text?: string;
+} | {
+  readonly kind: "answer";
+  readonly picks: readonly (readonly string[])[];
+  readonly prompt: string;
 } | {
   readonly kind: "register";
   readonly agent: IdentityName;
@@ -1823,6 +1854,8 @@ type HostSessionAsk = {
 } | {
   readonly kind: "file";
   readonly path: string;
+} | {
+  readonly kind: "stop";
 } | HostedAsk;
 /**
  * How a session runs, as its host last read it from the session's own record: its model, its effort and its permission
@@ -1832,6 +1865,41 @@ interface HostSessionSettings {
   readonly model?: string;
   readonly effort?: string;
   readonly permissions?: string;
+}
+/** How much of one of the account's usage windows is used (0-100), and when it resets. */
+interface HostSessionUsage {
+  readonly percent: number;
+  readonly resetsAt: string;
+}
+/** How full a session's context is: the share used (0-100), the tokens in it and the window's size. */
+interface HostSessionContext {
+  readonly percent: number;
+  readonly tokens: number;
+  readonly size: number;
+}
+/** A session's turn: running, running only background work it started, waiting on a person, or at rest. */
+type HostSessionTurn = "working" | "background" | "waiting" | "idle";
+/** Background work a session started and hasn't heard back from: an agent or a command, by its host's handle and name. */
+interface HostSessionTask {
+  readonly task: string;
+  readonly name: string;
+}
+/**
+ * How a session stands now, each part only when its host can tell: its context and the account's 5-hour and 7-day
+ * limits, the goal it works toward, its background work, its turn (and what it waits for), and until when a usage
+ * limit holds it.
+ */
+interface HostSessionStatus {
+  readonly context?: HostSessionContext;
+  readonly limits?: {
+    readonly fiveHour?: HostSessionUsage;
+    readonly sevenDay?: HostSessionUsage;
+  };
+  readonly goal?: string;
+  readonly tasks?: readonly HostSessionTask[];
+  readonly turn?: HostSessionTurn;
+  readonly waitingFor?: string;
+  readonly limitedUntil?: string;
 }
 /** One entry of a folder inside a session's folder: a folder, or a file with its size. */
 interface HostSessionFolderEntry {
@@ -1846,7 +1914,8 @@ interface HostSessionTemplate {
 }
 /**
  * A host's answer: `transcript`, a page oldest first with the cursor of the page before it (none at the start), the
- * prompt the session waits on, if any, and how the session runs (`settings`), as far as the host can tell; `screen`, its
+ * prompt the session waits on, if any, how the session runs (`settings`) and how it stands now (`status`), as far as
+ * the host can tell; `screen`, its
  * terminal's text; `done`, a message, answer or link carried out; `refused`, why the host didn't (the session is gone,
  * or doesn't take messages); `templates`, the templates it can open; `started`, the session a `run` or `shell` opened;
  * `folder` and `file`, what was read of the session's folder (`clipped` when the host left some out for size); and a
@@ -1858,6 +1927,7 @@ type HostSessionAnswer = {
   readonly before?: string;
   readonly waiting?: HostSessionPrompt;
   readonly settings?: HostSessionSettings;
+  readonly status?: HostSessionStatus;
 } | {
   readonly kind: "screen";
   readonly text: string;

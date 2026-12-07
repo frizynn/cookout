@@ -15,6 +15,7 @@ import { matchesWire } from "../../../http/index.ts";
 const LEAST = 1;
 const NONE = 0;
 const PICKS = 8;
+const PERCENT = 100;
 
 function textOf(longest: number): Schema.String {
   return Schema.String.check(
@@ -63,6 +64,7 @@ const askCases = [
   Schema.Struct({ kind: Schema.Literal("shell") }),
   Schema.Struct({ kind: Schema.Literal("folder"), path: PathSchema }),
   Schema.Struct({ kind: Schema.Literal("file"), path: PathSchema }),
+  Schema.Struct({ kind: Schema.Literal("stop") }),
 ] as const;
 
 const HostSessionAskSchema = matchesWire<HostSessionAsk>()(Schema.Union([...askCases, HostedAskSchema]));
@@ -89,6 +91,29 @@ const HostSessionSettingsSchema = Schema.Struct({
   effort: SettingSchema,
   model: SettingSchema,
   permissions: SettingSchema,
+});
+
+const PercentSchema = Schema.Int.check(Schema.isBetween({ maximum: PERCENT, minimum: NONE }));
+const AtSchema = textOf(hostSessionAskRules.cursor);
+const UsageSchema = Schema.Struct({ percent: PercentSchema, resetsAt: AtSchema });
+
+const ContextSchema = Schema.Struct({ percent: PercentSchema, size: CountSchema, tokens: CountSchema });
+const LimitsSchema = Schema.Struct({
+  fiveHour: Schema.optionalKey(UsageSchema),
+  sevenDay: Schema.optionalKey(UsageSchema),
+});
+const TaskSchema = Schema.Struct({ name: ChoiceSchema, task: ChoiceSchema });
+const TasksSchema = Schema.Array(TaskSchema).check(Schema.isMaxLength(hostSessionAskRules.tasks));
+const TurnSchema = Schema.Literals(["working", "background", "waiting", "idle"]);
+
+const HostSessionStatusSchema = Schema.Struct({
+  context: Schema.optionalKey(ContextSchema),
+  goal: Schema.optionalKey(MessageSchema),
+  limitedUntil: Schema.optionalKey(AtSchema),
+  limits: Schema.optionalKey(LimitsSchema),
+  tasks: Schema.optionalKey(TasksSchema),
+  turn: Schema.optionalKey(TurnSchema),
+  waitingFor: Schema.optionalKey(ChoiceSchema),
 });
 
 const FolderEntrySchema = Schema.Struct({
@@ -127,6 +152,7 @@ const answerCases = [
     entries: EntriesSchema,
     kind: Schema.Literal("transcript"),
     settings: Schema.optionalKey(HostSessionSettingsSchema),
+    status: Schema.optionalKey(HostSessionStatusSchema),
     waiting: Schema.optionalKey(HostSessionPromptSchema),
   }),
   Schema.Struct({ kind: Schema.Literal("screen"), text: ScreenSchema }),

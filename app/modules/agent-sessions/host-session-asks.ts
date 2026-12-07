@@ -89,7 +89,8 @@ export interface HostSessionPrompt {
  * `register`, the agent a mention of which reaches it; `templates`, the templates its host can open; `run`, a new
  * terminal from one of those templates (with its task, if any) beside the session, owned by whoever asked; `shell`, a
  * new shell in the session's folder, owned by whoever asked; `folder`, the entries of one folder inside it (`""` for
- * the session's own); `file`, one file's text inside it, read-only; and a bot's asks (`hosted-agents.ts`). The host decides who may read its folders and leaves out its secrets.
+ * the session's own); `file`, one file's text inside it, read-only; `stop`, Escape for the turn it runs (refused when
+ * none runs); and a bot's asks (`hosted-agents.ts`). The host decides who may read its folders and leaves out its secrets.
  */
 export type HostSessionAsk =
   | { readonly kind: "transcript"; readonly before?: string }
@@ -103,6 +104,7 @@ export type HostSessionAsk =
   | { readonly kind: "shell" }
   | { readonly kind: "folder"; readonly path: string }
   | { readonly kind: "file"; readonly path: string }
+  | { readonly kind: "stop" }
   | HostedAsk;
 
 /**
@@ -113,6 +115,43 @@ export interface HostSessionSettings {
   readonly model?: string;
   readonly effort?: string;
   readonly permissions?: string;
+}
+
+/** How much of one of the account's usage windows is used (0-100), and when it resets. */
+export interface HostSessionUsage {
+  readonly percent: number;
+  readonly resetsAt: string;
+}
+
+/** How full a session's context is: the share used (0-100), the tokens in it and the window's size. */
+export interface HostSessionContext {
+  readonly percent: number;
+  readonly tokens: number;
+  readonly size: number;
+}
+
+/** A session's turn: running, running only background work it started, waiting on a person, or at rest. */
+export type HostSessionTurn = "working" | "background" | "waiting" | "idle";
+
+/** Background work a session started and hasn't heard back from: an agent or a command, by its host's handle and name. */
+export interface HostSessionTask {
+  readonly task: string;
+  readonly name: string;
+}
+
+/**
+ * How a session stands now, each part only when its host can tell: its context and the account's 5-hour and 7-day
+ * limits, the goal it works toward, its background work, its turn (and what it waits for), and until when a usage
+ * limit holds it.
+ */
+export interface HostSessionStatus {
+  readonly context?: HostSessionContext;
+  readonly limits?: { readonly fiveHour?: HostSessionUsage; readonly sevenDay?: HostSessionUsage };
+  readonly goal?: string;
+  readonly tasks?: readonly HostSessionTask[];
+  readonly turn?: HostSessionTurn;
+  readonly waitingFor?: string;
+  readonly limitedUntil?: string;
 }
 
 /** One entry of a folder inside a session's folder: a folder, or a file with its size. */
@@ -130,7 +169,8 @@ export interface HostSessionTemplate {
 
 /**
  * A host's answer: `transcript`, a page oldest first with the cursor of the page before it (none at the start), the
- * prompt the session waits on, if any, and how the session runs (`settings`), as far as the host can tell; `screen`, its
+ * prompt the session waits on, if any, how the session runs (`settings`) and how it stands now (`status`), as far as
+ * the host can tell; `screen`, its
  * terminal's text; `done`, a message, answer or link carried out; `refused`, why the host didn't (the session is gone,
  * or doesn't take messages); `templates`, the templates it can open; `started`, the session a `run` or `shell` opened;
  * `folder` and `file`, what was read of the session's folder (`clipped` when the host left some out for size); and a
@@ -143,6 +183,7 @@ export type HostSessionAnswer =
       readonly before?: string;
       readonly waiting?: HostSessionPrompt;
       readonly settings?: HostSessionSettings;
+      readonly status?: HostSessionStatus;
     }
   | { readonly kind: "screen"; readonly text: string }
   | { readonly kind: "done" }
@@ -218,6 +259,7 @@ export const hostSessionAskRules = {
   path: 1000,
   screen: 200_000,
   setting: 80,
+  tasks: 20,
   templates: 50,
 } as const;
 
