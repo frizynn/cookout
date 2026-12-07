@@ -1,8 +1,9 @@
 import type { DoneNote, Nudges } from "../../unread/index.ts";
-import { RowActions, RowButton } from "../../design-system/feed.tsx";
+import { NeedsYouButtons } from "./needs-you-buttons.tsx";
 import type { Nudge } from "../../sdk/index.ts";
 import { NudgeRow } from "./nudge-row.tsx";
 import type { ReactNode } from "react";
+import { RowButton } from "../../design-system/feed.tsx";
 import { firstLineOf } from "./first-line.ts";
 import { useCallback } from "react";
 
@@ -37,10 +38,10 @@ export function UnreadNudgeRow(props: UnreadNudgeRowProps): ReactNode {
   }, [doneNote, line, nudges, nudge]);
   return (
     <NudgeRow nudge={nudge} unread>
-      <RowActions>
+      <NeedsYouButtons>
         <RowButton onClick={handleClose}>{TEXT.close}</RowButton>
         <RowButton onClick={handleMarkRead}>{TEXT.done}</RowButton>
-      </RowActions>
+      </NeedsYouButtons>
     </NudgeRow>
   );
 }
