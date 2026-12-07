@@ -1,12 +1,13 @@
 import type { IdentityActions, MessageCount } from "../../composer/index.ts";
 import { ActivationButton } from "./activation-button.tsx";
 import { Button } from "../../design-system/controls.tsx";
+import { PanelRow } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
 
 const NO_MESSAGES = 0;
 
-const TEXT = { deactivate: "Deactivate", delete: "Delete" } as const;
+const TEXT = { delete: "Delete", detail: "It has no messages yet, so it can be removed for good" } as const;
 
 interface RemovalButtonProps {
   readonly actions: IdentityActions;
@@ -41,20 +42,14 @@ export function RemovalButton(props: RemovalButtonProps): ReactNode {
   const state = useSyncExternalStore(subscriptionOf(props), actions.snapshot);
   const shown = shownOf(props, state.messages);
   const handleDelete = actions.ask.delete;
-  const handleDeactivate = actions.ask.deactivate;
-  if (shown === "pending") {
-    return (
-      <Button disabled onClick={handleDeactivate}>
-        {TEXT.deactivate}
-      </Button>
-    );
-  }
-  if (shown === "activation") {
-    return <ActivationButton actions={actions} active={props.active} />;
+  if (shown !== "delete") {
+    return <ActivationButton actions={actions} active={props.active} pending={shown === "pending"} />;
   }
   return (
-    <Button disabled={state.action.status === "sending"} onClick={handleDelete}>
-      {TEXT.delete}
-    </Button>
+    <PanelRow detail={TEXT.detail} title={TEXT.delete} wraps>
+      <Button disabled={state.action.status === "sending"} onClick={handleDelete} tone="outlined-destructive">
+        {TEXT.delete}
+      </Button>
+    </PanelRow>
   );
 }

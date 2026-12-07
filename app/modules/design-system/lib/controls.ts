@@ -13,6 +13,7 @@ export { DataArea } from "./data-area.tsx";
 export { LinesArea } from "./lines-area.tsx";
 export { Form } from "./form.tsx";
 export { LineForm } from "./line-form.tsx";
+export { PickForm } from "./pick-form.tsx";
 export { InputField } from "./input-field.tsx";
 export { DividerButton } from "./divider-button.tsx";
 export { BellToggle } from "./bell-toggle.tsx";

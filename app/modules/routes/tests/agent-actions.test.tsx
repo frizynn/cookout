@@ -3,7 +3,6 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import { expect, it } from "vitest";
 import { inDialog, roleInProfileTab, showProfileTab, textInProfileTab } from "./regions.ts";
 import type { CookoutClient } from "../../sdk/index.ts";
-import { alertSaying } from "./alerts.ts";
 import { openAt } from "./render.tsx";
 import { refusalOf } from "../../sdk/index.ts";
 
@@ -90,17 +89,17 @@ async function profileAs(client: CookoutClient, name: string): Promise<HTMLEleme
   return panel;
 }
 
-async function submitIn(label: string, text: string): Promise<void> {
+async function pickIn(label: string, text: string): Promise<void> {
   const form = await screen.findByRole("form", { name: label });
-  fireEvent.change(within(form).getByRole("textbox"), {
+  fireEvent.change(within(form).getByRole("combobox"), {
     target: { value: text },
   });
-  fireEvent.click(within(form).getByRole("button"));
+  fireEvent.click(within(form).getByRole("button", { name: "Transfer" }));
 }
 
 async function transferTo(name: string, owner: string): Promise<void> {
   await showProfileTab("Overview");
-  await submitIn(`Transfer @${name}`, owner);
+  await pickIn(`Transfer @${name}`, owner);
   await confirmWith(`Transfer to @${owner}`);
 }
 
@@ -150,7 +149,9 @@ it("deactivate asks first, naming the agent, then marks it deactivated", { timeo
   close();
 });
 
-it("an admin transfers an agent from its profile, and its owner shows at once", { timeout: 5000 }, async () => {
+it("an admin transfers an agent to a person picked from a list, and its owner shows at once", {
+  timeout: 5000,
+}, async () => {
   expect.hasAssertions();
 
   await crewOf("web-mine-move");
@@ -158,10 +159,11 @@ it("an admin transfers an agent from its profile, and its owner shows at once", 
   await profileAs(adminClient(), "web-mine-move-bot");
   await transferTo("web-mine-move-bot", "web-mine-move-grace");
   await textInProfileTab({ tab: "Overview", text: "Agent · owned by web-mine-move-grace" });
-  await transferTo("web-mine-move-bot", "nobody-here");
-  const alert = await alertSaying("Couldn't transfer");
+  const form = await screen.findByRole("form", { name: "Transfer @web-mine-move-bot" });
+  const human = within(form).queryByRole("option", { name: /web-mine-move-human/u });
+  const grace = within(form).queryByRole("option", { name: /web-mine-move-grace/u });
 
-  expect(inDialog().element().contains(alert)).toBe(true);
+  expect([human === null, grace === null]).toStrictEqual([false, true]);
 });
 
 it("on a profile, the owner gets the agent's actions without Transfer, and others get none", {

@@ -11,7 +11,7 @@ const test = base.extend(probeFixtures);
 
 test.use({ viewport: { height: 600, width: 1280 } });
 
-const FIELD = "Transfer to (a human's name)";
+const FIELD = "New owner";
 const MOST_TABS = 40;
 const ONE = 1;
 const NONE = 0;
@@ -54,7 +54,7 @@ function header(page: Page): Locator {
 }
 
 function transferField(page: Page): Locator {
-  return inProfile(page).getByRole("textbox", { exact: true, name: FIELD });
+  return inProfile(page).getByRole("combobox", { exact: true, name: FIELD });
 }
 
 async function documentScrolls(page: Page): Promise<boolean> {
@@ -88,7 +88,7 @@ test("on a short window an agent's profile scrolls its sections under a header t
 
   await expect(transfer).not.toBeInViewport();
 
-  await transferField(page).fill(heir);
+  await transferField(page).selectOption(heir);
 
   await transfer.scrollIntoViewIfNeeded();
 

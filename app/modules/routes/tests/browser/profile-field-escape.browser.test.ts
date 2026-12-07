@@ -8,37 +8,47 @@ import { unique } from "./names.ts";
 
 const test = base.extend(probeFixtures);
 
-const TYPED = "someone-else";
+interface Admin {
+  readonly name: string;
+  readonly token: string;
+}
 
-async function newAdmin(): Promise<string> {
+async function newAdmin(): Promise<Admin> {
   const name = unique("browser-field-escape-admin");
   const { token } = await newIdentity({ kind: "human", name });
   await adminClient().makeAdmin(name);
-  return token;
+  return { name, token };
 }
 
-async function transferFieldOfAgent(page: Page): Promise<Locator> {
+interface Picker {
+  readonly field: Locator;
+  readonly heir: string;
+}
+
+async function transferFieldOfAgent(page: Page): Promise<Picker> {
   const owner = unique("browser-field-escape-owner");
   const agent = unique("browser-field-escape-bot");
   await newIdentity({ kind: "human", name: owner });
   await newIdentity({ kind: "agent", name: agent, owner });
-  await logInToChannels({ page, token: await newAdmin(), url: `/#/people/${agent}` });
+  const admin = await newAdmin();
+  await logInToChannels({ page, token: admin.token, url: `/#/people/${agent}` });
   await showProfileTab({ name: "Overview", page });
-  return inProfile(page)
+  const field = inProfile(page)
     .getByRole("form", { exact: true, name: `Transfer @${agent}` })
-    .getByRole("textbox", { exact: true, name: "Transfer to (a human's name)" });
+    .getByRole("combobox", { exact: true, name: "New owner" });
+  return { field, heir: admin.name };
 }
 
-test("the first Escape in the profile's Transfer field leaves it with the text kept, and the second closes the panel", async ({
+test("the first Escape in the profile's Transfer picker leaves it with the pick kept, and the second closes the panel", async ({
   page,
 }) => {
-  const field = await transferFieldOfAgent(page);
-  await field.fill(TYPED);
+  const { field, heir } = await transferFieldOfAgent(page);
+  await field.selectOption(heir);
 
   await field.press("Escape");
 
   await expect(inProfile(page)).toBeFocused();
-  await expect(field).toHaveValue(TYPED);
+  await expect(field).toHaveValue(heir);
 
   await page.keyboard.press("Escape");
 

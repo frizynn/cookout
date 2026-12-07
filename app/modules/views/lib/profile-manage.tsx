@@ -1,6 +1,7 @@
 import type { Identity, IdentityName } from "../../sdk/index.ts";
 import { deletableBy, ownLoginLinkBy, transferableBy } from "./profile-rights.ts";
 import { AdminToggle } from "./admin-toggle.tsx";
+import { DangerZone } from "./danger-zone.tsx";
 import type { Identities } from "../../composer/index.ts";
 import { ManageActions } from "./manage-actions.tsx";
 import { OfflineAlertsSwitch } from "./offline-alerts-switch.tsx";
@@ -33,21 +34,20 @@ export function ProfileManage(props: ProfileManageProps): ReactNode {
   const { identities, identity, me } = props;
   const listed = useSyncExternalStore(identities.subscribe, identities.snapshot);
   const viewing = { identity, listed, me };
+  const actions = identities.actions(identity.name);
   return (
-    <ProfileSection info={TEXT.info} label={TEXT.section}>
-      <AdminToggle identities={identities} identity={identity} me={me} />
-      {ownAgentOf(identity, me) && (
-        <OfflineAlertsSwitch actions={identities.actions(identity.name)} on={alertsOn(identity)} />
-      )}
-      {props.actionable && (
-        <ManageActions
-          actions={identities.actions(identity.name)}
-          deletable={deletableBy(viewing)}
-          identity={identity}
-          transfer={transferableBy(viewing)}
-        />
-      )}
-      {ownLoginLinkBy(viewing) && <OwnLoginLink actions={identities.actions(identity.name)} name={identity.name} />}
-    </ProfileSection>
+    <>
+      <ProfileSection info={TEXT.info} label={TEXT.section}>
+        <AdminToggle identities={identities} identity={identity} me={me} />
+        {ownAgentOf(identity, me) && (
+          <OfflineAlertsSwitch actions={identities.actions(identity.name)} on={alertsOn(identity)} />
+        )}
+        {props.actionable && (
+          <ManageActions actions={actions} identity={identity} listed={listed} transfer={transferableBy(viewing)} />
+        )}
+        {ownLoginLinkBy(viewing) && <OwnLoginLink actions={actions} name={identity.name} />}
+      </ProfileSection>
+      {props.actionable && <DangerZone actions={actions} deletable={deletableBy(viewing)} identity={identity} />}
+    </>
   );
 }

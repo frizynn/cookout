@@ -61,4 +61,4 @@ function charactersOf(round: CharacterRound): readonly Character[] {
   }));
 }
 
-export { type Character, type CharacterRound, characterStyles, charactersOf, styledCharacterUri };
+export { type Character, characterStyles, charactersOf, styledCharacterUri };
