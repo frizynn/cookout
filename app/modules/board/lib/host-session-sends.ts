@@ -1,5 +1,6 @@
 import type { AskClient, Reading } from "./host-session-reads.ts";
 import type { CookoutClient, IdentityName } from "../../sdk/index.ts";
+import type { HostSessionAsk } from "../../agent-sessions/host-session-asks.ts";
 import { readTranscript } from "./host-session-reads.ts";
 import { refusedAs } from "./subscriptions-slice.ts";
 
@@ -87,4 +88,48 @@ async function register(registering: Registering): Promise<void> {
   }
 }
 
+interface Opening extends Sending {
+  readonly template: string;
+  readonly task: string;
+}
+
+async function loadTemplates(sending: Sending): Promise<void> {
+  const live = sending.held.live();
+  if (live === null || sending.held.state().templates !== null) {
+    return;
+  }
+  try {
+    const answer = await sending.client.askHostSession(live.place, { kind: "templates" });
+    if (answer.kind === "templates") {
+      sending.held.put({ templates: answer.templates });
+    }
+  } catch (error: unknown) {
+    sending.held.put({ openRefusal: refusedAs(error), templates: [] });
+  }
+}
+
+function runAsk({ task, template }: Pick<Opening, "task" | "template">): HostSessionAsk {
+  if (task === "") {
+    return { kind: "run", template };
+  }
+  return { kind: "run", task, template };
+}
+
+async function openTerminal({ client, held, task, template }: Opening): Promise<void> {
+  const live = held.live();
+  if (live === null) {
+    return;
+  }
+  held.put({ openRefusal: null, opened: null, opening: true });
+  try {
+    const answer = await client.askHostSession(live.place, runAsk({ task, template }));
+    if (answer.kind === "started") {
+      held.put({ opened: answer.session, opening: false });
+    }
+  } catch (error: unknown) {
+    held.put({ openRefusal: refusedAs(error), opening: false });
+  }
+}
+
+export { loadTemplates, openTerminal, type Opening };
 export { answerPrompt, type ChatClient, deliver, register, type Sending, type SessionRegistration };

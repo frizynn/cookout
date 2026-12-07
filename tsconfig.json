@@ -37,6 +37,7 @@
           "effect/crypto",
           "effect/process",
           "effect/reactivity/Reactivity",
+          "effect/socket",
           "effect/sql",
           "effect/FileSystem",
           "effect/Path",

@@ -2,6 +2,7 @@ import { ConfirmBar, PlainComposer, PromptCard } from "../../design-system/layou
 import { Alert } from "../../design-system/content.tsx";
 import type { HostSessionView } from "./use-host-session.ts";
 import type { ReactNode } from "react";
+import { SessionOpen } from "./session-open.tsx";
 import { SessionRegister } from "./session-register.tsx";
 import { useCallback } from "react";
 
@@ -59,6 +60,7 @@ export function SessionActions(props: SessionActionsProps): ReactNode {
       )}
       {chat.sendRefusal !== null && <Alert>{chat.sendRefusal.message}</Alert>}
       {unlinked(view) && <SessionRegister view={view} />}
+      <SessionOpen view={view} />
       <PlainComposer
         busy={chat.sending}
         hint={TEXT.hint}

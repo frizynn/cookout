@@ -8,6 +8,7 @@ import { hostSessionAskRules, isHostSessionAskId, isHostSessionEntryId } from ".
 import { HostSessionIdSchema } from "./host-session-wire.ts";
 import { IdentityNameSchema } from "./wire.ts";
 import { Schema } from "effect";
+import { hostTerminalMaxCells } from "../../host-terminals.ts";
 import { matchesWire } from "../../../http/index.ts";
 
 const LEAST = 1;
@@ -40,6 +41,8 @@ const askCases = [
   Schema.Struct({ kind: Schema.Literal("message"), text: MessageSchema }),
   Schema.Struct({ choice: ChoiceSchema, kind: Schema.Literal("answer") }),
   Schema.Struct({ agent: IdentityNameSchema, kind: Schema.Literal("register") }),
+  Schema.Struct({ kind: Schema.Literal("templates") }),
+  Schema.Struct({ kind: Schema.Literal("run"), task: Schema.optionalKey(MessageSchema), template: ChoiceSchema }),
 ] as const;
 
 const HostSessionAskSchema = matchesWire<HostSessionAsk>()(Schema.Union(askCases));
@@ -65,6 +68,13 @@ const answerCases = [
   Schema.Struct({ kind: Schema.Literal("screen"), text: ScreenSchema }),
   Schema.Struct({ kind: Schema.Literal("done") }),
   Schema.Struct({ kind: Schema.Literal("refused"), reason: ChoiceSchema }),
+  Schema.Struct({
+    kind: Schema.Literal("templates"),
+    templates: Schema.Array(Schema.Struct({ description: EntryTextSchema, name: ChoiceSchema })).check(
+      Schema.isMaxLength(hostSessionAskRules.templates),
+    ),
+  }),
+  Schema.Struct({ kind: Schema.Literal("started"), session: HostSessionIdSchema }),
 ] as const;
 
 const HostSessionAnswerSchema = matchesWire<HostSessionAnswer>()(Schema.Union(answerCases));
@@ -76,8 +86,21 @@ const HostSessionWakeSchema = Schema.Struct({
   text: Schema.String,
 });
 
+const CellsSchema = Schema.Int.check(Schema.isBetween({ maximum: hostTerminalMaxCells, minimum: LEAST }));
+
+const HostTerminalAttachSchema = Schema.Struct({
+  cols: CellsSchema,
+  kind: Schema.Literal("attach"),
+  rows: CellsSchema,
+  stream: AskIdSchema,
+});
+
+const CellsFromStringSchema = Schema.FiniteFromString.pipe(Schema.decodeTo(CellsSchema));
+
+const HostTerminalSizeQuerySchema = Schema.Struct({ cols: CellsFromStringSchema, rows: CellsFromStringSchema });
+
 const CollectedAskSchema = Schema.Struct({
-  ask: Schema.Union([HostSessionAskSchema, HostSessionWakeSchema]),
+  ask: Schema.Union([HostSessionAskSchema, HostSessionWakeSchema, HostTerminalAttachSchema]),
   from: IdentityNameSchema,
   fromName: Schema.String,
   id: AskIdSchema,
@@ -103,5 +126,6 @@ export {
   CollectHostSessionAsksResponseSchema,
   HostSessionAnswerSchema,
   HostSessionAskSchema,
+  HostTerminalSizeQuerySchema,
   hostSessionAskResponseSchemas,
 };

@@ -440,6 +440,7 @@
               "HttpServerResponse",
               "Layer",
               "Option",
+              "Socket",
               "Stream",
               "Utc",
               "Zoned"

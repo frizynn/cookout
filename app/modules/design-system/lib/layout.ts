@@ -16,6 +16,7 @@ export { NavSessionRow } from "./nav-session-row.tsx";
 export { TranscriptLine } from "./transcript-line.tsx";
 export { TranscriptList } from "./transcript-list.tsx";
 export { TerminalScreen } from "./terminal-screen.tsx";
+export { TerminalKeys } from "./terminal-keys.tsx";
 export { PaneTabLinks } from "./pane-tab-links.tsx";
 export { PlainComposer } from "./plain-composer.tsx";
 export { ConfirmBar } from "./confirm-bar.tsx";

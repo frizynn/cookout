@@ -7,6 +7,7 @@ import type { Refusal } from "../../../http/index.ts";
 import { Storage } from "../../../storage/server.ts";
 import type { StorageUnavailable } from "../../../storage/server.ts";
 
+const FORBIDDEN = 403;
 const NOT_FOUND = 404;
 const UNPROCESSABLE = 422;
 const GATEWAY_TIMEOUT = 504;
@@ -28,6 +29,20 @@ const noAgent: Refusal = {
   message: "Name an agent that exists.",
   status: UNPROCESSABLE,
 };
+
+const foreignPage: Refusal = {
+  code: "foreign_origin",
+  message: "A terminal opens only from this board's own pages.",
+  status: FORBIDDEN,
+};
+
+const noStream: Refusal = {
+  code: "host_terminal_not_found",
+  message: "No terminal stream waits for you there.",
+  status: NOT_FOUND,
+};
+
+const SCHEMES = ["http://", "https://"] as const;
 
 interface Seeing {
   readonly caller: Identity;
@@ -74,4 +89,21 @@ function askAnswered(answer: Option.Option<HostSessionAnswer>): Effect.Effect<Ho
   return Effect.succeed(answer.value);
 }
 
-export { askAnswered, displayNameOf, registrable, sessionSeen };
+function refuseUnless(allowed: boolean, refusal: Refusal): Effect.Effect<void, Refusal> {
+  if (allowed) {
+    return Effect.void;
+  }
+  return Effect.fail(refusal);
+}
+
+function sameSite(headers: Readonly<Record<string, string | undefined>>): Effect.Effect<void, Refusal> {
+  const origin = headers["origin"] ?? "";
+  const own = Arr.map(SCHEMES, (scheme) => `${scheme}${headers["host"] ?? ""}`);
+  return refuseUnless(origin === "" || Arr.contains(own, origin), foreignPage);
+}
+
+function streamClaimable(waiting: boolean): Effect.Effect<void, Refusal> {
+  return refuseUnless(waiting, noStream);
+}
+
+export { askAnswered, displayNameOf, registrable, sameSite, sessionSeen, streamClaimable };
