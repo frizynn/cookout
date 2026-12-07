@@ -19,7 +19,8 @@ export function HostedConflictNotice(props: HostedConflictProps): ReactNode {
       className="flex flex-col gap-[6px] rounded-[12px] border border-mention-bar/40 bg-mention-tint p-[12px] text-[13px]"
       role="alert"
     >
-      <p>{`${conflict.reason} ${TEXT.lead}`}</p>
+      <p className="font-medium">{conflict.reason}</p>
+      <p>{TEXT.lead}</p>
       <pre className="max-h-[200px] overflow-auto rounded-[6px] bg-background p-[8px] font-mono text-[12.5px] whitespace-pre-wrap">
         {conflict.yours}
       </pre>
