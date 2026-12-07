@@ -200,3 +200,28 @@ it.effect.each(storageLayers)(
       expect([none, raised, due]).toStrictEqual([null, [], isoTime("2026-01-15T00:00:00.000Z")]);
     }),
 );
+
+it.effect.each(storageLayers)(
+  "storage contract ($adapter): an active agent's quiet thread nudges nobody, the first time or the second",
+  ({ layer }) =>
+    Effect.gen(function* agentThread() {
+      const { storage } = yield* grill(layer);
+      yield* storage.createIdentity(
+        identityFixture("ada/helper", { owner: "ada" }),
+        tokenHash(Str.repeat(HASH_LENGTH)("c")),
+      );
+      yield* appendTo(storage)({
+        ...newMessageFixture("grill", "status card", { author: { name: "ada/helper" } }),
+        createdAt: MONDAY,
+      });
+      const first = yield* storage.raiseDueNudges(FRIDAY, nudgeIntervals);
+      const second = yield* storage.raiseDueNudges(MONTH_LATER, nudgeIntervals);
+      const listed = yield* Effect.all(
+        [storage.listNudges(ADA, "all"), storage.listNudges(identityName("ada/helper"), "all")],
+        { concurrency: 1 },
+      );
+      const due = yield* storage.nextNudgeDue(nudgeIntervals);
+
+      expect([first, second, listed, due]).toStrictEqual([[], [], [[], []], null]);
+    }),
+);

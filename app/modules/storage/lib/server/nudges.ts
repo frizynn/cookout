@@ -143,6 +143,9 @@ function ownerOf(identities: NudgesOn["identities"], author: Identity | undefine
 
 function recipientOf(identities: NudgesOn["identities"], starter: IdentityName): Fails<IdentityName | null> {
   return Effect.flatMap(identities.findIdentityByName(starter), (author) => {
+    if (Predicate.isNotUndefined(author) && isAgent(author) && isActive(author)) {
+      return Effect.succeed(null);
+    }
     const name = activeName(author);
     if (name !== null) {
       return Effect.succeed(name);
