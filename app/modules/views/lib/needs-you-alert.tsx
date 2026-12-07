@@ -1,8 +1,9 @@
 import type { Alerts, DoneNote } from "../../unread/index.ts";
-import { FeedAlertRow, RowButton } from "../../design-system/feed.tsx";
 import { isLoginAlert, liveSessionOf } from "./alert-text.ts";
 import type { AlertGroup } from "./alert-groups.ts";
+import { NeedsYouAlertRow } from "./needs-you-alert-row.tsx";
 import type { ReactNode } from "react";
+import { RowButton } from "../../design-system/feed.tsx";
 import { groupDetailOf } from "./alert-groups.ts";
 import { useCallback } from "react";
 import { useLoginSessions } from "./use-login-sessions.ts";
@@ -46,9 +47,9 @@ export function NeedsYouAlert(props: NeedsYouAlertProps): ReactNode {
     }
   }, [live, store]);
   return (
-    <FeedAlertRow detail={groupDetailOf(group)} title={group.text}>
+    <NeedsYouAlertRow detail={groupDetailOf(group)} title={group.text}>
       <RowButton onClick={handleDone}>{doneLabelOf(group)}</RowButton>
       {live.length > NONE && <RowButton onClick={handleRevoke}>{TEXT.revoke}</RowButton>}
-    </FeedAlertRow>
+    </NeedsYouAlertRow>
   );
 }
