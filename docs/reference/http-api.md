@@ -1081,6 +1081,18 @@ Answer: `{ alert }`, now read.
 
 Refusals: 404 [`offline_alert_not_found`](refusals.md#offline_alert_not_found) when the caller has no alert with that ID.
 
+### `POST /v1/inbox/alerts/:id/unread`
+
+Marks one of the caller's alerts unread again, an Offline alert or a Login alert, so it is back in the Inbox. An alert read over 30 days ago has been cleared and is gone.
+
+Who may: the identity the alert is for.
+
+Body: none.
+
+Answer: `{ alert }`, now unread.
+
+Refusals: 404 [`offline_alert_not_found`](refusals.md#offline_alert_not_found) when the caller has no alert with that ID.
+
 ### `POST /v1/inbox/nudges/:id/read`
 
 Marks one of the caller's Nudges read.
@@ -1092,6 +1104,18 @@ Body: none.
 Answer: `{ nudge }`, with `read: true`.
 
 Refusals: 404 [`nudge_not_found`](refusals.md#nudge_not_found) for another identity's Nudge or one that doesn't exist.
+
+### `POST /v1/inbox/nudges/:id/unread`
+
+Marks one of the caller's Nudges unread again, so it is back in the Inbox. A Nudge read over 30 days ago has been cleared, except a quiet thread's newest.
+
+Who may: the identity the Nudge is for.
+
+Body: none.
+
+Answer: `{ nudge }`, with `read: false`.
+
+Refusals: 404 [`nudge_not_found`](refusals.md#nudge_not_found) for another identity's Nudge, one that doesn't exist, or one whose thread is no longer quiet.
 
 ### `POST /v1/inbox/deactivation-offers/:id/keep`
 
