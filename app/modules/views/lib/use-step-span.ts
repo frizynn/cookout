@@ -34,7 +34,7 @@ interface Turn {
 }
 
 function turnSpan({ entries, fallback }: Turn): string {
-  const asked = entries.findLast((entry) => entry.role === "person") ?? null;
+  const asked = entries.findLast((entry) => entry.role !== "agent" && entry.role !== "tool") ?? null;
   if (asked === null || typeof asked.at !== "string") {
     return fallback;
   }

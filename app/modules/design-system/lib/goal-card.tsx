@@ -9,7 +9,7 @@ interface GoalCardParts {
 export function GoalCard(parts: GoalCardParts): ReactNode {
   return (
     <details
-      className="group/goal mx-auto w-full max-w-[860px] shrink-0 px-[20px] pb-[8px] max-md:px-[8px]"
+      className="group/goal mx-auto w-full max-w-[860px] shrink-0 px-[20px] pt-[4px] pb-[8px] max-md:px-[8px]"
       data-goal=""
     >
       <GoalCardSummary label={parts.label} text={parts.text} />

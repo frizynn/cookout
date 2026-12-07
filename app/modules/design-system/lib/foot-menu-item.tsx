@@ -1,3 +1,4 @@
+import { AgentIcon } from "./agent-icon.tsx";
 import { Close } from "@radix-ui/react-popover";
 import type { ReactNode } from "react";
 
@@ -20,6 +21,7 @@ export function FootMenuItem(parts: FootMenuItemParts): ReactNode {
       >
         <span className="shrink-0 text-foreground">{parts.label}</span>
         <span className="min-w-0 flex-1 truncate text-[12px] text-muted-foreground">{parts.detail}</span>
+        {parts.current && <AgentIcon name="check" size={14} />}
       </button>
     </Close>
   );

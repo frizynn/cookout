@@ -1,5 +1,5 @@
 import type { HostSessionStatus, HostSessionUsage } from "../../agent-sessions/host-session-asks.ts";
-import { dateTimeOf, timeOf } from "../../format/index.ts";
+import { dateTimeOf } from "../../format/index.ts";
 import { useMemo } from "react";
 
 const TEXT = {
@@ -45,14 +45,10 @@ function limitRow(label: string, usage: HostSessionUsage | null, when: (iso: str
   return [{ detail: TEXT.resets(when(usage.resetsAt)), label, percent: usage.percent }];
 }
 
-function shortTime(iso: string): string {
-  return timeOf(iso).short;
-}
-
 function limitRows(status: HostSessionStatus): readonly Row[] {
   const limits = status.limits ?? {};
   return [
-    ...limitRow(TEXT.fiveHour, limits.fiveHour ?? null, shortTime),
+    ...limitRow(TEXT.fiveHour, limits.fiveHour ?? null, dateTimeOf),
     ...limitRow(TEXT.sevenDay, limits.sevenDay ?? null, dateTimeOf),
   ];
 }

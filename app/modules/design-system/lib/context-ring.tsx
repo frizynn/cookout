@@ -16,7 +16,7 @@ function toneOf(percent: number): string {
   if (percent >= WARN) {
     return "text-amber-600 dark:text-amber-400";
   }
-  return "text-foreground/70";
+  return "text-foreground/80";
 }
 
 export function ContextRing(parts: ContextRingParts): ReactNode {
@@ -30,7 +30,7 @@ export function ContextRing(parts: ContextRingParts): ReactNode {
       width={SIZE}
     >
       <circle
-        className="opacity-20"
+        className="opacity-25"
         cx={CENTER}
         cy={CENTER}
         fill="none"
@@ -45,7 +45,7 @@ export function ContextRing(parts: ContextRingParts): ReactNode {
         r={RADIUS}
         stroke="currentColor"
         strokeDasharray={`${String(used)} ${String(ROUND)}`}
-        strokeLinecap="round"
+        strokeLinecap="butt"
         strokeWidth="2"
       />
     </svg>

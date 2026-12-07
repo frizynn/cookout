@@ -3,7 +3,7 @@ import type { HostSessionView } from "./use-host-session.ts";
 import type { ReactNode } from "react";
 import { SessionModelChoice } from "./session-model-choice.tsx";
 
-const TEXT = { label: "Change model", model: "Model" } as const;
+const TEXT = { label: "Change model" } as const;
 
 const MODELS = [
   { alias: "default", detail: "The account's default", label: "Default" },
@@ -19,7 +19,10 @@ interface SessionModelChipProps {
 
 export function SessionModelChip(props: SessionModelChipProps): ReactNode {
   const { view } = props;
-  const current = view.chat.settings.model ?? TEXT.model;
+  const current = view.chat.settings.model ?? null;
+  if (current === null) {
+    return null;
+  }
   return (
     <FootPopover label={TEXT.label} trigger={current}>
       {MODELS.map((model) => (
