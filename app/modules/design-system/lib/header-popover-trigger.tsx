@@ -11,7 +11,7 @@ export function HeaderPopoverTrigger(parts: HeaderPopoverTriggerParts): ReactNod
     <Trigger asChild>
       <button
         aria-label={parts.label}
-        className="inline-flex size-8 items-center justify-center rounded-[8px] text-muted-foreground hover:bg-hover hover:text-foreground data-[state=open]:bg-hover data-[state=open]:text-foreground"
+        className="inline-flex size-8 items-center max-md:size-9! max-md:px-0! justify-center rounded-[8px] text-muted-foreground hover:bg-hover hover:text-foreground data-[state=open]:bg-hover data-[state=open]:text-foreground"
         title={parts.label}
         type="button"
       >
