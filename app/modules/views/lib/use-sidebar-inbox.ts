@@ -3,7 +3,10 @@ import type { InboxShown } from "../../design-system/layout.tsx";
 import type { Route } from "../../paths/index.ts";
 import type { SidebarCounts } from "./use-unread-levels.ts";
 import { useMemo } from "react";
+import { useOpenCount } from "./use-open-count.ts";
 import { useSidebarCounts } from "./use-unread-levels.ts";
+
+const NONE = 0;
 
 interface SidebarInboxOptions {
   readonly me: string;
@@ -16,11 +19,12 @@ interface SidebarInbox {
 }
 
 function useSidebarInbox({ me, route }: SidebarInboxOptions): SidebarInbox {
-  const { channels, inbox } = useSidebarCounts({ me });
+  const { channels } = useSidebarCounts({ me });
+  const open = useOpenCount(me);
   const current = route.name === "inbox" || route.name === "inbox-done";
   return useMemo(
-    () => ({ channels, inbox: { current, forYou: inbox.forYou, href: HOME, unread: inbox.activity } }),
-    [channels, current, inbox.activity, inbox.forYou],
+    () => ({ channels, inbox: { current, forYou: open, href: HOME, unread: NONE } }),
+    [channels, current, open],
   );
 }
 

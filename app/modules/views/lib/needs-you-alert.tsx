@@ -2,13 +2,17 @@ import type { Alerts, DoneNote } from "../../unread/index.ts";
 import { isLoginAlert, liveSessionOf } from "./alert-text.ts";
 import type { AlertGroup } from "./alert-groups.ts";
 import { NeedsYouAlertRow } from "./needs-you-alert-row.tsx";
+import { NeedsYouButton } from "./needs-you-button.tsx";
 import type { ReactNode } from "react";
-import { RowButton } from "../../design-system/feed.tsx";
+import { RevokeConfirm } from "./revoke-confirm.tsx";
+import type { SessionList } from "../../board/index.ts";
 import { groupDetailOf } from "./alert-groups.ts";
+import { useAsking } from "./use-asking.ts";
 import { useCallback } from "react";
 import { useLoginSessions } from "./use-login-sessions.ts";
 
 const NONE = 0;
+const DONE_KEY = "e";
 
 const TEXT = { done: "Done", itWasMe: "It was me", revoke: "Revoke sessions", undone: "Done: " } as const;
 
@@ -23,6 +27,7 @@ interface NeedsYouAlertProps {
   readonly group: AlertGroup;
   readonly store: Pick<Alerts, "markRead" | "markUnread" | "revoke">;
   readonly doneNote: DoneNote;
+  readonly sessionList: SessionList;
 }
 
 export function NeedsYouAlert(props: NeedsYouAlertProps): ReactNode {
@@ -41,15 +46,32 @@ export function NeedsYouAlert(props: NeedsYouAlertProps): ReactNode {
       },
     });
   }, [doneNote, group, store]);
+  const asking = useAsking();
+  const handleAsk = asking.onAsk;
+  const handleCancel = asking.onCancel;
   const handleRevoke = useCallback(() => {
+    asking.onCancel();
     for (const session of live) {
       store.revoke(session);
     }
-  }, [live, store]);
+  }, [asking, live, store]);
   return (
     <NeedsYouAlertRow detail={groupDetailOf(group)} title={group.text}>
-      <RowButton onClick={handleDone}>{doneLabelOf(group)}</RowButton>
-      {live.length > NONE && <RowButton onClick={handleRevoke}>{TEXT.revoke}</RowButton>}
+      <NeedsYouButton keys={DONE_KEY} onClick={handleDone}>
+        {doneLabelOf(group)}
+      </NeedsYouButton>
+      {live.length > NONE && (
+        <NeedsYouButton keys="" onClick={handleAsk}>
+          {TEXT.revoke}
+        </NeedsYouButton>
+      )}
+      <RevokeConfirm
+        live={live}
+        onCancel={handleCancel}
+        onConfirm={handleRevoke}
+        open={asking.open}
+        sessionList={props.sessionList}
+      />
     </NeedsYouAlertRow>
   );
 }

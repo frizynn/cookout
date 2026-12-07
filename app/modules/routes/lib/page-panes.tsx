@@ -35,6 +35,7 @@ export function PagePanes(props: PagePanesProps): ReactNode {
         reading={stores.reading}
         scheduling={stores.scheduling}
         selected={selectedOf(route)}
+        sessionList={stores.sessionList}
         unread={stores.unread}
       />
     );

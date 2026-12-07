@@ -1,5 +1,7 @@
 import type { Act, Action, Keymap } from "../../keymap/index.ts";
+import { focusGroupAt, focusedGroupAt, groupCount, inGroup, undoFirst } from "./needs-you-keys.ts";
 import { useContext, useLayoutEffect } from "react";
+import type { DoneNote } from "../../unread/index.ts";
 import type { InboxSelection } from "../../paths/index.ts";
 import type { MessageActions } from "./message-actions.ts";
 import { MessageChoices } from "./message-actions.ts";
@@ -21,6 +23,7 @@ const WAIT_MS = 10_000;
 const WATCHED = { childList: true, subtree: true } as const;
 
 interface InboxKeys {
+  readonly doneNote: Pick<DoneNote, "snapshot" | "undo">;
   readonly keymap: Keymap;
   readonly selected: InboxSelection | null;
   readonly conversation: string;
@@ -79,15 +82,49 @@ function besideCurrent(step: "next" | "previous"): string | null {
   return addresses[at + STEPS[step]] ?? null;
 }
 
+function selectRow(address: string | null): boolean {
+  if (address === null) {
+    return false;
+  }
+  focused(rowAt(address));
+  globalThis.location.hash = address;
+  return true;
+}
+
+function inGroups(at: number): boolean {
+  return at >= FIRST && at < groupCount();
+}
+
+function fromGroup(step: "next" | "previous", at: number): boolean {
+  const next = at + STEPS[step];
+  if (inGroups(next)) {
+    return focusGroupAt(next);
+  }
+  return step === "next" && selectRow(rowAddresses()[FIRST] ?? null);
+}
+
+function leavesRowsUp(step: "next" | "previous", at: number): boolean {
+  return step === "previous" && at <= FIRST;
+}
+
+function fromRows(step: "next" | "previous"): boolean {
+  const at = rowAddresses().indexOf(currentAddress());
+  if (leavesRowsUp(step, at)) {
+    return focusGroupAt(groupCount() + STEPS.previous);
+  }
+  if (at === NOT_FOUND && inGroups(FIRST)) {
+    return focusGroupAt(FIRST);
+  }
+  return selectRow(besideCurrent(step));
+}
+
 function select(step: "next" | "previous"): Act {
   return () => {
-    const address = besideCurrent(step);
-    if (address === null) {
-      return false;
+    const at = focusedGroupAt();
+    if (at !== NOT_FOUND) {
+      return fromGroup(step, at);
     }
-    focused(rowAt(address));
-    globalThis.location.hash = address;
-    return true;
+    return fromRows(step);
   };
 }
 
@@ -209,22 +246,25 @@ function thenNext(act: Act): Act {
 }
 
 function useInboxKeys(keys: InboxKeys): void {
-  const { conversation, keymap, selected, watch } = keys;
+  const { conversation, doneNote, keymap, selected, watch } = keys;
   const actions = useContext(MessageChoices);
   useLayoutEffect(() => {
+    const markAndNext = thenNext(press({ conversation, keymap }, "markRowRead"));
+    const markUnread = press({ conversation, keymap }, "markRowUnread");
+    const toggleClosed = onTopMessage({ actions, conversation, keymap }, "toggleThreadClosed");
     const unbindRows = keymap.bind({
       actions: {
         backToRows: back({ selected, watch }),
         copyMessageLink: onTopMessage({ actions, conversation, keymap }, "copyMessageLink"),
-        markRowRead: thenNext(press({ conversation, keymap }, "markRowRead")),
-        markRowUnread: offTextField(press({ conversation, keymap }, "markRowUnread")),
+        markRowRead: inGroup({ act: markAndNext, keys: "e" }),
+        markRowUnread: offTextField(undoFirst({ act: markUnread, doneNote })),
         markSelectedRowRead: press({ conversation, keymap }, "markRowRead"),
         nextRow: select("next"),
         openRow: press({ conversation, keymap }, "openRow"),
         openThread: focusIn({ conversation, selected }, TOP_MESSAGE),
         previousRow: select("previous"),
         replyToRow: focusIn({ conversation, selected }, REPLY_BOX),
-        toggleThreadClosed: onTopMessage({ actions, conversation, keymap }, "toggleThreadClosed"),
+        toggleThreadClosed: inGroup({ act: toggleClosed, keys: "x" }),
         toggleThumbsDown: onTopMessage({ actions, conversation, keymap }, "toggleThumbsDown"),
         toggleThumbsUp: onTopMessage({ actions, conversation, keymap }, "toggleThumbsUp"),
       },
@@ -235,7 +275,7 @@ function useInboxKeys(keys: InboxKeys): void {
       unbindRows();
       unbindTextBox();
     };
-  }, [actions, conversation, keymap, selected, watch]);
+  }, [actions, conversation, doneNote, keymap, selected, watch]);
 }
 
 export { type InboxKeys, useInboxKeys };

@@ -10,12 +10,14 @@ import { AgentJoinRequestRow } from "./agent-join-request-row.tsx";
 import type { Identities } from "../../composer/index.ts";
 import { OpenOffers } from "./open-offers.tsx";
 import type { ReactNode } from "react";
+import type { SessionList } from "../../board/index.ts";
 import { UnreadDeactivatedQuietAgents } from "./unread-deactivated-quiet-agents.tsx";
 import { UnreadNudgeRow } from "./unread-nudge-row.tsx";
 
 interface NoticeActions {
   readonly nudges: Pick<Nudges, "close" | "markRead" | "markUnread" | "reopen">;
   readonly doneNote: DoneNote;
+  readonly sessionList: SessionList;
   readonly deactivationOffers: Pick<DeactivationOffers, "keep">;
   readonly deactivatedQuietAgents: Pick<DeactivatedQuietAgents, "markRead">;
   readonly identities: Pick<Identities, "actions">;

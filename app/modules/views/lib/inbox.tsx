@@ -23,20 +23,29 @@ interface InboxProps {
   readonly reading: Reading;
   readonly scheduling: ComponentProps<typeof InboxConversation>["scheduling"];
   readonly selected: InboxSelection | null;
+  readonly sessionList: ComponentProps<typeof InboxList>["notices"]["sessionList"];
 }
 
 export function InboxView(props: InboxProps): ReactNode {
-  const { composer, keymap, me, selected, unread } = props;
+  const { composer, keymap, me, selected, sessionList, unread } = props;
   const state = useSyncExternalStore(unread.subscribe, unread.snapshot);
   const rows = useInboxRows({ me, selected, state, unread });
   const { agentJoinRequests, deactivatedQuietAgents, deactivationOffers, doneNote, nudges } = unread;
   const { identities } = composer;
   const notices = useMemo(
-    () => ({ agentJoinRequests, deactivatedQuietAgents, deactivationOffers, doneNote, identities, nudges }),
-    [agentJoinRequests, deactivatedQuietAgents, deactivationOffers, doneNote, nudges, identities],
+    () => ({
+      agentJoinRequests,
+      deactivatedQuietAgents,
+      deactivationOffers,
+      doneNote,
+      identities,
+      nudges,
+      sessionList,
+    }),
+    [agentJoinRequests, deactivatedQuietAgents, deactivationOffers, doneNote, nudges, identities, sessionList],
   );
   const { watch } = useContext(LandingContext);
-  useInboxKeys({ conversation: CONVERSATION, keymap, selected, watch });
+  useInboxKeys({ conversation: CONVERSATION, doneNote, keymap, selected, watch });
   return (
     <>
       <InboxList

@@ -45,7 +45,12 @@ export function InboxSections(props: InboxSectionsProps): ReactNode {
           nudges={unread.nudges}
           offers={unread.deactivationOffers}
         />
-        <NeedsYouAlerts alerts={unread.alerts} doneNote={props.doneNote} store={props.alertStore} />
+        <NeedsYouAlerts
+          alerts={unread.alerts}
+          doneNote={props.doneNote}
+          sessionList={props.notices.sessionList}
+          store={props.alertStore}
+        />
       </InboxSection>
       <InboxSection
         actions={props.actions}

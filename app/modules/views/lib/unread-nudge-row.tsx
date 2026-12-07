@@ -1,13 +1,17 @@
 import type { DoneNote, Nudges } from "../../unread/index.ts";
+import { NeedsYouButton } from "./needs-you-button.tsx";
 import { NeedsYouButtons } from "./needs-you-buttons.tsx";
+import { NeedsYouLink } from "./needs-you-link.tsx";
 import type { Nudge } from "../../sdk/index.ts";
 import { NudgeRow } from "./nudge-row.tsx";
 import type { ReactNode } from "react";
-import { RowButton } from "../../design-system/feed.tsx";
 import { firstLineOf } from "./first-line.ts";
+import { hrefOf } from "../../paths/index.ts";
 import { useCallback } from "react";
 
-const TEXT = { close: "Close thread", closed: "Closed: ", done: "Done", marked: "Done: " } as const;
+const KEYS = { close: "x", done: "e" } as const;
+
+const TEXT = { close: "Close thread", closed: "Closed: ", done: "Done", marked: "Done: ", reply: "Reply" } as const;
 
 interface UnreadNudgeRowProps {
   readonly nudge: Nudge;
@@ -39,8 +43,15 @@ export function UnreadNudgeRow(props: UnreadNudgeRowProps): ReactNode {
   return (
     <NudgeRow nudge={nudge} unread>
       <NeedsYouButtons>
-        <RowButton onClick={handleClose}>{TEXT.close}</RowButton>
-        <RowButton onClick={handleMarkRead}>{TEXT.done}</RowButton>
+        <NeedsYouButton keys={KEYS.close} onClick={handleClose}>
+          {TEXT.close}
+        </NeedsYouButton>
+        <NeedsYouButton keys={KEYS.done} onClick={handleMarkRead}>
+          {TEXT.done}
+        </NeedsYouButton>
+        <NeedsYouLink href={hrefOf({ channel: nudge.channel.name, name: "thread", thread: nudge.parent.id })}>
+          {TEXT.reply}
+        </NeedsYouLink>
       </NeedsYouButtons>
     </NudgeRow>
   );

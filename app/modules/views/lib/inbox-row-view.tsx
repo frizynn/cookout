@@ -80,7 +80,7 @@ export function InboxRowView(props: InboxRowViewProps): ReactNode {
       <FeedText unread={props.unread}>
         <MentionText me={props.me} message={message} />
       </FeedText>
-      {props.unread && <InboxRowDone actions={props.actions} row={row} />}
+      {props.unread && <InboxRowDone actions={props.actions} href={linkOf(row)} row={row} />}
     </FeedRow>
   );
 }
