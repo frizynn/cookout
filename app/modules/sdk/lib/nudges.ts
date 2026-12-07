@@ -6,6 +6,7 @@ import {
   isNudgeResponse,
 } from "./generated/validators.js";
 import type { ClientConnection } from "./request.ts";
+import { nudgeUnreadPath } from "../../inbox/client.ts";
 import { send } from "./request.ts";
 
 function nudgeCalls(server: ClientConnection): NudgeCalls {
@@ -14,6 +15,11 @@ function nudgeCalls(server: ClientConnection): NudgeCalls {
       const params = { id: String(nudgeId) };
       const read = await send(server, { isExpected: isNudgeResponse, method: "POST", params, path: nudgeReadPath });
       return read;
+    },
+    markNudgeUnread: async (nudgeId) => {
+      const params = { id: String(nudgeId) };
+      const unread = await send(server, { isExpected: isNudgeResponse, method: "POST", params, path: nudgeUnreadPath });
+      return unread;
     },
   };
 }

@@ -2,6 +2,7 @@ import type { ClientConnection } from "./request.ts";
 import type { OfflineAlertCalls } from "../../inbox/client.ts";
 import { isOfflineAlertResponse } from "./generated/validators.js";
 import { offlineAlertReadPath } from "../../inbox/index.ts";
+import { offlineAlertUnreadPath } from "../../inbox/client.ts";
 import { send } from "./request.ts";
 
 function offlineAlertCalls(server: ClientConnection): OfflineAlertCalls {
@@ -15,6 +16,16 @@ function offlineAlertCalls(server: ClientConnection): OfflineAlertCalls {
         path: offlineAlertReadPath,
       });
       return read;
+    },
+    markOfflineAlertUnread: async (id) => {
+      const params = { id: String(id) };
+      const unread = await send(server, {
+        isExpected: isOfflineAlertResponse,
+        method: "POST",
+        params,
+        path: offlineAlertUnreadPath,
+      });
+      return unread;
     },
   };
 }

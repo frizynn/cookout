@@ -31,6 +31,8 @@ interface Scheduling {
 type WakeNeeds = Messages | Reactions | IdentityChanges | DeactivationOffers | Scope.Scope;
 
 const RETRY_AFTER_TROUBLE = "1 minute";
+const DONE_KEPT_DAYS = 30;
+const SWEEP_EVERY_DAYS = 1;
 const NO_WAIT = 0;
 const ONE_WAKE_IS_ENOUGH = 1;
 
@@ -64,18 +66,38 @@ function announced(
   );
 }
 
+function daysFrom(at: IsoTime, days: number): IsoTime {
+  return isoTimeOf(DateTime.addDuration(DateTime.makeUnsafe(at), Duration.days(days)));
+}
+
+function clearOldDone(storage: Storage["Service"], now: IsoTime): Effect.Effect<IsoTime, StorageUnavailable> {
+  const before = daysFrom(now, -DONE_KEPT_DAYS);
+  return Effect.as(
+    Effect.andThen(storage.clearReadNudges(before), storage.clearReadAlerts(before)),
+    daysFrom(now, SWEEP_EVERY_DAYS),
+  );
+}
+
+function nextDue(storage: Storage["Service"], nextSweep: IsoTime): Effect.Effect<IsoTime | null, StorageUnavailable> {
+  return Effect.gen(function* soonestDue() {
+    const nextNudge = yield* storage.nextNudgeDue(nudgeIntervals);
+    const nextOffer = yield* storage.nextDeactivationOfferDue(quietAgentDays);
+    return soonest(soonest(nextNudge, nextOffer), nextSweep);
+  });
+}
+
 function raiseThenWait({ offers, publish, storage, woken }: Scheduling): Effect.Effect<void, StorageUnavailable> {
   return Effect.gen(function* raiseDueWork() {
     const now = yield* Effect.map(DateTime.now, isoTimeOf);
+    const nextSweep = yield* clearOldDone(storage, now);
     const raised = yield* storage.raiseDueNudges(now, nudgeIntervals);
     const shown = yield* Effect.forEach(raised, (stored) => announced(storage, stored), { concurrency: 1 });
     yield* publish(Arr.flatten(shown));
     yield* offers.deactivateQuietAgents(now);
     const offered = yield* storage.raiseDueDeactivationOffers(now, quietAgentDays);
     yield* offers.publish(offered);
-    const nextNudge = yield* storage.nextNudgeDue(nudgeIntervals);
-    const nextOffer = yield* storage.nextDeactivationOfferDue(quietAgentDays);
-    yield* Effect.raceFirst(untilDue(soonest(nextNudge, nextOffer)), woken);
+    const next = yield* nextDue(storage, nextSweep);
+    yield* Effect.raceFirst(untilDue(next), woken);
   });
 }
 

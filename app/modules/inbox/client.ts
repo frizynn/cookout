@@ -1,5 +1,5 @@
 /**
- * The SDK's calls that mark one offline alert or Nudge read, answer Keep on a Deactivation offer and mark an entry about a deactivated
+ * The SDK's calls that mark one offline alert or Nudge read or unread again, answer Keep on a Deactivation offer and mark an entry about a deactivated
  * quiet agent read. Their wire types and paths are in
  * `index.ts`.
  */
@@ -21,6 +21,8 @@ export interface OfflineAlertCalls {
    * history. An alert the caller has none of is 404 `offline_alert_not_found`.
    */
   readonly markOfflineAlertRead: (id: OfflineAlertId) => Promise<OfflineAlertResponse>;
+  /** `POST /v1/inbox/alerts/:id/unread`: marks the caller's alert unread again, back in the inbox. */
+  readonly markOfflineAlertUnread: (id: OfflineAlertId) => Promise<OfflineAlertResponse>;
 }
 
 /** The SDK's call on a Nudge. */
@@ -31,6 +33,8 @@ export interface NudgeCalls {
    * new message, and with `ackAll({ nudgesUpTo })`.
    */
   readonly markNudgeRead: (nudgeId: NudgeId) => Promise<NudgeResponse>;
+  /** `POST /v1/inbox/nudges/:id/unread`: marks one of the caller's Nudges unread again, back in the inbox. */
+  readonly markNudgeUnread: (nudgeId: NudgeId) => Promise<NudgeResponse>;
 }
 
 /** The SDK's calls on a Deactivation offer and an entry about a deactivated quiet agent. */
@@ -49,3 +53,9 @@ export interface DeactivationOfferCalls {
    */
   readonly markDeactivatedQuietAgentRead: (entryId: DeactivatedQuietAgentId) => Promise<DeactivatedQuietAgentResponse>;
 }
+
+/** `POST /v1/inbox/nudges/:id/unread`: marks one of the caller's nudges unread again (404 `nudge_not_found` otherwise). */
+export const nudgeUnreadPath = "/v1/inbox/nudges/:id/unread";
+
+/** `POST /v1/inbox/alerts/:id/unread`: marks the caller's alert `id` unread again (404 `offline_alert_not_found` otherwise). */
+export const offlineAlertUnreadPath = "/v1/inbox/alerts/:id/unread";

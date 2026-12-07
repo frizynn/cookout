@@ -81,10 +81,21 @@ const INSERT: DialectForms<string> = { postgres: insertSql("postgres"), sqlite: 
 const LATEST = `SELECT ${COLUMNS} FROM nudges WHERE id IN (SELECT max(id) FROM nudges GROUP BY thread)`;
 
 function markReadSql(dialect: SqlDatabase["dialect"]): string {
-  return `UPDATE nudges SET read = ${TRUE[dialect]} WHERE recipient = ? AND id = ?`;
+  return `UPDATE nudges SET read = ${TRUE[dialect]}, read_at = ? WHERE recipient = ? AND id = ?`;
+}
+
+function markUnreadSql(dialect: SqlDatabase["dialect"]): string {
+  return `UPDATE nudges SET read = ${FALSE[dialect]}, read_at = NULL WHERE recipient = ? AND id = ?`;
+}
+
+function clearReadSql(dialect: SqlDatabase["dialect"]): string {
+  return `DELETE FROM nudges WHERE read = ${TRUE[dialect]} AND read_at < ?
+     AND id NOT IN (SELECT max(id) FROM nudges GROUP BY thread)`;
 }
 
 const MARK_READ: DialectForms<string> = { postgres: markReadSql("postgres"), sqlite: markReadSql("sqlite") };
+const MARK_UNREAD: DialectForms<string> = { postgres: markUnreadSql("postgres"), sqlite: markUnreadSql("sqlite") };
+const CLEAR_READ: DialectForms<string> = { postgres: clearReadSql("postgres"), sqlite: clearReadSql("sqlite") };
 const OF_RECIPIENT = `SELECT ${COLUMNS} FROM nudges WHERE recipient = ? ORDER BY id`;
 
 function decodeSince(row: unknown): Fails<IsoTime> {
@@ -103,11 +114,13 @@ function sinceOn(db: SqlDatabase): Fails<IsoTime> {
 
 function sqlRecords(db: SqlDatabase, since: IsoTime): NudgeRecords {
   return {
+    clearReadBefore: (before) => db.run(CLEAR_READ[db.dialect], before),
     insert: ({ kind, raisedAt, recipient, thread }) =>
       Effect.flatMap(db.get(INSERT[db.dialect], thread, recipient, kind, raisedAt), nudgeRow),
     latestPerThread: Effect.flatMap(db.all(LATEST), nudgeRows),
-    markRead: (recipient, ids) =>
-      Effect.forEach(ids, (id) => db.run(MARK_READ[db.dialect], recipient, id), { concurrency: 1, discard: true }),
+    markRead: (recipient, ids, at) =>
+      Effect.forEach(ids, (id) => db.run(MARK_READ[db.dialect], at, recipient, id), { concurrency: 1, discard: true }),
+    markUnread: (recipient, id) => db.run(MARK_UNREAD[db.dialect], recipient, id),
     ofRecipient: (recipient) => Effect.flatMap(db.all(OF_RECIPIENT, recipient), nudgeRows),
     since: Effect.succeed(since),
   };

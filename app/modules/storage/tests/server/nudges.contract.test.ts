@@ -225,3 +225,21 @@ it.effect.each(storageLayers)(
       expect([first, second, listed, due]).toStrictEqual([[], [], [[], []], null]);
     }),
 );
+
+it.effect.each(storageLayers)(
+  "storage contract ($adapter): clearing Nudges read before a time keeps the unread ones and each thread's newest, read or not",
+  ({ layer }) =>
+    Effect.gen(function* clearRead() {
+      yield* TestClock.setTime(DateTime.toEpochMillis(DateTime.makeUnsafe(MONDAY)));
+      const { post, storage } = yield* grill(layer);
+      yield* Effect.forEach(["read", "also read", "unread"], (text) => post(MONDAY, text), { concurrency: 1 });
+      const [read, alsoRead, unread] = yield* Effect.map(storage.raiseDueNudges(FRIDAY, nudgeIntervals), threeIds);
+      yield* Effect.all([storage.markNudgeRead(ADA, read), storage.markNudgeRead(ADA, alsoRead)], { concurrency: 1 });
+      const seconds = yield* Effect.map(storage.raiseDueNudges(MONTH_LATER, nudgeIntervals), threeIds);
+      yield* storage.markNudgeRead(ADA, seconds[OLDEST]);
+      yield* storage.clearReadNudges(SATURDAY);
+      const kept = yield* storage.listNudges(ADA, "all");
+
+      expect(Arr.map(kept, ({ id }) => id)).toStrictEqual([unread, ...seconds]);
+    }),
+);

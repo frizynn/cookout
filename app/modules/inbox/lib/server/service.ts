@@ -62,6 +62,8 @@ interface InboxService {
   readonly ackAll: (caller: Identity, request: AckAllRequest) => Fails<AckAllResponse>;
   readonly markAlertRead: (caller: Identity, asked: string) => Fails<OfflineAlertResponse>;
   readonly markNudgeRead: (caller: Identity, asked: string) => Fails<NudgeResponse>;
+  readonly markAlertUnread: (caller: Identity, asked: string) => Fails<OfflineAlertResponse>;
+  readonly markNudgeUnread: (caller: Identity, asked: string) => Fails<NudgeResponse>;
   readonly keepDeactivationOffer: (caller: Identity, asked: string) => Fails<DeactivationOfferResponse>;
   readonly markDeactivatedQuietAgentRead: (caller: Identity, asked: string) => Fails<DeactivatedQuietAgentResponse>;
   readonly readPositions: (caller: Identity) => Fails<ReadPositionsResponse>;
@@ -95,6 +97,7 @@ function inboxOn(on: InboxOn): InboxService {
     follow: following({ change: storage.followThread, isFollowing: true }),
     keepDeactivationOffer: deactivationOffers.keep,
     markAlertRead: (caller, asked) => Effect.map(offlineAlerts.markRead(caller, asked), (alert) => ({ alert })),
+    markAlertUnread: (caller, asked) => Effect.map(offlineAlerts.markUnread(caller, asked), (alert) => ({ alert })),
     markDeactivatedQuietAgentRead: deactivationOffers.markDeactivatedQuietAgentRead,
     markNudgeRead: (caller, asked) =>
       Effect.tap(listing.markNudgeRead(caller, asked), ({ nudge }) =>

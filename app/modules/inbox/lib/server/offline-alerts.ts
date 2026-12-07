@@ -28,6 +28,7 @@ interface OfflineAlertsService {
   readonly triggerCleared: (agent: IdentityName) => Effect.Effect<void>;
   readonly list: (caller: Identity) => Effect.Effect<readonly InboxAlert[], StorageUnavailable>;
   readonly markRead: (caller: Identity, asked: string) => Fails<InboxAlert>;
+  readonly markUnread: (caller: Identity, asked: string) => Fails<InboxAlert>;
   readonly markAllRead: (
     caller: Identity,
     upTo: OfflineAlertId,
@@ -129,12 +130,22 @@ function clearedOff(on: On, agent: IdentityName): Effect.Effect<void> {
   ).pipe(Effect.ignore);
 }
 
-function markedRead({ publish, shows, storage }: On, caller: Identity, asked: string): Fails<InboxAlert> {
-  return Effect.gen(function* markOneRead() {
+type MarkOne = Storage["Service"]["markAlertRead"];
+
+interface MarkingOne {
+  readonly on: On;
+  readonly caller: Identity;
+  readonly asked: string;
+  readonly mark: MarkOne;
+}
+
+function markedOne({ asked, caller, mark, on }: MarkingOne): Fails<InboxAlert> {
+  const { publish, shows } = on;
+  return Effect.gen(function* markOne() {
     const notFound = alertNotFound(asked);
     const named = Option.liftPredicate(Number(asked), isOfflineAlertId);
     const id = yield* Effect.mapError(Effect.fromOption(named), () => notFound);
-    const marked = yield* storage.markAlertRead(caller.name, id);
+    const marked = yield* mark(caller.name, id);
     const stored = yield* Effect.mapError(Effect.fromNullishOr(marked), () => notFound);
     const show = yield* shows(caller.name);
     const alert = show(stored);
@@ -264,7 +275,8 @@ const offlineAlertsLayer: Layer.Layer<OfflineAlerts, never, Storage | IdentityCh
       list: (caller) => Effect.flatMap(storage.listAlerts(caller.name), (alerts) => shownIn(on, caller.name, alerts)),
       markAllRead: (caller, upTo) =>
         Effect.flatMap(storage.markAlertsRead(caller.name, upTo), (read) => shownThenPublished(on, caller.name, read)),
-      markRead: (caller, asked) => markedRead(on, caller, asked),
+      markRead: (caller, asked) => markedOne({ asked, caller, mark: storage.markAlertRead, on }),
+      markUnread: (caller, asked) => markedOne({ asked, caller, mark: storage.markAlertUnread, on }),
       raise: (agent, offlineReason) => raised(on, { agent, offlineReason }),
       raiseTriggerFailure: (agent, trigger) => raised(on, { agent, offlineReason: "trigger failed", trigger }),
       triggerCleared: (agent) => wasBack(on, agent, storage.markTriggerAlertsCleared),

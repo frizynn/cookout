@@ -426,9 +426,17 @@ Concepts: [Inbox](../learn.md#inbox), [Ack](../learn.md#ack), [Read position](..
 
 `markNudgeRead(nudgeId)`, `POST /v1/inbox/nudges/:id/read`: marks one of the caller's Nudges read and answers it. Another identity's nudge, or one that doesn't exist, is 404 `nudge_not_found`. A nudge also turns read when its thread is closed or gets a new message.
 
+#### `markNudgeUnread`
+
+`markNudgeUnread(nudgeId)`, `POST /v1/inbox/nudges/:id/unread`: marks one of the caller's Nudges unread again, so it is back in the inbox, and answers it. Another identity's nudge, or one that doesn't exist or no longer shows, is 404 `nudge_not_found`. A Nudge read over 30 days ago is cleared, except a quiet thread's newest.
+
 #### `markOfflineAlertRead`
 
 `markOfflineAlertRead(id)`, `POST /v1/inbox/alerts/:id/read`: marks the caller's offline alert or Login alert read, so it leaves the inbox and stays in its history. One the caller has none of is 404 `offline_alert_not_found`.
+
+#### `markOfflineAlertUnread`
+
+`markOfflineAlertUnread(id)`, `POST /v1/inbox/alerts/:id/unread`: marks the caller's offline alert or Login alert unread again, so it is back in the inbox. One the caller has none of is 404 `offline_alert_not_found`. An alert read over 30 days ago is cleared.
 
 #### `keepDeactivationOffer`
 

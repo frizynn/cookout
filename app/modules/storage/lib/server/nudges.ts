@@ -33,7 +33,9 @@ interface NudgeRecords {
   readonly insert: (record: NewNudgeRecord) => Fails<NudgeRecord>;
   readonly latestPerThread: Effect.Effect<readonly NudgeRecord[], StorageUnavailable>;
   readonly ofRecipient: (recipient: IdentityName) => Fails<readonly NudgeRecord[]>;
-  readonly markRead: (recipient: IdentityName, ids: readonly NudgeId[]) => Fails<void>;
+  readonly markRead: (recipient: IdentityName, ids: readonly NudgeId[], at: IsoTime) => Fails<void>;
+  readonly markUnread: (recipient: IdentityName, id: NudgeId) => Fails<void>;
+  readonly clearReadBefore: (before: IsoTime) => Fails<void>;
 }
 
 interface NudgesSection {
@@ -42,6 +44,8 @@ interface NudgesSection {
   readonly listNudges: (recipient: IdentityName, which: "unread" | "all") => Fails<readonly StoredNudge[]>;
   readonly markNudgeRead: (recipient: IdentityName, id: NudgeId) => Fails<StoredNudge | null>;
   readonly markNudgesReadUpTo: (recipient: IdentityName, upTo: NudgeId) => Fails<readonly NudgeId[]>;
+  readonly markNudgeUnread: (recipient: IdentityName, id: NudgeId) => Fails<StoredNudge | null>;
+  readonly clearReadNudges: (before: IsoTime) => Fails<void>;
 }
 
 type NudgeSources = Pick<MessagesSection, "getThread" | "listOpenThreads"> &
@@ -205,13 +209,22 @@ function listed(on: NudgesOn, recipient: IdentityName): Fails<readonly StoredNud
   });
 }
 
-function markOne(on: NudgesOn, recipient: IdentityName, id: NudgeId): Fails<StoredNudge | null> {
-  return Effect.gen(function* markNudgeRead() {
+const readNow: Effect.Effect<IsoTime> = Effect.map(DateTime.now, isoTimeOf);
+
+interface Marking {
+  readonly on: NudgesOn;
+  readonly recipient: IdentityName;
+  readonly id: NudgeId;
+  readonly mark: () => Fails<void>;
+}
+
+function markOne({ id, mark, on, recipient }: Marking): Fails<StoredNudge | null> {
+  return Effect.gen(function* markNudge() {
     const owned = yield* on.records.ofRecipient(recipient);
     if (!Arr.some(owned, (record) => record.id === id)) {
       return null;
     }
-    yield* on.records.markRead(recipient, [id]);
+    yield* mark();
     const all = yield* listed(on, recipient);
     return Option.getOrNull(Arr.findFirst(all, (nudge) => nudge.id === id));
   });
@@ -221,7 +234,10 @@ function markUpTo(on: NudgesOn, recipient: IdentityName, upTo: NudgeId): Fails<r
   return Effect.flatMap(on.records.ofRecipient(recipient), (owned) => {
     const unread = Arr.filter(owned, (record) => !record.read && record.id <= upTo);
     const ids = Arr.map(unread, (record) => record.id);
-    return Effect.as(on.records.markRead(recipient, ids), ids);
+    return Effect.as(
+      Effect.flatMap(readNow, (at) => on.records.markRead(recipient, ids, at)),
+      ids,
+    );
   });
 }
 
@@ -237,9 +253,18 @@ function raiseDue(on: NudgesOn, now: IsoTime, intervals: NudgeIntervals): Fails<
 
 function nudgesOn(on: NudgesOn): NudgesSection {
   return {
+    clearReadNudges: (before) => on.records.clearReadBefore(before),
     listNudges: (recipient, which) =>
       Effect.map(listed(on, recipient), (all) => Arr.filter(all, (nudge) => which === "all" || !nudge.read)),
-    markNudgeRead: (recipient, id) => markOne(on, recipient, id),
+    markNudgeRead: (recipient, id) =>
+      markOne({
+        id,
+        mark: () => Effect.flatMap(readNow, (at) => on.records.markRead(recipient, [id], at)),
+        on,
+        recipient,
+      }),
+    markNudgeUnread: (recipient, id) =>
+      markOne({ id, mark: () => on.records.markUnread(recipient, id), on, recipient }),
     markNudgesReadUpTo: (recipient, upTo) => markUpTo(on, recipient, upTo),
     nextNudgeDue: (intervals) =>
       Effect.map(dueNudges(on, intervals), (due) => Option.getOrNull(Option.map(Arr.head(due), ({ at }) => at))),

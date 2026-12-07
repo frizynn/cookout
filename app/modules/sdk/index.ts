@@ -91,7 +91,12 @@ export type CookoutClientOptions = {
 export type CookoutClient = CallGroups &
   Pick<
     ReturnType<typeof inboxCalls>,
-    "keepDeactivationOffer" | "markDeactivatedQuietAgentRead" | "markNudgeRead" | "markOfflineAlertRead"
+    | "keepDeactivationOffer"
+    | "markDeactivatedQuietAgentRead"
+    | "markNudgeRead"
+    | "markNudgeUnread"
+    | "markOfflineAlertRead"
+    | "markOfflineAlertUnread"
   > & {
     /** `GET /v1/health`. Resolves when the server and its storage are usable. */
     readonly health: () => Promise<HealthResponse>;

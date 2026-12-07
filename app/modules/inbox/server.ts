@@ -42,6 +42,7 @@ import {
   readPositionsPath,
   subscriptionPath,
 } from "./index.ts";
+import { nudgeUnreadPath, offlineAlertUnreadPath } from "./client.ts";
 import { Effect } from "effect";
 import { Inbox } from "./lib/server/service.ts";
 import type { Route } from "../http/server.ts";
@@ -134,30 +135,34 @@ const markUnreadRoute: Route<Needs> = {
   path: markUnreadPath,
 };
 
-const alertReadRoute: Route<Needs> = {
-  handle: (params) =>
-    Effect.gen(function* alertReadRouteHandler() {
-      const caller = yield* Caller;
-      const inbox = yield* Inbox;
-      const answer = yield* inbox.markAlertRead(caller, String(params["id"]));
-      return yield* HttpServerResponse.schemaJson(OfflineAlertResponseSchema)(answer);
-    }),
-  method: "POST",
-  path: offlineAlertReadPath,
-};
+function alertRoute(path: string, mark: "markAlertRead" | "markAlertUnread"): Route<Needs> {
+  return {
+    handle: (params) =>
+      Effect.gen(function* alertRouteHandler() {
+        const caller = yield* Caller;
+        const inbox = yield* Inbox;
+        const answer = yield* inbox[mark](caller, String(params["id"]));
+        return yield* HttpServerResponse.schemaJson(OfflineAlertResponseSchema)(answer);
+      }),
+    method: "POST",
+    path,
+  };
+}
 
-const nudgeReadRoute: Route<Needs> = {
-  handle: (params) =>
-    Effect.gen(function* nudgeReadRouteHandler() {
-      const caller = yield* Caller;
-      const inbox = yield* Inbox;
-      const answer = yield* inbox.markNudgeRead(caller, String(params["id"]));
-      return yield* HttpServerResponse.schemaJson(NudgeResponseSchema)(answer);
-    }),
-  method: "POST",
-  path: nudgeReadPath,
-  segments: { id: (segment) => DIGITS.test(segment) },
-};
+function nudgeRoute(path: string, mark: "markNudgeRead" | "markNudgeUnread"): Route<Needs> {
+  return {
+    handle: (params) =>
+      Effect.gen(function* nudgeRouteHandler() {
+        const caller = yield* Caller;
+        const inbox = yield* Inbox;
+        const answer = yield* inbox[mark](caller, String(params["id"]));
+        return yield* HttpServerResponse.schemaJson(NudgeResponseSchema)(answer);
+      }),
+    method: "POST",
+    path,
+    segments: { id: (segment) => DIGITS.test(segment) },
+  };
+}
 
 const keepRoute: Route<Needs> = {
   handle: (params) =>
@@ -262,8 +267,10 @@ export const inboxRoutes: readonly Route<Needs>[] = [
   ackRoute,
   ackAllRoute,
   markUnreadRoute,
-  alertReadRoute,
-  nudgeReadRoute,
+  alertRoute(offlineAlertReadPath, "markAlertRead"),
+  alertRoute(offlineAlertUnreadPath, "markAlertUnread"),
+  nudgeRoute(nudgeReadPath, "markNudgeRead"),
+  nudgeRoute(nudgeUnreadPath, "markNudgeUnread"),
   keepRoute,
   deactivatedQuietAgentReadRoute,
   followRoute("PUT", "follow"),

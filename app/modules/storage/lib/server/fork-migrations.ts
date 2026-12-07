@@ -6,10 +6,28 @@ import {
   WAKE_MIGRATION,
 } from "./channel-routing.ts";
 
-export const forkMigrations: readonly string[] = [ROUTING_MIGRATION, WAKE_MIGRATION, CHANNEL_LAYOUT_MIGRATION];
+const READ_AT_MIGRATION = `ALTER TABLE nudges ADD COLUMN read_at TEXT;
+   UPDATE nudges SET read_at = raised_at WHERE read = 1;
+   ALTER TABLE offline_alerts ADD COLUMN read_at TEXT;
+   UPDATE offline_alerts SET read_at = raised_at WHERE read = 1;`;
+
+const POSTGRES_READ_AT_MIGRATION: readonly string[] = [
+  'ALTER TABLE nudges ADD COLUMN read_at text COLLATE "C"',
+  "UPDATE nudges SET read_at = raised_at WHERE read",
+  'ALTER TABLE offline_alerts ADD COLUMN read_at text COLLATE "C"',
+  "UPDATE offline_alerts SET read_at = raised_at WHERE read",
+];
+
+export const forkMigrations: readonly string[] = [
+  ROUTING_MIGRATION,
+  WAKE_MIGRATION,
+  CHANNEL_LAYOUT_MIGRATION,
+  READ_AT_MIGRATION,
+];
 
 export const forkPostgresMigrations: readonly (readonly string[])[] = [
   POSTGRES_ROUTING_MIGRATION,
   POSTGRES_WAKE_MIGRATION,
   POSTGRES_CHANNEL_LAYOUT_MIGRATION,
+  POSTGRES_READ_AT_MIGRATION,
 ];

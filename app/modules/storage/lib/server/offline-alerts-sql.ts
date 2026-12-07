@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Option, Predicate, Schema } from "effect";
+import { Array as Arr, DateTime, Effect, Option, Predicate, Schema } from "effect";
 import { FALSE, TRUE, isFalse } from "./adapters/sql-database.ts";
 import {
   IdentityNameColumn,
@@ -7,12 +7,13 @@ import {
   loginAlertOf,
   loginColumnValues,
 } from "./login-alert-rows.ts";
+import { IsoTimeSchema, isoTimeOf } from "../../../time/server.ts";
 import type { SqlDatabase, SqlValue } from "./adapters/sql-database.ts";
 import type { StoredInboxAlert, StoredLoginAlert } from "./inbox-alerts.ts";
 import { TRIGGER_FAILED, isOfflineAlert, offlineOnly, sortedById } from "./offline-alerts.ts";
 import { isOfflineAlertId, offlineReasons } from "../../../presence/index.ts";
 import type { Fails } from "./errors.ts";
-import { IsoTimeSchema } from "../../../time/server.ts";
+import type { IsoTime } from "../../../time/index.ts";
 import type { OfflineAlert } from "../../../presence/index.ts";
 import type { OfflineAlertsSection } from "./offline-alerts.ts";
 import { isMessageId } from "../../../messages/index.ts";
@@ -153,28 +154,45 @@ function recordedOffline(db: SqlDatabase): OfflineAlertsSection["recordOfflineAl
     ).pipe(Effect.flatMap(firstOf(isOfflineAlert)));
 }
 
+const readNow: Effect.Effect<IsoTime> = Effect.map(DateTime.now, isoTimeOf);
+
+function firstOrNull(alerts: readonly StoredInboxAlert[]): StoredInboxAlert | null {
+  return Option.getOrNull(Arr.head(alerts));
+}
+
 function sqlOfflineAlerts(db: SqlDatabase): OfflineAlertsSection {
   return {
+    clearReadAlerts: (before) =>
+      db.run(`DELETE FROM offline_alerts WHERE read = ${TRUE[db.dialect]} AND read_at < ?`, before),
     listAlerts: (owner) =>
       Effect.flatMap(db.all(`SELECT ${COLUMNS} FROM offline_alerts WHERE owner_name = ? ORDER BY id`, owner), alertsOf),
     markAlertRead: (owner, id) =>
+      Effect.flatMap(readNow, (at) =>
+        db.all(
+          `UPDATE offline_alerts SET read = ${TRUE[db.dialect]}, read_at = ? WHERE owner_name = ? AND id = ? RETURNING ${COLUMNS}`,
+          at,
+          owner,
+          id,
+        ),
+      ).pipe(Effect.flatMap(alertsOf), Effect.map(firstOrNull)),
+    markAlertUnread: (owner, id) =>
       Effect.flatMap(
         db.all(
-          `UPDATE offline_alerts SET read = ${TRUE[db.dialect]} WHERE owner_name = ? AND id = ? RETURNING ${COLUMNS}`,
+          `UPDATE offline_alerts SET read = ${FALSE[db.dialect]}, read_at = NULL WHERE owner_name = ? AND id = ? RETURNING ${COLUMNS}`,
           owner,
           id,
         ),
         alertsOf,
-      ).pipe(Effect.map((alerts) => Option.getOrNull(Arr.head(alerts)))),
+      ).pipe(Effect.map(firstOrNull)),
     markAlertsRead: (owner, upTo) =>
-      Effect.flatMap(
+      Effect.flatMap(readNow, (at) =>
         db.all(
-          `UPDATE offline_alerts SET read = ${TRUE[db.dialect]} WHERE owner_name = ? AND id <= ? AND ${isFalse[db.dialect]("read")} RETURNING ${COLUMNS}`,
+          `UPDATE offline_alerts SET read = ${TRUE[db.dialect]}, read_at = ? WHERE owner_name = ? AND id <= ? AND ${isFalse[db.dialect]("read")} RETURNING ${COLUMNS}`,
+          at,
           owner,
           upTo,
         ),
-        alertsOf,
-      ).pipe(Effect.map(sortedById)),
+      ).pipe(Effect.flatMap(alertsOf), Effect.map(sortedById)),
     markBackOnline: markedBack(db, "<>"),
     markTriggerAlertsCleared: markedBack(db, "="),
     recordLoginAlert: ({ login, owner, raisedAt }) =>

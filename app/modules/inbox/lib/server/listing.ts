@@ -71,6 +71,7 @@ interface ListingCalls {
   readonly reactionItemFor: (caller: Identity, id: MessageId) => Fails<readonly InboxItem[]>;
   readonly reactionItems: (caller: Identity) => Fails<readonly InboxItem[]>;
   readonly markNudgeRead: (caller: Identity, asked: string) => Fails<NudgeResponse>;
+  readonly markNudgeUnread: (caller: Identity, asked: string) => Fails<NudgeResponse>;
   readonly agentJoinRequestsAfterChange: JoinRequestCalls["agentJoinRequestsAfterChange"];
 }
 
@@ -201,17 +202,19 @@ function inboxOf(asking: Listing & Asking & Pick<JoinRequestCalls, "agentJoinReq
   });
 }
 
-function markedNudge({ caller, storage }: Asking, asked: string): Fails<StoredNudge | null> {
+type MarkNudge = Storage["Service"]["markNudgeRead"];
+
+function markedNudge({ caller }: Pick<Asking, "caller">, asked: string, mark: MarkNudge): Fails<StoredNudge | null> {
   const id = Number(asked);
   if (!isNudgeId(id)) {
     return Effect.succeed(null);
   }
-  return storage.markNudgeRead(caller.name, id);
+  return mark(caller.name, id);
 }
 
-function markNudgeRead({ caller, storage }: Asking, asked: string): Fails<NudgeResponse> {
-  return Effect.gen(function* markRead() {
-    const marked = yield* markedNudge({ caller, storage }, asked);
+function markNudge({ caller, storage }: Asking, asked: string, mark: MarkNudge): Fails<NudgeResponse> {
+  return Effect.gen(function* markOne() {
+    const marked = yield* markedNudge({ caller }, asked, mark);
     const [nudge] = yield* shownNudges({ storage, stored: Arr.fromNullishOr(marked) });
     if (Predicate.isUndefined(nudge)) {
       return yield* Effect.fail(nudgeNotFound(asked));
@@ -233,7 +236,8 @@ function listingOn(listing: Listing): ListingCalls {
       ),
     itemsAfter: (caller, id) =>
       Effect.flatMap(storage.listInboxAfter(caller.name, id), (stored) => withChannels(storage, stored)),
-    markNudgeRead: (caller, asked) => markNudgeRead({ caller, storage }, asked),
+    markNudgeRead: (caller, asked) => markNudge({ caller, storage }, asked, storage.markNudgeRead),
+    markNudgeUnread: (caller, asked) => markNudge({ caller, storage }, asked, storage.markNudgeUnread),
     reactionItemFor: (caller, id) =>
       Effect.flatMap(reactionItemFor({ author: caller.name, id, storage }), (stored) => withChannels(storage, stored)),
     reactionItems: (caller) =>

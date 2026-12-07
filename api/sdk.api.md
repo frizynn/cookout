@@ -1215,6 +1215,8 @@ interface OfflineAlertCalls {
    * history. An alert the caller has none of is 404 `offline_alert_not_found`.
    */
   readonly markOfflineAlertRead: (id: OfflineAlertId) => Promise<OfflineAlertResponse>;
+  /** `POST /v1/inbox/alerts/:id/unread`: marks the caller's alert unread again, back in the inbox. */
+  readonly markOfflineAlertUnread: (id: OfflineAlertId) => Promise<OfflineAlertResponse>;
 }
 /** The SDK's call on a Nudge. */
 interface NudgeCalls {
@@ -1224,6 +1226,8 @@ interface NudgeCalls {
    * new message, and with `ackAll({ nudgesUpTo })`.
    */
   readonly markNudgeRead: (nudgeId: NudgeId) => Promise<NudgeResponse>;
+  /** `POST /v1/inbox/nudges/:id/unread`: marks one of the caller's Nudges unread again, back in the inbox. */
+  readonly markNudgeUnread: (nudgeId: NudgeId) => Promise<NudgeResponse>;
 }
 /** The SDK's calls on a Deactivation offer and an entry about a deactivated quiet agent. */
 interface DeactivationOfferCalls {
@@ -2522,7 +2526,7 @@ export type CookoutClientOptions = {
   /** The harness running this process, such as `claude-code`, sent on every request: a human's token with it is refused with 403 `agent_as_human`, and messages posted record it. Default: with a token from `COOKOUT_TOKEN` or `COOKOUT_SESSION`, the tool `env` shows (`CLAUDECODE=1` for Claude Code, or the tool an `AI_AGENT` value names), unless `COOKOUT_ALLOW_HUMAN=1`. */
   readonly harness?: string;
 };
-export type CookoutClient = CallGroups & Pick<ReturnType<typeof inboxCalls>, "keepDeactivationOffer" | "markDeactivatedQuietAgentRead" | "markNudgeRead" | "markOfflineAlertRead"> & {
+export type CookoutClient = CallGroups & Pick<ReturnType<typeof inboxCalls>, "keepDeactivationOffer" | "markDeactivatedQuietAgentRead" | "markNudgeRead" | "markNudgeUnread" | "markOfflineAlertRead" | "markOfflineAlertUnread"> & {
   /** `GET /v1/health`. Resolves when the server and its storage are usable. */
   readonly health: () => Promise<HealthResponse>;
   /** `GET /v1/whoami`: the identity behind this client's token. */
