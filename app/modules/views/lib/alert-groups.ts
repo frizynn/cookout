@@ -44,6 +44,9 @@ function groupDetailOf(group: AlertGroup): string {
   if (group.key === LOGIN_LINK_TITLE) {
     return loginLinkDetailOf({ alerts: group.alerts.filter(isLoginLink), span: spanOf(group) });
   }
+  if (group.alerts.length === ONE) {
+    return group.alerts.map(({ raisedAt }) => dateTimeOf(raisedAt)).join("");
+  }
   return `${String(group.alerts.length)} alerts, ${spanOf(group)}`;
 }
 

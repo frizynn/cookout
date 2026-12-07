@@ -14,6 +14,7 @@ type DoneKind = "message" | "nudge" | "alert";
 interface DoneEntry {
   readonly key: string;
   readonly at: string;
+  readonly since: string;
   readonly kind: DoneKind;
   readonly title: string;
   readonly detail: string;
@@ -66,6 +67,7 @@ function messageEntries(sources: DoneSources): readonly DoneEntry[] {
       detail: firstLineOf(message.text),
       key: `message ${row.key}`,
       kind: "message",
+      since: message.createdAt,
       title: `@${message.author.name} in #${channel.name}`,
     };
   });
@@ -82,6 +84,7 @@ function nudgeEntries(sources: DoneSources): readonly DoneEntry[] {
       detail: `#${nudge.channel.name} · ${firstLineOf(nudge.parent.text)}`,
       key: `nudge ${String(nudge.id)}`,
       kind: "nudge",
+      since: nudge.raisedAt,
       title: "Quiet thread",
     }));
 }
@@ -100,15 +103,20 @@ function alertEntries(sources: DoneSources): readonly DoneEntry[] {
       detail: groupDetailOf(group),
       key: `alert ${dayOf(latestOf(group.alerts.map(resolvedAt)))} ${group.key}`,
       kind: "alert",
+      since: latestOf(group.alerts.map(({ raisedAt }) => raisedAt)),
       title: group.text,
     })),
   );
 }
 
+function newestFirst(first: DoneEntry, second: DoneEntry): number {
+  return millisOf(second.at) - millisOf(first.at) || millisOf(second.since) - millisOf(first.since);
+}
+
 function doneDaysOf(sources: DoneSources): readonly DoneDay[] {
   const entries = [...messageEntries(sources), ...nudgeEntries(sources), ...alertEntries(sources)]
     .filter(({ at }) => isKept(at))
-    .toSorted((first, second) => millisOf(second.at) - millisOf(first.at));
+    .toSorted(newestFirst);
   const days = Map.groupBy(entries, ({ at }) => dayOf(at));
   return [...days.values()].map((dayEntries: readonly DoneEntry[]) => ({
     entries: dayEntries,

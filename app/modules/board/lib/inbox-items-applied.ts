@@ -10,6 +10,7 @@ import type {
 import { entryOf, same, withoutWhere } from "./inbox-entries.ts";
 import { isReadAtPlace, placeKey } from "./read-positions-slice.ts";
 import type { ReadPositions } from "./read-positions-slice.ts";
+import { nowIso } from "../../format/index.ts";
 
 const NONE = 0;
 const NOTHING_READ = 0;
@@ -39,6 +40,11 @@ function isReadBy({ acked, positions }: Omit<Reading, "entries">, entry: InboxEn
   return isReadIn(positions, entry);
 }
 
+function stampedNow(read: readonly InboxEntry[]): readonly InboxEntry[] {
+  const readAt = nowIso();
+  return read.map((entry) => ({ ...entry, readAt }));
+}
+
 function withRead(reading: Reading): InboxEntries {
   const { entries } = reading;
   const read = [...entries.items.values()].filter((entry) => isReadBy(reading, entry));
@@ -47,7 +53,7 @@ function withRead(reading: Reading): InboxEntries {
   }
   const items = new Map(entries.items);
   const earlier = new Map(entries.earlier.read);
-  for (const entry of read) {
+  for (const entry of stampedNow(read)) {
     items.delete(entry.message);
     earlier.set(entry.message, entry);
   }

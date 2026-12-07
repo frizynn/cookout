@@ -5,6 +5,7 @@ import { counted, threadIdOf } from "./messages.ts";
 import type { ChannelName } from "../../../channels/index.ts";
 import type { IdentityName } from "../../../identities/index.ts";
 import type { InboxReason } from "../../../inbox/index.ts";
+import type { IsoTime } from "../../../time/index.ts";
 import type { StorageUnavailable } from "./errors.ts";
 import type { StoredHistoryItem } from "./inbox.ts";
 import { sortedReactions } from "./reactions.ts";
@@ -14,6 +15,7 @@ interface MemoryInbox {
   readonly follows: ReadonlySet<string>;
   readonly subscriptions: ReadonlySet<string>;
   readonly positions: ReadonlyMap<string, MessageId>;
+  readonly readTimes: ReadonlyMap<string, IsoTime>;
   readonly receipts: readonly ReadReceipt[];
   readonly reactions: readonly StoredReaction[];
 }
@@ -27,6 +29,7 @@ const EMPTY_INBOX: MemoryInbox = {
   mentions: new Set(),
   positions: new Map(),
   reactions: [],
+  readTimes: new Map(),
   receipts: [],
   subscriptions: new Set(),
 };
@@ -47,6 +50,7 @@ function withoutChannel({ channel, ids, inbox }: ForgettingChannel): MemoryInbox
     mentions: new Set(Arr.filter([...inbox.mentions], kept)),
     positions: new Map(Arr.filter([...inbox.positions], ([key]: readonly [string, MessageId]) => kept(key))),
     reactions: Arr.filter(inbox.reactions, (reaction) => !ids.has(reaction.messageId)),
+    readTimes: new Map(Arr.filter([...inbox.readTimes], ([key]: readonly [string, IsoTime]) => kept(key))),
     receipts: Arr.filter(inbox.receipts, (receipt) => !ids.has(receipt.messageId)),
     subscriptions: new Set(Arr.filter([...inbox.subscriptions], kept)),
   };
@@ -66,6 +70,7 @@ function withoutIdentity({ identity, inbox }: ForgettingIdentity): MemoryInbox {
     mentions: new Set(Arr.filter([...inbox.mentions], kept)),
     positions: new Map(Arr.filter([...inbox.positions], ([key]: readonly [string, MessageId]) => kept(key))),
     reactions: Arr.filter(inbox.reactions, (reaction) => reaction.identity !== identity),
+    readTimes: new Map(Arr.filter([...inbox.readTimes], ([key]: readonly [string, IsoTime]) => kept(key))),
     receipts: Arr.filter(inbox.receipts, (receipt) => receipt.identity !== identity),
     subscriptions: new Set(Arr.filter([...inbox.subscriptions], kept)),
   };
@@ -157,6 +162,7 @@ interface Shown {
   readonly board: MemoryBoard;
   readonly message: Message;
   readonly read: boolean;
+  readonly readAt?: IsoTime | null;
   readonly reasons: readonly InboxReason[];
 }
 
@@ -177,15 +183,23 @@ function currentParent(messages: readonly Message[], id: MessageId): TopLevelMes
   );
 }
 
-function shownItem({ board, message, read, reasons }: Shown): readonly StoredHistoryItem[] {
+function stampOf(read: boolean, readAt: IsoTime | null): { readonly readAt?: IsoTime } {
+  if (!read || readAt === null) {
+    return {};
+  }
+  return { readAt };
+}
+
+function shownItem({ board, message, read, readAt = null, reasons }: Shown): readonly StoredHistoryItem[] {
   const parent = currentParent(board.messages, threadIdOf(message));
   if (!Arr.isReadonlyArrayNonEmpty(reasons) || Predicate.isUndefined(parent)) {
     return [];
   }
+  const stamp = stampOf(read, readAt);
   if (message.kind === "top-level") {
-    return [{ message: parent, parent, read, reasons }];
+    return [{ message: parent, parent, read, reasons, ...stamp }];
   }
-  return [{ message, parent, read, reasons }];
+  return [{ message, parent, read, reasons, ...stamp }];
 }
 
 function reactionHistoryFor({ board, identity, message }: Reacting): readonly StoredHistoryItem[] {

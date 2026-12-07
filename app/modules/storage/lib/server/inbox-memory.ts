@@ -132,8 +132,9 @@ function reasonsFor(reading: Reading, message: Message): readonly InboxReason[] 
 function historyItemFor(reading: Reading, message: Message): readonly StoredHistoryItem[] {
   const { board } = reading;
   const read = isRead(reading, message);
+  const readAt = board.inbox.readTimes.get(keyOf(reading.identity, scopeOf(message))) ?? null;
   if (message.author.name !== reading.identity) {
-    return shownItem({ board, message, read, reasons: reasonsFor(reading, message) });
+    return shownItem({ board, message, read, readAt, reasons: reasonsFor(reading, message) });
   }
   if (mentionsOwnAuthor(message)) {
     return shownItem({ board, message, read, reasons: ["mention"] });

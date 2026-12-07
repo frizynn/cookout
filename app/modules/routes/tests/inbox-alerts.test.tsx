@@ -141,7 +141,7 @@ it("done with only a read alert lists it and doesn't say nothing is done", { tim
   await open.close();
 });
 
-it("a read alert sits among the Done rows by time, after a newer mention and before an older one", {
+it("a read alert sits among the Done rows by when each was done, between a mention done after it and one done before", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();

@@ -4,6 +4,7 @@ import type { Message, MessageId } from "../../../messages/index.ts";
 import type { MovedBackReadPosition, ReadPosition } from "../../../inbox/index.ts";
 import { movedBackTo, movedTo, scopeOf } from "./inbox.ts";
 import type { IdentityName } from "../../../identities/index.ts";
+import type { IsoTime } from "../../../time/index.ts";
 import type { MemoryInbox } from "./inbox-memory-state.ts";
 import { recordReceiptsIn } from "./read-receipts-memory.ts";
 
@@ -74,6 +75,21 @@ interface AckingIn {
   readonly messages: readonly Message[];
 }
 
+interface TimesAfter {
+  readonly at: IsoTime;
+  readonly inbox: MemoryInbox;
+  readonly key: string;
+  readonly moved: MessageId;
+}
+
+function timesAfter({ at, inbox, key, moved }: TimesAfter): ReadonlyMap<string, IsoTime> {
+  const before = inbox.positions.get(key);
+  if (typeof before === "number" && before >= moved) {
+    return inbox.readTimes;
+  }
+  return new Map([...inbox.readTimes, [key, at]]);
+}
+
 function ackIn({ at, identity, inbox, key, message, messages }: AckingIn): readonly [AckedMessage, MemoryInbox] {
   const readPosition = movedTo({ current: inbox.positions.get(key), message });
   const [receipts, kept] = recordReceiptsIn({
@@ -85,7 +101,12 @@ function ackIn({ at, identity, inbox, key, message, messages }: AckingIn): reado
   });
   return [
     { readPosition, receipts },
-    { ...inbox, positions: new Map([...inbox.positions, [key, readPosition.messageId]]), receipts: kept },
+    {
+      ...inbox,
+      positions: new Map([...inbox.positions, [key, readPosition.messageId]]),
+      readTimes: timesAfter({ at, inbox, key, moved: readPosition.messageId }),
+      receipts: kept,
+    },
   ];
 }
 

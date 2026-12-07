@@ -21,6 +21,7 @@ import type { Failure } from "./failure.ts";
 import { placeOfMessage } from "./read-positions-slice.ts";
 
 interface InboxEntry extends Omit<InboxItem, "message" | "parent"> {
+  readonly readAt?: string;
   readonly message: MessageId;
   readonly parent: MessageId;
   readonly place: Place;
