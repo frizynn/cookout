@@ -26,7 +26,10 @@
  * - `TerminalKeys` is a named bar of the special keys a phone's keyboard lacks, shown only on a phone, that calls `onPress` with a key's `value`.
  * - `HeaderPopover` is a small "more" button in a `PaneHeader`, named `label`, that opens its children in a popover, such as a session's less used actions.
  * - `PaneTabLinks` is a named segmented control of links in a `PaneHeader`, the current one raised.
- * - `PlainComposer` is a named form of one box to write in and a send button, where Enter sends and Shift+Enter starts a new line, that grows with its text and holds while `busy`, with a hint under it.
+ * - `PlainComposer` is a named form of one box to write in and a send button, where Enter sends and Shift+Enter starts a new line, that grows with its text and holds while `busy`, with a hint under it; its foot shows its children before its chips and, with `onStop`, a button named `stop`, with a square, before the send button.
+ * - `FootPopover` is a small named button in a composer's foot that opens its children above it, such as a `UsageRow`
+ *   per limit or a `FootMenuItem` per choice; `ContextRing` draws how full a context is, amber past 80%.
+ * - `GoalCard` is a folded card above a composer with a goal's line, which opens to its whole text.
  * - `ConfirmBar` asks again before an action, in the attention colours, with its confirm and cancel buttons.
  * - `PromptCard` is a named card of a question and one button per choice, with anything under the question, such as a
  *   `PromptDetail`, and a muted hint under the buttons.
@@ -110,6 +113,11 @@ export {
   PaneTabLinks,
   HeaderPopover,
   PlainComposer,
+  FootPopover,
+  ContextRing,
+  UsageRow,
+  FootMenuItem,
+  GoalCard,
   ConfirmBar,
   PromptCard,
   PromptDetail,

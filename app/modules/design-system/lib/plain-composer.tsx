@@ -1,5 +1,6 @@
-import type { KeyboardEvent, ReactNode, SubmitEvent } from "react";
+import type { ReactNode, SubmitEvent } from "react";
 import { useCallback, useId, useRef } from "react";
+import { PlainComposerField } from "./plain-composer-field.tsx";
 import { PlainComposerFoot } from "./plain-composer-foot.tsx";
 
 interface PlainComposerParts {
@@ -9,6 +10,9 @@ interface PlainComposerParts {
   readonly send: string;
   readonly busy: boolean;
   readonly chips: readonly string[];
+  readonly stop?: string;
+  readonly onStop?: (() => void) | null;
+  readonly children?: ReactNode;
   readonly onSend: (text: string) => void;
 }
 
@@ -24,18 +28,9 @@ function textOf(data: Readonly<FormData>): string {
   return value.trim();
 }
 
-function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void {
-  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-    event.preventDefault();
-    const { form } = event.currentTarget;
-    if (form !== null) {
-      form.requestSubmit();
-    }
-  }
-}
-
 export function PlainComposer(parts: PlainComposerParts): ReactNode {
   const { busy, onSend } = parts;
+  const handleStop = parts.onStop ?? null;
   const form = useRef<HTMLFormElement>(null);
   const hint = useId();
   const handleSubmit = useCallback(
@@ -61,17 +56,16 @@ export function PlainComposer(parts: PlainComposerParts): ReactNode {
       ref={form}
     >
       <div className="flex flex-col gap-[8px] rounded-[16px] border bg-background px-[12px] pt-[12px] pb-[8px] focus-within:ring-2 focus-within:ring-ring">
-        <textarea
-          aria-describedby={hint}
-          aria-label={parts.label}
-          className="max-h-[200px] min-h-[24px] resize-none bg-transparent px-[4px] py-[2px] text-[14px] leading-[1.5] outline-none [field-sizing:content] placeholder:text-faint read-only:opacity-60 max-md:text-[16px]"
-          readOnly={parts.busy}
-          name={FIELD}
-          onKeyDown={handleKeyDown}
-          placeholder={parts.placeholder}
-          rows={1}
-        />
-        <PlainComposerFoot busy={parts.busy} chips={parts.chips} send={parts.send} />
+        <PlainComposerField busy={busy} hint={hint} label={parts.label} name={FIELD} placeholder={parts.placeholder} />
+        <PlainComposerFoot
+          busy={busy}
+          chips={parts.chips}
+          onStop={handleStop}
+          send={parts.send}
+          stop={parts.stop ?? ""}
+        >
+          {parts.children}
+        </PlainComposerFoot>
       </div>
       <p className="sr-only" id={hint}>
         {parts.hint}
