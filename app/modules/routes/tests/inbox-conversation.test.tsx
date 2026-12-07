@@ -1,9 +1,9 @@
 import type { CookoutClient, EventStream, Message, MessageId } from "../../sdk/index.ts";
 import { adminClient, anonymousClient, sessionOf } from "./identities.ts";
+import { doneTexts, openDone, rowsOf, subscribedReader } from "./inbox-reader.ts";
 import { expect, it } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { inConversation, inPane, inSidebar, inThread } from "./regions.ts";
-import { rowsOf, subscribedReader } from "./inbox-reader.ts";
 import { conversationOpened } from "./view-opened.ts";
 import { handReading } from "./hand-reading.ts";
 import { openWithClockStopped } from "./clock.ts";
@@ -146,6 +146,16 @@ async function otherSelected(thread: NewsThread): Promise<void> {
   });
 }
 
+async function movedToDone(thread: NewsThread): Promise<number> {
+  await otherSelected(thread);
+  const left = rowsAt("Activity", thread.address).length;
+  await openDone();
+  await waitFor(() => {
+    expect(doneTexts().filter((text) => text.includes("Unread two"))).toHaveLength(ONE);
+  });
+  return left;
+}
+
 it("clicking a thread row shows its first message, how many replies were read, and the unread ones in full", {
   timeout: 5000,
 }, async () => {
@@ -182,7 +192,7 @@ it("opening a thread row's address shows its conversation, with the row marked a
     "2 earlier replies",
   ]);
   expect([
-    currentRows("Activity"),
+    currentRows("Updates"),
     inSidebar()
       .getByRole("link", { name: /^Inbox/u })
       .getAttribute("aria-current"),
@@ -204,7 +214,7 @@ it("a reply posted by someone else appears live in the open conversation", { tim
   await close();
 });
 
-it("the selected row stays in its section, muted, once read, and moves to Earlier when another row is selected", {
+it("the selected row stays in Updates, muted, once read, and moves to Done when another row is selected", {
   timeout: 8000,
 }, async () => {
   expect.hasAssertions();
@@ -213,11 +223,9 @@ it("the selected row stays in its section, muted, once read, and moves to Earlie
   const { close, thread } = watching;
   await secondThread(thread);
   const held = await selectedAndRead(watching);
-  await otherSelected(thread);
+  const left = await movedToDone(thread);
 
-  expect([held.length, held.filter((row) => isUnreadRow(row)), rowsAt("Earlier", thread.address).length]).toStrictEqual(
-    [ONE, [], ONE],
-  );
+  expect([held.length, held.filter((row) => isUnreadRow(row)), left]).toStrictEqual([ONE, [], NONE]);
 
   await close();
 });

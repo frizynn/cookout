@@ -103,3 +103,4 @@ async function inboxOpened({ author, hash = "#/inbox", reader, ...opening }: Inb
 }
 
 export { type InboxReader, type OpenedInbox, inboxOpened, listedRows, rowsOf, sectionRows, subscribedReader };
+export { doneTexts, openDone } from "./done-tab.ts";
