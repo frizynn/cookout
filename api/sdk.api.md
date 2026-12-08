@@ -1578,6 +1578,11 @@ interface HostSessionImage {
 }
 /** The image types a host sends, by the bytes it read: never SVG, which can carry script. */
 type HostSessionImageType = "image/png" | "image/jpeg" | "image/gif" | "image/webp";
+/** An image a viewer sends a session with a message: its type and its bytes in base64, as the viewer's page made them. */
+interface HostSessionSentImage {
+  readonly type: HostSessionImageType;
+  readonly data: string;
+}
 /** One part of an image's bytes in base64, `part` of `parts`, as a host answers an `image` ask. */
 interface HostSessionImagePart {
   readonly kind: "image";
@@ -1839,7 +1844,7 @@ interface HostSessionPrompt {
 }
 /**
  * What a viewer asks about a session: `transcript`, the page of entries before `before` (the newest page without it);
- * `screen`, what its terminal shows now; `message`, text to send it; `answer`, a choice for the prompt it waits on
+ * `screen`, what its terminal shows now; `message`, text to send it, with the images pasted into it (`images`, the text then possibly empty), which its host saves beside the session for it to read; `answer`, a choice for the prompt it waits on
  * (with the person's words for its `typed` choice), or the picks for each of its questions, for prompt `prompt` only;
  * `register`, the agent a mention of which reaches it; `templates`, the templates its host can open; `run`, a new
  * terminal from one of those templates (with its task, if any) beside the session, owned by whoever asked; `shell`, a
@@ -1855,6 +1860,7 @@ type HostSessionAsk = {
 } | {
   readonly kind: "message";
   readonly text: string;
+  readonly images?: readonly HostSessionSentImage[];
 } | {
   readonly kind: "answer";
   readonly choice: string;

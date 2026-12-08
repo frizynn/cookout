@@ -1322,7 +1322,7 @@ return errors === 0;
 validate28.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 export const isCollectHostSessionAsksResponse = validate29;
-const schema57 = {"type":"object","properties":{"asks":{"type":"array","items":{"type":"object","properties":{"ask":{"anyOf":[{"type":"object","properties":{"before":{"type":"string","minLength":1,"maxLength":200},"kind":{"type":"string","enum":["transcript"]}},"required":["kind"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["screen"]}},"required":["kind"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["message"]},"text":{"type":"string","minLength":1,"maxLength":4000}},"required":["kind","text"],"additionalProperties":true},{"type":"object","properties":{"choice":{"type":"string","minLength":1,"maxLength":200},"kind":{"type":"string","enum":["answer"]},"prompt":{"type":"string","minLength":1,"maxLength":200},"text":{"type":"string","minLength":1,"maxLength":4000}},"required":["choice","kind"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["answer"]},"picks":{"type":"array","items":{"type":"array","items":{"type":"string","minLength":1,"maxLength":4000},"maxItems":8},"maxItems":8},"prompt":{"type":"string","minLength":1,"maxLength":200}},"required":["kind","picks","prompt"],"additionalProperties":true},{"type":"object","properties":{"agent":{"$ref":"#/$defs/IdentityName"},"kind":{"type":"string","enum":["register"]}},"required":["agent","kind"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["templates"]}},"required":["kind"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["run"]},"task":{"type":"string","minLength":1,"maxLength":4000},"template":{"type":"string","minLength":1,"maxLength":200}},"required":["kind","template"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["shell"]}},"required":["kind"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["folder"]},"path":{"type":"string","minLength":0,"maxLength":1000}},"required":["kind","path"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["file"]},"path":{"type":"string","minLength":0,"maxLength":1000}},"required":["kind","path"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["stop"]}},"required":["kind"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["images"]}},"required":["kind"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["image"]},"part":{"type":"integer","minimum":0,"maximum":20},"ref":{"type":"string","minLength":1,"maxLength":1000}},"required":["kind","ref"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["page"]}},"required":["kind"],"additionalProperties":true},{"type":"object","properties":{"file":{"type":"string","minLength":1,"maxLength":2000},"kind":{"type":"string","enum":["read"]},"of":{"type":"string","enum":["memory","skill"]}},"required":["file","kind","of"],"additionalProperties":true},{"type":"object","properties":{"action":{"type":"string","enum":["create","edit","delete","pause","resume","task-save","task-pause","task-resume","task-delete","memory-write","memory-share","memory-delete","skill-add","skill-remove","skill-create","skill-scope","permissions","answer","undo"]},"fields":{"type":"object","additionalProperties":true},"kind":{"type":"string","enum":["change"]},"target":{"type":"string","minLength":1,"maxLength":2000}},"required":["action","fields","kind"],"additionalProperties":true},{"type":"object","properties":{"channel":{"type":"string"},"kind":{"type":"string","enum":["wake"]},"message":{"type":"string"},"text":{"type":"string"}},"required":["channel","kind","message","text"],"additionalProperties":true},{"type":"object","properties":{"cols":{"type":"integer","minimum":1,"maximum":1000},"kind":{"type":"string","enum":["attach"]},"rows":{"type":"integer","minimum":1,"maximum":1000},"stream":{"$ref":"#/$defs/HostSessionAskId"}},"required":["cols","kind","rows","stream"],"additionalProperties":true}]},"from":{"$ref":"#/$defs/IdentityName"},"fromName":{"type":"string"},"id":{"$ref":"#/$defs/HostSessionAskId"},"session":{"$ref":"#/$defs/HostSessionId"}},"required":["ask","from","fromName","id","session"],"additionalProperties":true}}},"required":["asks"],"additionalProperties":true,"$defs":{"IdentityName":{"type":"string","pattern":"^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"},"HostSessionAskId":{"type":"string","minLength":1,"maxLength":200},"HostSessionId":{"type":"string","minLength":1,"maxLength":64}}};
+const schema57 = {"type":"object","properties":{"asks":{"type":"array","items":{"type":"object","properties":{"ask":{"anyOf":[{"type":"object","properties":{"before":{"type":"string","minLength":1,"maxLength":200},"kind":{"type":"string","enum":["transcript"]}},"required":["kind"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["screen"]}},"required":["kind"],"additionalProperties":true},{"type":"object","properties":{"images":{"type":"array","items":{"type":"object","properties":{"data":{"type":"string","minLength":1,"maxLength":900000},"type":{"type":"string","enum":["image/png","image/jpeg","image/gif","image/webp"]}},"required":["data","type"],"additionalProperties":true},"maxItems":4},"kind":{"type":"string","enum":["message"]},"text":{"type":"string","minLength":0,"maxLength":4000}},"required":["kind","text"],"additionalProperties":true},{"type":"object","properties":{"choice":{"type":"string","minLength":1,"maxLength":200},"kind":{"type":"string","enum":["answer"]},"prompt":{"type":"string","minLength":1,"maxLength":200},"text":{"type":"string","minLength":1,"maxLength":4000}},"required":["choice","kind"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["answer"]},"picks":{"type":"array","items":{"type":"array","items":{"type":"string","minLength":1,"maxLength":4000},"maxItems":8},"maxItems":8},"prompt":{"type":"string","minLength":1,"maxLength":200}},"required":["kind","picks","prompt"],"additionalProperties":true},{"type":"object","properties":{"agent":{"$ref":"#/$defs/IdentityName"},"kind":{"type":"string","enum":["register"]}},"required":["agent","kind"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["templates"]}},"required":["kind"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["run"]},"task":{"type":"string","minLength":1,"maxLength":4000},"template":{"type":"string","minLength":1,"maxLength":200}},"required":["kind","template"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["shell"]}},"required":["kind"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["folder"]},"path":{"type":"string","minLength":0,"maxLength":1000}},"required":["kind","path"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["file"]},"path":{"type":"string","minLength":0,"maxLength":1000}},"required":["kind","path"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["stop"]}},"required":["kind"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["images"]}},"required":["kind"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["image"]},"part":{"type":"integer","minimum":0,"maximum":20},"ref":{"type":"string","minLength":1,"maxLength":1000}},"required":["kind","ref"],"additionalProperties":true},{"type":"object","properties":{"kind":{"type":"string","enum":["page"]}},"required":["kind"],"additionalProperties":true},{"type":"object","properties":{"file":{"type":"string","minLength":1,"maxLength":2000},"kind":{"type":"string","enum":["read"]},"of":{"type":"string","enum":["memory","skill"]}},"required":["file","kind","of"],"additionalProperties":true},{"type":"object","properties":{"action":{"type":"string","enum":["create","edit","delete","pause","resume","task-save","task-pause","task-resume","task-delete","memory-write","memory-share","memory-delete","skill-add","skill-remove","skill-create","skill-scope","permissions","answer","undo"]},"fields":{"type":"object","additionalProperties":true},"kind":{"type":"string","enum":["change"]},"target":{"type":"string","minLength":1,"maxLength":2000}},"required":["action","fields","kind"],"additionalProperties":true},{"type":"object","properties":{"channel":{"type":"string"},"kind":{"type":"string","enum":["wake"]},"message":{"type":"string"},"text":{"type":"string"}},"required":["channel","kind","message","text"],"additionalProperties":true},{"type":"object","properties":{"cols":{"type":"integer","minimum":1,"maximum":1000},"kind":{"type":"string","enum":["attach"]},"rows":{"type":"integer","minimum":1,"maximum":1000},"stream":{"$ref":"#/$defs/HostSessionAskId"}},"required":["cols","kind","rows","stream"],"additionalProperties":true}]},"from":{"$ref":"#/$defs/IdentityName"},"fromName":{"type":"string"},"id":{"$ref":"#/$defs/HostSessionAskId"},"session":{"$ref":"#/$defs/HostSessionId"}},"required":["ask","from","fromName","id","session"],"additionalProperties":true}}},"required":["asks"],"additionalProperties":true,"$defs":{"IdentityName":{"type":"string","pattern":"^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"},"HostSessionAskId":{"type":"string","minLength":1,"maxLength":200},"HostSessionId":{"type":"string","minLength":1,"maxLength":64}}};
 const schema58 = {"type":"string","pattern":"^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"};
 const schema59 = {"type":"string","minLength":1,"maxLength":200};
 const schema62 = {"type":"string","minLength":1,"maxLength":64};
@@ -1548,11 +1548,13 @@ vErrors.push(err11);
 errors++;
 }
 else {
-if(data2.kind !== undefined){
-let data6 = data2.kind;
+if(data2.images !== undefined){
+let data6 = data2.images;
 const _errs24 = errors;
-if(typeof data6 !== "string"){
-const err12 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(errors === _errs24){
+if(Array.isArray(data6)){
+if(data6.length > 4){
+const err12 = {instancePath:instancePath+"/asks/" + i0+"/ask/images",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/images/maxItems",keyword:"maxItems",params:{limit: 4},message:"must NOT have more than 4 items"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -1561,8 +1563,17 @@ vErrors.push(err12);
 }
 errors++;
 }
-if(!(data6 === "message")){
-const err13 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[2].properties.kind.enum},message:"must be equal to one of the allowed values"};
+else {
+var valid7 = true;
+const len1 = data6.length;
+for(let i1=0; i1<len1; i1++){
+let data7 = data6[i1];
+const _errs26 = errors;
+if(errors === _errs26){
+if(data7 && typeof data7 == "object" && !Array.isArray(data7)){
+let missing5;
+if(((data7.data === undefined) && (missing5 = "data")) || ((data7.type === undefined) && (missing5 = "type"))){
+const err13 = {instancePath:instancePath+"/asks/" + i0+"/ask/images/" + i1,schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/images/items/required",keyword:"required",params:{missingProperty: missing5},message:"must have required property '"+missing5+"'"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -1571,19 +1582,14 @@ vErrors.push(err13);
 }
 errors++;
 }
-var valid6 = _errs24 === errors;
-}
 else {
-var valid6 = true;
-}
-if(valid6){
-if(data2.text !== undefined){
-let data7 = data2.text;
-const _errs26 = errors;
-if(errors === _errs26){
-if(typeof data7 === "string"){
-if(data7.length > 4000){
-const err14 = {instancePath:instancePath+"/asks/" + i0+"/ask/text",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/text/maxLength",keyword:"maxLength",params:{limit: 4000},message:"must NOT have more than 4000 characters"};
+if(data7.data !== undefined){
+let data8 = data7.data;
+const _errs29 = errors;
+if(errors === _errs29){
+if(typeof data8 === "string"){
+if(data8.length > 900000){
+const err14 = {instancePath:instancePath+"/asks/" + i0+"/ask/images/" + i1+"/data",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/images/items/properties/data/maxLength",keyword:"maxLength",params:{limit: 900000},message:"must NOT have more than 900000 characters"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -1593,8 +1599,8 @@ vErrors.push(err14);
 errors++;
 }
 else {
-if(data7.length < 1){
-const err15 = {instancePath:instancePath+"/asks/" + i0+"/ask/text",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/text/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(data8.length < 1){
+const err15 = {instancePath:instancePath+"/asks/" + i0+"/ask/images/" + i1+"/data",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/images/items/properties/data/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -1606,7 +1612,7 @@ errors++;
 }
 }
 else {
-const err16 = {instancePath:instancePath+"/asks/" + i0+"/ask/text",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/text/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err16 = {instancePath:instancePath+"/asks/" + i0+"/ask/images/" + i1+"/data",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/images/items/properties/data/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -1616,7 +1622,147 @@ vErrors.push(err16);
 errors++;
 }
 }
-var valid6 = _errs26 === errors;
+var valid8 = _errs29 === errors;
+}
+else {
+var valid8 = true;
+}
+if(valid8){
+if(data7.type !== undefined){
+let data9 = data7.type;
+const _errs31 = errors;
+if(typeof data9 !== "string"){
+const err17 = {instancePath:instancePath+"/asks/" + i0+"/ask/images/" + i1+"/type",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/images/items/properties/type/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+if(!((((data9 === "image/png") || (data9 === "image/jpeg")) || (data9 === "image/gif")) || (data9 === "image/webp"))){
+const err18 = {instancePath:instancePath+"/asks/" + i0+"/ask/images/" + i1+"/type",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/images/items/properties/type/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[2].properties.images.items.properties.type.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+var valid8 = _errs31 === errors;
+}
+else {
+var valid8 = true;
+}
+}
+}
+}
+else {
+const err19 = {instancePath:instancePath+"/asks/" + i0+"/ask/images/" + i1,schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/images/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+}
+var valid7 = _errs26 === errors;
+if(!valid7){
+break;
+}
+}
+}
+}
+else {
+const err20 = {instancePath:instancePath+"/asks/" + i0+"/ask/images",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/images/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+}
+var valid6 = _errs24 === errors;
+}
+else {
+var valid6 = true;
+}
+if(valid6){
+if(data2.kind !== undefined){
+let data10 = data2.kind;
+const _errs33 = errors;
+if(typeof data10 !== "string"){
+const err21 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+if(!(data10 === "message")){
+const err22 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[2].properties.kind.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+var valid6 = _errs33 === errors;
+}
+else {
+var valid6 = true;
+}
+if(valid6){
+if(data2.text !== undefined){
+let data11 = data2.text;
+const _errs35 = errors;
+if(errors === _errs35){
+if(typeof data11 === "string"){
+if(data11.length > 4000){
+const err23 = {instancePath:instancePath+"/asks/" + i0+"/ask/text",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/text/maxLength",keyword:"maxLength",params:{limit: 4000},message:"must NOT have more than 4000 characters"};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+else {
+if(data11.length < 0){
+const err24 = {instancePath:instancePath+"/asks/" + i0+"/ask/text",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/text/minLength",keyword:"minLength",params:{limit: 0},message:"must NOT have fewer than 0 characters"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+}
+}
+else {
+const err25 = {instancePath:instancePath+"/asks/" + i0+"/ask/text",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/properties/text/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+}
+var valid6 = _errs35 === errors;
 }
 else {
 var valid6 = true;
@@ -1624,13 +1770,14 @@ var valid6 = true;
 }
 }
 }
-else {
-const err17 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err17];
 }
 else {
-vErrors.push(err17);
+const err26 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/2/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
 }
 errors++;
 }
@@ -1642,147 +1789,12 @@ if(props0 !== true){
 props0 = true;
 }
 }
-const _errs28 = errors;
-if(errors === _errs28){
-if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
-let missing5;
-if(((data2.choice === undefined) && (missing5 = "choice")) || ((data2.kind === undefined) && (missing5 = "kind"))){
-const err18 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/required",keyword:"required",params:{missingProperty: missing5},message:"must have required property '"+missing5+"'"};
-if(vErrors === null){
-vErrors = [err18];
-}
-else {
-vErrors.push(err18);
-}
-errors++;
-}
-else {
-if(data2.choice !== undefined){
-let data8 = data2.choice;
-const _errs31 = errors;
-if(errors === _errs31){
-if(typeof data8 === "string"){
-if(data8.length > 200){
-const err19 = {instancePath:instancePath+"/asks/" + i0+"/ask/choice",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/choice/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
-if(vErrors === null){
-vErrors = [err19];
-}
-else {
-vErrors.push(err19);
-}
-errors++;
-}
-else {
-if(data8.length < 1){
-const err20 = {instancePath:instancePath+"/asks/" + i0+"/ask/choice",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/choice/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
-if(vErrors === null){
-vErrors = [err20];
-}
-else {
-vErrors.push(err20);
-}
-errors++;
-}
-}
-}
-else {
-const err21 = {instancePath:instancePath+"/asks/" + i0+"/ask/choice",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/choice/type",keyword:"type",params:{type: "string"},message:"must be string"};
-if(vErrors === null){
-vErrors = [err21];
-}
-else {
-vErrors.push(err21);
-}
-errors++;
-}
-}
-var valid7 = _errs31 === errors;
-}
-else {
-var valid7 = true;
-}
-if(valid7){
-if(data2.kind !== undefined){
-let data9 = data2.kind;
-const _errs33 = errors;
-if(typeof data9 !== "string"){
-const err22 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
-if(vErrors === null){
-vErrors = [err22];
-}
-else {
-vErrors.push(err22);
-}
-errors++;
-}
-if(!(data9 === "answer")){
-const err23 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[3].properties.kind.enum},message:"must be equal to one of the allowed values"};
-if(vErrors === null){
-vErrors = [err23];
-}
-else {
-vErrors.push(err23);
-}
-errors++;
-}
-var valid7 = _errs33 === errors;
-}
-else {
-var valid7 = true;
-}
-if(valid7){
-if(data2.prompt !== undefined){
-let data10 = data2.prompt;
-const _errs35 = errors;
-if(errors === _errs35){
-if(typeof data10 === "string"){
-if(data10.length > 200){
-const err24 = {instancePath:instancePath+"/asks/" + i0+"/ask/prompt",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/prompt/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
-if(vErrors === null){
-vErrors = [err24];
-}
-else {
-vErrors.push(err24);
-}
-errors++;
-}
-else {
-if(data10.length < 1){
-const err25 = {instancePath:instancePath+"/asks/" + i0+"/ask/prompt",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/prompt/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
-if(vErrors === null){
-vErrors = [err25];
-}
-else {
-vErrors.push(err25);
-}
-errors++;
-}
-}
-}
-else {
-const err26 = {instancePath:instancePath+"/asks/" + i0+"/ask/prompt",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/prompt/type",keyword:"type",params:{type: "string"},message:"must be string"};
-if(vErrors === null){
-vErrors = [err26];
-}
-else {
-vErrors.push(err26);
-}
-errors++;
-}
-}
-var valid7 = _errs35 === errors;
-}
-else {
-var valid7 = true;
-}
-if(valid7){
-if(data2.text !== undefined){
-let data11 = data2.text;
 const _errs37 = errors;
 if(errors === _errs37){
-if(typeof data11 === "string"){
-if(data11.length > 4000){
-const err27 = {instancePath:instancePath+"/asks/" + i0+"/ask/text",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/text/maxLength",keyword:"maxLength",params:{limit: 4000},message:"must NOT have more than 4000 characters"};
+if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
+let missing6;
+if(((data2.choice === undefined) && (missing6 = "choice")) || ((data2.kind === undefined) && (missing6 = "kind"))){
+const err27 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/required",keyword:"required",params:{missingProperty: missing6},message:"must have required property '"+missing6+"'"};
 if(vErrors === null){
 vErrors = [err27];
 }
@@ -1792,8 +1804,13 @@ vErrors.push(err27);
 errors++;
 }
 else {
-if(data11.length < 1){
-const err28 = {instancePath:instancePath+"/asks/" + i0+"/ask/text",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/text/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(data2.choice !== undefined){
+let data12 = data2.choice;
+const _errs40 = errors;
+if(errors === _errs40){
+if(typeof data12 === "string"){
+if(data12.length > 200){
+const err28 = {instancePath:instancePath+"/asks/" + i0+"/ask/choice",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/choice/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
 if(vErrors === null){
 vErrors = [err28];
 }
@@ -1802,10 +1819,9 @@ vErrors.push(err28);
 }
 errors++;
 }
-}
-}
 else {
-const err29 = {instancePath:instancePath+"/asks/" + i0+"/ask/text",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/text/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data12.length < 1){
+const err29 = {instancePath:instancePath+"/asks/" + i0+"/ask/choice",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/choice/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err29];
 }
@@ -1815,18 +1831,9 @@ vErrors.push(err29);
 errors++;
 }
 }
-var valid7 = _errs37 === errors;
 }
 else {
-var valid7 = true;
-}
-}
-}
-}
-}
-}
-else {
-const err30 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err30 = {instancePath:instancePath+"/asks/" + i0+"/ask/choice",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/choice/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err30];
 }
@@ -1836,19 +1843,17 @@ vErrors.push(err30);
 errors++;
 }
 }
-var _valid0 = _errs28 === errors;
-valid3 = valid3 || _valid0;
-if(_valid0){
-if(props0 !== true){
-props0 = true;
+var valid9 = _errs40 === errors;
 }
+else {
+var valid9 = true;
 }
-const _errs39 = errors;
-if(errors === _errs39){
-if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
-let missing6;
-if((((data2.kind === undefined) && (missing6 = "kind")) || ((data2.picks === undefined) && (missing6 = "picks"))) || ((data2.prompt === undefined) && (missing6 = "prompt"))){
-const err31 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/required",keyword:"required",params:{missingProperty: missing6},message:"must have required property '"+missing6+"'"};
+if(valid9){
+if(data2.kind !== undefined){
+let data13 = data2.kind;
+const _errs42 = errors;
+if(typeof data13 !== "string"){
+const err31 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err31];
 }
@@ -1857,12 +1862,8 @@ vErrors.push(err31);
 }
 errors++;
 }
-else {
-if(data2.kind !== undefined){
-let data12 = data2.kind;
-const _errs42 = errors;
-if(typeof data12 !== "string"){
-const err32 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(!(data13 === "answer")){
+const err32 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[3].properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err32];
 }
@@ -1871,8 +1872,19 @@ vErrors.push(err32);
 }
 errors++;
 }
-if(!(data12 === "answer")){
-const err33 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[4].properties.kind.enum},message:"must be equal to one of the allowed values"};
+var valid9 = _errs42 === errors;
+}
+else {
+var valid9 = true;
+}
+if(valid9){
+if(data2.prompt !== undefined){
+let data14 = data2.prompt;
+const _errs44 = errors;
+if(errors === _errs44){
+if(typeof data14 === "string"){
+if(data14.length > 200){
+const err33 = {instancePath:instancePath+"/asks/" + i0+"/ask/prompt",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/prompt/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
 if(vErrors === null){
 vErrors = [err33];
 }
@@ -1881,19 +1893,9 @@ vErrors.push(err33);
 }
 errors++;
 }
-var valid8 = _errs42 === errors;
-}
 else {
-var valid8 = true;
-}
-if(valid8){
-if(data2.picks !== undefined){
-let data13 = data2.picks;
-const _errs44 = errors;
-if(errors === _errs44){
-if(Array.isArray(data13)){
-if(data13.length > 8){
-const err34 = {instancePath:instancePath+"/asks/" + i0+"/ask/picks",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/picks/maxItems",keyword:"maxItems",params:{limit: 8},message:"must NOT have more than 8 items"};
+if(data14.length < 1){
+const err34 = {instancePath:instancePath+"/asks/" + i0+"/ask/prompt",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/prompt/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err34];
 }
@@ -1902,16 +1904,10 @@ vErrors.push(err34);
 }
 errors++;
 }
+}
+}
 else {
-var valid9 = true;
-const len1 = data13.length;
-for(let i1=0; i1<len1; i1++){
-let data14 = data13[i1];
-const _errs46 = errors;
-if(errors === _errs46){
-if(Array.isArray(data14)){
-if(data14.length > 8){
-const err35 = {instancePath:instancePath+"/asks/" + i0+"/ask/picks/" + i1,schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/picks/items/maxItems",keyword:"maxItems",params:{limit: 8},message:"must NOT have more than 8 items"};
+const err35 = {instancePath:instancePath+"/asks/" + i0+"/ask/prompt",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/prompt/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err35];
 }
@@ -1920,16 +1916,20 @@ vErrors.push(err35);
 }
 errors++;
 }
+}
+var valid9 = _errs44 === errors;
+}
 else {
-var valid10 = true;
-const len2 = data14.length;
-for(let i2=0; i2<len2; i2++){
-let data15 = data14[i2];
-const _errs48 = errors;
-if(errors === _errs48){
+var valid9 = true;
+}
+if(valid9){
+if(data2.text !== undefined){
+let data15 = data2.text;
+const _errs46 = errors;
+if(errors === _errs46){
 if(typeof data15 === "string"){
 if(data15.length > 4000){
-const err36 = {instancePath:instancePath+"/asks/" + i0+"/ask/picks/" + i1+"/" + i2,schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/picks/items/items/maxLength",keyword:"maxLength",params:{limit: 4000},message:"must NOT have more than 4000 characters"};
+const err36 = {instancePath:instancePath+"/asks/" + i0+"/ask/text",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/text/maxLength",keyword:"maxLength",params:{limit: 4000},message:"must NOT have more than 4000 characters"};
 if(vErrors === null){
 vErrors = [err36];
 }
@@ -1940,7 +1940,7 @@ errors++;
 }
 else {
 if(data15.length < 1){
-const err37 = {instancePath:instancePath+"/asks/" + i0+"/ask/picks/" + i1+"/" + i2,schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/picks/items/items/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+const err37 = {instancePath:instancePath+"/asks/" + i0+"/ask/text",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/text/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err37];
 }
@@ -1952,7 +1952,7 @@ errors++;
 }
 }
 else {
-const err38 = {instancePath:instancePath+"/asks/" + i0+"/ask/picks/" + i1+"/" + i2,schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/picks/items/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err38 = {instancePath:instancePath+"/asks/" + i0+"/ask/text",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/properties/text/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err38];
 }
@@ -1962,15 +1962,18 @@ vErrors.push(err38);
 errors++;
 }
 }
-var valid10 = _errs48 === errors;
-if(!valid10){
-break;
+var valid9 = _errs46 === errors;
+}
+else {
+var valid9 = true;
+}
+}
 }
 }
 }
 }
 else {
-const err39 = {instancePath:instancePath+"/asks/" + i0+"/ask/picks/" + i1,schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/picks/items/type",keyword:"type",params:{type: "array"},message:"must be array"};
+const err39 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/3/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err39];
 }
@@ -1980,15 +1983,19 @@ vErrors.push(err39);
 errors++;
 }
 }
-var valid9 = _errs46 === errors;
-if(!valid9){
-break;
+var _valid0 = _errs37 === errors;
+valid3 = valid3 || _valid0;
+if(_valid0){
+if(props0 !== true){
+props0 = true;
 }
 }
-}
-}
-else {
-const err40 = {instancePath:instancePath+"/asks/" + i0+"/ask/picks",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/picks/type",keyword:"type",params:{type: "array"},message:"must be array"};
+const _errs48 = errors;
+if(errors === _errs48){
+if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
+let missing7;
+if((((data2.kind === undefined) && (missing7 = "kind")) || ((data2.picks === undefined) && (missing7 = "picks"))) || ((data2.prompt === undefined) && (missing7 = "prompt"))){
+const err40 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/required",keyword:"required",params:{missingProperty: missing7},message:"must have required property '"+missing7+"'"};
 if(vErrors === null){
 vErrors = [err40];
 }
@@ -1997,20 +2004,12 @@ vErrors.push(err40);
 }
 errors++;
 }
-}
-var valid8 = _errs44 === errors;
-}
 else {
-var valid8 = true;
-}
-if(valid8){
-if(data2.prompt !== undefined){
-let data16 = data2.prompt;
-const _errs50 = errors;
-if(errors === _errs50){
-if(typeof data16 === "string"){
-if(data16.length > 200){
-const err41 = {instancePath:instancePath+"/asks/" + i0+"/ask/prompt",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/prompt/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(data2.kind !== undefined){
+let data16 = data2.kind;
+const _errs51 = errors;
+if(typeof data16 !== "string"){
+const err41 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err41];
 }
@@ -2019,9 +2018,8 @@ vErrors.push(err41);
 }
 errors++;
 }
-else {
-if(data16.length < 1){
-const err42 = {instancePath:instancePath+"/asks/" + i0+"/ask/prompt",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/prompt/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(!(data16 === "answer")){
+const err42 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[4].properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err42];
 }
@@ -2030,10 +2028,19 @@ vErrors.push(err42);
 }
 errors++;
 }
-}
+var valid10 = _errs51 === errors;
 }
 else {
-const err43 = {instancePath:instancePath+"/asks/" + i0+"/ask/prompt",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/prompt/type",keyword:"type",params:{type: "string"},message:"must be string"};
+var valid10 = true;
+}
+if(valid10){
+if(data2.picks !== undefined){
+let data17 = data2.picks;
+const _errs53 = errors;
+if(errors === _errs53){
+if(Array.isArray(data17)){
+if(data17.length > 8){
+const err43 = {instancePath:instancePath+"/asks/" + i0+"/ask/picks",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/picks/maxItems",keyword:"maxItems",params:{limit: 8},message:"must NOT have more than 8 items"};
 if(vErrors === null){
 vErrors = [err43];
 }
@@ -2042,18 +2049,16 @@ vErrors.push(err43);
 }
 errors++;
 }
-}
-var valid8 = _errs50 === errors;
-}
 else {
-var valid8 = true;
-}
-}
-}
-}
-}
-else {
-const err44 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/type",keyword:"type",params:{type: "object"},message:"must be object"};
+var valid11 = true;
+const len2 = data17.length;
+for(let i2=0; i2<len2; i2++){
+let data18 = data17[i2];
+const _errs55 = errors;
+if(errors === _errs55){
+if(Array.isArray(data18)){
+if(data18.length > 8){
+const err44 = {instancePath:instancePath+"/asks/" + i0+"/ask/picks/" + i2,schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/picks/items/maxItems",keyword:"maxItems",params:{limit: 8},message:"must NOT have more than 8 items"};
 if(vErrors === null){
 vErrors = [err44];
 }
@@ -2062,20 +2067,16 @@ vErrors.push(err44);
 }
 errors++;
 }
-}
-var _valid0 = _errs39 === errors;
-valid3 = valid3 || _valid0;
-if(_valid0){
-if(props0 !== true){
-props0 = true;
-}
-}
-const _errs52 = errors;
-if(errors === _errs52){
-if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
-let missing7;
-if(((data2.agent === undefined) && (missing7 = "agent")) || ((data2.kind === undefined) && (missing7 = "kind"))){
-const err45 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/5/required",keyword:"required",params:{missingProperty: missing7},message:"must have required property '"+missing7+"'"};
+else {
+var valid12 = true;
+const len3 = data18.length;
+for(let i3=0; i3<len3; i3++){
+let data19 = data18[i3];
+const _errs57 = errors;
+if(errors === _errs57){
+if(typeof data19 === "string"){
+if(data19.length > 4000){
+const err45 = {instancePath:instancePath+"/asks/" + i0+"/ask/picks/" + i2+"/" + i3,schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/picks/items/items/maxLength",keyword:"maxLength",params:{limit: 4000},message:"must NOT have more than 4000 characters"};
 if(vErrors === null){
 vErrors = [err45];
 }
@@ -2085,14 +2086,8 @@ vErrors.push(err45);
 errors++;
 }
 else {
-if(data2.agent !== undefined){
-let data17 = data2.agent;
-const _errs55 = errors;
-const _errs56 = errors;
-if(errors === _errs56){
-if(typeof data17 === "string"){
-if(!pattern6.test(data17)){
-const err46 = {instancePath:instancePath+"/asks/" + i0+"/ask/agent",schemaPath:"#/$defs/IdentityName/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"},message:"must match pattern \""+"^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"+"\""};
+if(data19.length < 1){
+const err46 = {instancePath:instancePath+"/asks/" + i0+"/ask/picks/" + i2+"/" + i3,schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/picks/items/items/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err46];
 }
@@ -2102,8 +2097,9 @@ vErrors.push(err46);
 errors++;
 }
 }
+}
 else {
-const err47 = {instancePath:instancePath+"/asks/" + i0+"/ask/agent",schemaPath:"#/$defs/IdentityName/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err47 = {instancePath:instancePath+"/asks/" + i0+"/ask/picks/" + i2+"/" + i3,schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/picks/items/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err47];
 }
@@ -2113,17 +2109,15 @@ vErrors.push(err47);
 errors++;
 }
 }
-var valid11 = _errs55 === errors;
+var valid12 = _errs57 === errors;
+if(!valid12){
+break;
+}
+}
+}
 }
 else {
-var valid11 = true;
-}
-if(valid11){
-if(data2.kind !== undefined){
-let data18 = data2.kind;
-const _errs58 = errors;
-if(typeof data18 !== "string"){
-const err48 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/5/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err48 = {instancePath:instancePath+"/asks/" + i0+"/ask/picks/" + i2,schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/picks/items/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err48];
 }
@@ -2132,8 +2126,16 @@ vErrors.push(err48);
 }
 errors++;
 }
-if(!(data18 === "register")){
-const err49 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/5/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[5].properties.kind.enum},message:"must be equal to one of the allowed values"};
+}
+var valid11 = _errs55 === errors;
+if(!valid11){
+break;
+}
+}
+}
+}
+else {
+const err49 = {instancePath:instancePath+"/asks/" + i0+"/ask/picks",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/picks/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err49];
 }
@@ -2142,16 +2144,20 @@ vErrors.push(err49);
 }
 errors++;
 }
-var valid11 = _errs58 === errors;
+}
+var valid10 = _errs53 === errors;
 }
 else {
-var valid11 = true;
+var valid10 = true;
 }
-}
-}
-}
-else {
-const err50 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/5/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(valid10){
+if(data2.prompt !== undefined){
+let data20 = data2.prompt;
+const _errs59 = errors;
+if(errors === _errs59){
+if(typeof data20 === "string"){
+if(data20.length > 200){
+const err50 = {instancePath:instancePath+"/asks/" + i0+"/ask/prompt",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/prompt/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
 if(vErrors === null){
 vErrors = [err50];
 }
@@ -2160,20 +2166,9 @@ vErrors.push(err50);
 }
 errors++;
 }
-}
-var _valid0 = _errs52 === errors;
-valid3 = valid3 || _valid0;
-if(_valid0){
-if(props0 !== true){
-props0 = true;
-}
-}
-const _errs60 = errors;
-if(errors === _errs60){
-if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
-let missing8;
-if((data2.kind === undefined) && (missing8 = "kind")){
-const err51 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/6/required",keyword:"required",params:{missingProperty: missing8},message:"must have required property '"+missing8+"'"};
+else {
+if(data20.length < 1){
+const err51 = {instancePath:instancePath+"/asks/" + i0+"/ask/prompt",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/prompt/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err51];
 }
@@ -2182,11 +2177,10 @@ vErrors.push(err51);
 }
 errors++;
 }
+}
+}
 else {
-if(data2.kind !== undefined){
-let data19 = data2.kind;
-if(typeof data19 !== "string"){
-const err52 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/6/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err52 = {instancePath:instancePath+"/asks/" + i0+"/ask/prompt",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/properties/prompt/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err52];
 }
@@ -2195,8 +2189,18 @@ vErrors.push(err52);
 }
 errors++;
 }
-if(!(data19 === "templates")){
-const err53 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/6/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[6].properties.kind.enum},message:"must be equal to one of the allowed values"};
+}
+var valid10 = _errs59 === errors;
+}
+else {
+var valid10 = true;
+}
+}
+}
+}
+}
+else {
+const err53 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/4/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err53];
 }
@@ -2206,10 +2210,19 @@ vErrors.push(err53);
 errors++;
 }
 }
+var _valid0 = _errs48 === errors;
+valid3 = valid3 || _valid0;
+if(_valid0){
+if(props0 !== true){
+props0 = true;
 }
 }
-else {
-const err54 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/6/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const _errs61 = errors;
+if(errors === _errs61){
+if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
+let missing8;
+if(((data2.agent === undefined) && (missing8 = "agent")) || ((data2.kind === undefined) && (missing8 = "kind"))){
+const err54 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/5/required",keyword:"required",params:{missingProperty: missing8},message:"must have required property '"+missing8+"'"};
 if(vErrors === null){
 vErrors = [err54];
 }
@@ -2218,20 +2231,15 @@ vErrors.push(err54);
 }
 errors++;
 }
-}
-var _valid0 = _errs60 === errors;
-valid3 = valid3 || _valid0;
-if(_valid0){
-if(props0 !== true){
-props0 = true;
-}
-}
+else {
+if(data2.agent !== undefined){
+let data21 = data2.agent;
+const _errs64 = errors;
 const _errs65 = errors;
 if(errors === _errs65){
-if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
-let missing9;
-if(((data2.kind === undefined) && (missing9 = "kind")) || ((data2.template === undefined) && (missing9 = "template"))){
-const err55 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/required",keyword:"required",params:{missingProperty: missing9},message:"must have required property '"+missing9+"'"};
+if(typeof data21 === "string"){
+if(!pattern6.test(data21)){
+const err55 = {instancePath:instancePath+"/asks/" + i0+"/ask/agent",schemaPath:"#/$defs/IdentityName/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"},message:"must match pattern \""+"^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"+"\""};
 if(vErrors === null){
 vErrors = [err55];
 }
@@ -2240,12 +2248,9 @@ vErrors.push(err55);
 }
 errors++;
 }
+}
 else {
-if(data2.kind !== undefined){
-let data20 = data2.kind;
-const _errs68 = errors;
-if(typeof data20 !== "string"){
-const err56 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err56 = {instancePath:instancePath+"/asks/" + i0+"/ask/agent",schemaPath:"#/$defs/IdentityName/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err56];
 }
@@ -2254,8 +2259,18 @@ vErrors.push(err56);
 }
 errors++;
 }
-if(!(data20 === "run")){
-const err57 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[7].properties.kind.enum},message:"must be equal to one of the allowed values"};
+}
+var valid13 = _errs64 === errors;
+}
+else {
+var valid13 = true;
+}
+if(valid13){
+if(data2.kind !== undefined){
+let data22 = data2.kind;
+const _errs67 = errors;
+if(typeof data22 !== "string"){
+const err57 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/5/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err57];
 }
@@ -2264,19 +2279,8 @@ vErrors.push(err57);
 }
 errors++;
 }
-var valid14 = _errs68 === errors;
-}
-else {
-var valid14 = true;
-}
-if(valid14){
-if(data2.task !== undefined){
-let data21 = data2.task;
-const _errs70 = errors;
-if(errors === _errs70){
-if(typeof data21 === "string"){
-if(data21.length > 4000){
-const err58 = {instancePath:instancePath+"/asks/" + i0+"/ask/task",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/properties/task/maxLength",keyword:"maxLength",params:{limit: 4000},message:"must NOT have more than 4000 characters"};
+if(!(data22 === "register")){
+const err58 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/5/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[5].properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err58];
 }
@@ -2285,9 +2289,16 @@ vErrors.push(err58);
 }
 errors++;
 }
+var valid13 = _errs67 === errors;
+}
 else {
-if(data21.length < 1){
-const err59 = {instancePath:instancePath+"/asks/" + i0+"/ask/task",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/properties/task/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+var valid13 = true;
+}
+}
+}
+}
+else {
+const err59 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/5/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err59];
 }
@@ -2297,9 +2308,19 @@ vErrors.push(err59);
 errors++;
 }
 }
+var _valid0 = _errs61 === errors;
+valid3 = valid3 || _valid0;
+if(_valid0){
+if(props0 !== true){
+props0 = true;
 }
-else {
-const err60 = {instancePath:instancePath+"/asks/" + i0+"/ask/task",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/properties/task/type",keyword:"type",params:{type: "string"},message:"must be string"};
+}
+const _errs69 = errors;
+if(errors === _errs69){
+if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
+let missing9;
+if((data2.kind === undefined) && (missing9 = "kind")){
+const err60 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/6/required",keyword:"required",params:{missingProperty: missing9},message:"must have required property '"+missing9+"'"};
 if(vErrors === null){
 vErrors = [err60];
 }
@@ -2308,20 +2329,11 @@ vErrors.push(err60);
 }
 errors++;
 }
-}
-var valid14 = _errs70 === errors;
-}
 else {
-var valid14 = true;
-}
-if(valid14){
-if(data2.template !== undefined){
-let data22 = data2.template;
-const _errs72 = errors;
-if(errors === _errs72){
-if(typeof data22 === "string"){
-if(data22.length > 200){
-const err61 = {instancePath:instancePath+"/asks/" + i0+"/ask/template",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/properties/template/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(data2.kind !== undefined){
+let data23 = data2.kind;
+if(typeof data23 !== "string"){
+const err61 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/6/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err61];
 }
@@ -2330,9 +2342,8 @@ vErrors.push(err61);
 }
 errors++;
 }
-else {
-if(data22.length < 1){
-const err62 = {instancePath:instancePath+"/asks/" + i0+"/ask/template",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/properties/template/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(!(data23 === "templates")){
+const err62 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/6/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[6].properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err62];
 }
@@ -2343,8 +2354,9 @@ errors++;
 }
 }
 }
+}
 else {
-const err63 = {instancePath:instancePath+"/asks/" + i0+"/ask/template",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/properties/template/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err63 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/6/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err63];
 }
@@ -2354,27 +2366,7 @@ vErrors.push(err63);
 errors++;
 }
 }
-var valid14 = _errs72 === errors;
-}
-else {
-var valid14 = true;
-}
-}
-}
-}
-}
-else {
-const err64 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err64];
-}
-else {
-vErrors.push(err64);
-}
-errors++;
-}
-}
-var _valid0 = _errs65 === errors;
+var _valid0 = _errs69 === errors;
 valid3 = valid3 || _valid0;
 if(_valid0){
 if(props0 !== true){
@@ -2385,8 +2377,22 @@ const _errs74 = errors;
 if(errors === _errs74){
 if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
 let missing10;
-if((data2.kind === undefined) && (missing10 = "kind")){
-const err65 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/8/required",keyword:"required",params:{missingProperty: missing10},message:"must have required property '"+missing10+"'"};
+if(((data2.kind === undefined) && (missing10 = "kind")) || ((data2.template === undefined) && (missing10 = "template"))){
+const err64 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/required",keyword:"required",params:{missingProperty: missing10},message:"must have required property '"+missing10+"'"};
+if(vErrors === null){
+vErrors = [err64];
+}
+else {
+vErrors.push(err64);
+}
+errors++;
+}
+else {
+if(data2.kind !== undefined){
+let data24 = data2.kind;
+const _errs77 = errors;
+if(typeof data24 !== "string"){
+const err65 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err65];
 }
@@ -2395,11 +2401,8 @@ vErrors.push(err65);
 }
 errors++;
 }
-else {
-if(data2.kind !== undefined){
-let data23 = data2.kind;
-if(typeof data23 !== "string"){
-const err66 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/8/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(!(data24 === "run")){
+const err66 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[7].properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err66];
 }
@@ -2408,8 +2411,19 @@ vErrors.push(err66);
 }
 errors++;
 }
-if(!(data23 === "shell")){
-const err67 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/8/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[8].properties.kind.enum},message:"must be equal to one of the allowed values"};
+var valid16 = _errs77 === errors;
+}
+else {
+var valid16 = true;
+}
+if(valid16){
+if(data2.task !== undefined){
+let data25 = data2.task;
+const _errs79 = errors;
+if(errors === _errs79){
+if(typeof data25 === "string"){
+if(data25.length > 4000){
+const err67 = {instancePath:instancePath+"/asks/" + i0+"/ask/task",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/properties/task/maxLength",keyword:"maxLength",params:{limit: 4000},message:"must NOT have more than 4000 characters"};
 if(vErrors === null){
 vErrors = [err67];
 }
@@ -2418,16 +2432,91 @@ vErrors.push(err67);
 }
 errors++;
 }
-}
-}
-}
 else {
-const err68 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/8/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data25.length < 1){
+const err68 = {instancePath:instancePath+"/asks/" + i0+"/ask/task",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/properties/task/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err68];
 }
 else {
 vErrors.push(err68);
+}
+errors++;
+}
+}
+}
+else {
+const err69 = {instancePath:instancePath+"/asks/" + i0+"/ask/task",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/properties/task/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err69];
+}
+else {
+vErrors.push(err69);
+}
+errors++;
+}
+}
+var valid16 = _errs79 === errors;
+}
+else {
+var valid16 = true;
+}
+if(valid16){
+if(data2.template !== undefined){
+let data26 = data2.template;
+const _errs81 = errors;
+if(errors === _errs81){
+if(typeof data26 === "string"){
+if(data26.length > 200){
+const err70 = {instancePath:instancePath+"/asks/" + i0+"/ask/template",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/properties/template/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err70];
+}
+else {
+vErrors.push(err70);
+}
+errors++;
+}
+else {
+if(data26.length < 1){
+const err71 = {instancePath:instancePath+"/asks/" + i0+"/ask/template",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/properties/template/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err71];
+}
+else {
+vErrors.push(err71);
+}
+errors++;
+}
+}
+}
+else {
+const err72 = {instancePath:instancePath+"/asks/" + i0+"/ask/template",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/properties/template/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err72];
+}
+else {
+vErrors.push(err72);
+}
+errors++;
+}
+}
+var valid16 = _errs81 === errors;
+}
+else {
+var valid16 = true;
+}
+}
+}
+}
+}
+else {
+const err73 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/7/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err73];
+}
+else {
+vErrors.push(err73);
 }
 errors++;
 }
@@ -2439,80 +2528,12 @@ if(props0 !== true){
 props0 = true;
 }
 }
-const _errs79 = errors;
-if(errors === _errs79){
+const _errs83 = errors;
+if(errors === _errs83){
 if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
 let missing11;
-if(((data2.kind === undefined) && (missing11 = "kind")) || ((data2.path === undefined) && (missing11 = "path"))){
-const err69 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/9/required",keyword:"required",params:{missingProperty: missing11},message:"must have required property '"+missing11+"'"};
-if(vErrors === null){
-vErrors = [err69];
-}
-else {
-vErrors.push(err69);
-}
-errors++;
-}
-else {
-if(data2.kind !== undefined){
-let data24 = data2.kind;
-const _errs82 = errors;
-if(typeof data24 !== "string"){
-const err70 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/9/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
-if(vErrors === null){
-vErrors = [err70];
-}
-else {
-vErrors.push(err70);
-}
-errors++;
-}
-if(!(data24 === "folder")){
-const err71 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/9/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[9].properties.kind.enum},message:"must be equal to one of the allowed values"};
-if(vErrors === null){
-vErrors = [err71];
-}
-else {
-vErrors.push(err71);
-}
-errors++;
-}
-var valid16 = _errs82 === errors;
-}
-else {
-var valid16 = true;
-}
-if(valid16){
-if(data2.path !== undefined){
-let data25 = data2.path;
-const _errs84 = errors;
-if(errors === _errs84){
-if(typeof data25 === "string"){
-if(data25.length > 1000){
-const err72 = {instancePath:instancePath+"/asks/" + i0+"/ask/path",schemaPath:"#/properties/asks/items/properties/ask/anyOf/9/properties/path/maxLength",keyword:"maxLength",params:{limit: 1000},message:"must NOT have more than 1000 characters"};
-if(vErrors === null){
-vErrors = [err72];
-}
-else {
-vErrors.push(err72);
-}
-errors++;
-}
-else {
-if(data25.length < 0){
-const err73 = {instancePath:instancePath+"/asks/" + i0+"/ask/path",schemaPath:"#/properties/asks/items/properties/ask/anyOf/9/properties/path/minLength",keyword:"minLength",params:{limit: 0},message:"must NOT have fewer than 0 characters"};
-if(vErrors === null){
-vErrors = [err73];
-}
-else {
-vErrors.push(err73);
-}
-errors++;
-}
-}
-}
-else {
-const err74 = {instancePath:instancePath+"/asks/" + i0+"/ask/path",schemaPath:"#/properties/asks/items/properties/ask/anyOf/9/properties/path/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if((data2.kind === undefined) && (missing11 = "kind")){
+const err74 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/8/required",keyword:"required",params:{missingProperty: missing11},message:"must have required property '"+missing11+"'"};
 if(vErrors === null){
 vErrors = [err74];
 }
@@ -2521,17 +2542,11 @@ vErrors.push(err74);
 }
 errors++;
 }
-}
-var valid16 = _errs84 === errors;
-}
 else {
-var valid16 = true;
-}
-}
-}
-}
-else {
-const err75 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/9/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data2.kind !== undefined){
+let data27 = data2.kind;
+if(typeof data27 !== "string"){
+const err75 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/8/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err75];
 }
@@ -2540,20 +2555,8 @@ vErrors.push(err75);
 }
 errors++;
 }
-}
-var _valid0 = _errs79 === errors;
-valid3 = valid3 || _valid0;
-if(_valid0){
-if(props0 !== true){
-props0 = true;
-}
-}
-const _errs86 = errors;
-if(errors === _errs86){
-if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
-let missing12;
-if(((data2.kind === undefined) && (missing12 = "kind")) || ((data2.path === undefined) && (missing12 = "path"))){
-const err76 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/10/required",keyword:"required",params:{missingProperty: missing12},message:"must have required property '"+missing12+"'"};
+if(!(data27 === "shell")){
+const err76 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/8/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[8].properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err76];
 }
@@ -2562,12 +2565,11 @@ vErrors.push(err76);
 }
 errors++;
 }
+}
+}
+}
 else {
-if(data2.kind !== undefined){
-let data26 = data2.kind;
-const _errs89 = errors;
-if(typeof data26 !== "string"){
-const err77 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/10/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err77 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/8/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err77];
 }
@@ -2576,8 +2578,20 @@ vErrors.push(err77);
 }
 errors++;
 }
-if(!(data26 === "file")){
-const err78 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/10/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[10].properties.kind.enum},message:"must be equal to one of the allowed values"};
+}
+var _valid0 = _errs83 === errors;
+valid3 = valid3 || _valid0;
+if(_valid0){
+if(props0 !== true){
+props0 = true;
+}
+}
+const _errs88 = errors;
+if(errors === _errs88){
+if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
+let missing12;
+if(((data2.kind === undefined) && (missing12 = "kind")) || ((data2.path === undefined) && (missing12 = "path"))){
+const err78 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/9/required",keyword:"required",params:{missingProperty: missing12},message:"must have required property '"+missing12+"'"};
 if(vErrors === null){
 vErrors = [err78];
 }
@@ -2586,19 +2600,12 @@ vErrors.push(err78);
 }
 errors++;
 }
-var valid17 = _errs89 === errors;
-}
 else {
-var valid17 = true;
-}
-if(valid17){
-if(data2.path !== undefined){
-let data27 = data2.path;
+if(data2.kind !== undefined){
+let data28 = data2.kind;
 const _errs91 = errors;
-if(errors === _errs91){
-if(typeof data27 === "string"){
-if(data27.length > 1000){
-const err79 = {instancePath:instancePath+"/asks/" + i0+"/ask/path",schemaPath:"#/properties/asks/items/properties/ask/anyOf/10/properties/path/maxLength",keyword:"maxLength",params:{limit: 1000},message:"must NOT have more than 1000 characters"};
+if(typeof data28 !== "string"){
+const err79 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/9/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err79];
 }
@@ -2607,9 +2614,8 @@ vErrors.push(err79);
 }
 errors++;
 }
-else {
-if(data27.length < 0){
-const err80 = {instancePath:instancePath+"/asks/" + i0+"/ask/path",schemaPath:"#/properties/asks/items/properties/ask/anyOf/10/properties/path/minLength",keyword:"minLength",params:{limit: 0},message:"must NOT have fewer than 0 characters"};
+if(!(data28 === "folder")){
+const err80 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/9/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[9].properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err80];
 }
@@ -2618,10 +2624,19 @@ vErrors.push(err80);
 }
 errors++;
 }
-}
+var valid18 = _errs91 === errors;
 }
 else {
-const err81 = {instancePath:instancePath+"/asks/" + i0+"/ask/path",schemaPath:"#/properties/asks/items/properties/ask/anyOf/10/properties/path/type",keyword:"type",params:{type: "string"},message:"must be string"};
+var valid18 = true;
+}
+if(valid18){
+if(data2.path !== undefined){
+let data29 = data2.path;
+const _errs93 = errors;
+if(errors === _errs93){
+if(typeof data29 === "string"){
+if(data29.length > 1000){
+const err81 = {instancePath:instancePath+"/asks/" + i0+"/ask/path",schemaPath:"#/properties/asks/items/properties/ask/anyOf/9/properties/path/maxLength",keyword:"maxLength",params:{limit: 1000},message:"must NOT have more than 1000 characters"};
 if(vErrors === null){
 vErrors = [err81];
 }
@@ -2630,17 +2645,9 @@ vErrors.push(err81);
 }
 errors++;
 }
-}
-var valid17 = _errs91 === errors;
-}
 else {
-var valid17 = true;
-}
-}
-}
-}
-else {
-const err82 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/10/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data29.length < 0){
+const err82 = {instancePath:instancePath+"/asks/" + i0+"/ask/path",schemaPath:"#/properties/asks/items/properties/ask/anyOf/9/properties/path/minLength",keyword:"minLength",params:{limit: 0},message:"must NOT have fewer than 0 characters"};
 if(vErrors === null){
 vErrors = [err82];
 }
@@ -2650,19 +2657,9 @@ vErrors.push(err82);
 errors++;
 }
 }
-var _valid0 = _errs86 === errors;
-valid3 = valid3 || _valid0;
-if(_valid0){
-if(props0 !== true){
-props0 = true;
 }
-}
-const _errs93 = errors;
-if(errors === _errs93){
-if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
-let missing13;
-if((data2.kind === undefined) && (missing13 = "kind")){
-const err83 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/11/required",keyword:"required",params:{missingProperty: missing13},message:"must have required property '"+missing13+"'"};
+else {
+const err83 = {instancePath:instancePath+"/asks/" + i0+"/ask/path",schemaPath:"#/properties/asks/items/properties/ask/anyOf/9/properties/path/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err83];
 }
@@ -2671,11 +2668,17 @@ vErrors.push(err83);
 }
 errors++;
 }
+}
+var valid18 = _errs93 === errors;
+}
 else {
-if(data2.kind !== undefined){
-let data28 = data2.kind;
-if(typeof data28 !== "string"){
-const err84 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/11/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
+var valid18 = true;
+}
+}
+}
+}
+else {
+const err84 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/9/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err84];
 }
@@ -2684,8 +2687,20 @@ vErrors.push(err84);
 }
 errors++;
 }
-if(!(data28 === "stop")){
-const err85 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/11/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[11].properties.kind.enum},message:"must be equal to one of the allowed values"};
+}
+var _valid0 = _errs88 === errors;
+valid3 = valid3 || _valid0;
+if(_valid0){
+if(props0 !== true){
+props0 = true;
+}
+}
+const _errs95 = errors;
+if(errors === _errs95){
+if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
+let missing13;
+if(((data2.kind === undefined) && (missing13 = "kind")) || ((data2.path === undefined) && (missing13 = "path"))){
+const err85 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/10/required",keyword:"required",params:{missingProperty: missing13},message:"must have required property '"+missing13+"'"};
 if(vErrors === null){
 vErrors = [err85];
 }
@@ -2694,11 +2709,12 @@ vErrors.push(err85);
 }
 errors++;
 }
-}
-}
-}
 else {
-const err86 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/11/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data2.kind !== undefined){
+let data30 = data2.kind;
+const _errs98 = errors;
+if(typeof data30 !== "string"){
+const err86 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/10/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err86];
 }
@@ -2707,20 +2723,8 @@ vErrors.push(err86);
 }
 errors++;
 }
-}
-var _valid0 = _errs93 === errors;
-valid3 = valid3 || _valid0;
-if(_valid0){
-if(props0 !== true){
-props0 = true;
-}
-}
-const _errs98 = errors;
-if(errors === _errs98){
-if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
-let missing14;
-if((data2.kind === undefined) && (missing14 = "kind")){
-const err87 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/12/required",keyword:"required",params:{missingProperty: missing14},message:"must have required property '"+missing14+"'"};
+if(!(data30 === "file")){
+const err87 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/10/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[10].properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err87];
 }
@@ -2729,11 +2733,19 @@ vErrors.push(err87);
 }
 errors++;
 }
+var valid19 = _errs98 === errors;
+}
 else {
-if(data2.kind !== undefined){
-let data29 = data2.kind;
-if(typeof data29 !== "string"){
-const err88 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/12/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
+var valid19 = true;
+}
+if(valid19){
+if(data2.path !== undefined){
+let data31 = data2.path;
+const _errs100 = errors;
+if(errors === _errs100){
+if(typeof data31 === "string"){
+if(data31.length > 1000){
+const err88 = {instancePath:instancePath+"/asks/" + i0+"/ask/path",schemaPath:"#/properties/asks/items/properties/ask/anyOf/10/properties/path/maxLength",keyword:"maxLength",params:{limit: 1000},message:"must NOT have more than 1000 characters"};
 if(vErrors === null){
 vErrors = [err88];
 }
@@ -2742,8 +2754,9 @@ vErrors.push(err88);
 }
 errors++;
 }
-if(!(data29 === "images")){
-const err89 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/12/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[12].properties.kind.enum},message:"must be equal to one of the allowed values"};
+else {
+if(data31.length < 0){
+const err89 = {instancePath:instancePath+"/asks/" + i0+"/ask/path",schemaPath:"#/properties/asks/items/properties/ask/anyOf/10/properties/path/minLength",keyword:"minLength",params:{limit: 0},message:"must NOT have fewer than 0 characters"};
 if(vErrors === null){
 vErrors = [err89];
 }
@@ -2754,9 +2767,8 @@ errors++;
 }
 }
 }
-}
 else {
-const err90 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/12/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err90 = {instancePath:instancePath+"/asks/" + i0+"/ask/path",schemaPath:"#/properties/asks/items/properties/ask/anyOf/10/properties/path/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err90];
 }
@@ -2766,19 +2778,16 @@ vErrors.push(err90);
 errors++;
 }
 }
-var _valid0 = _errs98 === errors;
-valid3 = valid3 || _valid0;
-if(_valid0){
-if(props0 !== true){
-props0 = true;
+var valid19 = _errs100 === errors;
+}
+else {
+var valid19 = true;
 }
 }
-const _errs103 = errors;
-if(errors === _errs103){
-if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
-let missing15;
-if(((data2.kind === undefined) && (missing15 = "kind")) || ((data2.ref === undefined) && (missing15 = "ref"))){
-const err91 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/required",keyword:"required",params:{missingProperty: missing15},message:"must have required property '"+missing15+"'"};
+}
+}
+else {
+const err91 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/10/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err91];
 }
@@ -2787,12 +2796,20 @@ vErrors.push(err91);
 }
 errors++;
 }
-else {
-if(data2.kind !== undefined){
-let data30 = data2.kind;
-const _errs106 = errors;
-if(typeof data30 !== "string"){
-const err92 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
+}
+var _valid0 = _errs95 === errors;
+valid3 = valid3 || _valid0;
+if(_valid0){
+if(props0 !== true){
+props0 = true;
+}
+}
+const _errs102 = errors;
+if(errors === _errs102){
+if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
+let missing14;
+if((data2.kind === undefined) && (missing14 = "kind")){
+const err92 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/11/required",keyword:"required",params:{missingProperty: missing14},message:"must have required property '"+missing14+"'"};
 if(vErrors === null){
 vErrors = [err92];
 }
@@ -2801,8 +2818,11 @@ vErrors.push(err92);
 }
 errors++;
 }
-if(!(data30 === "image")){
-const err93 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[13].properties.kind.enum},message:"must be equal to one of the allowed values"};
+else {
+if(data2.kind !== undefined){
+let data32 = data2.kind;
+if(typeof data32 !== "string"){
+const err93 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/11/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err93];
 }
@@ -2811,17 +2831,8 @@ vErrors.push(err93);
 }
 errors++;
 }
-var valid20 = _errs106 === errors;
-}
-else {
-var valid20 = true;
-}
-if(valid20){
-if(data2.part !== undefined){
-let data31 = data2.part;
-const _errs108 = errors;
-if(!(((typeof data31 == "number") && (!(data31 % 1) && !isNaN(data31))) && (isFinite(data31)))){
-const err94 = {instancePath:instancePath+"/asks/" + i0+"/ask/part",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/properties/part/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(!(data32 === "stop")){
+const err94 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/11/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[11].properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err94];
 }
@@ -2830,10 +2841,11 @@ vErrors.push(err94);
 }
 errors++;
 }
-if(errors === _errs108){
-if((typeof data31 == "number") && (isFinite(data31))){
-if(data31 > 20 || isNaN(data31)){
-const err95 = {instancePath:instancePath+"/asks/" + i0+"/ask/part",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/properties/part/maximum",keyword:"maximum",params:{comparison: "<=", limit: 20},message:"must be <= 20"};
+}
+}
+}
+else {
+const err95 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/11/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err95];
 }
@@ -2842,9 +2854,20 @@ vErrors.push(err95);
 }
 errors++;
 }
-else {
-if(data31 < 0 || isNaN(data31)){
-const err96 = {instancePath:instancePath+"/asks/" + i0+"/ask/part",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/properties/part/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+}
+var _valid0 = _errs102 === errors;
+valid3 = valid3 || _valid0;
+if(_valid0){
+if(props0 !== true){
+props0 = true;
+}
+}
+const _errs107 = errors;
+if(errors === _errs107){
+if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
+let missing15;
+if((data2.kind === undefined) && (missing15 = "kind")){
+const err96 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/12/required",keyword:"required",params:{missingProperty: missing15},message:"must have required property '"+missing15+"'"};
 if(vErrors === null){
 vErrors = [err96];
 }
@@ -2853,22 +2876,11 @@ vErrors.push(err96);
 }
 errors++;
 }
-}
-}
-}
-var valid20 = _errs108 === errors;
-}
 else {
-var valid20 = true;
-}
-if(valid20){
-if(data2.ref !== undefined){
-let data32 = data2.ref;
-const _errs110 = errors;
-if(errors === _errs110){
-if(typeof data32 === "string"){
-if(data32.length > 1000){
-const err97 = {instancePath:instancePath+"/asks/" + i0+"/ask/ref",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/properties/ref/maxLength",keyword:"maxLength",params:{limit: 1000},message:"must NOT have more than 1000 characters"};
+if(data2.kind !== undefined){
+let data33 = data2.kind;
+if(typeof data33 !== "string"){
+const err97 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/12/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err97];
 }
@@ -2877,9 +2889,8 @@ vErrors.push(err97);
 }
 errors++;
 }
-else {
-if(data32.length < 1){
-const err98 = {instancePath:instancePath+"/asks/" + i0+"/ask/ref",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/properties/ref/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(!(data33 === "images")){
+const err98 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/12/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[12].properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err98];
 }
@@ -2890,8 +2901,9 @@ errors++;
 }
 }
 }
+}
 else {
-const err99 = {instancePath:instancePath+"/asks/" + i0+"/ask/ref",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/properties/ref/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err99 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/12/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err99];
 }
@@ -2901,27 +2913,7 @@ vErrors.push(err99);
 errors++;
 }
 }
-var valid20 = _errs110 === errors;
-}
-else {
-var valid20 = true;
-}
-}
-}
-}
-}
-else {
-const err100 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err100];
-}
-else {
-vErrors.push(err100);
-}
-errors++;
-}
-}
-var _valid0 = _errs103 === errors;
+var _valid0 = _errs107 === errors;
 valid3 = valid3 || _valid0;
 if(_valid0){
 if(props0 !== true){
@@ -2932,8 +2924,22 @@ const _errs112 = errors;
 if(errors === _errs112){
 if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
 let missing16;
-if((data2.kind === undefined) && (missing16 = "kind")){
-const err101 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/14/required",keyword:"required",params:{missingProperty: missing16},message:"must have required property '"+missing16+"'"};
+if(((data2.kind === undefined) && (missing16 = "kind")) || ((data2.ref === undefined) && (missing16 = "ref"))){
+const err100 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/required",keyword:"required",params:{missingProperty: missing16},message:"must have required property '"+missing16+"'"};
+if(vErrors === null){
+vErrors = [err100];
+}
+else {
+vErrors.push(err100);
+}
+errors++;
+}
+else {
+if(data2.kind !== undefined){
+let data34 = data2.kind;
+const _errs115 = errors;
+if(typeof data34 !== "string"){
+const err101 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err101];
 }
@@ -2942,11 +2948,8 @@ vErrors.push(err101);
 }
 errors++;
 }
-else {
-if(data2.kind !== undefined){
-let data33 = data2.kind;
-if(typeof data33 !== "string"){
-const err102 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/14/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(!(data34 === "image")){
+const err102 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[13].properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err102];
 }
@@ -2955,8 +2958,17 @@ vErrors.push(err102);
 }
 errors++;
 }
-if(!(data33 === "page")){
-const err103 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/14/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[14].properties.kind.enum},message:"must be equal to one of the allowed values"};
+var valid22 = _errs115 === errors;
+}
+else {
+var valid22 = true;
+}
+if(valid22){
+if(data2.part !== undefined){
+let data35 = data2.part;
+const _errs117 = errors;
+if(!(((typeof data35 == "number") && (!(data35 % 1) && !isNaN(data35))) && (isFinite(data35)))){
+const err103 = {instancePath:instancePath+"/asks/" + i0+"/ask/part",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/properties/part/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err103];
 }
@@ -2965,11 +2977,10 @@ vErrors.push(err103);
 }
 errors++;
 }
-}
-}
-}
-else {
-const err104 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/14/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(errors === _errs117){
+if((typeof data35 == "number") && (isFinite(data35))){
+if(data35 > 20 || isNaN(data35)){
+const err104 = {instancePath:instancePath+"/asks/" + i0+"/ask/part",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/properties/part/maximum",keyword:"maximum",params:{comparison: "<=", limit: 20},message:"must be <= 20"};
 if(vErrors === null){
 vErrors = [err104];
 }
@@ -2978,20 +2989,9 @@ vErrors.push(err104);
 }
 errors++;
 }
-}
-var _valid0 = _errs112 === errors;
-valid3 = valid3 || _valid0;
-if(_valid0){
-if(props0 !== true){
-props0 = true;
-}
-}
-const _errs117 = errors;
-if(errors === _errs117){
-if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
-let missing17;
-if((((data2.file === undefined) && (missing17 = "file")) || ((data2.kind === undefined) && (missing17 = "kind"))) || ((data2.of === undefined) && (missing17 = "of"))){
-const err105 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/required",keyword:"required",params:{missingProperty: missing17},message:"must have required property '"+missing17+"'"};
+else {
+if(data35 < 0 || isNaN(data35)){
+const err105 = {instancePath:instancePath+"/asks/" + i0+"/ask/part",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/properties/part/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err105];
 }
@@ -3000,14 +3000,22 @@ vErrors.push(err105);
 }
 errors++;
 }
+}
+}
+}
+var valid22 = _errs117 === errors;
+}
 else {
-if(data2.file !== undefined){
-let data34 = data2.file;
-const _errs120 = errors;
-if(errors === _errs120){
-if(typeof data34 === "string"){
-if(data34.length > 2000){
-const err106 = {instancePath:instancePath+"/asks/" + i0+"/ask/file",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/properties/file/maxLength",keyword:"maxLength",params:{limit: 2000},message:"must NOT have more than 2000 characters"};
+var valid22 = true;
+}
+if(valid22){
+if(data2.ref !== undefined){
+let data36 = data2.ref;
+const _errs119 = errors;
+if(errors === _errs119){
+if(typeof data36 === "string"){
+if(data36.length > 1000){
+const err106 = {instancePath:instancePath+"/asks/" + i0+"/ask/ref",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/properties/ref/maxLength",keyword:"maxLength",params:{limit: 1000},message:"must NOT have more than 1000 characters"};
 if(vErrors === null){
 vErrors = [err106];
 }
@@ -3017,8 +3025,8 @@ vErrors.push(err106);
 errors++;
 }
 else {
-if(data34.length < 1){
-const err107 = {instancePath:instancePath+"/asks/" + i0+"/ask/file",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/properties/file/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(data36.length < 1){
+const err107 = {instancePath:instancePath+"/asks/" + i0+"/ask/ref",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/properties/ref/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err107];
 }
@@ -3030,7 +3038,7 @@ errors++;
 }
 }
 else {
-const err108 = {instancePath:instancePath+"/asks/" + i0+"/ask/file",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/properties/file/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err108 = {instancePath:instancePath+"/asks/" + i0+"/ask/ref",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/properties/ref/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err108];
 }
@@ -3040,17 +3048,17 @@ vErrors.push(err108);
 errors++;
 }
 }
-var valid22 = _errs120 === errors;
+var valid22 = _errs119 === errors;
 }
 else {
 var valid22 = true;
 }
-if(valid22){
-if(data2.kind !== undefined){
-let data35 = data2.kind;
-const _errs122 = errors;
-if(typeof data35 !== "string"){
-const err109 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
+}
+}
+}
+}
+else {
+const err109 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/13/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err109];
 }
@@ -3059,8 +3067,20 @@ vErrors.push(err109);
 }
 errors++;
 }
-if(!(data35 === "read")){
-const err110 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[15].properties.kind.enum},message:"must be equal to one of the allowed values"};
+}
+var _valid0 = _errs112 === errors;
+valid3 = valid3 || _valid0;
+if(_valid0){
+if(props0 !== true){
+props0 = true;
+}
+}
+const _errs121 = errors;
+if(errors === _errs121){
+if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
+let missing17;
+if((data2.kind === undefined) && (missing17 = "kind")){
+const err110 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/14/required",keyword:"required",params:{missingProperty: missing17},message:"must have required property '"+missing17+"'"};
 if(vErrors === null){
 vErrors = [err110];
 }
@@ -3069,17 +3089,11 @@ vErrors.push(err110);
 }
 errors++;
 }
-var valid22 = _errs122 === errors;
-}
 else {
-var valid22 = true;
-}
-if(valid22){
-if(data2.of !== undefined){
-let data36 = data2.of;
-const _errs124 = errors;
-if(typeof data36 !== "string"){
-const err111 = {instancePath:instancePath+"/asks/" + i0+"/ask/of",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/properties/of/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data2.kind !== undefined){
+let data37 = data2.kind;
+if(typeof data37 !== "string"){
+const err111 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/14/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err111];
 }
@@ -3088,8 +3102,8 @@ vErrors.push(err111);
 }
 errors++;
 }
-if(!((data36 === "memory") || (data36 === "skill"))){
-const err112 = {instancePath:instancePath+"/asks/" + i0+"/ask/of",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/properties/of/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[15].properties.of.enum},message:"must be equal to one of the allowed values"};
+if(!(data37 === "page")){
+const err112 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/14/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[14].properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err112];
 }
@@ -3098,17 +3112,11 @@ vErrors.push(err112);
 }
 errors++;
 }
-var valid22 = _errs124 === errors;
-}
-else {
-var valid22 = true;
-}
-}
 }
 }
 }
 else {
-const err113 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err113 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/14/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err113];
 }
@@ -3118,7 +3126,7 @@ vErrors.push(err113);
 errors++;
 }
 }
-var _valid0 = _errs117 === errors;
+var _valid0 = _errs121 === errors;
 valid3 = valid3 || _valid0;
 if(_valid0){
 if(props0 !== true){
@@ -3129,8 +3137,8 @@ const _errs126 = errors;
 if(errors === _errs126){
 if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
 let missing18;
-if((((data2.action === undefined) && (missing18 = "action")) || ((data2.fields === undefined) && (missing18 = "fields"))) || ((data2.kind === undefined) && (missing18 = "kind"))){
-const err114 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/required",keyword:"required",params:{missingProperty: missing18},message:"must have required property '"+missing18+"'"};
+if((((data2.file === undefined) && (missing18 = "file")) || ((data2.kind === undefined) && (missing18 = "kind"))) || ((data2.of === undefined) && (missing18 = "of"))){
+const err114 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/required",keyword:"required",params:{missingProperty: missing18},message:"must have required property '"+missing18+"'"};
 if(vErrors === null){
 vErrors = [err114];
 }
@@ -3140,11 +3148,13 @@ vErrors.push(err114);
 errors++;
 }
 else {
-if(data2.action !== undefined){
-let data37 = data2.action;
+if(data2.file !== undefined){
+let data38 = data2.file;
 const _errs129 = errors;
-if(typeof data37 !== "string"){
-const err115 = {instancePath:instancePath+"/asks/" + i0+"/ask/action",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/properties/action/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(errors === _errs129){
+if(typeof data38 === "string"){
+if(data38.length > 2000){
+const err115 = {instancePath:instancePath+"/asks/" + i0+"/ask/file",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/properties/file/maxLength",keyword:"maxLength",params:{limit: 2000},message:"must NOT have more than 2000 characters"};
 if(vErrors === null){
 vErrors = [err115];
 }
@@ -3153,8 +3163,9 @@ vErrors.push(err115);
 }
 errors++;
 }
-if(!(((((((((((((((((((data37 === "create") || (data37 === "edit")) || (data37 === "delete")) || (data37 === "pause")) || (data37 === "resume")) || (data37 === "task-save")) || (data37 === "task-pause")) || (data37 === "task-resume")) || (data37 === "task-delete")) || (data37 === "memory-write")) || (data37 === "memory-share")) || (data37 === "memory-delete")) || (data37 === "skill-add")) || (data37 === "skill-remove")) || (data37 === "skill-create")) || (data37 === "skill-scope")) || (data37 === "permissions")) || (data37 === "answer")) || (data37 === "undo"))){
-const err116 = {instancePath:instancePath+"/asks/" + i0+"/ask/action",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/properties/action/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[16].properties.action.enum},message:"must be equal to one of the allowed values"};
+else {
+if(data38.length < 1){
+const err116 = {instancePath:instancePath+"/asks/" + i0+"/ask/file",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/properties/file/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err116];
 }
@@ -3163,20 +3174,10 @@ vErrors.push(err116);
 }
 errors++;
 }
-var valid23 = _errs129 === errors;
+}
 }
 else {
-var valid23 = true;
-}
-if(valid23){
-if(data2.fields !== undefined){
-let data38 = data2.fields;
-const _errs131 = errors;
-if(errors === _errs131){
-if(data38 && typeof data38 == "object" && !Array.isArray(data38)){
-}
-else {
-const err117 = {instancePath:instancePath+"/asks/" + i0+"/ask/fields",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/properties/fields/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err117 = {instancePath:instancePath+"/asks/" + i0+"/ask/file",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/properties/file/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err117];
 }
@@ -3186,17 +3187,17 @@ vErrors.push(err117);
 errors++;
 }
 }
-var valid23 = _errs131 === errors;
+var valid24 = _errs129 === errors;
 }
 else {
-var valid23 = true;
+var valid24 = true;
 }
-if(valid23){
+if(valid24){
 if(data2.kind !== undefined){
 let data39 = data2.kind;
-const _errs134 = errors;
+const _errs131 = errors;
 if(typeof data39 !== "string"){
-const err118 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err118 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err118];
 }
@@ -3205,8 +3206,8 @@ vErrors.push(err118);
 }
 errors++;
 }
-if(!(data39 === "change")){
-const err119 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[16].properties.kind.enum},message:"must be equal to one of the allowed values"};
+if(!(data39 === "read")){
+const err119 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[15].properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err119];
 }
@@ -3215,19 +3216,17 @@ vErrors.push(err119);
 }
 errors++;
 }
-var valid23 = _errs134 === errors;
+var valid24 = _errs131 === errors;
 }
 else {
-var valid23 = true;
+var valid24 = true;
 }
-if(valid23){
-if(data2.target !== undefined){
-let data40 = data2.target;
-const _errs136 = errors;
-if(errors === _errs136){
-if(typeof data40 === "string"){
-if(data40.length > 2000){
-const err120 = {instancePath:instancePath+"/asks/" + i0+"/ask/target",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/properties/target/maxLength",keyword:"maxLength",params:{limit: 2000},message:"must NOT have more than 2000 characters"};
+if(valid24){
+if(data2.of !== undefined){
+let data40 = data2.of;
+const _errs133 = errors;
+if(typeof data40 !== "string"){
+const err120 = {instancePath:instancePath+"/asks/" + i0+"/ask/of",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/properties/of/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err120];
 }
@@ -3236,9 +3235,8 @@ vErrors.push(err120);
 }
 errors++;
 }
-else {
-if(data40.length < 1){
-const err121 = {instancePath:instancePath+"/asks/" + i0+"/ask/target",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/properties/target/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(!((data40 === "memory") || (data40 === "skill"))){
+const err121 = {instancePath:instancePath+"/asks/" + i0+"/ask/of",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/properties/of/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[15].properties.of.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err121];
 }
@@ -3247,36 +3245,22 @@ vErrors.push(err121);
 }
 errors++;
 }
+var valid24 = _errs133 === errors;
+}
+else {
+var valid24 = true;
+}
+}
+}
 }
 }
 else {
-const err122 = {instancePath:instancePath+"/asks/" + i0+"/ask/target",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/properties/target/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err122 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/15/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err122];
 }
 else {
 vErrors.push(err122);
-}
-errors++;
-}
-}
-var valid23 = _errs136 === errors;
-}
-else {
-var valid23 = true;
-}
-}
-}
-}
-}
-}
-else {
-const err123 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err123];
-}
-else {
-vErrors.push(err123);
 }
 errors++;
 }
@@ -3288,12 +3272,26 @@ if(props0 !== true){
 props0 = true;
 }
 }
-const _errs138 = errors;
-if(errors === _errs138){
+const _errs135 = errors;
+if(errors === _errs135){
 if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
 let missing19;
-if(((((data2.channel === undefined) && (missing19 = "channel")) || ((data2.kind === undefined) && (missing19 = "kind"))) || ((data2.message === undefined) && (missing19 = "message"))) || ((data2.text === undefined) && (missing19 = "text"))){
-const err124 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/17/required",keyword:"required",params:{missingProperty: missing19},message:"must have required property '"+missing19+"'"};
+if((((data2.action === undefined) && (missing19 = "action")) || ((data2.fields === undefined) && (missing19 = "fields"))) || ((data2.kind === undefined) && (missing19 = "kind"))){
+const err123 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/required",keyword:"required",params:{missingProperty: missing19},message:"must have required property '"+missing19+"'"};
+if(vErrors === null){
+vErrors = [err123];
+}
+else {
+vErrors.push(err123);
+}
+errors++;
+}
+else {
+if(data2.action !== undefined){
+let data41 = data2.action;
+const _errs138 = errors;
+if(typeof data41 !== "string"){
+const err124 = {instancePath:instancePath+"/asks/" + i0+"/ask/action",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/properties/action/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err124];
 }
@@ -3302,11 +3300,8 @@ vErrors.push(err124);
 }
 errors++;
 }
-else {
-if(data2.channel !== undefined){
-const _errs141 = errors;
-if(typeof data2.channel !== "string"){
-const err125 = {instancePath:instancePath+"/asks/" + i0+"/ask/channel",schemaPath:"#/properties/asks/items/properties/ask/anyOf/17/properties/channel/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(!(((((((((((((((((((data41 === "create") || (data41 === "edit")) || (data41 === "delete")) || (data41 === "pause")) || (data41 === "resume")) || (data41 === "task-save")) || (data41 === "task-pause")) || (data41 === "task-resume")) || (data41 === "task-delete")) || (data41 === "memory-write")) || (data41 === "memory-share")) || (data41 === "memory-delete")) || (data41 === "skill-add")) || (data41 === "skill-remove")) || (data41 === "skill-create")) || (data41 === "skill-scope")) || (data41 === "permissions")) || (data41 === "answer")) || (data41 === "undo"))){
+const err125 = {instancePath:instancePath+"/asks/" + i0+"/ask/action",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/properties/action/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[16].properties.action.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err125];
 }
@@ -3315,17 +3310,20 @@ vErrors.push(err125);
 }
 errors++;
 }
-var valid24 = _errs141 === errors;
+var valid25 = _errs138 === errors;
 }
 else {
-var valid24 = true;
+var valid25 = true;
 }
-if(valid24){
-if(data2.kind !== undefined){
-let data42 = data2.kind;
-const _errs143 = errors;
-if(typeof data42 !== "string"){
-const err126 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/17/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(valid25){
+if(data2.fields !== undefined){
+let data42 = data2.fields;
+const _errs140 = errors;
+if(errors === _errs140){
+if(data42 && typeof data42 == "object" && !Array.isArray(data42)){
+}
+else {
+const err126 = {instancePath:instancePath+"/asks/" + i0+"/ask/fields",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/properties/fields/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err126];
 }
@@ -3334,8 +3332,18 @@ vErrors.push(err126);
 }
 errors++;
 }
-if(!(data42 === "wake")){
-const err127 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/17/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[17].properties.kind.enum},message:"must be equal to one of the allowed values"};
+}
+var valid25 = _errs140 === errors;
+}
+else {
+var valid25 = true;
+}
+if(valid25){
+if(data2.kind !== undefined){
+let data43 = data2.kind;
+const _errs143 = errors;
+if(typeof data43 !== "string"){
+const err127 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err127];
 }
@@ -3344,16 +3352,8 @@ vErrors.push(err127);
 }
 errors++;
 }
-var valid24 = _errs143 === errors;
-}
-else {
-var valid24 = true;
-}
-if(valid24){
-if(data2.message !== undefined){
-const _errs145 = errors;
-if(typeof data2.message !== "string"){
-const err128 = {instancePath:instancePath+"/asks/" + i0+"/ask/message",schemaPath:"#/properties/asks/items/properties/ask/anyOf/17/properties/message/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(!(data43 === "change")){
+const err128 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[16].properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err128];
 }
@@ -3362,16 +3362,19 @@ vErrors.push(err128);
 }
 errors++;
 }
-var valid24 = _errs145 === errors;
+var valid25 = _errs143 === errors;
 }
 else {
-var valid24 = true;
+var valid25 = true;
 }
-if(valid24){
-if(data2.text !== undefined){
-const _errs147 = errors;
-if(typeof data2.text !== "string"){
-const err129 = {instancePath:instancePath+"/asks/" + i0+"/ask/text",schemaPath:"#/properties/asks/items/properties/ask/anyOf/17/properties/text/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(valid25){
+if(data2.target !== undefined){
+let data44 = data2.target;
+const _errs145 = errors;
+if(errors === _errs145){
+if(typeof data44 === "string"){
+if(data44.length > 2000){
+const err129 = {instancePath:instancePath+"/asks/" + i0+"/ask/target",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/properties/target/maxLength",keyword:"maxLength",params:{limit: 2000},message:"must NOT have more than 2000 characters"};
 if(vErrors === null){
 vErrors = [err129];
 }
@@ -3380,18 +3383,9 @@ vErrors.push(err129);
 }
 errors++;
 }
-var valid24 = _errs147 === errors;
-}
 else {
-var valid24 = true;
-}
-}
-}
-}
-}
-}
-else {
-const err130 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/17/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data44.length < 1){
+const err130 = {instancePath:instancePath+"/asks/" + i0+"/ask/target",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/properties/target/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err130];
 }
@@ -3401,19 +3395,9 @@ vErrors.push(err130);
 errors++;
 }
 }
-var _valid0 = _errs138 === errors;
-valid3 = valid3 || _valid0;
-if(_valid0){
-if(props0 !== true){
-props0 = true;
 }
-}
-const _errs149 = errors;
-if(errors === _errs149){
-if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
-let missing20;
-if(((((data2.cols === undefined) && (missing20 = "cols")) || ((data2.kind === undefined) && (missing20 = "kind"))) || ((data2.rows === undefined) && (missing20 = "rows"))) || ((data2.stream === undefined) && (missing20 = "stream"))){
-const err131 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/required",keyword:"required",params:{missingProperty: missing20},message:"must have required property '"+missing20+"'"};
+else {
+const err131 = {instancePath:instancePath+"/asks/" + i0+"/ask/target",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/properties/target/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err131];
 }
@@ -3422,12 +3406,19 @@ vErrors.push(err131);
 }
 errors++;
 }
+}
+var valid25 = _errs145 === errors;
+}
 else {
-if(data2.cols !== undefined){
-let data45 = data2.cols;
-const _errs152 = errors;
-if(!(((typeof data45 == "number") && (!(data45 % 1) && !isNaN(data45))) && (isFinite(data45)))){
-const err132 = {instancePath:instancePath+"/asks/" + i0+"/ask/cols",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/properties/cols/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+var valid25 = true;
+}
+}
+}
+}
+}
+}
+else {
+const err132 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/16/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err132];
 }
@@ -3436,10 +3427,20 @@ vErrors.push(err132);
 }
 errors++;
 }
-if(errors === _errs152){
-if((typeof data45 == "number") && (isFinite(data45))){
-if(data45 > 1000 || isNaN(data45)){
-const err133 = {instancePath:instancePath+"/asks/" + i0+"/ask/cols",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/properties/cols/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1000},message:"must be <= 1000"};
+}
+var _valid0 = _errs135 === errors;
+valid3 = valid3 || _valid0;
+if(_valid0){
+if(props0 !== true){
+props0 = true;
+}
+}
+const _errs147 = errors;
+if(errors === _errs147){
+if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
+let missing20;
+if(((((data2.channel === undefined) && (missing20 = "channel")) || ((data2.kind === undefined) && (missing20 = "kind"))) || ((data2.message === undefined) && (missing20 = "message"))) || ((data2.text === undefined) && (missing20 = "text"))){
+const err133 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/17/required",keyword:"required",params:{missingProperty: missing20},message:"must have required property '"+missing20+"'"};
 if(vErrors === null){
 vErrors = [err133];
 }
@@ -3449,8 +3450,10 @@ vErrors.push(err133);
 errors++;
 }
 else {
-if(data45 < 1 || isNaN(data45)){
-const err134 = {instancePath:instancePath+"/asks/" + i0+"/ask/cols",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/properties/cols/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+if(data2.channel !== undefined){
+const _errs150 = errors;
+if(typeof data2.channel !== "string"){
+const err134 = {instancePath:instancePath+"/asks/" + i0+"/ask/channel",schemaPath:"#/properties/asks/items/properties/ask/anyOf/17/properties/channel/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err134];
 }
@@ -3459,20 +3462,17 @@ vErrors.push(err134);
 }
 errors++;
 }
-}
-}
-}
-var valid25 = _errs152 === errors;
+var valid26 = _errs150 === errors;
 }
 else {
-var valid25 = true;
+var valid26 = true;
 }
-if(valid25){
+if(valid26){
 if(data2.kind !== undefined){
 let data46 = data2.kind;
-const _errs154 = errors;
+const _errs152 = errors;
 if(typeof data46 !== "string"){
-const err135 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err135 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/17/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err135];
 }
@@ -3481,8 +3481,8 @@ vErrors.push(err135);
 }
 errors++;
 }
-if(!(data46 === "attach")){
-const err136 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[18].properties.kind.enum},message:"must be equal to one of the allowed values"};
+if(!(data46 === "wake")){
+const err136 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/17/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[17].properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err136];
 }
@@ -3491,17 +3491,16 @@ vErrors.push(err136);
 }
 errors++;
 }
-var valid25 = _errs154 === errors;
+var valid26 = _errs152 === errors;
 }
 else {
-var valid25 = true;
+var valid26 = true;
 }
-if(valid25){
-if(data2.rows !== undefined){
-let data47 = data2.rows;
-const _errs156 = errors;
-if(!(((typeof data47 == "number") && (!(data47 % 1) && !isNaN(data47))) && (isFinite(data47)))){
-const err137 = {instancePath:instancePath+"/asks/" + i0+"/ask/rows",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/properties/rows/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(valid26){
+if(data2.message !== undefined){
+const _errs154 = errors;
+if(typeof data2.message !== "string"){
+const err137 = {instancePath:instancePath+"/asks/" + i0+"/ask/message",schemaPath:"#/properties/asks/items/properties/ask/anyOf/17/properties/message/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err137];
 }
@@ -3510,10 +3509,16 @@ vErrors.push(err137);
 }
 errors++;
 }
-if(errors === _errs156){
-if((typeof data47 == "number") && (isFinite(data47))){
-if(data47 > 1000 || isNaN(data47)){
-const err138 = {instancePath:instancePath+"/asks/" + i0+"/ask/rows",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/properties/rows/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1000},message:"must be <= 1000"};
+var valid26 = _errs154 === errors;
+}
+else {
+var valid26 = true;
+}
+if(valid26){
+if(data2.text !== undefined){
+const _errs156 = errors;
+if(typeof data2.text !== "string"){
+const err138 = {instancePath:instancePath+"/asks/" + i0+"/ask/text",schemaPath:"#/properties/asks/items/properties/ask/anyOf/17/properties/text/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err138];
 }
@@ -3522,9 +3527,18 @@ vErrors.push(err138);
 }
 errors++;
 }
+var valid26 = _errs156 === errors;
+}
 else {
-if(data47 < 1 || isNaN(data47)){
-const err139 = {instancePath:instancePath+"/asks/" + i0+"/ask/rows",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/properties/rows/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+var valid26 = true;
+}
+}
+}
+}
+}
+}
+else {
+const err139 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/17/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err139];
 }
@@ -3534,22 +3548,19 @@ vErrors.push(err139);
 errors++;
 }
 }
+var _valid0 = _errs147 === errors;
+valid3 = valid3 || _valid0;
+if(_valid0){
+if(props0 !== true){
+props0 = true;
 }
 }
-var valid25 = _errs156 === errors;
-}
-else {
-var valid25 = true;
-}
-if(valid25){
-if(data2.stream !== undefined){
-let data48 = data2.stream;
 const _errs158 = errors;
-const _errs159 = errors;
-if(errors === _errs159){
-if(typeof data48 === "string"){
-if(data48.length > 200){
-const err140 = {instancePath:instancePath+"/asks/" + i0+"/ask/stream",schemaPath:"#/$defs/HostSessionAskId/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(errors === _errs158){
+if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
+let missing21;
+if(((((data2.cols === undefined) && (missing21 = "cols")) || ((data2.kind === undefined) && (missing21 = "kind"))) || ((data2.rows === undefined) && (missing21 = "rows"))) || ((data2.stream === undefined) && (missing21 = "stream"))){
+const err140 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/required",keyword:"required",params:{missingProperty: missing21},message:"must have required property '"+missing21+"'"};
 if(vErrors === null){
 vErrors = [err140];
 }
@@ -3559,8 +3570,11 @@ vErrors.push(err140);
 errors++;
 }
 else {
-if(data48.length < 1){
-const err141 = {instancePath:instancePath+"/asks/" + i0+"/ask/stream",schemaPath:"#/$defs/HostSessionAskId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(data2.cols !== undefined){
+let data49 = data2.cols;
+const _errs161 = errors;
+if(!(((typeof data49 == "number") && (!(data49 % 1) && !isNaN(data49))) && (isFinite(data49)))){
+const err141 = {instancePath:instancePath+"/asks/" + i0+"/ask/cols",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/properties/cols/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err141];
 }
@@ -3569,10 +3583,10 @@ vErrors.push(err141);
 }
 errors++;
 }
-}
-}
-else {
-const err142 = {instancePath:instancePath+"/asks/" + i0+"/ask/stream",schemaPath:"#/$defs/HostSessionAskId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(errors === _errs161){
+if((typeof data49 == "number") && (isFinite(data49))){
+if(data49 > 1000 || isNaN(data49)){
+const err142 = {instancePath:instancePath+"/asks/" + i0+"/ask/cols",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/properties/cols/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1000},message:"must be <= 1000"};
 if(vErrors === null){
 vErrors = [err142];
 }
@@ -3581,19 +3595,9 @@ vErrors.push(err142);
 }
 errors++;
 }
-}
-var valid25 = _errs158 === errors;
-}
 else {
-var valid25 = true;
-}
-}
-}
-}
-}
-}
-else {
-const err143 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data49 < 1 || isNaN(data49)){
+const err143 = {instancePath:instancePath+"/asks/" + i0+"/ask/cols",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/properties/cols/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
 if(vErrors === null){
 vErrors = [err143];
 }
@@ -3603,7 +3607,150 @@ vErrors.push(err143);
 errors++;
 }
 }
-var _valid0 = _errs149 === errors;
+}
+}
+var valid27 = _errs161 === errors;
+}
+else {
+var valid27 = true;
+}
+if(valid27){
+if(data2.kind !== undefined){
+let data50 = data2.kind;
+const _errs163 = errors;
+if(typeof data50 !== "string"){
+const err144 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/properties/kind/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err144];
+}
+else {
+vErrors.push(err144);
+}
+errors++;
+}
+if(!(data50 === "attach")){
+const err145 = {instancePath:instancePath+"/asks/" + i0+"/ask/kind",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/properties/kind/enum",keyword:"enum",params:{allowedValues: schema57.properties.asks.items.properties.ask.anyOf[18].properties.kind.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err145];
+}
+else {
+vErrors.push(err145);
+}
+errors++;
+}
+var valid27 = _errs163 === errors;
+}
+else {
+var valid27 = true;
+}
+if(valid27){
+if(data2.rows !== undefined){
+let data51 = data2.rows;
+const _errs165 = errors;
+if(!(((typeof data51 == "number") && (!(data51 % 1) && !isNaN(data51))) && (isFinite(data51)))){
+const err146 = {instancePath:instancePath+"/asks/" + i0+"/ask/rows",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/properties/rows/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err146];
+}
+else {
+vErrors.push(err146);
+}
+errors++;
+}
+if(errors === _errs165){
+if((typeof data51 == "number") && (isFinite(data51))){
+if(data51 > 1000 || isNaN(data51)){
+const err147 = {instancePath:instancePath+"/asks/" + i0+"/ask/rows",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/properties/rows/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1000},message:"must be <= 1000"};
+if(vErrors === null){
+vErrors = [err147];
+}
+else {
+vErrors.push(err147);
+}
+errors++;
+}
+else {
+if(data51 < 1 || isNaN(data51)){
+const err148 = {instancePath:instancePath+"/asks/" + i0+"/ask/rows",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/properties/rows/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+if(vErrors === null){
+vErrors = [err148];
+}
+else {
+vErrors.push(err148);
+}
+errors++;
+}
+}
+}
+}
+var valid27 = _errs165 === errors;
+}
+else {
+var valid27 = true;
+}
+if(valid27){
+if(data2.stream !== undefined){
+let data52 = data2.stream;
+const _errs167 = errors;
+const _errs168 = errors;
+if(errors === _errs168){
+if(typeof data52 === "string"){
+if(data52.length > 200){
+const err149 = {instancePath:instancePath+"/asks/" + i0+"/ask/stream",schemaPath:"#/$defs/HostSessionAskId/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err149];
+}
+else {
+vErrors.push(err149);
+}
+errors++;
+}
+else {
+if(data52.length < 1){
+const err150 = {instancePath:instancePath+"/asks/" + i0+"/ask/stream",schemaPath:"#/$defs/HostSessionAskId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err150];
+}
+else {
+vErrors.push(err150);
+}
+errors++;
+}
+}
+}
+else {
+const err151 = {instancePath:instancePath+"/asks/" + i0+"/ask/stream",schemaPath:"#/$defs/HostSessionAskId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err151];
+}
+else {
+vErrors.push(err151);
+}
+errors++;
+}
+}
+var valid27 = _errs167 === errors;
+}
+else {
+var valid27 = true;
+}
+}
+}
+}
+}
+}
+else {
+const err152 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf/18/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err152];
+}
+else {
+vErrors.push(err152);
+}
+errors++;
+}
+}
+var _valid0 = _errs158 === errors;
 valid3 = valid3 || _valid0;
 if(_valid0){
 if(props0 !== true){
@@ -3611,12 +3758,12 @@ props0 = true;
 }
 }
 if(!valid3){
-const err144 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+const err153 = {instancePath:instancePath+"/asks/" + i0+"/ask",schemaPath:"#/properties/asks/items/properties/ask/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
 if(vErrors === null){
-vErrors = [err144];
+vErrors = [err153];
 }
 else {
-vErrors.push(err144);
+vErrors.push(err153);
 }
 errors++;
 validate29.errors = vErrors;
@@ -3640,12 +3787,12 @@ var valid2 = true;
 }
 if(valid2){
 if(data1.from !== undefined){
-let data49 = data1.from;
-const _errs161 = errors;
-const _errs162 = errors;
-if(errors === _errs162){
-if(typeof data49 === "string"){
-if(!pattern6.test(data49)){
+let data53 = data1.from;
+const _errs170 = errors;
+const _errs171 = errors;
+if(errors === _errs171){
+if(typeof data53 === "string"){
+if(!pattern6.test(data53)){
 validate29.errors = [{instancePath:instancePath+"/asks/" + i0+"/from",schemaPath:"#/$defs/IdentityName/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"},message:"must match pattern \""+"^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"+"\""}];
 return false;
 }
@@ -3655,36 +3802,36 @@ validate29.errors = [{instancePath:instancePath+"/asks/" + i0+"/from",schemaPath
 return false;
 }
 }
-var valid2 = _errs161 === errors;
+var valid2 = _errs170 === errors;
 }
 else {
 var valid2 = true;
 }
 if(valid2){
 if(data1.fromName !== undefined){
-const _errs164 = errors;
+const _errs173 = errors;
 if(typeof data1.fromName !== "string"){
 validate29.errors = [{instancePath:instancePath+"/asks/" + i0+"/fromName",schemaPath:"#/properties/asks/items/properties/fromName/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
-var valid2 = _errs164 === errors;
+var valid2 = _errs173 === errors;
 }
 else {
 var valid2 = true;
 }
 if(valid2){
 if(data1.id !== undefined){
-let data51 = data1.id;
-const _errs166 = errors;
-const _errs167 = errors;
-if(errors === _errs167){
-if(typeof data51 === "string"){
-if(data51.length > 200){
+let data55 = data1.id;
+const _errs175 = errors;
+const _errs176 = errors;
+if(errors === _errs176){
+if(typeof data55 === "string"){
+if(data55.length > 200){
 validate29.errors = [{instancePath:instancePath+"/asks/" + i0+"/id",schemaPath:"#/$defs/HostSessionAskId/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"}];
 return false;
 }
 else {
-if(data51.length < 1){
+if(data55.length < 1){
 validate29.errors = [{instancePath:instancePath+"/asks/" + i0+"/id",schemaPath:"#/$defs/HostSessionAskId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"}];
 return false;
 }
@@ -3695,24 +3842,24 @@ validate29.errors = [{instancePath:instancePath+"/asks/" + i0+"/id",schemaPath:"
 return false;
 }
 }
-var valid2 = _errs166 === errors;
+var valid2 = _errs175 === errors;
 }
 else {
 var valid2 = true;
 }
 if(valid2){
 if(data1.session !== undefined){
-let data52 = data1.session;
-const _errs169 = errors;
-const _errs170 = errors;
-if(errors === _errs170){
-if(typeof data52 === "string"){
-if(data52.length > 64){
+let data56 = data1.session;
+const _errs178 = errors;
+const _errs179 = errors;
+if(errors === _errs179){
+if(typeof data56 === "string"){
+if(data56.length > 64){
 validate29.errors = [{instancePath:instancePath+"/asks/" + i0+"/session",schemaPath:"#/$defs/HostSessionId/maxLength",keyword:"maxLength",params:{limit: 64},message:"must NOT have more than 64 characters"}];
 return false;
 }
 else {
-if(data52.length < 1){
+if(data56.length < 1){
 validate29.errors = [{instancePath:instancePath+"/asks/" + i0+"/session",schemaPath:"#/$defs/HostSessionId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"}];
 return false;
 }
@@ -3723,7 +3870,7 @@ validate29.errors = [{instancePath:instancePath+"/asks/" + i0+"/session",schemaP
 return false;
 }
 }
-var valid2 = _errs169 === errors;
+var valid2 = _errs178 === errors;
 }
 else {
 var valid2 = true;
