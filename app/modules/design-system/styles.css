@@ -434,6 +434,12 @@
       padding: 0;
     }
 
+    /* A drawing in text (boxes and arrows) keeps its columns: rows touch, and it scrolls sideways rather than wrap. */
+    & pre:has(> code[data-drawing]) {
+      line-height: 1.2;
+      font-variant-ligatures: none;
+    }
+
     /* A table wider than the message scrolls on its own, as a code block does, rather than pushing the message wider. */
     & table {
       display: block;
@@ -526,6 +532,12 @@
 
     & pre code[data-language="diff"] {
       width: auto;
+    }
+
+    & pre:has(> code[data-drawing]),
+    & pre code[data-drawing] {
+      overflow-wrap: normal;
+      white-space: pre;
     }
   }
 }

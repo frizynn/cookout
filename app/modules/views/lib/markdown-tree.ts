@@ -1,3 +1,5 @@
+import { isDrawing, withDrawingsAsCode } from "./markdown-drawings.ts";
+import type { DrawnPosition } from "./markdown-drawings.ts";
 import { QUOTE_PATTERN } from "./quoted-ids.ts";
 import { knownLanguage } from "./code-languages.ts";
 import { mentionPattern } from "../../messages/index.ts";
@@ -17,11 +19,13 @@ const INLINE_PARENTS = new Set([
   "tableCell",
 ]);
 const PLAIN_TEXT_LANGUAGES = new Set(["text", "txt"]);
+const MERMAID = "mermaid";
 const START = 0;
 const WHITESPACE = /\s+/gu;
 
 interface MarkdownNode {
   readonly type: string;
+  readonly position?: DrawnPosition;
   readonly value?: string;
   readonly lang?: string | null;
   readonly children?: readonly MarkdownNode[];
@@ -165,16 +169,30 @@ function htmlAsText(html: string, parent: string): MarkdownNode {
   return text;
 }
 
-function codeNode(node: MarkdownNode): MarkdownNode {
-  const lang = (node.lang ?? "").toLowerCase();
-  if (lang === "" || PLAIN_TEXT_LANGUAGES.has(lang)) {
-    return { ...node, data: { hName: "code", hProperties: { dataWrap: "" } } };
+function plainCode(node: MarkdownNode): MarkdownNode {
+  if (isDrawing(node.value ?? "")) {
+    return { ...node, data: { hName: "code", hProperties: { dataDrawing: "" } } };
+  }
+  return { ...node, data: { hName: "code", hProperties: { dataWrap: "" } } };
+}
+
+function languageCode(node: MarkdownNode, lang: string): MarkdownNode {
+  if (lang === MERMAID) {
+    return { ...node, data: { hName: "code", hProperties: { dataMermaid: "" } } };
   }
   const language = knownLanguage(lang);
   if (language === null) {
     return node;
   }
   return { ...node, data: { hName: "code", hProperties: { dataLanguage: language } } };
+}
+
+function codeNode(node: MarkdownNode): MarkdownNode {
+  const lang = (node.lang ?? "").toLowerCase();
+  if (lang === "" || PLAIN_TEXT_LANGUAGES.has(lang)) {
+    return plainCode(node);
+  }
+  return languageCode(node, lang);
 }
 
 type ShowChild = (child: MarkdownNode, parent: string) => readonly MarkdownNode[];
@@ -223,9 +241,21 @@ function plainPieces(node: PlainNode): string {
   return pieces.join(" ");
 }
 
-export function remarkMessageText(shown: MentionsShown): (tree: MarkdownNode) => MarkdownNode {
-  return (tree) => {
-    const [root = tree] = shownNode(tree, "", shown);
+interface SourceFile {
+  readonly value?: unknown;
+}
+
+function textOf(file: SourceFile): string {
+  if (typeof file.value === "string") {
+    return file.value;
+  }
+  return "";
+}
+
+export function remarkMessageText(shown: MentionsShown): (tree: MarkdownNode, file: SourceFile) => MarkdownNode {
+  return (tree, file) => {
+    const source = textOf(file);
+    const [root = tree] = shownNode(withDrawingsAsCode({ source, tree }), "", shown);
     return root;
   };
 }

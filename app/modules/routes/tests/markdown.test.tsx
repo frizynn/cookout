@@ -139,3 +139,32 @@ it("a long line in a plain-text code block wraps, and one in a ts block does not
 
   shown.close();
 });
+
+it("a drawing in text keeps its columns, fenced or not, and a prose block still wraps", { timeout: 5000 }, async () => {
+  expect.hasAssertions();
+
+  const fence = "```";
+  const boxes = "┌───┐   ┌───┐\n│ A │──▶│ B │\n└───┘   └───┘";
+  const ascii = "+----+    +----+\n| in | -> | out|\n+----+    +----+";
+  const text = ["Drawings:", `${fence}\n${boxes}\n${fence}`, `${fence}text\n${ascii}\n${fence}`, boxes].join("\n\n");
+  const shown = await shownMessage("web-md-drawing", text, "Drawings:");
+
+  expect([shown.texts("pre code[data-drawing]"), shown.texts("pre code[data-wrap]")]).toStrictEqual([
+    [`${boxes}\n`, `${ascii}\n`, `${boxes}\n`],
+    [],
+  ]);
+
+  shown.close();
+});
+
+it("a mermaid block shows its code until it is drawn, and a broken one stays code", { timeout: 5000 }, async () => {
+  expect.hasAssertions();
+
+  const fence = "```";
+  const text = ["Flow:", `${fence}mermaid\nflowchart LR\n  A --> \n${fence}`].join("\n\n");
+  const shown = await shownMessage("web-md-mermaid", text, "Flow:");
+
+  expect(shown.texts("pre code[data-mermaid]")).toStrictEqual(["flowchart LR\n  A --> \n"]);
+
+  shown.close();
+});
