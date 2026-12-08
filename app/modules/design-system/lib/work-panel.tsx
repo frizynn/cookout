@@ -13,7 +13,7 @@ interface WorkPanelParts {
 }
 
 const LOOK =
-  "relative flex min-h-0 shrink-0 flex-col bg-background data-[quiet=true]:bg-card md:w-(--work-width) md:max-w-[70%] md:border-l md:motion-safe:animate-panel-in md:motion-reduce:animate-fade-in max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:h-[82dvh] max-md:overflow-hidden max-md:rounded-t-[16px] max-md:shadow-[0_-8px_24px_rgb(0_0_0/0.12)] max-md:motion-safe:animate-sheet-up max-md:motion-reduce:animate-fade-in max-md:[&_[data-icon-action]]:h-10 max-md:[&_[data-icon-action]]:min-w-10";
+  "relative flex min-h-0 shrink-0 flex-col bg-background data-[quiet=true]:bg-card md:w-(--work-width) md:max-w-[min(70%,calc(100%-320px))] md:border-l md:motion-safe:animate-panel-in md:motion-reduce:animate-fade-in max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:h-[82dvh] max-md:overflow-hidden max-md:rounded-t-[16px] max-md:shadow-[0_-8px_24px_rgb(0_0_0/0.12)] max-md:motion-safe:animate-sheet-up max-md:motion-reduce:animate-fade-in max-md:[&_[data-icon-action]]:h-10 max-md:[&_[data-icon-action]]:min-w-10";
 
 export function WorkPanel(parts: WorkPanelParts): ReactNode {
   const handleClose = parts.onClose;
