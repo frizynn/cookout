@@ -1,5 +1,5 @@
 import type { Components, Options } from "react-markdown";
-import { MESSAGE_COMPONENTS } from "./markdown-components.ts";
+import { MESSAGE_COMPONENTS, SESSION_COMPONENTS } from "./markdown-components.ts";
 import Markdown from "react-markdown";
 import type { Message } from "../../sdk/index.ts";
 import type { ReactNode } from "react";
@@ -13,10 +13,19 @@ import { useMemo } from "react";
 type Plugins = NonNullable<Options["remarkPlugins"]>;
 
 const COMPONENTS: Components = MESSAGE_COMPONENTS;
+const IN_SESSION: Components = SESSION_COMPONENTS;
 
 interface MarkdownTextProps {
   readonly message: Pick<Message, "mentions" | "text">;
   readonly me: string;
+  readonly session?: boolean;
+}
+
+function componentsOf(session: boolean): Components {
+  if (session) {
+    return IN_SESSION;
+  }
+  return COMPONENTS;
 }
 
 export function MarkdownText(props: MarkdownTextProps): ReactNode {
@@ -32,7 +41,7 @@ export function MarkdownText(props: MarkdownTextProps): ReactNode {
     [channels, feeders, me, message.mentions],
   );
   return (
-    <Markdown components={COMPONENTS} remarkPlugins={plugins}>
+    <Markdown components={componentsOf(props.session === true)} remarkPlugins={plugins}>
       {message.text}
     </Markdown>
   );

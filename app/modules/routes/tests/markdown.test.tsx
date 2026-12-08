@@ -168,3 +168,14 @@ it("a mermaid block shows its code until it is drawn, and a broken one stays cod
 
   shown.close();
 });
+
+it("prose with arrows stays prose, with its formatting", { timeout: 5000 }, async () => {
+  expect.hasAssertions();
+
+  const text = "Plan:\n\nPedido → **pago**\nPago → envío";
+  const shown = await shownMessage("web-md-arrows", text, "Plan:");
+
+  expect([shown.texts("pre code"), shown.texts("strong")]).toStrictEqual([[], ["pago"]]);
+
+  shown.close();
+});

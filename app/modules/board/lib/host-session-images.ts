@@ -31,6 +31,7 @@ interface SessionImagesStore {
   readonly subscribe: (listener: () => void) => () => void;
   readonly image: (at: ImageAt) => ImageShown;
   readonly load: (at: ImageAt) => void;
+  readonly release: (at: ImageAt) => void;
   readonly gallery: (place: HostSessionPlace) => GalleryShown;
   readonly loadGallery: (asked: GalleryAsked) => void;
 }
@@ -41,6 +42,7 @@ const NO_GALLERY: GalleryShown = { images: [], loaded: false };
 const KEPT = 120;
 const FIRST = 0;
 const NEXT = 1;
+const NONE = 0;
 
 function imageKey({ place, ref }: ImageAt): string {
   return `${keyOf(place)}\n${ref}`;
@@ -107,6 +109,7 @@ interface Kept {
   readonly images: Map<string, ImageShown>;
   readonly galleries: Map<string, GalleryShown>;
   readonly asked: Map<string, number>;
+  readonly shown: Map<string, number>;
   readonly listeners: Set<() => void>;
 }
 
@@ -116,18 +119,20 @@ function told(kept: Kept): void {
   }
 }
 
-function forgetOldest(kept: Kept): void {
-  if (kept.images.size <= KEPT) {
-    return;
-  }
-  const [oldest = null] = kept.images;
-  if (oldest === null) {
-    return;
-  }
-  const [key, shown] = oldest;
+function forget(kept: Kept, key: string, image: ImageShown): void {
   kept.images.delete(key);
-  if (shown.state === "shown") {
-    URL.revokeObjectURL(shown.url);
+  if (image.state === "shown") {
+    URL.revokeObjectURL(image.url);
+  }
+}
+
+function forgetUnshown(kept: Kept): void {
+  const unshown = [...kept.images].filter(
+    ([key, image]: readonly [string, ImageShown]) =>
+      (kept.shown.get(key) ?? NONE) === NONE && image.state !== "loading",
+  );
+  for (const [key, image] of unshown.slice(NONE, Math.max(NONE, kept.images.size - KEPT))) {
+    forget(kept, key, image);
   }
 }
 
@@ -152,7 +157,7 @@ async function loadInto(kept: Kept, client: AskClient, at: ImageAt): Promise<voi
   } catch {
     kept.images.set(key, FAILED);
   }
-  forgetOldest(kept);
+  forgetUnshown(kept);
   told(kept);
 }
 
@@ -171,13 +176,20 @@ async function after(previous: Promise<void>, work: () => Promise<void>): Promis
 }
 
 function createHostSessionImages(client: AskClient): SessionImagesStore {
-  const kept: Kept = { asked: new Map(), galleries: new Map(), images: new Map(), listeners: new Set() };
+  const kept: Kept = {
+    asked: new Map(),
+    galleries: new Map(),
+    images: new Map(),
+    listeners: new Set(),
+    shown: new Map(),
+  };
   let queue: Promise<void> = Promise.resolve();
   return {
     gallery: (place) => kept.galleries.get(keyOf(place)) ?? NO_GALLERY,
     image: (at) => kept.images.get(imageKey(at)) ?? LOADING,
     load: (at) => {
       const key = imageKey(at);
+      kept.shown.set(key, (kept.shown.get(key) ?? NONE) + NEXT);
       if (kept.images.has(key)) {
         return;
       }
@@ -195,6 +207,10 @@ function createHostSessionImages(client: AskClient): SessionImagesStore {
       queue = after(queue, async () => {
         await galleryInto(kept, client, place);
       });
+    },
+    release: (at) => {
+      const key = imageKey(at);
+      kept.shown.set(key, Math.max(NONE, (kept.shown.get(key) ?? NONE) - NEXT));
     },
     subscribe: (listener) => {
       kept.listeners.add(listener);

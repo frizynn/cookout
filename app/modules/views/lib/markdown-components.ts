@@ -16,8 +16,9 @@ const MESSAGE_COMPONENTS = {
   h4: "strong",
   h5: "strong",
   h6: "strong",
-  img: MarkdownImage,
   span: MarkdownMention,
 } as const;
 
-export { MESSAGE_COMPONENTS };
+const SESSION_COMPONENTS = { ...MESSAGE_COMPONENTS, img: MarkdownImage } as const;
+
+export { MESSAGE_COMPONENTS, SESSION_COMPONENTS };

@@ -1,4 +1,4 @@
-const DRAWN = /[\u2500-\u259F\u25B2-\u25C4\u2190-\u21FF]|^\s*[+|].*[-=|+]\s*$/mu;
+const DRAWN = /[\u2500-\u259F]|^\s*[+|].*[-=|+]\s*$/mu;
 const DRAWN_LINES = 2;
 const NOWHERE = -1;
 

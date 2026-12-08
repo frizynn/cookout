@@ -54,7 +54,7 @@ export function SessionEntryLine(props: SessionEntryLineProps): ReactNode {
   }
   return (
     <TranscriptLine by={by} fresh={fresh} label={label} role={entry.role} text={entry.text}>
-      <MarkdownText me={props.view.me} message={message} />
+      <MarkdownText me={props.view.me} message={message} session />
       <SessionImages images={entry.images} place={props.view.place} />
     </TranscriptLine>
   );
