@@ -20,7 +20,7 @@ interface ChoiceCardsParts {
 export function ChoiceCards(parts: ChoiceCardsParts): ReactNode {
   const { name, value } = parts;
   return (
-    <fieldset className="flex flex-col gap-[2px]">
+    <fieldset className="flex min-w-0 flex-col gap-[2px]">
       <legend className="sr-only">{parts.label}</legend>
       {parts.choices.map((choice) => (
         <ChoiceCard
