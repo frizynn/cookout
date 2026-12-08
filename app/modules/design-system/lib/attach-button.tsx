@@ -1,8 +1,8 @@
-import type { ChangeEvent, ReactNode } from "react";
-import { useCallback, useRef } from "react";
 import { BOX_BUTTON } from "./box-button-style.ts";
 import { PaperclipIcon } from "./paperclip-icon.tsx";
+import type { ReactNode } from "react";
 import type { Shortcut } from "./shortcut.ts";
+import { useFilePicker } from "./use-file-picker.ts";
 
 interface AttachButtonParts {
   readonly label: string;
@@ -11,21 +11,7 @@ interface AttachButtonParts {
 }
 
 export function AttachButton(parts: AttachButtonParts): ReactNode {
-  const { onFiles } = parts;
-  const picker = useRef<HTMLInputElement>(null);
-  const handleClick = useCallback(() => {
-    if (picker.current !== null) {
-      picker.current.click();
-    }
-  }, []);
-  const handlePicked = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
-      const input = event.currentTarget;
-      onFiles([...(input.files ?? [])]);
-      input.value = "";
-    },
-    [onFiles],
-  );
+  const { handleClick, handlePicked, picker } = useFilePicker(parts.onFiles);
   return (
     <>
       <button

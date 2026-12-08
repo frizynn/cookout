@@ -26,7 +26,7 @@
  * - `TerminalKeys` is a named bar of the special keys a phone's keyboard lacks, shown only on a phone, that calls `onPress` with a key's `value`.
  * - `HeaderPopover` is a small "more" button in a `PaneHeader`, named `label`, that opens its children in a popover, such as a session's less used actions.
  * - `PaneTabLinks` is a named segmented control of links in a `PaneHeader`, the current one raised.
- * - `PlainComposer` is a named form of one box to write in and a send button, where Enter sends and Shift+Enter starts a new line, that grows with its text and holds while `busy`, with a hint under it; its foot shows its children before its chips and, with `onStop`, a button named `stop`, with a square, before the send button.
+ * - `PlainComposer` is a named form of one box to write in and a round send button with an arrow, named `send`, where Enter sends and Shift+Enter starts a new line, that grows with its text and holds while `busy`, with a hint under it; send is off while the box is empty and holds no image. With `images` (`ComposerImages`), an image pasted into the box, dropped on it or picked with the round paperclip button that starts its foot is added, shown as a thumbnail above the text with a remove button, and sending with only images sends empty text. Its foot shows its children before its chips and, with `onStop`, a round button named `stop`, with a square, before the send button.
  * - `FootPopover` is a small named button in a composer's foot that opens its children above it, such as a `UsageRow`
  *   per limit or a `FootMenuItem` per choice; `ContextRing` draws how full a context is, amber past 80%.
  * - `GoalCard` is a folded card above a composer with a goal's line, which opens to its whole text.
@@ -160,6 +160,8 @@ export {
 } from "./lib/layout.ts";
 export type {
   AvatarEditing,
+  ComposerImage,
+  ComposerImages,
   InboxShown,
   NameEditing,
   InlineEditing,

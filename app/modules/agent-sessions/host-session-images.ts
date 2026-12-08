@@ -12,6 +12,15 @@ export interface HostSessionImage {
 /** The image types a host sends, by the bytes it read: never SVG, which can carry script. */
 export type HostSessionImageType = "image/png" | "image/jpeg" | "image/gif" | "image/webp";
 
+/** An image a viewer sends a session with a message: its type and its bytes in base64, as the viewer's page made them. */
+export interface HostSessionSentImage {
+  readonly type: HostSessionImageType;
+  readonly data: string;
+}
+
+/** The images one message carries, and each one's longest base64; the board's 1 MiB body bounds them together. */
+export const hostSessionSentImageRules = { count: 4, data: 900_000 } as const;
+
 /** One part of an image's bytes in base64, `part` of `parts`, as a host answers an `image` ask. */
 export interface HostSessionImagePart {
   readonly kind: "image";

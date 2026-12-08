@@ -14,6 +14,7 @@ interface HostSessionPlace {
 
 interface Outgoing {
   readonly text: string;
+  readonly images: readonly Blob[];
   readonly failed: boolean;
 }
 
@@ -27,6 +28,7 @@ interface HostSessionChatState {
   readonly loaded: boolean;
   readonly refusal: Refusal | null;
   readonly pending: string | null;
+  readonly pendingImages: readonly Blob[];
   readonly sending: boolean;
   readonly outgoing: Outgoing | null;
   readonly settled: readonly string[];
@@ -68,6 +70,7 @@ const EMPTY: HostSessionChatState = {
   opening: false,
   outgoing: null,
   pending: null,
+  pendingImages: [],
   refusal: null,
   registerRefusal: null,
   registered: null,

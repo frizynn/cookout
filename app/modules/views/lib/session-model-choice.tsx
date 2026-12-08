@@ -18,7 +18,7 @@ interface SessionModelChoiceProps {
 export function SessionModelChoice(props: SessionModelChoiceProps): ReactNode {
   const { model, view } = props;
   const handlePick = useCallback(() => {
-    view.store.send(`/model ${model.alias}`, view.working);
+    view.store.send(`/model ${model.alias}`, view.working, []);
   }, [model.alias, view.store, view.working]);
   return (
     <FootMenuItem

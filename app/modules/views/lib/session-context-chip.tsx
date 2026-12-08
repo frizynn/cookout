@@ -19,7 +19,7 @@ interface SessionContextChipProps {
 export function SessionContextChip(props: SessionContextChipProps): ReactNode {
   const { view } = props;
   const handleCompact = useCallback(() => {
-    view.store.send("/compact", view.working);
+    view.store.send("/compact", view.working, []);
   }, [view.store, view.working]);
   return (
     <FootPopover

@@ -3,27 +3,12 @@ import { useCallback, useId } from "react";
 import { BoxMirror } from "./box-mirror.tsx";
 import type { TextAreaParts } from "./parts.ts";
 import { comboboxOf } from "./combobox.ts";
+import { pastedFiles } from "./pasted-files.ts";
 import { useBoxKeys } from "./box-keys.ts";
 import { useTypedCaret } from "./use-typed-caret.ts";
 
 const ROWS = 3;
 const NONE = 0;
-
-function pastedFiles(event: ClipboardEvent<HTMLTextAreaElement>): File[] {
-  const clipboard = event.clipboardData;
-  const files = [...clipboard.files];
-  if (files.length > NONE) {
-    return files;
-  }
-  const fromItems: File[] = [];
-  for (const item of clipboard.items) {
-    const file = item.kind === "file" && item.getAsFile();
-    if (file instanceof File) {
-      fromItems.push(file);
-    }
-  }
-  return fromItems;
-}
 
 export function TextArea(parts: TextAreaParts): ReactNode {
   const { caret, choosing, focused, onClose, onEdit, onMove, onPick, value } = parts;

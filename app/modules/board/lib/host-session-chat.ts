@@ -8,7 +8,7 @@ interface HostSessionChatStore {
   readonly subscribe: (place: HostSessionPlace, tab: Tab) => (listener: () => void) => () => void;
   readonly snapshot: () => HostSessionChatState;
   readonly older: () => void;
-  readonly send: (text: string, working: boolean) => void;
+  readonly send: (text: string, working: boolean, images: readonly Blob[]) => void;
   readonly cancel: () => void;
   readonly retry: (drop: boolean) => void;
   readonly answer: (reply: PromptAnswer) => void;
@@ -50,7 +50,7 @@ function createHostSessionChat(client: ChatClient): HostSessionChatStore {
       held.background(answerPrompt({ ...sending, reply }));
     },
     cancel: () => {
-      held.put({ pending: null });
+      held.put({ pending: null, pendingImages: [] });
     },
     older: () => {
       held.background(readOlder(sending));
@@ -70,14 +70,14 @@ function createHostSessionChat(client: ChatClient): HostSessionChatStore {
         held.put({ outgoing: null, sendRefusal: null });
         return;
       }
-      held.background(deliver({ ...sending, text: outgoing.text }));
+      held.background(deliver({ ...sending, images: outgoing.images, text: outgoing.text }));
     },
-    send: (text, working) => {
+    send: (text, working, images) => {
       if (working && held.state().pending !== text) {
-        held.put({ pending: text });
+        held.put({ pending: text, pendingImages: images });
         return;
       }
-      held.background(deliver({ ...sending, text }));
+      held.background(deliver({ ...sending, images, text }));
     },
     snapshot: held.state,
     stop: () => {

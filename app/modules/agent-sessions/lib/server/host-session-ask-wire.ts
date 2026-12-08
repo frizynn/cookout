@@ -9,6 +9,7 @@ import { hostSessionAskRules, isHostSessionAskId, isHostSessionEntryId } from ".
 import { HostSessionIdSchema } from "./host-session-wire.ts";
 import { IdentityNameSchema } from "./wire.ts";
 import { Schema } from "effect";
+import { hostSessionSentImageRules } from "../../host-session-images.ts";
 import { hostTerminalMaxCells } from "../../host-terminals.ts";
 import { matchesWire } from "../../../http/index.ts";
 
@@ -51,12 +52,22 @@ const ImageSchema = Schema.Struct({
 const ImagesSchema = Schema.Array(ImageSchema).check(Schema.isMaxLength(hostSessionAskRules.images));
 const GalleryImageSchema = Schema.Struct({ ...ImageSchema.fields, entry: EntryIdSchema });
 
+const SentImageSchema = Schema.Struct({
+  data: textOf(hostSessionSentImageRules.data),
+  type: Schema.Literals(["image/png", "image/jpeg", "image/gif", "image/webp"]),
+});
+const SentImagesSchema = Schema.Array(SentImageSchema).check(Schema.isMaxLength(hostSessionSentImageRules.count));
+
 const PickSchema = Schema.Array(MessageSchema).check(Schema.isMaxLength(PICKS));
 
 const askCases = [
   Schema.Struct({ before: OptionalCursor, kind: Schema.Literal("transcript") }),
   Schema.Struct({ kind: Schema.Literal("screen") }),
-  Schema.Struct({ kind: Schema.Literal("message"), text: MessageSchema }),
+  Schema.Struct({
+    images: Schema.optionalKey(SentImagesSchema),
+    kind: Schema.Literal("message"),
+    text: maybeEmptyOf(hostSessionAskRules.message),
+  }),
   Schema.Struct({
     choice: ChoiceSchema,
     kind: Schema.Literal("answer"),

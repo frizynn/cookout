@@ -5,7 +5,7 @@
  * time, reads its screen, sends it a message signed with the viewer's name, answers a prompt it waits on, or links it
  * to an agent so a mention of that agent reaches it.
  */
-import type { HostSessionImage, HostSessionImagePart } from "./host-session-images.ts";
+import type { HostSessionImage, HostSessionImagePart, HostSessionSentImage } from "./host-session-images.ts";
 import type { HostedAnswer, HostedAsk } from "./hosted-agents.ts";
 import type { HostSessionId } from "../presence/index.ts";
 import type { IdentityName } from "../identities/index.ts";
@@ -92,7 +92,7 @@ export interface HostSessionPrompt {
 
 /**
  * What a viewer asks about a session: `transcript`, the page of entries before `before` (the newest page without it);
- * `screen`, what its terminal shows now; `message`, text to send it; `answer`, a choice for the prompt it waits on
+ * `screen`, what its terminal shows now; `message`, text to send it, with the images pasted into it (`images`, the text then possibly empty), which its host saves beside the session for it to read; `answer`, a choice for the prompt it waits on
  * (with the person's words for its `typed` choice), or the picks for each of its questions, for prompt `prompt` only;
  * `register`, the agent a mention of which reaches it; `templates`, the templates its host can open; `run`, a new
  * terminal from one of those templates (with its task, if any) beside the session, owned by whoever asked; `shell`, a
@@ -103,7 +103,7 @@ export interface HostSessionPrompt {
 export type HostSessionAsk =
   | { readonly kind: "transcript"; readonly before?: string }
   | { readonly kind: "screen" }
-  | { readonly kind: "message"; readonly text: string }
+  | { readonly kind: "message"; readonly text: string; readonly images?: readonly HostSessionSentImage[] }
   | { readonly kind: "answer"; readonly choice: string; readonly prompt?: string; readonly text?: string }
   | { readonly kind: "answer"; readonly picks: readonly (readonly string[])[]; readonly prompt: string }
   | { readonly kind: "register"; readonly agent: IdentityName }

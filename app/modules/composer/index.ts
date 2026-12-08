@@ -68,6 +68,7 @@
  * A draft's `attachments` are the files added to its box and not sent yet (#377): `attach` adds them, leaving out
  * one over 10 MB and stopping at the 11th with the server's own refusal wording, `remove` takes one out, and `clear`
  * on the draft empties them with its text. An image among them has an object URL for its thumbnail until it leaves.
+ * `createPendingAttachments` makes such a list on its own, for a box with no draft, such as a session's.
  */
 import type { AgentCreation, AgentKeys, IdentityActions } from "./lib/owner-powers.ts";
 import type { AvatarChoice, AvatarCrop, DisplayNameDraft, TriggerSettings } from "./lib/profile-stores.ts";
@@ -289,5 +290,9 @@ export { type Prompt, type PromptField, fieldsOf, promptOf } from "./lib/schema-
 export { canvasAvatarCrop } from "./lib/canvas-crop.ts";
 export { type TriggerSettings, type TriggerSnapshot, editedTrigger, savedUrl } from "./lib/trigger-settings.ts";
 export type { AgentCreation, AgentKeys, AgentKeysSnapshot } from "./lib/owner-powers.ts";
-export type { PendingAttachment, PendingAttachments } from "./lib/pending-attachments.ts";
+export {
+  type PendingAttachment,
+  type PendingAttachments,
+  createPendingAttachments,
+} from "./lib/pending-attachments.ts";
 export type { IdentityAction, IdentityActions, MessageCount } from "./lib/identity-actions.ts";

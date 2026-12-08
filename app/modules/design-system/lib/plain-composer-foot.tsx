@@ -1,29 +1,25 @@
+import type { ComposerImages } from "./composer-images.ts";
 import type { ReactNode } from "react";
+import { RoundAttachButton } from "./round-attach-button.tsx";
+import { RoundSendButton } from "./round-send-button.tsx";
 import { StopButton } from "./stop-button.tsx";
 
 interface PlainComposerFootParts {
   readonly chips: readonly string[];
   readonly send: string;
-  readonly busy: boolean;
+  readonly ready: boolean;
   readonly stop: string;
   readonly onStop: (() => void) | null;
+  readonly images: ComposerImages | null;
   readonly children: ReactNode;
-}
-
-const SEND =
-  "h-[28px] shrink-0 rounded-[8px] bg-foreground px-[12px] text-[13px] font-medium text-background transition-[opacity,scale] duration-150 ease-out enabled:active:scale-[0.96] disabled:opacity-50 max-md:h-[36px]";
-
-function sendClassOf(stopping: boolean): string {
-  if (stopping) {
-    return SEND;
-  }
-  return `ml-auto ${SEND}`;
 }
 
 export function PlainComposerFoot(parts: PlainComposerFootParts): ReactNode {
   const handleStop = parts.onStop;
+  const { images } = parts;
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-[6px]">
+      {images !== null && <RoundAttachButton images={images} />}
       {parts.children}
       {parts.chips.map((chip) => (
         <span
@@ -34,10 +30,10 @@ export function PlainComposerFoot(parts: PlainComposerFootParts): ReactNode {
           {chip}
         </span>
       ))}
-      {handleStop !== null && <StopButton label={parts.stop} onStop={handleStop} />}
-      <button className={sendClassOf(handleStop !== null)} disabled={parts.busy} type="submit">
-        {parts.send}
-      </button>
+      <span className="ml-auto flex shrink-0 items-center gap-[6px]">
+        {handleStop !== null && <StopButton label={parts.stop} onStop={handleStop} />}
+        <RoundSendButton disabled={!parts.ready} label={parts.send} />
+      </span>
     </div>
   );
 }

@@ -35,6 +35,7 @@ export { TerminalKeys } from "./terminal-keys.tsx";
 export { PaneTabLinks } from "./pane-tab-links.tsx";
 export { HeaderPopover } from "./header-popover.tsx";
 export { PlainComposer } from "./plain-composer.tsx";
+export type { ComposerImage, ComposerImages } from "./composer-images.ts";
 export { ContextRing } from "./context-ring.tsx";
 export { FootMenuItem } from "./foot-menu-item.tsx";
 export { FootPopover } from "./foot-popover.tsx";

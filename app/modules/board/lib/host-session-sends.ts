@@ -4,6 +4,7 @@ import type { HostSessionAsk } from "../../agent-sessions/host-session-asks.ts";
 import type { HostSessionPlace } from "./host-session-chat-state.ts";
 import { readTranscript } from "./host-session-reads.ts";
 import { refusedAs } from "./subscriptions-slice.ts";
+import { sentImages } from "./sent-images.ts";
 
 type ChatClient = AskClient & Pick<CookoutClient, "createIdentity" | "setDescription" | "transferAgent">;
 
@@ -13,6 +14,7 @@ interface Sending extends Reading {
 
 interface SendingText extends Sending {
   readonly text: string;
+  readonly images: readonly Blob[];
 }
 
 interface Registering extends Sending {
@@ -28,24 +30,45 @@ interface SessionRegistration {
 
 const NEXT = 1;
 
-async function sent({ client, held, place, text }: SendingText & { readonly place: HostSessionPlace }): Promise<void> {
-  await client.askHostSession(place, { kind: "message", text });
+const NONE = 0;
+
+async function messageOf({ images, text }: Pick<SendingText, "images" | "text">): Promise<HostSessionAsk> {
+  if (images.length === NONE) {
+    return { kind: "message", text };
+  }
+  return { images: await sentImages(images), kind: "message", text };
+}
+
+async function sent({
+  client,
+  held,
+  place,
+  ...message
+}: SendingText & { readonly place: HostSessionPlace }): Promise<void> {
+  await client.askHostSession(place, await messageOf(message));
   held.put({ sending: false, sent: held.state().sent + NEXT });
   await readTranscript({ client, held, place });
   held.put({ outgoing: null });
 }
 
-async function deliver({ client, held, text }: SendingText): Promise<void> {
+async function deliver({ client, held, images, text }: SendingText): Promise<void> {
   const sending = { client, held };
   const live = sending.held.live();
   if (live === null) {
     return;
   }
-  sending.held.put({ outgoing: { failed: false, text }, pending: null, sendRefusal: null, sending: true });
+  const outgoing = { images, text };
+  sending.held.put({
+    outgoing: { ...outgoing, failed: false },
+    pending: null,
+    pendingImages: [],
+    sendRefusal: null,
+    sending: true,
+  });
   try {
-    await sent({ ...sending, place: live.place, text });
+    await sent({ ...sending, ...outgoing, place: live.place });
   } catch (error: unknown) {
-    sending.held.put({ outgoing: { failed: true, text }, sendRefusal: refusedAs(error), sending: false });
+    sending.held.put({ outgoing: { ...outgoing, failed: true }, sendRefusal: refusedAs(error), sending: false });
   }
 }
 

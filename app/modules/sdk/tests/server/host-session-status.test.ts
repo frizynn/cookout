@@ -39,8 +39,9 @@ const board = Effect.gen(function* boardWithAda() {
 it.effect.each([
   { ask: { kind: "transcript" }, body: { entries: [], kind: "transcript", status: STATUS } },
   { ask: { kind: "stop" }, body: { kind: "done" } },
+  { ask: { images: [{ data: "iVBORw0KGgo=", type: "image/png" }], kind: "message", text: "" }, body: { kind: "done" } },
 ] as const)(
-  "a session's status and a stop cross the board whole, and its list keeps how much runs in the background",
+  "a session's status, a stop and a message of only an image cross the board whole, and its list keeps how much runs in the background",
   ({ ask, body }) =>
     Effect.gen(function* statusRoundTrip() {
       const on = yield* board;
