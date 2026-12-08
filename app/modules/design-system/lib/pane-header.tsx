@@ -21,7 +21,7 @@ interface BriefPaneHeaderParts extends PaneHeaderParts {
 export function PaneHeader(parts: BriefPaneHeaderParts): ReactNode {
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 border-b px-[18px] max-md:pr-14 max-md:pl-12">
-      <div className="flex shrink-0 items-baseline gap-3 max-md:min-w-0 max-md:shrink max-md:flex-col max-md:gap-0">
+      <div className="flex min-w-0 shrink items-baseline gap-3 max-md:flex-col max-md:gap-0">
         <h1
           className={`${fontOf(parts.sans === true)}max-w-full truncate rounded-sm text-[15px] font-semibold`}
           tabIndex={-1}
