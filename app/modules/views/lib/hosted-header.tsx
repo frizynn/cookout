@@ -29,6 +29,7 @@ export function HostedHeader(props: HostedHeaderProps): ReactNode {
           icon="panel"
           label={TEXT.card}
           onPress={handleShow}
+          phoneIcon="info"
           pressed={panel.open && panel.section === "card"}
           value="card"
         />

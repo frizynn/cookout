@@ -13,5 +13,5 @@ export function ChannelPanelToggle(props: ChannelPanelToggleProps): ReactNode {
   const { layout } = props;
   const { channelPanel } = useSyncExternalStore(layout.subscribe, layout.snapshot);
   const handleToggle = layout.toggleChannelPanel;
-  return <PanelToggle label={TEXT.details} onClick={handleToggle} pressed={channelPanel} />;
+  return <PanelToggle details label={TEXT.details} onClick={handleToggle} pressed={channelPanel} />;
 }

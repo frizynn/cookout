@@ -3,6 +3,7 @@ import type {
   HostSessionEntryId,
   HostSessionToolCall,
 } from "../../agent-sessions/host-session-asks.ts";
+import { entryOnce, firstShown, noneShown } from "./images-once.ts";
 import type { HostSessionImage } from "../../agent-sessions/host-session-images.ts";
 
 type StepKind = "terminal" | "edit" | "search" | "read" | "web" | "mcp" | "agent" | "tool";
@@ -237,8 +238,25 @@ function spanOf(span: Span): string {
   return wordsOf(Math.max(NOTHING, Math.round((end - start) / SECOND)));
 }
 
+function imagesOnce(items: readonly TranscriptItem[]): readonly TranscriptItem[] {
+  const shown = noneShown();
+  return items.flatMap((item): readonly TranscriptItem[] => {
+    if (item.kind === "images") {
+      const images = firstShown({ images: item.images, shown });
+      if (images.length === NO_IMAGES) {
+        return [];
+      }
+      return [{ ...item, images }];
+    }
+    if (item.kind === "entry") {
+      return [{ entry: entryOnce({ entry: item.entry, shown }), kind: "entry" }];
+    }
+    return [item];
+  });
+}
+
 function transcriptItems(transcript: Transcript): readonly TranscriptItem[] {
-  return itemsOf(transcript.entries, runningOf(transcript));
+  return imagesOnce(itemsOf(transcript.entries, runningOf(transcript)));
 }
 
 export { type SessionStep, spanOf, type StepKind, type StepState, type TranscriptItem, transcriptItems };

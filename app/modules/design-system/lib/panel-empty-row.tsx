@@ -19,7 +19,7 @@ export function PanelEmptyRow(parts: PanelEmptyRowParts): ReactNode {
   return (
     <li>
       <button
-        className="flex h-[36px] w-full items-center gap-[10px] rounded-[8px] px-[10px] text-left text-[14px] text-foreground transition-[background-color,scale] duration-150 ease-out hover:bg-hover active:scale-[0.98] max-md:h-[44px] [&>svg]:text-muted-foreground"
+        className="flex h-[36px] w-full items-center gap-[10px] rounded-[8px] px-[10px] text-left text-[14px] text-foreground transition-[background-color,scale] duration-150 ease-out hover:bg-hover active:scale-[0.98] max-md:h-[48px] max-md:gap-[12px] max-md:px-[12px] max-md:text-[15px] [&>svg]:text-muted-foreground"
         onClick={handleClick}
         type="button"
       >

@@ -154,3 +154,50 @@ it("knows when each run of steps began and ended, from the lines around it, and 
     ].map((span: Readonly<{ from: string; to: string }>) => spanOf(span)),
   ).toStrictEqual(["12s", "4m 5s", "1h 2m", "0s", ""]);
 });
+
+function shownOf(item: ReturnType<typeof transcriptItems>[number]): readonly string[] | string {
+  if (item.kind === "images") {
+    return item.images.map((image) => image.ref);
+  }
+  if (item.kind === "entry") {
+    return (item.entry.images ?? []).map((image) => image.ref);
+  }
+  return item.kind;
+}
+
+it("shows each image once, where it first shows, so a file made and then read isn't drawn again under the reply", {
+  timeout: 1000,
+}, () => {
+  expect.hasAssertions();
+
+  const made = { how: "made", name: "g.png", ref: "f:/x/g.png" } as const;
+  const read = { how: "seen", name: "g.png", ref: "t12.0.0" } as const;
+  const other = { how: "made", name: "h.png", ref: "f:/x/h.png" } as const;
+  const pasted = { how: "seen", name: "pasted image", ref: "t3.1" } as const;
+  const items = transcriptItems({
+    entries: [
+      { ...said("p1", "person", "hacé un png"), images: [pasted] },
+      {
+        ...called("t1", "Bash · python3 g.py", { name: "Bash", status: "ok", summary: "python3 g.py" }),
+        images: [made],
+      },
+      { ...called("t2", "Read · /x/g.png", { name: "Read", status: "ok", summary: "/x/g.png" }), images: [read] },
+      { ...said("a1", "agent", "Listo: /x/g.png y /x/h.png"), images: [made, other] },
+      {
+        ...called("t3", "Read · /x/h.png", { name: "Read", status: "ok", summary: "/x/h.png" }),
+        images: [{ ...read, name: "h.png", ref: "t20.0.0" }],
+      },
+      { ...said("a2", "agent", "La volví a mirar"), images: [{ ...pasted, ref: "t30.1" }] },
+    ],
+    working: false,
+  });
+
+  expect(items.map((item) => shownOf(item))).toStrictEqual([
+    ["t3.1"],
+    "steps",
+    ["f:/x/g.png"],
+    ["f:/x/h.png"],
+    "steps",
+    ["t30.1"],
+  ]);
+});

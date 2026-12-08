@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { SaidEntry } from "./session-items.ts";
 import { SessionImages } from "./session-images.tsx";
 import { TranscriptLine } from "../../design-system/layout.tsx";
+import { signedOf } from "../../format/index.ts";
 import { useMemo } from "react";
 
 const TEXT = { roles: { agent: "Agent", note: "Note", person: "Person", tool: "Tool" } } as const;
@@ -43,17 +44,25 @@ function facedOf(look: EntryLook | null): Faced {
   return { by: look.by, fresh: look.fresh };
 }
 
+function shownOf(entry: SaidEntry): ReturnType<typeof signedOf> {
+  if (entry.role !== "person") {
+    return { signer: null, text: entry.text };
+  }
+  return signedOf(entry.text);
+}
+
 export function SessionEntryLine(props: SessionEntryLineProps): ReactNode {
   const { entry } = props;
   const look = props.look ?? null;
   const label = rolesOf(look)[entry.role];
   const { by, fresh } = facedOf(look);
-  const message = useMemo(() => ({ mentions: NO_MENTIONS, text: entry.text }), [entry.text]);
+  const signed = useMemo(() => shownOf(entry), [entry]);
+  const message = useMemo(() => ({ mentions: NO_MENTIONS, text: signed.text }), [signed.text]);
   if (entry.role !== "agent" && entry.role !== "person") {
     return <TranscriptLine by={by} fresh={fresh} label={label} role={entry.role} text={entry.text} />;
   }
   return (
-    <TranscriptLine by={by} fresh={fresh} label={label} role={entry.role} text={entry.text}>
+    <TranscriptLine by={by} fresh={fresh} label={label} role={entry.role} signer={signed.signer} text={signed.text}>
       <MarkdownText me={props.view.me} message={message} session />
       <SessionImages images={entry.images} place={props.view.place} />
     </TranscriptLine>

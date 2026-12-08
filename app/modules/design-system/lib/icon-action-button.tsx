@@ -22,6 +22,7 @@ export function IconActionButton(parts: IconActionButtonParts): ReactNode {
       aria-expanded={parts.expanded}
       aria-label={parts.label}
       className={classOf(parts.icon)}
+      data-icon-action=""
       disabled={parts.disabled}
       onClick={onClick}
       ref={button}

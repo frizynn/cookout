@@ -23,6 +23,8 @@
  * full spoken name and whether it is in that month, `monthOf(day)` is a day's month, `shiftDays({ day, by })` moves a
  * day by days and `shiftMonths({ day, by })` by months (to the month's last day when it is shorter), and `dayText({ day, today })`
  * writes a day short (`Thu, 26 Nov`), with its year when that isn't today's (`Fri, 1 Jan 2027`).
+ * `signedOf(text)` splits what the board sent a session, signed `[cookout · fran] …` or `[cookout · @fran en #general] …`
+ * so the agent knows who speaks, into its signer and its text; other text has no signer.
  * `transcriptItems({ entries, working })` writes a host session's transcript as its chat draws it: each run of tool
  * calls folds into one item of steps, each with its kind (a command, an edit, a search, a read, the web, an MCP tool,
  * an agent), the name a person reads (`mcp__railway__get-logs` is `Railway · get logs`), what it did, its input and
@@ -30,7 +32,8 @@
  * ended with no result read. A host that sends only a call's one line (`Bash · run the tests`) still names it. Each run
  * of steps knows when it began (the line before it, else its first step) and ended (the line after it, else its last
  * step), and `spanOf({ from, to })` says how long that took ("12s", "4m 5s", "1h 2m"; until now without `to`), never
- * less than none, since a host's clock and the viewer's can differ, and empty when a time can't be read.
+ * less than none, since a host's clock and the viewer's can differ, and empty when a time can't be read. Each image shows once, where it first
+ * shows: a file the session made and then read, or read and then named, is one image, as the host's gallery counts it.
  * This is the web UI's one reader of `Date` and its one clock.
  */
 const DAY = 1;
@@ -294,3 +297,4 @@ export { type Clock, browserClock } from "./lib/browser-clock.ts";
 /** A time in the time zone its host writes it in, such as a hosted agent's: its day, clock, day name, short line and how long ago. */
 export { agoIn, clockIn, dayIn, dayTitleIn, zoneOf } from "./lib/zoned-time.ts";
 export { spanOf, transcriptItems } from "./lib/session-steps.ts";
+export { signedOf } from "./lib/signed-text.ts";

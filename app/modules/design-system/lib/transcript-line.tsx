@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { TranscriptAuthor } from "./transcript-author.tsx";
 import { TranscriptBody } from "./transcript-body.tsx";
+import { TranscriptSigner } from "./transcript-signer.tsx";
 
 const LOOKS = {
   agent: "whitespace-pre-wrap break-words text-[14px] leading-[1.55] text-foreground",
@@ -30,6 +31,7 @@ interface TranscriptLineParts {
   readonly label: string;
   readonly fresh?: boolean;
   readonly by?: TranscriptFace | null;
+  readonly signer?: string | null;
   readonly children?: ReactNode;
 }
 
@@ -55,6 +57,7 @@ export function TranscriptLine(parts: TranscriptLineParts): ReactNode {
       {by !== null && <TranscriptAuthor by={by} />}
       <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
         {by !== null && by.first && <p className="text-[12.5px] font-semibold text-foreground">{by.author}</p>}
+        <TranscriptSigner signer={parts.signer ?? null} />
         <TranscriptBody look={LOOKS[parts.role]} richLook={RICH[parts.role]} text={parts.text}>
           {parts.children}
         </TranscriptBody>

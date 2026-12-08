@@ -1,3 +1,4 @@
+import { DetailsIcon } from "./details-icon.tsx";
 import { ICON_BUTTON } from "./icon-button-style.ts";
 import { PanelIcon } from "./panel-icon.tsx";
 import type { ReactNode } from "react";
@@ -6,6 +7,7 @@ interface PanelToggleParts {
   readonly label: string;
   readonly pressed: boolean;
   readonly onClick: () => void;
+  readonly details?: boolean;
 }
 
 export function PanelToggle(parts: PanelToggleParts): ReactNode {
@@ -19,7 +21,8 @@ export function PanelToggle(parts: PanelToggleParts): ReactNode {
       title={parts.label}
       type="button"
     >
-      <PanelIcon />
+      {parts.details !== true && <PanelIcon />}
+      {parts.details === true && <DetailsIcon />}
     </button>
   );
 }
