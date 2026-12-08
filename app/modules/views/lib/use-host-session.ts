@@ -14,7 +14,7 @@ type ChatStore = BoardStore["calls"]["hostSession"];
 type ChatState = ReturnType<ChatStore["snapshot"]>;
 
 const TEXT = {
-  background: "In background",
+  background: (count: number) => `${String(count)} in background`,
   chat: "Chat",
   done: "Done",
   noOwner: "No owner",
@@ -24,6 +24,7 @@ const TEXT = {
 } as const;
 
 const SEPARATOR = " · ";
+const NONE = 0;
 
 interface SessionTab {
   readonly label: string;
@@ -32,6 +33,7 @@ interface SessionTab {
 }
 
 interface HostSessionView {
+  readonly brief: string;
   readonly listed: ListedHostSession | null;
   readonly folder: string;
   readonly title: string;
@@ -48,7 +50,7 @@ interface HostSessionView {
 type Turn = NonNullable<ChatState["status"]["turn"]>;
 
 const TURNS: Readonly<Record<Turn, string>> = {
-  background: TEXT.background,
+  background: TEXT.done,
   idle: TEXT.done,
   waiting: TEXT.waiting,
   working: TEXT.working,
@@ -59,22 +61,35 @@ function turnOf(listed: ListedHostSession, chat: ChatState): Turn {
   if (turn !== null) {
     return turn;
   }
-  if (listed.activity === "background") {
-    return "background";
-  }
   if (listed.state === "done") {
     return "idle";
   }
   return listed.state;
 }
 
+function briefOf(listed: ListedHostSession | null, chat: ChatState): string {
+  if (listed === null) {
+    return "";
+  }
+  return TURNS[turnOf(listed, chat)];
+}
+
+function backgroundOf(listed: ListedHostSession, chat: ChatState): readonly string[] {
+  const running = (chat.status.tasks ?? []).length;
+  const count = Math.max(running, listed.background ?? NONE);
+  if (count === NONE) {
+    return [];
+  }
+  return [TEXT.background(count)];
+}
+
 function stateShown(listed: ListedHostSession, chat: ChatState): string {
-  const shown = TURNS[turnOf(listed, chat)];
+  const shown = [briefOf(listed, chat), ...backgroundOf(listed, chat)];
   const waitingFor = chat.status.waitingFor ?? null;
   if (turnOf(listed, chat) === "waiting" && waitingFor !== null) {
-    return `${shown}${SEPARATOR}${waitingFor}`;
+    shown.push(waitingFor);
   }
-  return shown;
+  return shown.join(SEPARATOR);
 }
 
 function displayOf(owner: string, identities: readonly Identity[]): string {
@@ -140,6 +155,7 @@ function useSessionOf(route: SessionRoute, place: ChatPlace): HostSessionView {
     const owner = ownerOf(listed, identities);
     return {
       ...shownOf(listed, session, chat),
+      brief: briefOf(listed, chat),
       chat,
       listed,
       me,

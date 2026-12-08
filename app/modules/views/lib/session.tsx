@@ -22,7 +22,7 @@ export function SessionView(props: SessionViewProps): ReactNode {
   const panel = useSessionPanel({ keymap, layout, route });
   return (
     <Pane shown={`${route.host}/${route.session}`}>
-      <PaneHeader description={view.folder} note={view.note} sans title={view.title}>
+      <PaneHeader brief={view.brief} description={view.folder} note={view.note} sans title={view.title}>
         <PaneTabLinks label={TEXT.tabs} tabs={view.tabs} />
         <SessionHeaderTools layout={layout} open={panel.open} route={route} view={view} />
       </PaneHeader>

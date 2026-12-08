@@ -12284,7 +12284,7 @@ return errors === 0;
 validate30.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 export const isListHostSessionsResponse = validate31;
-const schema67 = {"type":"object","properties":{"hostSessions":{"type":"array","items":{"type":"object","properties":{"avatar":{"type":"string","minLength":0,"maxLength":2048},"description":{"type":"string","minLength":0,"maxLength":300},"kind":{"type":"string","enum":["hosted","maker"]},"notices":{"type":"string","minLength":0,"maxLength":300},"paused":{"type":"boolean"},"posted":{"type":"string","minLength":0,"maxLength":2000},"team":{"type":"boolean"},"activity":{"type":"string","enum":["background"]},"agent":{"$ref":"#/$defs/IdentityName"},"folder":{"type":"string","minLength":1,"maxLength":1024},"group":{"type":"string","minLength":1,"maxLength":120},"id":{"$ref":"#/$defs/HostSessionId"},"name":{"type":"string","minLength":1,"maxLength":120},"owner":{"$ref":"#/$defs/IdentityName"},"sessionUrl":{"type":"string"},"state":{"type":"string","enum":["working","waiting","done"]},"host":{"type":"string","minLength":1,"maxLength":253},"reportedAt":{"$ref":"#/$defs/IsoTime"},"reportedBy":{"$ref":"#/$defs/IdentityName"}},"required":["id","name","state","host","reportedAt","reportedBy"],"additionalProperties":true}}},"required":["hostSessions"],"additionalProperties":true,"$defs":{"IdentityName":{"type":"string","pattern":"^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"},"HostSessionId":{"type":"string","minLength":1,"maxLength":64},"IsoTime":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"}}};
+const schema67 = {"type":"object","properties":{"hostSessions":{"type":"array","items":{"type":"object","properties":{"avatar":{"type":"string","minLength":0,"maxLength":2048},"description":{"type":"string","minLength":0,"maxLength":300},"kind":{"type":"string","enum":["hosted","maker"]},"notices":{"type":"string","minLength":0,"maxLength":300},"paused":{"type":"boolean"},"posted":{"type":"string","minLength":0,"maxLength":2000},"team":{"type":"boolean"},"agent":{"$ref":"#/$defs/IdentityName"},"background":{"type":"integer","minimum":1,"maximum":200},"folder":{"type":"string","minLength":1,"maxLength":1024},"group":{"type":"string","minLength":1,"maxLength":120},"id":{"$ref":"#/$defs/HostSessionId"},"name":{"type":"string","minLength":1,"maxLength":120},"owner":{"$ref":"#/$defs/IdentityName"},"sessionUrl":{"type":"string"},"state":{"type":"string","enum":["working","waiting","done"]},"host":{"type":"string","minLength":1,"maxLength":253},"reportedAt":{"$ref":"#/$defs/IsoTime"},"reportedBy":{"$ref":"#/$defs/IdentityName"}},"required":["id","name","state","host","reportedAt","reportedBy"],"additionalProperties":true}}},"required":["hostSessions"],"additionalProperties":true,"$defs":{"IdentityName":{"type":"string","pattern":"^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"},"HostSessionId":{"type":"string","minLength":1,"maxLength":64},"IsoTime":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"}}};
 const schema68 = {"type":"string","pattern":"^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"};
 const schema69 = {"type":"string","minLength":1,"maxLength":64};
 const schema71 = {"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"};
@@ -12474,30 +12474,13 @@ else {
 var valid2 = true;
 }
 if(valid2){
-if(data1.activity !== undefined){
-let data9 = data1.activity;
-const _errs21 = errors;
-if(typeof data9 !== "string"){
-validate31.errors = [{instancePath:instancePath+"/hostSessions/" + i0+"/activity",schemaPath:"#/properties/hostSessions/items/properties/activity/type",keyword:"type",params:{type: "string"},message:"must be string"}];
-return false;
-}
-if(!(data9 === "background")){
-validate31.errors = [{instancePath:instancePath+"/hostSessions/" + i0+"/activity",schemaPath:"#/properties/hostSessions/items/properties/activity/enum",keyword:"enum",params:{allowedValues: schema67.properties.hostSessions.items.properties.activity.enum},message:"must be equal to one of the allowed values"}];
-return false;
-}
-var valid2 = _errs21 === errors;
-}
-else {
-var valid2 = true;
-}
-if(valid2){
 if(data1.agent !== undefined){
-let data10 = data1.agent;
-const _errs23 = errors;
-const _errs24 = errors;
-if(errors === _errs24){
-if(typeof data10 === "string"){
-if(!pattern6.test(data10)){
+let data9 = data1.agent;
+const _errs21 = errors;
+const _errs22 = errors;
+if(errors === _errs22){
+if(typeof data9 === "string"){
+if(!pattern6.test(data9)){
 validate31.errors = [{instancePath:instancePath+"/hostSessions/" + i0+"/agent",schemaPath:"#/$defs/IdentityName/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"},message:"must match pattern \""+"^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"+"\""}];
 return false;
 }
@@ -12507,7 +12490,34 @@ validate31.errors = [{instancePath:instancePath+"/hostSessions/" + i0+"/agent",s
 return false;
 }
 }
-var valid2 = _errs23 === errors;
+var valid2 = _errs21 === errors;
+}
+else {
+var valid2 = true;
+}
+if(valid2){
+if(data1.background !== undefined){
+let data10 = data1.background;
+const _errs24 = errors;
+if(!(((typeof data10 == "number") && (!(data10 % 1) && !isNaN(data10))) && (isFinite(data10)))){
+validate31.errors = [{instancePath:instancePath+"/hostSessions/" + i0+"/background",schemaPath:"#/properties/hostSessions/items/properties/background/type",keyword:"type",params:{type: "integer"},message:"must be integer"}];
+return false;
+}
+if(errors === _errs24){
+if((typeof data10 == "number") && (isFinite(data10))){
+if(data10 > 200 || isNaN(data10)){
+validate31.errors = [{instancePath:instancePath+"/hostSessions/" + i0+"/background",schemaPath:"#/properties/hostSessions/items/properties/background/maximum",keyword:"maximum",params:{comparison: "<=", limit: 200},message:"must be <= 200"}];
+return false;
+}
+else {
+if(data10 < 1 || isNaN(data10)){
+validate31.errors = [{instancePath:instancePath+"/hostSessions/" + i0+"/background",schemaPath:"#/properties/hostSessions/items/properties/background/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"}];
+return false;
+}
+}
+}
+}
+var valid2 = _errs24 === errors;
 }
 else {
 var valid2 = true;
@@ -85511,7 +85521,7 @@ return errors === 0;
 validate105.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 export const isHostSessionsEvent = validate106;
-const schema1061 = {"type":"object","properties":{"hostSessions":{"type":"array","items":{"type":"object","properties":{"avatar":{"type":"string","minLength":0,"maxLength":2048},"description":{"type":"string","minLength":0,"maxLength":300},"kind":{"type":"string","enum":["hosted","maker"]},"notices":{"type":"string","minLength":0,"maxLength":300},"paused":{"type":"boolean"},"posted":{"type":"string","minLength":0,"maxLength":2000},"team":{"type":"boolean"},"activity":{"type":"string","enum":["background"]},"agent":{"$ref":"#/$defs/IdentityName"},"folder":{"type":"string","minLength":1,"maxLength":1024},"group":{"type":"string","minLength":1,"maxLength":120},"id":{"$ref":"#/$defs/HostSessionId"},"name":{"type":"string","minLength":1,"maxLength":120},"owner":{"$ref":"#/$defs/IdentityName"},"sessionUrl":{"type":"string"},"state":{"type":"string","enum":["working","waiting","done"]},"host":{"type":"string","minLength":1,"maxLength":253},"reportedAt":{"$ref":"#/$defs/IsoTime"},"reportedBy":{"$ref":"#/$defs/IdentityName"}},"required":["id","name","state","host","reportedAt","reportedBy"],"additionalProperties":true}},"type":{"type":"string","enum":["host-sessions"]}},"required":["hostSessions","type"],"additionalProperties":true,"$defs":{"IdentityName":{"type":"string","pattern":"^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"},"HostSessionId":{"type":"string","minLength":1,"maxLength":64},"IsoTime":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"}}};
+const schema1061 = {"type":"object","properties":{"hostSessions":{"type":"array","items":{"type":"object","properties":{"avatar":{"type":"string","minLength":0,"maxLength":2048},"description":{"type":"string","minLength":0,"maxLength":300},"kind":{"type":"string","enum":["hosted","maker"]},"notices":{"type":"string","minLength":0,"maxLength":300},"paused":{"type":"boolean"},"posted":{"type":"string","minLength":0,"maxLength":2000},"team":{"type":"boolean"},"agent":{"$ref":"#/$defs/IdentityName"},"background":{"type":"integer","minimum":1,"maximum":200},"folder":{"type":"string","minLength":1,"maxLength":1024},"group":{"type":"string","minLength":1,"maxLength":120},"id":{"$ref":"#/$defs/HostSessionId"},"name":{"type":"string","minLength":1,"maxLength":120},"owner":{"$ref":"#/$defs/IdentityName"},"sessionUrl":{"type":"string"},"state":{"type":"string","enum":["working","waiting","done"]},"host":{"type":"string","minLength":1,"maxLength":253},"reportedAt":{"$ref":"#/$defs/IsoTime"},"reportedBy":{"$ref":"#/$defs/IdentityName"}},"required":["id","name","state","host","reportedAt","reportedBy"],"additionalProperties":true}},"type":{"type":"string","enum":["host-sessions"]}},"required":["hostSessions","type"],"additionalProperties":true,"$defs":{"IdentityName":{"type":"string","pattern":"^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"},"HostSessionId":{"type":"string","minLength":1,"maxLength":64},"IsoTime":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"}}};
 const schema1062 = {"type":"string","pattern":"^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"};
 const schema1063 = {"type":"string","minLength":1,"maxLength":64};
 const schema1065 = {"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"};
@@ -85701,30 +85711,13 @@ else {
 var valid2 = true;
 }
 if(valid2){
-if(data1.activity !== undefined){
-let data9 = data1.activity;
-const _errs21 = errors;
-if(typeof data9 !== "string"){
-validate106.errors = [{instancePath:instancePath+"/hostSessions/" + i0+"/activity",schemaPath:"#/properties/hostSessions/items/properties/activity/type",keyword:"type",params:{type: "string"},message:"must be string"}];
-return false;
-}
-if(!(data9 === "background")){
-validate106.errors = [{instancePath:instancePath+"/hostSessions/" + i0+"/activity",schemaPath:"#/properties/hostSessions/items/properties/activity/enum",keyword:"enum",params:{allowedValues: schema1061.properties.hostSessions.items.properties.activity.enum},message:"must be equal to one of the allowed values"}];
-return false;
-}
-var valid2 = _errs21 === errors;
-}
-else {
-var valid2 = true;
-}
-if(valid2){
 if(data1.agent !== undefined){
-let data10 = data1.agent;
-const _errs23 = errors;
-const _errs24 = errors;
-if(errors === _errs24){
-if(typeof data10 === "string"){
-if(!pattern6.test(data10)){
+let data9 = data1.agent;
+const _errs21 = errors;
+const _errs22 = errors;
+if(errors === _errs22){
+if(typeof data9 === "string"){
+if(!pattern6.test(data9)){
 validate106.errors = [{instancePath:instancePath+"/hostSessions/" + i0+"/agent",schemaPath:"#/$defs/IdentityName/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"},message:"must match pattern \""+"^[a-z0-9-]{1,64}(?:\\/[a-z0-9-]{1,64})?$"+"\""}];
 return false;
 }
@@ -85734,7 +85727,34 @@ validate106.errors = [{instancePath:instancePath+"/hostSessions/" + i0+"/agent",
 return false;
 }
 }
-var valid2 = _errs23 === errors;
+var valid2 = _errs21 === errors;
+}
+else {
+var valid2 = true;
+}
+if(valid2){
+if(data1.background !== undefined){
+let data10 = data1.background;
+const _errs24 = errors;
+if(!(((typeof data10 == "number") && (!(data10 % 1) && !isNaN(data10))) && (isFinite(data10)))){
+validate106.errors = [{instancePath:instancePath+"/hostSessions/" + i0+"/background",schemaPath:"#/properties/hostSessions/items/properties/background/type",keyword:"type",params:{type: "integer"},message:"must be integer"}];
+return false;
+}
+if(errors === _errs24){
+if((typeof data10 == "number") && (isFinite(data10))){
+if(data10 > 200 || isNaN(data10)){
+validate106.errors = [{instancePath:instancePath+"/hostSessions/" + i0+"/background",schemaPath:"#/properties/hostSessions/items/properties/background/maximum",keyword:"maximum",params:{comparison: "<=", limit: 200},message:"must be <= 200"}];
+return false;
+}
+else {
+if(data10 < 1 || isNaN(data10)){
+validate106.errors = [{instancePath:instancePath+"/hostSessions/" + i0+"/background",schemaPath:"#/properties/hostSessions/items/properties/background/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"}];
+return false;
+}
+}
+}
+}
+var valid2 = _errs24 === errors;
 }
 else {
 var valid2 = true;
