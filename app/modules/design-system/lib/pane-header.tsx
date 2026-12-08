@@ -20,7 +20,7 @@ interface BriefPaneHeaderParts extends PaneHeaderParts {
 
 export function PaneHeader(parts: BriefPaneHeaderParts): ReactNode {
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b px-[18px] max-md:pr-14 max-md:pl-12">
+    <header className="@container flex h-14 shrink-0 items-center gap-3 border-b px-[18px] max-md:pr-14 max-md:pl-12">
       <div className="flex min-w-0 shrink items-baseline gap-3 max-md:flex-col max-md:gap-0">
         <h1
           className={`${fontOf(parts.sans === true)}max-w-full truncate rounded-sm text-[15px] font-semibold`}
@@ -31,7 +31,7 @@ export function PaneHeader(parts: BriefPaneHeaderParts): ReactNode {
         <PaneHeaderNote brief={parts.brief ?? null} note={parts.note ?? null} />
       </div>
       {parts.description !== null && parts.description !== "" && (
-        <p className="min-w-0 grow basis-0 truncate border-l pl-3 text-xs text-muted-foreground max-md:hidden">
+        <p className="min-w-0 grow basis-0 truncate border-l pl-3 text-xs text-muted-foreground max-md:hidden md:@max-2xl:hidden">
           {parts.description}
         </p>
       )}

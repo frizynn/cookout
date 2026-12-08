@@ -5,7 +5,7 @@ interface PaneHeaderNoteParts {
   readonly brief: string | null;
 }
 
-const NOTE = "max-w-full truncate text-xs text-muted-foreground";
+const NOTE = "max-w-full truncate text-xs text-muted-foreground md:@max-lg:hidden";
 
 export function PaneHeaderNote(parts: PaneHeaderNoteParts): ReactNode {
   if (parts.note === null) {
