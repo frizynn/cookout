@@ -1,9 +1,12 @@
 import { FaceChoices, OpenForm } from "../../design-system/layout.tsx";
-import { useCallback, useMemo } from "react";
+import { useCallback, useContext, useMemo } from "react";
 import type { HostedPage } from "../../agent-sessions/hosted-agents.ts";
 import type { HostedView } from "./use-hosted.ts";
+import { LandingContext } from "../../landing/index.ts";
 import { PanelButton } from "../../design-system/agent-page.tsx";
 import type { ReactNode } from "react";
+
+const PENCIL = "[data-avatar-picker]";
 
 const TEXT = { close: "Cerrar", label: "Foto del bot", pick: "Elegí su foto", save: "Guardar" } as const;
 
@@ -17,8 +20,10 @@ export function HostedCardAvatar(props: HostedCardAvatarProps): ReactNode {
   const { store } = view;
   const faces = useMemo(() => (page.avatars ?? []).map((avatar) => avatar.name), [page.avatars]);
   const current = page.settings.avatar ?? "";
+  const { watch } = useContext(LandingContext);
   const handleSubmit = useCallback(
     (fields: Readonly<Record<string, string>>) => {
+      watch(PENCIL);
       const picked = fields["avatar"] ?? "";
       if (picked === "" || picked === current) {
         store.draft(null);
@@ -26,11 +31,12 @@ export function HostedCardAvatar(props: HostedCardAvatarProps): ReactNode {
       }
       store.change({ action: "edit", fields: { avatar: picked } });
     },
-    [current, store],
+    [current, store, watch],
   );
   const handleClose = useCallback(() => {
+    watch(PENCIL);
     store.draft(null);
-  }, [store]);
+  }, [store, watch]);
   return (
     <div className="flex flex-col gap-[6px]">
       <span className="self-end">

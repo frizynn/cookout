@@ -1,4 +1,5 @@
 import { CharacterImage } from "./character-image.tsx";
+import { HOVER_ROW } from "./hover-look.ts";
 import type { ReactNode } from "react";
 
 interface FaceChoiceParts {
@@ -10,7 +11,7 @@ interface FaceChoiceParts {
 export function FaceChoice(parts: FaceChoiceParts): ReactNode {
   return (
     <label
-      className="flex cursor-pointer flex-col items-center gap-[2px] rounded-[10px] border border-transparent p-[4px] text-[11px] text-faint hover:bg-hover has-checked:border-foreground has-checked:text-foreground"
+      className={`${HOVER_ROW} flex cursor-pointer flex-col items-center gap-[2px] rounded-[10px] border border-transparent p-[4px] text-[11px] text-faint has-checked:border-foreground has-checked:text-foreground`}
       title={parts.face}
     >
       <input className="sr-only" defaultChecked={parts.checked} name={parts.name} type="radio" value={parts.face} />

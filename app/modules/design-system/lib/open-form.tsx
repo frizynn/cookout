@@ -1,5 +1,6 @@
 import type { ReactNode, SubmitEvent } from "react";
 import { useCallback, useRef } from "react";
+import { PRESS } from "./hover-look.ts";
 
 interface OpenFormParts {
   readonly label: string;
@@ -42,7 +43,7 @@ export function OpenForm(parts: OpenFormParts): ReactNode {
     >
       {parts.children}
       <button
-        className="self-end rounded-[8px] bg-foreground px-[14px] py-[7px] text-[13px] font-medium text-background disabled:opacity-50"
+        className={`${PRESS} self-end rounded-[8px] bg-foreground px-[14px] py-[7px] text-[13px] font-medium text-background enabled:hover:opacity-85 disabled:opacity-50`}
         disabled={parts.busy}
         type="submit"
       >
