@@ -41,6 +41,24 @@
  *   `TranscriptImages` such a row as its own line, under a run of steps.
  * - `TranscriptGallery` is the folded card at a transcript's end of every image in it, opened by its label, in
  *   `GalleryGroup`s headed by what they are, such as the images the session saw and the ones it made.
+ * - `PanelTab` is a side panel's section tab: an icon, and while pressed its label and any count beside it.
+ * - `ProfileHead` is a side panel's first block: a 48 px character, the name, a muted line, and its actions under them.
+ * - `FactRow` is one line of a card with an icon: a muted label on the left and its value on the right.
+ * - `SettingsCard` is a titled, rounded group of rows, with an optional count beside its title.
+ * - `PanelButton` is a small button with an icon and a label (or only the icon), primary, secondary, quiet or danger.
+ * - `ListRow` is a row of a list that opens what it names: an icon, a title and one muted line, a chevron, and actions
+ *   shown on hover (hidden on a phone, where the opened item holds them).
+ * - `ToggleRow` is a row that turns something on or off at once with a switch; `SwitchRow` a form's row that sends yes or
+ *   no; both an icon, a title, one muted line and, for `SwitchRow`, an optional `tag`.
+ * - `ChoiceCards` is a form's group of cards, one picked, each an icon, a title and one line; `SelectRow` a form's row
+ *   with an icon, a label with an info button and a compact select.
+ * - `LiveForm` is a form whose save button, in a footer that sticks to the panel's bottom, is on only once a field
+ *   changed (or always, while `fresh`); `useLiveValues` (from `live-values.ts`) reads its fields' current text inside it.
+ * - `SplitMeter` is a line of counts with a bar split in their proportions; `BarSparkline` a row of bars, one per day,
+ *   with the first and last day named under them.
+ * - `PanelBack` is a pushed view's header: a back button, a slash and the title; `EditorTabs` a pair of tabs, Edit and
+ *   Preview, and `EditorPane` what shows under one of them; `EditorArea` a file's text box.
+ * - `EmptyState` is a dashed card with an icon, a title, a line and any action under them.
  */
 export { AgentBars } from "./lib/agent-bars.tsx";
 export { AgentChatColumn } from "./lib/agent-chat-column.tsx";
@@ -79,3 +97,21 @@ export { ConversationPicker, type PickedConversation } from "./lib/conversation-
 export { InfoButton } from "./lib/info-button.tsx";
 export { OutgoingLine } from "./lib/outgoing-line.tsx";
 export { ThinkingLine } from "./lib/thinking-line.tsx";
+export { BarSparkline } from "./lib/bar-sparkline.tsx";
+export { ChoiceCards } from "./lib/choice-cards.tsx";
+export { EditorArea } from "./lib/editor-area.tsx";
+export { EditorPane } from "./lib/editor-pane.tsx";
+export { EditorTabs } from "./lib/editor-tabs.tsx";
+export { EmptyState } from "./lib/empty-state.tsx";
+export { FactRow } from "./lib/fact-row.tsx";
+export { ListRow } from "./lib/list-row.tsx";
+export { LiveForm } from "./lib/live-form.tsx";
+export { PanelBack } from "./lib/panel-back.tsx";
+export { PanelButton } from "./lib/panel-button.tsx";
+export { PanelTab } from "./lib/panel-tab.tsx";
+export { ProfileHead } from "./lib/profile-head.tsx";
+export { SelectRow } from "./lib/select-row.tsx";
+export { SettingsCard } from "./lib/settings-card.tsx";
+export { SplitMeter } from "./lib/split-meter.tsx";
+export { SwitchRow } from "./lib/switch-row.tsx";
+export { ToggleRow } from "./lib/toggle-row.tsx";

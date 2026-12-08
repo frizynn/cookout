@@ -1,5 +1,6 @@
 import type { AgentIconName } from "../../design-system/agent-page.tsx";
 import type { HostedPanelSection } from "../../layout/index.ts";
+import type { HostedView } from "./use-hosted.ts";
 
 interface HostedSectionShown {
   readonly id: HostedPanelSection;
@@ -26,4 +27,33 @@ function sectionLabel(id: HostedPanelSection): string {
   return id;
 }
 
-export { HEADER_SECTIONS, HOSTED_SECTIONS, type HostedSectionShown, sectionLabel };
+function memoryCount(view: HostedView): number | null {
+  if (view.memory === null) {
+    return null;
+  }
+  return view.memory.files.length + view.memory.common.length;
+}
+
+function skillsCount(view: HostedView): number | null {
+  if (view.skills === null) {
+    return null;
+  }
+  return view.skills.using.length + view.skills.own.length;
+}
+
+interface Counted {
+  readonly view: HostedView;
+  readonly id: HostedPanelSection;
+}
+
+function countIn({ id, view }: Counted): number | null {
+  if (id === "memory") {
+    return memoryCount(view);
+  }
+  if (id === "skills") {
+    return skillsCount(view);
+  }
+  return null;
+}
+
+export { HEADER_SECTIONS, HOSTED_SECTIONS, type HostedSectionShown, countIn, sectionLabel };

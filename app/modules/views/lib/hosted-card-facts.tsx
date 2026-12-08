@@ -1,6 +1,5 @@
-import { AgentBars, AgentFact, InfoButton } from "../../design-system/agent-page.tsx";
-import { answersOf, channelsOf, levelOf, ownerOf, usageOf } from "./hosted-card-text.ts";
-import { HostedCardState } from "./hosted-card-state.tsx";
+import { FactRow, InfoButton, SettingsCard } from "../../design-system/agent-page.tsx";
+import { answersOf, channelsOf, levelOf } from "./hosted-card-text.ts";
 import type { HostedPage } from "../../agent-sessions/hosted-agents.ts";
 import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
@@ -11,13 +10,11 @@ const TEXT = {
   chat: "Tu chat",
   chatInfo: "Quién ve tu chat",
   chatText: "Tu conversación con el bot es tuya: no la ve nadie más, tampoco su dueño ni un admin.",
-  days: "Corridas por día, los últimos 7 días",
+  heading: "Detalles",
   level: "Nivel",
   levelInfo: "Qué hace solo",
   notices: "Publica",
-  owner: "Dueño",
   private: "Privado",
-  week: "7 días",
 } as const;
 
 interface HostedCardFactsProps {
@@ -28,30 +25,29 @@ interface HostedCardFactsProps {
 export function HostedCardFacts(props: HostedCardFactsProps): ReactNode {
   const { page, view } = props;
   const level = levelOf(view.permissions);
-  const usage = usageOf(view.usage);
   return (
-    <>
-      <AgentFact label={TEXT.owner}>{ownerOf(page)}</AgentFact>
-      <HostedCardState settings={page.settings} view={view} />
-      <AgentFact label={TEXT.answers}>{answersOf(page)}</AgentFact>
-      {typeof page.notices === "string" && <AgentFact label={TEXT.notices}>{page.notices}</AgentFact>}
-      <AgentFact label={TEXT.chat}>
-        {TEXT.private}
-        <InfoButton label={TEXT.chatInfo} text={TEXT.chatText} />
-      </AgentFact>
+    <SettingsCard title={TEXT.heading}>
+      <FactRow icon="chat" label={TEXT.answers}>
+        <span className="truncate">{answersOf(page)}</span>
+      </FactRow>
+      {typeof page.notices === "string" && (
+        <FactRow icon="send" label={TEXT.notices}>
+          <span className="truncate">{page.notices}</span>
+        </FactRow>
+      )}
+      <FactRow icon="hash" label={TEXT.channels}>
+        <span className="truncate">{channelsOf(page.settings)}</span>
+      </FactRow>
       {level !== null && (
-        <AgentFact label={TEXT.level}>
-          {level.title}
+        <FactRow icon="shield" label={TEXT.level}>
+          <span className="truncate">{level.title}</span>
           <InfoButton label={TEXT.levelInfo} text={level.detail} />
-        </AgentFact>
+        </FactRow>
       )}
-      <AgentFact label={TEXT.channels}>{channelsOf(page.settings)}</AgentFact>
-      {view.usage !== null && (
-        <AgentFact label={TEXT.week}>
-          {usage}
-          <AgentBars days={view.usage.days} label={TEXT.days} />
-        </AgentFact>
-      )}
-    </>
+      <FactRow icon="lock" label={TEXT.chat}>
+        <span className="truncate">{TEXT.private}</span>
+        <InfoButton label={TEXT.chatInfo} text={TEXT.chatText} />
+      </FactRow>
+    </SettingsCard>
   );
 }

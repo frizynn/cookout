@@ -1,4 +1,4 @@
-import { AgentLinkButton, AgentSubhead } from "../../design-system/agent-page.tsx";
+import { AgentSubhead, PanelButton, SettingsCard } from "../../design-system/agent-page.tsx";
 import type { HostedPage } from "../../agent-sessions/hosted-agents.ts";
 import { HostedSettingsForm } from "./hosted-settings-form.tsx";
 import type { HostedView } from "./use-hosted.ts";
@@ -30,17 +30,19 @@ export function HostedCardRole(props: HostedCardRoleProps): ReactNode {
     store.draft(null);
   }, [store]);
   return (
-    <>
+    <div className="flex flex-col gap-[6px]">
       <AgentSubhead title={TEXT.heading}>
-        {!editing && <AgentLinkButton onClick={handleEdit}>{TEXT.edit}</AgentLinkButton>}
-        {editing && <AgentLinkButton onClick={handleClose}>{TEXT.close}</AgentLinkButton>}
+        {!editing && <PanelButton icon="pencil" label={TEXT.edit} onClick={handleEdit} tone="quiet" />}
+        {editing && <PanelButton icon="close" label={TEXT.close} onClick={handleClose} tone="quiet" />}
       </AgentSubhead>
       {!editing && (
-        <p className="truncate text-[13px] text-muted-foreground" title={page.settings.description}>
-          {shownOf(page.settings.description)}
-        </p>
+        <SettingsCard title="">
+          <p className="line-clamp-6 px-[10px] py-[8px] text-[13px] leading-[1.55] text-pretty whitespace-pre-line text-muted-foreground">
+            {shownOf(page.settings.description)}
+          </p>
+        </SettingsCard>
       )}
       {editing && <HostedSettingsForm key={view.state.changed} page={page} view={view} />}
-    </>
+    </div>
   );
 }

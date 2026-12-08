@@ -1,34 +1,20 @@
-import { FormSegments, FormSelect, FormToggle, OpenForm } from "../../design-system/layout.tsx";
+import { LiveForm, SelectRow, SettingsCard } from "../../design-system/agent-page.tsx";
+import { HostedLevelCards } from "./hosted-level-cards.tsx";
 import type { HostedPermissions } from "../../agent-sessions/hosted-agents.ts";
+import { HostedToolRows } from "./hosted-tool-rows.tsx";
 import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
+import { TOOL } from "./hosted-permission-summary.ts";
 import { useCallback } from "react";
 
 const TEXT = {
-  computer: "Computadora: ninguna, una propia o una compartida, cada una aislada",
+  computer: "Computadora",
+  computerInfo: "Ninguna, una propia o una compartida. Cada una corre aislada del resto.",
   label: "Permisos",
-  level: "Cuánto hace solo",
-  levelHint:
-    "Sólo lectura nunca escribe, aunque tenga una herramienta que escribe. Preguntar antes espera tu sí en su chat. Solo actúa sin preguntar.",
-  reads: "Sólo lee.",
-  save: "Guardar permisos",
-  writes: "Escribe: en Preguntar antes, te pregunta cada vez.",
+  place: "Dónde corre",
+  save: "Guardar",
+  tools: "Herramientas",
 } as const;
-
-const LEVELS = [
-  { label: "Sólo lectura", value: "read" },
-  { label: "Preguntar antes", value: "ask" },
-  { label: "Actuar solo", value: "act" },
-] as const;
-
-const TOOL = "tool:";
-
-function hintOf(writes: boolean): string {
-  if (writes) {
-    return TEXT.writes;
-  }
-  return TEXT.reads;
-}
 
 function toolsOf(values: Readonly<Record<string, string>>): string {
   return Object.keys(values)
@@ -56,23 +42,21 @@ export function HostedPermissionsForm(props: HostedPermissionsFormProps): ReactN
     [store],
   );
   return (
-    <OpenForm busy={view.state.busy} label={TEXT.label} onSubmit={handleSubmit} submit={TEXT.save}>
-      <FormSegments choices={LEVELS} hint={TEXT.levelHint} label={TEXT.level} name="level" value={permissions.level} />
-      {permissions.toolChoices.map((tool) => (
-        <FormToggle
-          hint={hintOf(tool.writes)}
-          key={tool.name}
-          label={tool.title}
-          name={`${TOOL}${tool.name}`}
-          on={permissions.tools.includes(tool.name)}
+    <LiveForm busy={view.state.busy} label={TEXT.label} onSubmit={handleSubmit} submit={TEXT.save}>
+      <HostedLevelCards permissions={permissions} />
+      <SettingsCard count={permissions.toolChoices.length} title={TEXT.tools}>
+        <HostedToolRows permissions={permissions} />
+      </SettingsCard>
+      <SettingsCard title={TEXT.place}>
+        <SelectRow
+          choices={permissions.computerChoices}
+          icon="computer"
+          info={TEXT.computerInfo}
+          label={TEXT.computer}
+          name="computer"
+          value={permissions.computer}
         />
-      ))}
-      <FormSelect
-        choices={permissions.computerChoices}
-        label={TEXT.computer}
-        name="computer"
-        value={permissions.computer}
-      />
-    </OpenForm>
+      </SettingsCard>
+    </LiveForm>
   );
 }
