@@ -63,4 +63,4 @@ async function drawnSvg(request: DrawRequest): Promise<string | null> {
   }
 }
 
-export { drawnSvg, type DrawRequest };
+export { drawnSvg };

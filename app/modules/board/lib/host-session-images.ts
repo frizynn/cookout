@@ -221,4 +221,4 @@ function createHostSessionImages(client: AskClient): SessionImagesStore {
   };
 }
 
-export { createHostSessionImages, type GalleryShown, type ImageAt, type ImageShown, type SessionImagesStore };
+export { createHostSessionImages, type SessionImagesStore };
