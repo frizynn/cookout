@@ -11,6 +11,7 @@ const TEXT = {
   hint: "Enter manda · Shift+Enter, otra línea · Privada: la ven sólo vos y el bot",
   label: (name: string) => `Escribile a ${name}`,
   send: "Enviar",
+  stop: "Parar",
 } as const;
 
 const IMAGES = {
@@ -22,6 +23,13 @@ const IMAGES = {
 const NONE = 0;
 
 const NO_CHIPS: readonly string[] = [];
+
+function stopOf(working: boolean, stop: () => void): (() => void) | null {
+  if (!working) {
+    return null;
+  }
+  return stop;
+}
 
 interface HostedChatActionsProps {
   readonly view: HostedView;
@@ -55,8 +63,10 @@ export function HostedChatActions(props: HostedChatActionsProps): ReactNode {
         images={images}
         label={label}
         onSend={handleSend}
+        onStop={stopOf(chat.working, store.stop)}
         placeholder={TEXT.label(view.title)}
         send={TEXT.send}
+        stop={TEXT.stop}
       />
     </>
   );

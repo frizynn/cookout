@@ -3,17 +3,26 @@ import { OutgoingLine } from "../../design-system/agent-page.tsx";
 import type { ReactNode } from "react";
 import { useCallback } from "react";
 
-const TEXT = { drop: "Descartar", failed: "No se mandó.", retry: "Reintentar", sending: "Enviando…" } as const;
+const TEXT = {
+  drop: "Descartar",
+  failed: "No se mandó.",
+  refused: (why: string) => `No se mandó: ${why}`,
+  retry: "Reintentar",
+  sending: "Enviando…",
+} as const;
 
 interface HostedOutgoingProps {
   readonly chat: HostSessionView;
 }
 
-function statusOf(failed: boolean): string {
-  if (failed) {
+function statusOf(chat: HostSessionView["chat"]): string {
+  if (chat.outgoing === null || !chat.outgoing.failed) {
+    return TEXT.sending;
+  }
+  if (chat.sendRefusal === null) {
     return TEXT.failed;
   }
-  return TEXT.sending;
+  return TEXT.refused(chat.sendRefusal.message);
 }
 
 export function HostedOutgoing(props: HostedOutgoingProps): ReactNode {
@@ -29,7 +38,7 @@ export function HostedOutgoing(props: HostedOutgoingProps): ReactNode {
     return null;
   }
   return (
-    <OutgoingLine failed={outgoing.failed} status={statusOf(outgoing.failed)} text={outgoing.text}>
+    <OutgoingLine failed={outgoing.failed} status={statusOf(chat)} text={outgoing.text}>
       {outgoing.failed && (
         <button className="font-medium underline" onClick={handleRetry} type="button">
           {TEXT.retry}
