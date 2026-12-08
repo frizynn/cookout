@@ -99,6 +99,10 @@ export function inProfile(): Region {
   return regionOf(() => screen.getByRole("complementary", { name: "Profile" }));
 }
 
+export function inHostedPanel(section: string): Region {
+  return regionOf(() => screen.getByRole("complementary", { name: section }));
+}
+
 export function inTopBar(): Region {
   return regionOf(() => screen.getByRole("banner", { name: "Top bar" }));
 }

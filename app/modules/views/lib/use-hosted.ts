@@ -61,6 +61,7 @@ interface HostedView extends HostedParts {
   readonly store: PagesStore;
   readonly face: string;
   readonly zone: string;
+  readonly editable: boolean;
 }
 
 const OPTIONAL = ["tasks", "memory", "skills", "permissions", "activity"] as const;
@@ -188,6 +189,19 @@ function faceOf(listed: ListedHostSession | null, page: HostedPage | null, agent
   return [pageFace(page), listedFace(listed)].find((face) => face !== "") ?? agent;
 }
 
+interface Editing {
+  readonly listed: ListedHostSession | null;
+  readonly identities: readonly Identity[];
+  readonly me: string | null;
+}
+
+function editableBy({ identities, listed, me }: Editing): boolean {
+  if (listed === null || me === null) {
+    return false;
+  }
+  return listed.owner === me || identities.some((each) => each.name === me && each.admin);
+}
+
 function zoneIn(page: HostedPage | null): string {
   if (page === null) {
     return zoneOf("");
@@ -222,6 +236,13 @@ function noteOf({ identities, listed, page }: NoteOf): string {
   return parts.join(SEPARATOR);
 }
 
+function meOf(session: ReturnType<BoardStore["session"]["snapshot"]>): string | null {
+  if (session.status !== "logged-in") {
+    return null;
+  }
+  return session.identity.name;
+}
+
 function useHosted(route: HostedRoute): HostedView {
   const board = useBoardStore();
   const store = board.calls.hosted;
@@ -230,12 +251,14 @@ function useHosted(route: HostedRoute): HostedView {
   const state = useSyncExternalStore(subscribe, store.snapshot);
   const sessions = useSyncExternalStore(board.subscribeShowing("hostSessions"), () => board.snapshot().hostSessions);
   const identities = useSyncExternalStore(board.subscribeShowing("identities"), () => identityList(board.snapshot()));
+  const me = useSyncExternalStore(board.session.subscribe, () => meOf(board.session.snapshot()));
   return useMemo(() => {
     const listed = sessions.find((found) => found.host === host && found.id === agent) ?? null;
     const maker = isMaker(listed);
     return {
       ...namedOf(listed, agent),
       ...partsOf(state.page),
+      editable: editableBy({ identities, listed, me }),
       face: faceOf(listed, state.page, agent),
       listed,
       maker,
@@ -247,7 +270,7 @@ function useHosted(route: HostedRoute): HostedView {
       tabs: tabsOf(route, shownSections(state.page, maker)),
       zone: zoneIn(state.page),
     };
-  }, [agent, host, identities, route, sessions, state, store]);
+  }, [agent, host, identities, me, route, sessions, state, store]);
 }
 
 export { type HostedFile, type HostedView, useHosted };

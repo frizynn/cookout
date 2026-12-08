@@ -16,7 +16,7 @@ interface HostedPagesStore {
   readonly cancel: () => void;
   readonly edit: (name: string | null) => void;
   readonly refresh: () => void;
-  readonly draft: (form: "file" | "settings" | "skill" | "task" | null) => void;
+  readonly draft: (form: "avatar" | "file" | "name" | "settings" | "skill" | "task" | null) => void;
 }
 
 interface Paging {

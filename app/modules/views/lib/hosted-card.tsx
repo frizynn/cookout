@@ -1,3 +1,4 @@
+import { HostedCardAvatar } from "./hosted-card-avatar.tsx";
 import { HostedCardFacts } from "./hosted-card-facts.tsx";
 import { HostedCardHead } from "./hosted-card-head.tsx";
 import { HostedCardRole } from "./hosted-card-role.tsx";
@@ -19,6 +20,7 @@ export function HostedCard(props: HostedCardProps): ReactNode {
   return (
     <div className="flex flex-col gap-[18px]">
       <HostedCardHead page={page} view={view} />
+      {view.state.drafting === "avatar" && <HostedCardAvatar page={page} view={view} />}
       <HostedCardFacts page={page} view={view} />
       <HostedCardUsage view={view} />
       <HostedCardTasks view={view} />

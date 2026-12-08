@@ -6,6 +6,7 @@ import { StatusPill } from "../../design-system/layout.tsx";
 import { ownerOf } from "./hosted-card-text.ts";
 import { stateOf } from "./hosted-state.ts";
 import { useCallback } from "react";
+import { useHostedHead } from "./use-hosted-head.ts";
 
 const TEXT = {
   delete: "Borrar el bot",
@@ -28,6 +29,7 @@ export function HostedCardHead(props: HostedCardHeadProps): ReactNode {
   const { store } = view;
   const { settings } = page;
   const state = stateOf(view);
+  const edits = useHostedHead({ faces: (page.avatars ?? []).length, name: settings.name, view });
   const handlePause = useCallback(() => {
     store.change({ action: "pause", fields: EMPTY });
   }, [store]);
@@ -38,7 +40,14 @@ export function HostedCardHead(props: HostedCardHeadProps): ReactNode {
     store.confirm({ change: { action: "delete", fields: EMPTY }, question: TEXT.deleteQuestion(settings.name) });
   }, [settings.name, store]);
   return (
-    <ProfileHead face={view.face} name={settings.name} note={TEXT.owner(ownerOf(page))}>
+    <ProfileHead
+      avatarEdit={edits.avatarEdit}
+      face={view.face}
+      name={settings.name}
+      nameEdit={edits.nameEdit}
+      nameField={edits.nameField}
+      note={TEXT.owner(ownerOf(page))}
+    >
       <StatusPill label={state.label} tone={state.tone} />
       <span className="flex-1" />
       {settings.paused && (

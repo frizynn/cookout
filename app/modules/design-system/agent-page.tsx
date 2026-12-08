@@ -45,7 +45,10 @@
  * - `TranscriptGallery` is the folded card at a transcript's end of every image in it, opened by its label, in
  *   `GalleryGroup`s headed by what they are, such as the images the session saw and the ones it made.
  * - `PanelTab` is a side panel's section tab: an icon, and while pressed its label and any count beside it.
- * - `ProfileHead` is a side panel's first block: a 48 px character, the name, a muted line, and its actions under them.
+ * - `ProfileHead` is a side panel's first block: a 48 px character, the name, a muted line, and its actions under them;
+ *   given `avatarEdit`, a pencil on the character calls its `onEdit`, and given `nameEdit`, a pencil beside the name calls
+ *   its `onEdit`, both shown on hover or focus (always on a narrow screen); given `nameField`, the name is edited in place,
+ *   as `WhoCard`'s is.
  * - `FactRow` is one line of a card with an icon: a muted label on the left and its value on the right.
  * - `SettingsCard` is a titled, rounded group of rows, with an optional count beside its title.
  * - `PanelButton` is a small button with an icon and a label (or only the icon), primary, secondary, quiet or danger.
