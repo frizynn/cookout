@@ -1,6 +1,7 @@
 import type { HostSessionImageType, HostSessionSentImage } from "../../agent-sessions/host-session-images.ts";
 
 const BUDGET = 640_000;
+const PER_IMAGE = 240_000;
 const LONGEST = 2000;
 const QUALITY = 0.85;
 const SHRINK = 0.75;
@@ -84,7 +85,7 @@ async function sentOne(image: Blob, share: number): Promise<HostSessionSentImage
 }
 
 export async function sentImages(images: readonly Blob[]): Promise<HostSessionSentImage[]> {
-  const share = Math.floor(BUDGET / Math.max(ONE, images.length));
+  const share = Math.min(PER_IMAGE, Math.floor(BUDGET / Math.max(ONE, images.length)));
   const sent = await Promise.all(
     images.map(async (image) => {
       const one = await sentOne(image, share);
