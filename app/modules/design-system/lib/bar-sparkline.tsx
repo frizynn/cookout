@@ -7,9 +7,9 @@ interface BarSparklineParts {
   readonly last: string;
 }
 
-const HEIGHT = 44;
+const HEIGHT = 40;
 const WIDTH = 100;
-const GAP = 0.3;
+const GAP = 0.55;
 const FLOOR = 2;
 const NONE = 0;
 const ONE = 1;
@@ -47,7 +47,7 @@ export function BarSparkline(parts: BarSparklineParts): ReactNode {
     <figure className="flex flex-col gap-[6px]">
       <svg
         aria-label={parts.label}
-        className="h-[44px] w-full"
+        className="h-[40px] w-full"
         preserveAspectRatio="none"
         role="img"
         viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}

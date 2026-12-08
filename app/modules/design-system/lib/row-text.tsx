@@ -16,16 +16,18 @@ function titleLook(mono: boolean): string {
 
 export function RowText(parts: RowTextParts): ReactNode {
   return (
-    <span className="flex min-w-0 flex-1 flex-col">
-      <span className="flex min-w-0 items-center gap-[6px]">
-        <span className={titleLook(parts.mono === true)}>{parts.title}</span>
-        {parts.children}
+    <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+      <span className={titleLook(parts.mono === true)} title={parts.title}>
+        {parts.title}
       </span>
-      {parts.detail !== "" && (
-        <span className="truncate text-[12px] leading-[1.4] text-faint tabular-nums" title={parts.detail}>
-          {parts.detail}
-        </span>
-      )}
+      <span className="flex min-w-0 items-center gap-[6px] text-[12px] leading-[1.4] text-faint tabular-nums empty:hidden">
+        {parts.children}
+        {parts.detail !== "" && (
+          <span className="min-w-0 truncate" title={parts.detail}>
+            {parts.detail}
+          </span>
+        )}
+      </span>
     </span>
   );
 }
