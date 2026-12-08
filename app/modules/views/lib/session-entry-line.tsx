@@ -9,20 +9,53 @@ const TEXT = { roles: { agent: "Agent", note: "Note", person: "Person", tool: "T
 
 const NO_MENTIONS: readonly never[] = [];
 
+type Roles = Readonly<Record<SaidEntry["role"], string>>;
+
+interface EntryLook {
+  readonly roles: Roles;
+  readonly fresh: boolean;
+  readonly by: { readonly author: string; readonly face: string; readonly first: boolean };
+}
+
 interface SessionEntryLineProps {
   readonly entry: SaidEntry;
   readonly view: HostSessionView;
+  readonly look?: EntryLook;
+  readonly children?: ReactNode;
+}
+
+function rolesOf(look: EntryLook | null): Roles {
+  if (look === null) {
+    return TEXT.roles;
+  }
+  return look.roles;
+}
+
+interface Faced {
+  readonly by: EntryLook["by"] | null;
+  readonly fresh: boolean;
+}
+
+function facedOf(look: EntryLook | null): Faced {
+  if (look === null) {
+    return { by: null, fresh: false };
+  }
+  return { by: look.by, fresh: look.fresh };
 }
 
 export function SessionEntryLine(props: SessionEntryLineProps): ReactNode {
   const { entry } = props;
+  const look = props.look ?? null;
+  const label = rolesOf(look)[entry.role];
+  const { by, fresh } = facedOf(look);
   const message = useMemo(() => ({ mentions: NO_MENTIONS, text: entry.text }), [entry.text]);
   if (entry.role !== "agent" && entry.role !== "person") {
-    return <TranscriptLine label={TEXT.roles[entry.role]} role={entry.role} text={entry.text} />;
+    return <TranscriptLine by={by} fresh={fresh} label={label} role={entry.role} text={entry.text} />;
   }
   return (
-    <TranscriptLine label={TEXT.roles[entry.role]} role={entry.role} text={entry.text}>
+    <TranscriptLine by={by} fresh={fresh} label={label} role={entry.role} text={entry.text}>
       <MarkdownText me={props.view.me} message={message} />
+      {props.children}
     </TranscriptLine>
   );
 }

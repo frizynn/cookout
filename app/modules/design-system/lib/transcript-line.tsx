@@ -29,7 +29,7 @@ interface TranscriptLineParts {
   readonly text: string;
   readonly label: string;
   readonly fresh?: boolean;
-  readonly by?: TranscriptFace;
+  readonly by?: TranscriptFace | null;
   readonly children?: ReactNode;
 }
 
