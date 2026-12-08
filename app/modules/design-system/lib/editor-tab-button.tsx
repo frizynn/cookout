@@ -10,7 +10,7 @@ interface EditorTabButtonParts {
 }
 
 const SHAPE =
-  "inline-flex h-[28px] flex-1 items-center justify-center rounded-[7px] px-[12px] text-[12.5px] font-medium transition-transform duration-100 ease-out active:scale-[0.97] max-md:h-[36px] max-md:text-[14px]";
+  "inline-flex h-[28px] flex-1 items-center justify-center rounded-[7px] px-[12px] text-[12.5px] font-medium transition-transform duration-100 ease-out active:scale-[0.97] max-md:h-[40px] max-md:text-[14px]";
 
 function lookOf(shown: boolean): string {
   if (shown) {

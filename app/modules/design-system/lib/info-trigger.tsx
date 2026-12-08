@@ -11,6 +11,7 @@ export function InfoTrigger(parts: InfoTriggerParts): ReactNode {
     <Trigger asChild>
       <button
         aria-label={parts.label}
+        data-info-trigger=""
         className="inline-flex size-5 items-center justify-center rounded-full text-muted-foreground hover:bg-hover hover:text-foreground data-[state=open]:text-foreground max-md:size-8"
         title={parts.label}
         type="button"
