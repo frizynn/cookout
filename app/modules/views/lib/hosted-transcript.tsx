@@ -10,11 +10,11 @@ import { clockIn } from "../../format/index.ts";
 import { useMemo } from "react";
 
 const TEXT = {
-  earlier: "Ver lo anterior",
+  earlier: "Show earlier",
   label: "Chat",
-  roles: { agent: "Bot", note: "Nota", person: "Vos", tool: "Herramienta" },
-  thinking: (name: string) => `${name} está pensando…`,
-  toEnd: "Ir al final",
+  roles: { agent: "Bot", note: "Note", person: "You", tool: "Tool" },
+  thinking: (name: string) => `${name} is thinking…`,
+  toEnd: "Jump to the end",
 } as const;
 
 const FIRST = 0;

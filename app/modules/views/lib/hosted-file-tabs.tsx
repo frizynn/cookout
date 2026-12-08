@@ -3,10 +3,10 @@ import { HostedFilePreview } from "./hosted-file-preview.tsx";
 import type { ReactNode } from "react";
 
 const TEXT = {
-  edit: "Editar",
-  preview: "Vista previa",
-  tabs: "Ver el archivo",
-  text: "Qué dice (Markdown)",
+  edit: "Edit",
+  preview: "Preview",
+  tabs: "View the file",
+  text: "Text (Markdown)",
 } as const;
 
 interface HostedFileTabsProps {

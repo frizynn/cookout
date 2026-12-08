@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { StatusPill } from "../../design-system/layout.tsx";
 import { stateOf } from "./hosted-state.ts";
 
-const TEXT = { tools: "Secciones del bot" } as const;
+const TEXT = { tools: "Bot sections" } as const;
 
 interface HostedHeaderProps {
   readonly view: HostedView;

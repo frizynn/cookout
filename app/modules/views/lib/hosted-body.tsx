@@ -5,7 +5,7 @@ import type { HostedView } from "./use-hosted.ts";
 import { Page } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
 
-const TEXT = { activity: "Actividad", settings: "Nuevo bot" } as const;
+const TEXT = { activity: "Activity", settings: "New bot" } as const;
 
 interface HostedBodyProps {
   readonly view: HostedView;

@@ -7,11 +7,11 @@ import type { ReactNode } from "react";
 import { useCallback } from "react";
 
 const TEXT = {
-  add: "Nueva skill",
-  available: "Catálogo",
-  none: "Ninguna todavía.",
-  own: "Propias",
-  used: "En uso",
+  add: "New skill",
+  available: "Catalog",
+  none: "None yet.",
+  own: "Its own",
+  used: "In use",
 } as const;
 const NONE = 0;
 

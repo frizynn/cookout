@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 import { useHostSession } from "./use-host-session.ts";
 import { useRunRefresh } from "./use-run-refresh.ts";
 
-const TEXT = { notices: "Este bot sólo publica avisos: no conversa." } as const;
+const TEXT = { notices: "This bot only posts notices: it doesn't chat." } as const;
 
 interface HostedChatProps {
   readonly view: HostedView;

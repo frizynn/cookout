@@ -8,16 +8,16 @@ import { useCallback } from "react";
 import { useComposerImages } from "./use-composer-images.ts";
 
 const TEXT = {
-  hint: "Enter manda · Shift+Enter, otra línea · Privada: la ven sólo vos y el bot",
-  label: (name: string) => `Escribile a ${name}`,
-  send: "Enviar",
-  stop: "Parar",
+  hint: "Enter sends · Shift+Enter, new line · Private: only you and the bot see it",
+  label: (name: string) => `Message ${name}`,
+  send: "Send",
+  stop: "Stop",
 } as const;
 
 const IMAGES = {
-  attach: "Adjuntar imágenes",
-  label: "Imágenes para enviar",
-  removeLabel: (name: string) => `Quitar ${name}`,
+  attach: "Attach images",
+  label: "Images to send",
+  removeLabel: (name: string) => `Remove ${name}`,
 } as const;
 
 const NONE = 0;

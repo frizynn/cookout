@@ -5,7 +5,7 @@ import type { HostedView } from "./use-hosted.ts";
 import { PanelBack } from "../../design-system/agent-page.tsx";
 import type { ReactNode } from "react";
 
-const TEXT = { back: "Skills", new: "Skill nueva" } as const;
+const TEXT = { back: "Skills", new: "New skill" } as const;
 
 interface HostedSkillDetailProps {
   readonly view: HostedView;

@@ -6,17 +6,17 @@ import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
 
 const TEXT = {
-  avatar: "Foto",
-  create: "Crear el bot",
-  description: "Qué hace (su rol, las instrucciones que sigue)",
-  handle: "Identificador: minúsculas, números y guiones, como radar-ventas",
-  label: "Ajustes del bot",
-  name: "Nombre",
-  newLabel: "Nuevo bot",
-  replies: "Dónde contesta",
-  save: "Guardar",
-  team: "Bot del equipo",
-  teamHint: "Lo ve todo el tablero y cualquiera le puede hablar, no sólo vos y los admins.",
+  avatar: "Picture",
+  create: "Create bot",
+  description: "What it does (its role, the instructions it follows)",
+  handle: "Handle: lowercase letters, digits and hyphens, like sales-radar",
+  label: "Bot settings",
+  name: "Name",
+  newLabel: "New bot",
+  replies: "Where it answers",
+  save: "Save",
+  team: "Team bot",
+  teamHint: "The whole board sees it and anyone can talk to it, not only you and the admins.",
 } as const;
 
 const DESCRIPTION_ROWS = 5;

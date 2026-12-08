@@ -3,7 +3,7 @@ import { HostedPermissionsForm } from "./hosted-permissions-form.tsx";
 import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
 
-const TEXT = { what: "los permisos" } as const;
+const TEXT = { what: "its permissions" } as const;
 
 interface HostedPermissionsViewProps {
   readonly view: HostedView;

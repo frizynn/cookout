@@ -28,16 +28,16 @@ type PageState = ReturnType<PagesStore["snapshot"]>;
 type HostedFile = NonNullable<PageState["file"]>;
 
 const TEXT = {
-  activity: "Actividad",
+  activity: "Activity",
   chat: "Chat",
-  memory: "Memoria",
-  noOwner: "Equipo",
-  paused: "Pausado",
-  permissions: "Permisos",
-  settings: "Ajustes",
+  memory: "Memory",
+  noOwner: "Team",
+  paused: "Paused",
+  permissions: "Permissions",
+  settings: "Settings",
   skills: "Skills",
-  tasks: "Tareas",
-  working: "Trabajando",
+  tasks: "Tasks",
+  working: "Working",
 } as const;
 
 const SEPARATOR = " · ";

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { SettingsCard } from "../../design-system/agent-page.tsx";
 import { commonDetail } from "./hosted-memory-text.ts";
 
-const TEXT = { common: "De otros bots" } as const;
+const TEXT = { common: "From other bots" } as const;
 
 interface HostedMemoryCommonProps {
   readonly view: HostedView;

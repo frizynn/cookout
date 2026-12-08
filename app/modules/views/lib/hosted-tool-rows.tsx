@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { SwitchRow } from "../../design-system/agent-page.tsx";
 import { TOOL } from "./hosted-permission-summary.ts";
 
-const READS = { label: "Lee", tone: "plain" } as const;
-const WRITES = { label: "Escribe", tone: "warn" } as const;
+const READS = { label: "Reads", tone: "plain" } as const;
+const WRITES = { label: "Writes", tone: "warn" } as const;
 
 function tagOf(writes: boolean): typeof READS | typeof WRITES {
   if (writes) {

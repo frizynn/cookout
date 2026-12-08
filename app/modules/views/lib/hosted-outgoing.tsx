@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 import { useCallback } from "react";
 
 const TEXT = {
-  drop: "Descartar",
-  failed: "No se mandó.",
-  refused: (why: string) => `No se mandó: ${why}`,
-  retry: "Reintentar",
-  sending: "Enviando…",
+  drop: "Discard",
+  failed: "Not sent.",
+  refused: (why: string) => `Not sent: ${why}`,
+  retry: "Retry",
+  sending: "Sending…",
 } as const;
 
 interface HostedOutgoingProps {

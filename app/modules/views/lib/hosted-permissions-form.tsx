@@ -8,12 +8,12 @@ import { TOOL } from "./hosted-permission-summary.ts";
 import { useCallback } from "react";
 
 const TEXT = {
-  computer: "Computadora",
-  computerInfo: "Ninguna, una propia o una compartida. Cada una corre aislada del resto.",
-  label: "Permisos",
-  place: "Dónde corre",
-  save: "Guardar",
-  tools: "Herramientas",
+  computer: "Computer",
+  computerInfo: "None, its own or a shared one. Each runs apart from the rest.",
+  label: "Permissions",
+  place: "Where it runs",
+  save: "Save",
+  tools: "Tools",
 } as const;
 
 function toolsOf(values: Readonly<Record<string, string>>): string {

@@ -2,7 +2,7 @@ import { NavFold, NavHostedRow } from "../../design-system/layout.tsx";
 import type { HostedRow } from "./use-hosted-agents.ts";
 import type { ReactNode } from "react";
 
-const TEXT = { notices: "Avisos automáticos" } as const;
+const TEXT = { notices: "Automatic notices" } as const;
 const NONE = 0;
 
 interface SidebarFoldsProps {

@@ -3,7 +3,7 @@ import { useCallback, useContext, useState } from "react";
 import type { HostedView } from "./use-hosted.ts";
 import { LandingContext } from "../../landing/index.ts";
 
-const TEXT = { avatar: "Editar la foto", field: "Nombre del bot", name: "Editar el nombre" } as const;
+const TEXT = { avatar: "Edit picture", field: "Bot name", name: "Edit name" } as const;
 
 const NONE = 0;
 

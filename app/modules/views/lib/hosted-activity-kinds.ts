@@ -8,12 +8,12 @@ interface ActivityKindShown {
 }
 
 const ACTIVITY_KINDS: Readonly<Record<HostedActivityKind, ActivityKindShown>> = {
-  auto: { icon: "server", tag: "Automático", tone: "auto" },
-  change: { icon: "pencil", tag: "Cambio", tone: "change" },
-  chat: { icon: "chat", tag: "Charla", tone: "chat" },
-  refused: { icon: "slash", tag: "Rechazado", tone: "alert" },
-  run: { icon: "clock", tag: "Programada", tone: "plain" },
-  sent: { icon: "send", tag: "Enviado", tone: "sent" },
+  auto: { icon: "server", tag: "Automatic", tone: "auto" },
+  change: { icon: "pencil", tag: "Change", tone: "change" },
+  chat: { icon: "chat", tag: "Chat", tone: "chat" },
+  refused: { icon: "slash", tag: "Refused", tone: "alert" },
+  run: { icon: "clock", tag: "Scheduled", tone: "plain" },
+  sent: { icon: "send", tag: "Sent", tone: "sent" },
 };
 
 export { ACTIVITY_KINDS };

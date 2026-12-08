@@ -7,12 +7,12 @@ import { agoIn } from "../../format/index.ts";
 import { useMemo } from "react";
 
 const TEXT = {
-  label: "Conversación",
-  many: "mensajes",
-  mine: (name: string) => `Vos y ${name}`,
-  note: "Cada conversación es privada de su persona: de las otras ves cuándo y cuántos mensajes, nunca qué dicen. Nadie más lee la tuya, tampoco el dueño ni un admin.",
-  one: "1 mensaje",
-  theirs: (person: string, name: string) => `${person} y ${name}`,
+  label: "Conversation",
+  many: "messages",
+  mine: (name: string) => `You and ${name}`,
+  note: "Each conversation is private to its person: of the others you see when and how many messages, never what they say. No one else reads yours, not the owner and not an admin.",
+  one: "1 message",
+  theirs: (person: string, name: string) => `${person} and ${name}`,
 } as const;
 
 const SEPARATOR = " · ";

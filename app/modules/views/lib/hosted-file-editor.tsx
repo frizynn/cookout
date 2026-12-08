@@ -7,11 +7,11 @@ import type { ReactNode } from "react";
 import { useCallback } from "react";
 
 const TEXT = {
-  back: "Memoria",
-  edit: (name: string) => `Editar ${name}`,
-  label: "Archivo nuevo de memoria",
-  new: "Archivo nuevo",
-  save: "Guardar",
+  back: "Memory",
+  edit: (name: string) => `Edit ${name}`,
+  label: "New memory file",
+  new: "New file",
+  save: "Save",
 } as const;
 
 interface HostedFileEditorProps {

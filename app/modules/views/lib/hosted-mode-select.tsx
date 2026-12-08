@@ -2,7 +2,7 @@ import { FormSelect } from "../../design-system/layout.tsx";
 import type { HostedSettings } from "../../agent-sessions/hosted-agents.ts";
 import type { ReactNode } from "react";
 
-const TEXT = { mode: "En un canal de este tablero, contesta" } as const;
+const TEXT = { mode: "In a channel of this board, it answers" } as const;
 const NO_CHOICES: readonly [] = [];
 const NONE = 0;
 

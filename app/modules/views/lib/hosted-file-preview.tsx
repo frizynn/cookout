@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useLiveValues } from "../../design-system/live-values.ts";
 import { useMemo } from "react";
 
-const TEXT = { empty: "Nada para mostrar todavía." } as const;
+const TEXT = { empty: "Nothing to show yet." } as const;
 const NO_MENTIONS: readonly [] = [];
 
 export function HostedFilePreview(): ReactNode {

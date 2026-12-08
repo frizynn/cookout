@@ -4,7 +4,7 @@ import { HostedMissing } from "./hosted-missing.tsx";
 import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
 
-const TEXT = { what: "la memoria" } as const;
+const TEXT = { what: "its memory" } as const;
 
 interface HostedMemoryViewProps {
   readonly view: HostedView;

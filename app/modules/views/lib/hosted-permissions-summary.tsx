@@ -6,9 +6,9 @@ import { useLiveValues } from "../../design-system/live-values.ts";
 import { useMemo } from "react";
 
 const TEXT = {
-  alone: "hace solo",
-  asks: "pregunta",
-  never: "nunca",
+  alone: "on its own",
+  asks: "asks",
+  never: "never",
 } as const;
 
 interface HostedPermissionsSummaryProps {

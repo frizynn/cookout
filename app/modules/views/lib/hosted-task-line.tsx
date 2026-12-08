@@ -7,15 +7,15 @@ import { agoIn } from "../../format/index.ts";
 import { useCallback } from "react";
 
 const TEXT = {
-  delete: "Borrar la tarea",
-  edit: "Cambiar la tarea",
-  failing: (count: number) => `falló ${String(count)} seguidas`,
-  last: (when: string) => `última: ${when}`,
-  never: "todavía no corrió",
-  pause: "Pausar la tarea",
-  paused: "pausada",
-  question: (name: string) => `¿Borrar la tarea ${name}?`,
-  resume: "Reanudar la tarea",
+  delete: "Delete task",
+  edit: "Edit task",
+  failing: (count: number) => `failed ${String(count)} in a row`,
+  last: (when: string) => `last: ${when}`,
+  never: "hasn't run yet",
+  pause: "Pause task",
+  paused: "paused",
+  question: (name: string) => `Delete the task ${name}?`,
+  resume: "Resume task",
 } as const;
 
 const SEPARATOR = " · ";

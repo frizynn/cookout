@@ -1,7 +1,7 @@
 const SCOPES = [
-  { label: "Sólo este bot", value: "agent" },
-  { label: "Todos los bots", value: "agents" },
-  { label: "Todos los bots y las sesiones", value: "host" },
+  { label: "Only this bot", value: "agent" },
+  { label: "Every bot", value: "agents" },
+  { label: "Every bot and the sessions", value: "host" },
 ] as const;
 
 function scopeLabel(scope: string): string {

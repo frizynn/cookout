@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { clockIn } from "../../format/index.ts";
 import { useCallback } from "react";
 
-const TEXT = { undo: "Deshacer este cambio" } as const;
+const TEXT = { undo: "Undo this change" } as const;
 
 const SEPARATOR = " · ";
 const EMPTY = {} as const;

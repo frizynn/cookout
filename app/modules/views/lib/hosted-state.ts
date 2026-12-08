@@ -1,6 +1,6 @@
 import type { HostedView } from "./use-hosted.ts";
 
-const TEXT = { active: "Activo", paused: "Pausado", working: "Trabajando" } as const;
+const TEXT = { active: "Active", paused: "Paused", working: "Working" } as const;
 
 interface HostedStateShown {
   readonly label: string;

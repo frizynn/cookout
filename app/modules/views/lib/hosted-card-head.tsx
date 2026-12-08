@@ -9,12 +9,12 @@ import { useCallback } from "react";
 import { useHostedHead } from "./use-hosted-head.ts";
 
 const TEXT = {
-  delete: "Borrar el bot",
+  delete: "Delete bot",
   deleteQuestion: (name: string) =>
-    `¿Borrar ${name}? Deja de correr y sale de la lista; la Actividad de «Nuevo bot» lo puede traer de vuelta.`,
-  owner: (who: string) => `De ${who}`,
-  pause: "Pausar",
-  resume: "Reanudar",
+    `Delete ${name}? It stops running and leaves the list; the Activity of "New bot" can bring it back.`,
+  owner: (who: string) => `Owned by ${who}`,
+  pause: "Pause",
+  resume: "Resume",
 } as const;
 
 const EMPTY = {} as const;

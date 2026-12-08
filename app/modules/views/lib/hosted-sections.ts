@@ -9,14 +9,14 @@ interface HostedSectionShown {
 }
 
 const HOSTED_SECTIONS: readonly HostedSectionShown[] = [
-  { icon: "card", id: "card", label: "Ficha" },
-  { icon: "file", id: "memory", label: "Memoria" },
+  { icon: "card", id: "card", label: "Overview" },
+  { icon: "file", id: "memory", label: "Memory" },
   { icon: "book", id: "skills", label: "Skills" },
-  { icon: "shield", id: "permissions", label: "Permisos" },
-  { icon: "activity", id: "activity", label: "Actividad" },
+  { icon: "shield", id: "permissions", label: "Permissions" },
+  { icon: "activity", id: "activity", label: "Activity" },
 ];
 
-const CARD_BUTTON = "Ficha del bot";
+const CARD_BUTTON = "Bot overview";
 
 const HEADER_SECTIONS = HOSTED_SECTIONS.filter((section) => section.id !== "card");
 

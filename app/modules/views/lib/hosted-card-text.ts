@@ -2,13 +2,13 @@ import type { HostedPage, HostedPermissions, HostedSettings, HostedUsage } from 
 
 const TEXT = {
   levels: {
-    act: { detail: "Lee y escribe sin preguntar. Lo aprueba un admin.", title: "Actuar solo" },
-    ask: { detail: "Lee solo. Antes de escribir te pide el sí en su chat.", title: "Preguntar antes" },
-    read: { detail: "Lee y analiza. Nunca escribe, aunque tenga una herramienta que escribe.", title: "Sólo lectura" },
+    act: { detail: "Reads and writes without asking. An admin approves it.", title: "Act alone" },
+    ask: { detail: "Reads on its own. Before it writes, it asks for your yes in its chat.", title: "Ask first" },
+    read: { detail: "Reads and analyzes. It never writes, even with a tool that writes.", title: "Read only" },
   },
-  none: "Ninguno",
-  runs: (count: number) => `${String(count)} corridas`,
-  team: "El equipo",
+  none: "None",
+  runs: (count: number) => `${String(count)} runs`,
+  team: "The team",
 } as const;
 
 const SEPARATOR = " · ";

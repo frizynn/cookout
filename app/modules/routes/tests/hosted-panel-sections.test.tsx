@@ -21,11 +21,11 @@ interface Answering {
 }
 
 const ENDS_THE_HOST = "screen";
-const NOTES = "# Notas\n\nLo que aprendió.";
+const NOTES = "# Notes\n\nWhat it learned.";
 
 const PAGE = {
   avatars: [{ name: "Ana", url: "https://example.com/ana.png" }],
-  memory: { common: [], files: [{ bytes: 24, name: "NOTAS.md", shared: false, title: "Notas" }] },
+  memory: { common: [], files: [{ bytes: 24, name: "NOTES.md", shared: false, title: "Notes" }] },
   permissions: {
     computer: "none",
     computerChoices: [
@@ -34,7 +34,7 @@ const PAGE = {
     ],
     level: "read",
     toolChoices: [
-      { name: "git", title: "Leer el código", writes: false },
+      { name: "git", title: "Read the code", writes: false },
       { name: "tracker", title: "Crear tickets", writes: true },
     ],
     tools: [],
@@ -171,8 +171,8 @@ function changes(asked: readonly Readonly<Record<string, unknown>>[]): readonly 
 
 function askBeforeWithBothTools(): void {
   const form = within(document.body);
-  fireEvent.click(form.getByRole("radio", { name: /Preguntar antes/u }));
-  fireEvent.click(form.getByRole("checkbox", { name: /Leer el código/u }));
+  fireEvent.click(form.getByRole("radio", { name: /Ask first/u }));
+  fireEvent.click(form.getByRole("checkbox", { name: /Read the code/u }));
   fireEvent.click(form.getByRole("checkbox", { name: /Crear tickets/u }));
 }
 
@@ -182,15 +182,15 @@ it("a bot's permissions save only once changed, count what it does alone, and se
   expect.hasAssertions();
 
   const asked = await hostedPanel("web-hosted-permissions", "permissions");
-  const form = within(await within(document.body).findByRole("form", { name: "Permisos" }));
-  const save = form.getByRole("button", { name: "Guardar" });
+  const form = within(await within(document.body).findByRole("form", { name: "Permissions" }));
+  const save = form.getByRole("button", { name: "Save" });
   const before = save.hasAttribute("disabled");
   askBeforeWithBothTools();
 
-  expect([before, save.hasAttribute("disabled"), form.getByText("hace solo").textContent]).toStrictEqual([
+  expect([before, save.hasAttribute("disabled"), form.getByText("on its own").textContent]).toStrictEqual([
     true,
     false,
-    "1hace solo",
+    "1on its own",
   ]);
 
   fireEvent.click(save);
@@ -210,17 +210,17 @@ it("a bot's memory file opens in the panel and saves its text, version and wheth
   expect.hasAssertions();
 
   const asked = await hostedPanel("web-hosted-memory", "memory");
-  fireEvent.click(await within(document.body).findByRole("button", { name: "Abrir NOTAS.md" }));
-  const form = within(await within(document.body).findByRole("form", { name: "Editar NOTAS.md" }));
-  fireEvent.click(form.getByRole("checkbox", { name: /Todos los bots lo leen/u }));
-  fireEvent.click(form.getByRole("button", { name: "Guardar" }));
+  fireEvent.click(await within(document.body).findByRole("button", { name: "Open NOTES.md" }));
+  const form = within(await within(document.body).findByRole("form", { name: "Edit NOTES.md" }));
+  fireEvent.click(form.getByRole("checkbox", { name: /Every bot reads it/u }));
+  fireEvent.click(form.getByRole("button", { name: "Save" }));
 
   await waitFor(() => {
     expect(changes(asked)).toContainEqual(
       expect.objectContaining({
         action: "memory-write",
         fields: { shared: "yes", text: NOTES, version: "v1" },
-        target: "NOTAS.md",
+        target: "NOTES.md",
       }),
     );
   });
@@ -237,20 +237,20 @@ it("a catalog skill's switch turns it on for the bot", { timeout: 5000 }, async 
   });
 });
 
-const CARD = "Ficha";
+const CARD = "Overview";
 
 async function renamed(text: string): Promise<void> {
-  fireEvent.click(await inHostedPanel(CARD).findByRole("button", { name: "Editar el nombre" }));
-  const form = within(inHostedPanel(CARD).getByRole("form", { name: "Nombre del bot" }));
+  fireEvent.click(await inHostedPanel(CARD).findByRole("button", { name: "Edit name" }));
+  const form = within(inHostedPanel(CARD).getByRole("form", { name: "Bot name" }));
   fireEvent.change(form.getByRole("textbox"), { target: { value: text } });
   fireEvent.click(form.getByRole("button", { name: "Save" }));
 }
 
 async function pictured(face: string): Promise<void> {
-  fireEvent.click(await inHostedPanel(CARD).findByRole("button", { name: "Editar la foto" }));
-  const faces = within(await inHostedPanel(CARD).findByRole("form", { name: "Foto del bot" }));
+  fireEvent.click(await inHostedPanel(CARD).findByRole("button", { name: "Edit picture" }));
+  const faces = within(await inHostedPanel(CARD).findByRole("form", { name: "Bot picture" }));
   fireEvent.click(faces.getByRole("radio", { name: face }));
-  fireEvent.click(faces.getByRole("button", { name: "Guardar" }));
+  fireEvent.click(faces.getByRole("button", { name: "Save" }));
 }
 
 it("a bot's owner changes its name where it stands and its picture from the pencils in its card", {
@@ -278,10 +278,10 @@ it("a person who neither owns the bot nor is an admin sees no pencil on its pict
   const viewer = await newIdentity({ kind: "human", name: "web-hosted-head-viewer" });
   await hostedPanel("web-hosted-head-other", "card", viewer.client);
   const panel = inHostedPanel(CARD);
-  await panel.findByRole("button", { name: "Pausar" });
+  await panel.findByRole("button", { name: "Pause" });
 
   expect([
-    panel.queryByRole("button", { name: "Editar el nombre" }),
-    panel.queryByRole("button", { name: "Editar la foto" }),
+    panel.queryByRole("button", { name: "Edit name" }),
+    panel.queryByRole("button", { name: "Edit picture" }),
   ]).toStrictEqual([null, null]);
 });

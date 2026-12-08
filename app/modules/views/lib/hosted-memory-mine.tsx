@@ -7,10 +7,10 @@ import { fileDetail } from "./hosted-memory-text.ts";
 import { useCallback } from "react";
 
 const TEXT = {
-  add: "Nuevo archivo",
-  emptyText: "Lo que el bot anota para la próxima corrida aparece acá. También podés escribirle vos.",
-  emptyTitle: "Sin archivos todavía",
-  mine: (count: number) => `Sus archivos · ${String(count)}`,
+  add: "New file",
+  emptyText: "What the bot notes for its next run shows up here. You can write one for it too.",
+  emptyTitle: "No files yet",
+  mine: (count: number) => `Its files · ${String(count)}`,
 } as const;
 const NONE = 0;
 

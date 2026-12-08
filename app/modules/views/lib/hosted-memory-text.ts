@@ -3,7 +3,7 @@ import { agoIn } from "../../format/index.ts";
 
 const TEXT = {
   bytes: (count: number) => `${String(count)} B`,
-  from: (who: string) => `de ${who}`,
+  from: (who: string) => `from ${who}`,
   kilobytes: (count: string) => `${count} KB`,
 } as const;
 

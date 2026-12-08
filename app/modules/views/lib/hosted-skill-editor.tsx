@@ -7,10 +7,10 @@ import type { ReactNode } from "react";
 import { useCallback } from "react";
 
 const TEXT = {
-  create: "Skill propia nueva",
-  edit: (slug: string) => `Editar ${slug}`,
-  save: "Guardar",
-  slug: "Nombre corto: minúsculas, números y guiones",
+  create: "New skill of its own",
+  edit: (slug: string) => `Edit ${slug}`,
+  save: "Save",
+  slug: "Short name: lowercase letters, digits and hyphens",
   text: "SKILL.md",
 } as const;
 

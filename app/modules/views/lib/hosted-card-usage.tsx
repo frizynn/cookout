@@ -6,10 +6,10 @@ import { usageOf } from "./hosted-card-text.ts";
 const ONE = 1;
 
 const TEXT = {
-  days: (count: number) => `Corridas por día, los últimos ${String(count)} días`,
-  first: (count: number) => `hace ${String(count - ONE)} días`,
-  heading: (count: number) => `Uso · ${String(count)} días`,
-  today: "Hoy",
+  days: (count: number) => `Runs per day, the last ${String(count)} days`,
+  first: (count: number) => `${String(count - ONE)} days ago`,
+  heading: (count: number) => `Usage · ${String(count)} days`,
+  today: "Today",
 } as const;
 
 interface HostedCardUsageProps {

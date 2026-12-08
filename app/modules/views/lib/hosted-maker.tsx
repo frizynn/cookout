@@ -3,7 +3,7 @@ import { HostedBody } from "./hosted-body.tsx";
 import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
 
-const TEXT = { tabs: "Secciones" } as const;
+const TEXT = { tabs: "Sections" } as const;
 
 interface HostedMakerProps {
   readonly view: HostedView;

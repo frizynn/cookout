@@ -3,12 +3,12 @@ import type { HostedPermissions } from "../../agent-sessions/hosted-agents.ts";
 import { HostedPermissionsSummary } from "./hosted-permissions-summary.tsx";
 import type { ReactNode } from "react";
 
-const TEXT = { level: "Cuánto hace solo" } as const;
+const TEXT = { level: "How much it does on its own" } as const;
 
 const LEVELS = [
-  { detail: "Lee y analiza. Nunca cambia nada.", icon: "eye", title: "Sólo lectura", value: "read" },
-  { detail: "Te pide el sí en su chat antes de escribir.", icon: "chat", title: "Preguntar antes", value: "ask" },
-  { detail: "Lee y escribe sin preguntar.", icon: "zap", title: "Actuar solo", value: "act" },
+  { detail: "Reads and analyzes. Never changes anything.", icon: "eye", title: "Read only", value: "read" },
+  { detail: "Asks for your yes in its chat before it writes.", icon: "chat", title: "Ask first", value: "ask" },
+  { detail: "Reads and writes without asking.", icon: "zap", title: "Act alone", value: "act" },
 ] as const;
 
 interface HostedLevelCardsProps {

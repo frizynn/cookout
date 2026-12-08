@@ -6,7 +6,7 @@ import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
 import { useMemo } from "react";
 
-const TEXT = { none: "Nada todavía." } as const;
+const TEXT = { none: "Nothing yet." } as const;
 const NONE = 0;
 
 interface ActivityDay {

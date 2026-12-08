@@ -28,8 +28,8 @@ interface Answering {
   readonly stop: object;
 }
 
-const REASON = "Sólo van imágenes PNG, JPEG, GIF o WebP: esa no es una.";
-const STOP_REASON = "Eco está haciendo algo que pidió otra persona: lo para sólo quien lo pidió.";
+const REASON = "Only PNG, JPEG, GIF or WebP images: that one isn't.";
+const STOP_REASON = "Eco is doing something another person asked for: only they can stop it.";
 const STOPPED = { kind: "done" } as const;
 const NOT_STOPPED = { kind: "refused", reason: STOP_REASON } as const;
 const ENDS_THE_HOST = "screen";
@@ -155,11 +155,11 @@ it("a hosted agent's chat says why its host refused a message, not only that it 
   expect.hasAssertions();
 
   await hostedAgent({ agent: "web-hosted-refused", host: "web-hosted-refused-host", state: "done", stop: STOPPED });
-  const box = await inPane().findByRole("textbox", { name: "Escribile a Eco" });
-  fireEvent.change(box, { target: { value: "mirá este dibujo" } });
-  fireEvent.click(await inPane().findByRole("button", { name: "Enviar" }));
+  const box = await inPane().findByRole("textbox", { name: "Message Eco" });
+  fireEvent.change(box, { target: { value: "look at this drawing" } });
+  fireEvent.click(await inPane().findByRole("button", { name: "Send" }));
 
-  await expect(inPane().findByText(`No se mandó: ${REASON}`)).resolves.toBeDefined();
+  await expect(inPane().findByText(`Not sent: ${REASON}`)).resolves.toBeDefined();
 });
 
 it("while a hosted agent works, its chat's Stop beside the box asks its host to stop it", {
@@ -173,7 +173,7 @@ it("while a hosted agent works, its chat's Stop beside the box asks its host to 
     state: "working",
     stop: STOPPED,
   });
-  fireEvent.click(await inPane().findByRole("button", { name: "Parar" }));
+  fireEvent.click(await inPane().findByRole("button", { name: "Stop" }));
 
   await waitFor(() => {
     expect(asked).toContain("stop");
@@ -191,7 +191,7 @@ it("a Stop its host refuses, as another person's run, says why in the hosted age
     state: "working",
     stop: NOT_STOPPED,
   });
-  fireEvent.click(await inPane().findByRole("button", { name: "Parar" }));
+  fireEvent.click(await inPane().findByRole("button", { name: "Stop" }));
 
   await expect(alertSaying(STOP_REASON)).resolves.toBeDefined();
 });

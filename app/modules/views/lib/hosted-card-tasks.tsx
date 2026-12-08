@@ -7,9 +7,9 @@ import type { ReactNode } from "react";
 import { useCallback } from "react";
 
 const TEXT = {
-  heading: (count: number) => `Tareas · ${String(count)}`,
-  new: "Nueva tarea",
-  none: "Sin tareas programadas.",
+  heading: (count: number) => `Tasks · ${String(count)}`,
+  new: "New task",
+  none: "No scheduled tasks.",
 } as const;
 
 const NONE = 0;

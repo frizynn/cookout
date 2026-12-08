@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 import { useCallback } from "react";
 
 const TEXT = {
-  delete: "Borrar el archivo",
-  open: (name: string) => `Abrir ${name}`,
-  question: (name: string) => `¿Borrar ${name} de su memoria?`,
+  delete: "Delete file",
+  open: (name: string) => `Open ${name}`,
+  question: (name: string) => `Delete ${name} from its memory?`,
 } as const;
 
 const EMPTY = {} as const;

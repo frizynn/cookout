@@ -5,7 +5,7 @@ import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
 import { useCallback } from "react";
 
-const TEXT = { close: "Cerrar", edit: "Editar", empty: "Sin instrucciones todavía.", heading: "Qué hace" } as const;
+const TEXT = { close: "Close", edit: "Edit", empty: "No instructions yet.", heading: "What it does" } as const;
 
 interface HostedCardRoleProps {
   readonly view: HostedView;

@@ -2,7 +2,7 @@ import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
 
 const TEXT = {
-  lead: "El bot cambió este archivo mientras lo editabas. El cuadro tiene ahora su versión nueva; tu texto no se guardó:",
+  lead: "The bot changed this file while you were editing it. The box now has its new version; your text wasn't saved:",
 } as const;
 
 interface HostedConflictProps {

@@ -7,7 +7,7 @@ import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
 import { sectionLabel } from "./hosted-sections.ts";
 
-const TEXT = { close: "Cerrar el panel" } as const;
+const TEXT = { close: "Close panel" } as const;
 
 interface HostedPanelProps {
   readonly view: HostedView;

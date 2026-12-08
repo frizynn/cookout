@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 
 const PENCIL = "[data-avatar-picker]";
 
-const TEXT = { close: "Cerrar", label: "Foto del bot", pick: "Elegí su foto", save: "Guardar" } as const;
+const TEXT = { close: "Close", label: "Bot picture", pick: "Pick a picture", save: "Save" } as const;
 
 interface HostedCardAvatarProps {
   readonly view: HostedView;

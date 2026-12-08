@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { scopeLabel } from "./hosted-skill-scopes.ts";
 import { useCallback } from "react";
 
-const TEXT = { open: (name: string) => `Abrir ${name}` } as const;
+const TEXT = { open: (name: string) => `Open ${name}` } as const;
 const SEPARATOR = " · ";
 
 interface HostedOwnSkillRowProps {

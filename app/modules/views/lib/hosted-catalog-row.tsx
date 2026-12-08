@@ -4,7 +4,7 @@ import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
 import { useCallback } from "react";
 
-const TEXT = { read: (name: string) => `Leer ${name}` } as const;
+const TEXT = { read: (name: string) => `Read ${name}` } as const;
 const EMPTY = {} as const;
 
 interface HostedCatalogRowProps {

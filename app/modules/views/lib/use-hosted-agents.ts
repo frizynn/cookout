@@ -9,7 +9,7 @@ import { useBoardStore } from "./use-board.ts";
 type ListedHostSession = Extract<CookoutEvent, { readonly type: "host-sessions" }>["hostSessions"][number];
 
 const TEXT = {
-  last: (when: string) => `Último aviso ${when}`,
+  last: (when: string) => `Last notice ${when}`,
   mine: "My bots",
   paused: "Paused",
   team: "Team's bots",

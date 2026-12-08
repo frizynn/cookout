@@ -5,16 +5,16 @@ import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
 
 const TEXT = {
-  answers: "Contesta",
-  channels: "Canales",
-  chat: "Tu chat",
-  chatInfo: "Quién ve tu chat",
-  chatText: "Tu conversación con el bot es tuya: no la ve nadie más, tampoco su dueño ni un admin.",
-  heading: "Detalles",
-  level: "Nivel",
-  levelInfo: "Qué hace solo",
-  notices: "Publica",
-  private: "Privado",
+  answers: "Answers",
+  channels: "Channels",
+  chat: "Your chat",
+  chatInfo: "Who sees your chat",
+  chatText: "Your chat with the bot is yours: no one else sees it, not its owner and not an admin.",
+  heading: "Details",
+  level: "Level",
+  levelInfo: "What it does on its own",
+  notices: "Posts",
+  private: "Private",
 } as const;
 
 interface HostedCardFactsProps {

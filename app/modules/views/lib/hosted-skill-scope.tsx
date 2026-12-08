@@ -6,7 +6,7 @@ import { SCOPES } from "./hosted-skill-scopes.ts";
 import { SettingsCard } from "../../design-system/agent-page.tsx";
 import { useCallback } from "react";
 
-const TEXT = { label: "Quién la tiene", scope: (slug: string) => `Quién tiene ${slug}` } as const;
+const TEXT = { label: "Who has it", scope: (slug: string) => `Who has ${slug}` } as const;
 
 interface HostedSkillScopeProps {
   readonly view: HostedView;

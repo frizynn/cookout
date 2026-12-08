@@ -4,7 +4,7 @@ import { HostedSkillLists } from "./hosted-skill-lists.tsx";
 import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
 
-const TEXT = { what: "las skills" } as const;
+const TEXT = { what: "its skills" } as const;
 
 interface HostedSkillsViewProps {
   readonly view: HostedView;

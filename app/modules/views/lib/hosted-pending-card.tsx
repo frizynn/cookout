@@ -5,10 +5,10 @@ import type { ReactNode } from "react";
 import { useCallback } from "react";
 
 const TEXT = {
-  label: "Espera tu sí",
+  label: "Waits for your yes",
   no: "No",
-  question: (text: string) => `Espera tu sí: ${text}`,
-  yes: "Sí",
+  question: (text: string) => `Waits for your yes: ${text}`,
+  yes: "Yes",
 } as const;
 const CHOICES = [TEXT.yes, TEXT.no] as const;
 

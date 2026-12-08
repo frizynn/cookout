@@ -1,5 +1,5 @@
 const DAY_MS = 86_400_000;
-const LOCALE = "es-AR";
+const LOCALE = "en-GB";
 const MINUTE_MS = 60_000;
 const HOUR_MINUTES = 60;
 const DAY_HOURS = 24;
@@ -8,10 +8,10 @@ const REST = 1;
 const LEAST_MINUTES = 1;
 
 const TEXT = {
-  ago: (count: number, unit: string) => `hace ${String(count)} ${unit}`,
-  justNow: "recién",
-  today: "Hoy",
-  yesterday: "Ayer",
+  ago: (count: number, unit: string) => `${String(count)}${unit} ago`,
+  justNow: "just now",
+  today: "Today",
+  yesterday: "Yesterday",
 } as const;
 
 interface ZonedTime {
@@ -49,7 +49,7 @@ function clockIn({ iso, timeZone }: ZonedTime): string {
 }
 
 function shortDateIn({ iso, timeZone }: ZonedTime): string {
-  return new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "numeric", timeZone }).format(new Date(iso));
+  return new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", timeZone }).format(new Date(iso));
 }
 
 function capitalized(text: string): string {
@@ -91,7 +91,7 @@ function agoIn(time: ZonedTime): string {
     return TEXT.justNow;
   }
   if (minutes < HOUR_MINUTES) {
-    return TEXT.ago(minutes, "min");
+    return TEXT.ago(minutes, "m");
   }
   if (minutes < HOUR_MINUTES * DAY_HOURS) {
     return TEXT.ago(Math.floor(minutes / HOUR_MINUTES), "h");

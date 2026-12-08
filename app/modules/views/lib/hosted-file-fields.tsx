@@ -5,9 +5,9 @@ import { HostedFileTabs } from "./hosted-file-tabs.tsx";
 import type { ReactNode } from "react";
 
 const TEXT = {
-  name: "Nombre del archivo, como clientes.md",
-  shared: "Todos los bots lo leen",
-  sharedHint: "Lo leen al empezar cada corrida.",
+  name: "File name, like clients.md",
+  shared: "Every bot reads it",
+  sharedHint: "They read it at the start of each run.",
 } as const;
 
 interface HostedFileFieldsProps {
