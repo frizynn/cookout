@@ -1,173 +1,8 @@
-import { adminClient, newIdentity } from "./identities.ts";
-import { expect, it, onTestFinished } from "vitest";
+import { NOTES, changes, hostedPanel } from "./hosted-answering.ts";
+import { expect, it } from "vitest";
 import { fireEvent, waitFor, within } from "@testing-library/react";
-import type { CookoutClient } from "../../sdk/index.ts";
-import type { HostSessionId } from "../../presence/index.ts";
 import { inHostedPanel } from "./regions.ts";
-import { isHostSessionId } from "../../agent-sessions/host-sessions.ts";
-import { openAt } from "./render.tsx";
-import { request } from "../../http/client.ts";
-import { webTestCookout } from "../../../../scripts/web-test-server.ts";
-
-interface Heard {
-  readonly asking: string;
-  readonly ask: Readonly<Record<string, unknown>>;
-}
-
-interface Answering {
-  readonly host: string;
-  readonly token: string;
-  readonly heard: (ask: Readonly<Record<string, unknown>>) => void;
-}
-
-const ENDS_THE_HOST = "screen";
-const NOTES = "# Notes\n\nWhat it learned.";
-
-const PAGE = {
-  avatars: [{ name: "Ana", url: "https://example.com/ana.png" }],
-  memory: { common: [], files: [{ bytes: 24, name: "NOTES.md", shared: false, title: "Notes" }] },
-  permissions: {
-    computer: "none",
-    computerChoices: [
-      { label: "Ninguna", value: "none" },
-      { label: "Una propia", value: "own" },
-    ],
-    level: "read",
-    toolChoices: [
-      { name: "git", title: "Read the code", writes: false },
-      { name: "tracker", title: "Crear tickets", writes: true },
-    ],
-    tools: [],
-  },
-  settings: {
-    description: "Answers in its chat",
-    name: "Eco",
-    paused: false,
-    replies: "dm",
-    replyChoices: [{ label: "Its owner's DM", value: "dm" }],
-    team: true,
-  },
-  skills: {
-    available: [{ description: "Writes plainly", slug: "plain", title: "Plain words" }],
-    own: [],
-    using: [],
-  },
-  tasks: [],
-};
-
-function sessionIdOf(value: string): HostSessionId {
-  if (!isHostSessionId(value)) {
-    throw new Error(`Not a session ID: ${value}`);
-  }
-  return value;
-}
-
-function fieldOf(value: unknown, key: string): unknown {
-  if (typeof value !== "object" || value === null) {
-    return null;
-  }
-  return Reflect.get(value, key);
-}
-
-function recordOf(value: unknown): Readonly<Record<string, unknown>> {
-  if (typeof value !== "object" || value === null) {
-    return {};
-  }
-  return Object.fromEntries(Object.entries(value));
-}
-
-function heardOf(item: unknown): readonly Heard[] {
-  const asking = fieldOf(item, "id");
-  if (typeof asking !== "string") {
-    return [];
-  }
-  return [{ ask: recordOf(fieldOf(item, "ask")), asking }];
-}
-
-function answerOf(ask: Readonly<Record<string, unknown>>): object {
-  if (ask["kind"] === ENDS_THE_HOST) {
-    return { kind: ENDS_THE_HOST, text: "" };
-  }
-  if (ask["kind"] === "transcript") {
-    return { entries: [], kind: "transcript" };
-  }
-  if (ask["kind"] === "read") {
-    return { kind: "text", text: NOTES, version: "v1" };
-  }
-  return { kind: "page", page: PAGE };
-}
-
-function heardIn(asks: unknown): readonly Heard[] {
-  if (!Array.isArray(asks)) {
-    return [];
-  }
-  return asks.flatMap((item: unknown) => heardOf(item));
-}
-
-async function answered(heard: Heard, hosting: Answering): Promise<void> {
-  hosting.heard(heard.ask);
-  await request({
-    baseUrl: webTestCookout().url,
-    body: answerOf(heard.ask),
-    headers: { authorization: `Bearer ${hosting.token}` },
-    method: "PUT",
-    params: { ask: heard.asking },
-    path: "/v1/host-session-asks/:ask",
-  });
-}
-
-async function answering(hosting: Answering): Promise<void> {
-  const collected = await request({
-    baseUrl: webTestCookout().url,
-    headers: { authorization: `Bearer ${hosting.token}` },
-    method: "GET",
-    params: { host: hosting.host },
-    path: "/v1/host-sessions/:host/asks",
-  });
-  const heard = heardIn(fieldOf(collected.json, "asks"));
-  await Promise.all(
-    heard.map(async (one) => {
-      await answered(one, hosting);
-    }),
-  );
-  if (heard.some((one) => one.ask["kind"] === ENDS_THE_HOST)) {
-    return;
-  }
-  await answering(hosting);
-}
-
-async function hostedPanel(
-  agent: string,
-  section: string,
-  viewer: CookoutClient = adminClient(),
-): Promise<readonly Readonly<Record<string, unknown>>[]> {
-  const host = `${agent}-host`;
-  const reporter = await newIdentity({ kind: "agent", name: `${agent}-reporter`, owner: "admin" });
-  const session = sessionIdOf(agent);
-  await reporter.client.reportHostSessions(host, {
-    sessions: [{ id: session, kind: "hosted", name: "Eco", owner: "admin", state: "done", team: true }],
-  });
-  const asked: Readonly<Record<string, unknown>>[] = [];
-  const hosting = answering({
-    heard: (ask) => {
-      asked.push(ask);
-    },
-    host,
-    token: reporter.token,
-  });
-  globalThis.localStorage.setItem("cookout-hosted-panel", JSON.stringify({ open: true, section }));
-  const close = openAt({ client: viewer, hash: `#/bots/${host}/${agent}` });
-  onTestFinished(async () => {
-    close();
-    await adminClient().askHostSession({ host, session }, { kind: ENDS_THE_HOST });
-    await hosting;
-  });
-  return asked;
-}
-
-function changes(asked: readonly Readonly<Record<string, unknown>>[]): readonly Readonly<Record<string, unknown>>[] {
-  return asked.filter((ask) => ask["kind"] === "change");
-}
+import { newIdentity } from "./identities.ts";
 
 function askBeforeWithBothTools(): void {
   const form = within(document.body);
@@ -181,7 +16,7 @@ it("a bot's permissions save only once changed, count what it does alone, and se
 }, async () => {
   expect.hasAssertions();
 
-  const asked = await hostedPanel("web-hosted-permissions", "permissions");
+  const asked = await hostedPanel({ agent: "web-hosted-permissions", section: "permissions" });
   const form = within(await within(document.body).findByRole("form", { name: "Permissions" }));
   const save = form.getByRole("button", { name: "Save" });
   const before = save.hasAttribute("disabled");
@@ -204,12 +39,32 @@ it("a bot's permissions save only once changed, count what it does alone, and se
   });
 });
 
+it("after Save, a bot's permissions show what was saved, not the page from before", { timeout: 5000 }, async () => {
+  expect.hasAssertions();
+
+  const asked = await hostedPanel({ agent: "web-hosted-permissions-saved", section: "permissions" });
+  const form = within(await within(document.body).findByRole("form", { name: "Permissions" }));
+  askBeforeWithBothTools();
+  fireEvent.click(form.getByRole("button", { name: "Save" }));
+
+  await waitFor(() => {
+    const shown = within(within(document.body).getByRole("form", { name: "Permissions" }));
+
+    expect([
+      asked.slice(asked.findIndex((ask) => ask["kind"] === "change")).some((ask) => ask["kind"] === "page"),
+      shown.queryByRole("radio", { checked: true, name: /Ask first/u }) !== null,
+      shown.queryByRole("checkbox", { checked: true, name: /Read the code/u }) !== null,
+      shown.queryByRole("checkbox", { checked: true, name: /Crear tickets/u }) !== null,
+    ]).toStrictEqual([true, true, true, true]);
+  });
+});
+
 it("a bot's memory file opens in the panel and saves its text, version and whether every bot reads it", {
   timeout: 5000,
 }, async () => {
   expect.hasAssertions();
 
-  const asked = await hostedPanel("web-hosted-memory", "memory");
+  const asked = await hostedPanel({ agent: "web-hosted-memory", section: "memory" });
   fireEvent.click(await within(document.body).findByRole("button", { name: "Open NOTES.md" }));
   const form = within(await within(document.body).findByRole("form", { name: "Edit NOTES.md" }));
   fireEvent.click(form.getByRole("checkbox", { name: /Every bot reads it/u }));
@@ -229,7 +84,7 @@ it("a bot's memory file opens in the panel and saves its text, version and wheth
 it("a catalog skill's switch turns it on for the bot", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
-  const asked = await hostedPanel("web-hosted-skills", "skills");
+  const asked = await hostedPanel({ agent: "web-hosted-skills", section: "skills" });
   fireEvent.click(await within(document.body).findByRole("switch", { name: "Plain words" }));
 
   await waitFor(() => {
@@ -258,7 +113,7 @@ it("a bot's owner changes its name where it stands and its picture from the penc
 }, async () => {
   expect.hasAssertions();
 
-  const asked = await hostedPanel("web-hosted-head", "card");
+  const asked = await hostedPanel({ agent: "web-hosted-head", section: "card" });
   await renamed("Eco nuevo");
   await waitFor(() => {
     expect(changes(asked)).toContainEqual(expect.objectContaining({ action: "edit", fields: { name: "Eco nuevo" } }));
@@ -276,7 +131,7 @@ it("a person who neither owns the bot nor is an admin sees no pencil on its pict
   expect.hasAssertions();
 
   const viewer = await newIdentity({ kind: "human", name: "web-hosted-head-viewer" });
-  await hostedPanel("web-hosted-head-other", "card", viewer.client);
+  await hostedPanel({ agent: "web-hosted-head-other", section: "card", viewer: viewer.client });
   const panel = inHostedPanel(CARD);
   await panel.findByRole("button", { name: "Pause" });
 

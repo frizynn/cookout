@@ -88,6 +88,7 @@ async function settle(paging: Paging, { answer, change }: Settling): Promise<voi
     await reread(paging);
     return;
   }
+  await load(paging);
   held.put({
     busy: false,
     changed: held.state().changed + NEXT,
@@ -96,7 +97,6 @@ async function settle(paging: Paging, { answer, change }: Settling): Promise<voi
     editing: null,
     file: null,
   });
-  await load(paging);
 }
 
 async function apply(paging: Paging, change: HostedChange): Promise<void> {
