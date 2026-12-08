@@ -10,9 +10,11 @@ import type { ChatClient } from "./host-session-sends.ts";
 import type { HostSessionChatStore } from "./host-session-chat.ts";
 import type { HostedPagesStore } from "./hosted-pages.ts";
 import type { SessionFilesStore } from "./host-session-files.ts";
+import type { SessionImagesStore } from "./host-session-images.ts";
 import { createChannelLayoutStore } from "./channel-layout-store.ts";
 import { createHostSessionChat } from "./host-session-chat.ts";
 import { createHostSessionFiles } from "./host-session-files.ts";
+import { createHostSessionImages } from "./host-session-images.ts";
 import { createHostedPages } from "./hosted-pages.ts";
 import { refusedAs } from "./subscriptions-slice.ts";
 
@@ -34,6 +36,7 @@ interface RoutingCalls {
   readonly hostSession: HostSessionChatStore;
   readonly hostSessionBeside: HostSessionChatStore;
   readonly hostSessionFiles: SessionFilesStore;
+  readonly hostSessionImages: SessionImagesStore;
   readonly hosted: HostedPagesStore;
 }
 
@@ -64,6 +67,7 @@ function routingCalls({ client, heard }: RoutingOptions): RoutingCalls {
     hostSession: createHostSessionChat(client),
     hostSessionBeside: createHostSessionChat(client),
     hostSessionFiles: createHostSessionFiles(client),
+    hostSessionImages: createHostSessionImages(client),
     hosted: createHostedPages(client),
     setBoardLimits: async (wanted) => {
       const limits = await answered(async () => {

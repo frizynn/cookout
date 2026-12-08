@@ -5,6 +5,7 @@
  * time, reads its screen, sends it a message signed with the viewer's name, answers a prompt it waits on, or links it
  * to an agent so a mention of that agent reaches it.
  */
+import type { HostSessionImage, HostSessionImagePart } from "./host-session-images.ts";
 import type { HostedAnswer, HostedAsk } from "./hosted-agents.ts";
 import type { HostSessionId } from "../presence/index.ts";
 import type { IdentityName } from "../identities/index.ts";
@@ -55,6 +56,13 @@ export interface HostSessionEntry {
   readonly at?: string;
   /** A `tool` entry's call, when its host reads it; `text` stays its one line for a host or viewer that doesn't. */
   readonly tool?: HostSessionToolCall;
+  /** The images it saw or made, shown under it, when its host reads them. */
+  readonly images?: readonly HostSessionImage[];
+}
+
+/** An image of a session's gallery: one of its images and the entry it is under. */
+export interface HostSessionGalleryImage extends HostSessionImage {
+  readonly entry: HostSessionEntryId;
 }
 
 /** A question a session asks, under its short header, taking one option or (`multiple`) any of them. */
@@ -90,7 +98,7 @@ export interface HostSessionPrompt {
  * terminal from one of those templates (with its task, if any) beside the session, owned by whoever asked; `shell`, a
  * new shell in the session's folder, owned by whoever asked; `folder`, the entries of one folder inside it (`""` for
  * the session's own); `file`, one file's text inside it, read-only; `stop`, Escape for the turn it runs (refused when
- * none runs); and a bot's asks (`hosted-agents.ts`). The host decides who may read its folders and leaves out its secrets.
+ * none runs); `images`, every image it saw or made, `image` one part of one (part 0 without `part`); and a bot's asks (`hosted-agents.ts`). The host decides who may read its folders and leaves out its secrets.
  */
 export type HostSessionAsk =
   | { readonly kind: "transcript"; readonly before?: string }
@@ -105,6 +113,8 @@ export type HostSessionAsk =
   | { readonly kind: "folder"; readonly path: string }
   | { readonly kind: "file"; readonly path: string }
   | { readonly kind: "stop" }
+  | { readonly kind: "images" }
+  | { readonly kind: "image"; readonly ref: string; readonly part?: number }
   | HostedAsk;
 
 /**
@@ -173,8 +183,8 @@ export interface HostSessionTemplate {
  * the host can tell; `screen`, its
  * terminal's text; `done`, a message, answer or link carried out; `refused`, why the host didn't (the session is gone,
  * or doesn't take messages); `templates`, the templates it can open; `started`, the session a `run` or `shell` opened;
- * `folder` and `file`, what was read of the session's folder (`clipped` when the host left some out for size); and a
- * bot's answers.
+ * `folder` and `file`, what was read of the session's folder (`clipped` when the host left some out for size);
+ * `images`, its gallery; `image`, one part of an image's bytes in base64, `parts` in all; and a bot's answers.
  */
 export type HostSessionAnswer =
   | {
@@ -197,6 +207,8 @@ export type HostSessionAnswer =
       readonly clipped?: boolean;
     }
   | { readonly kind: "file"; readonly path: string; readonly text: string; readonly clipped?: boolean }
+  | { readonly kind: "images"; readonly images: readonly HostSessionGalleryImage[] }
+  | HostSessionImagePart
   | HostedAnswer;
 
 /** A mention of the agent a session is linked to, carried to its host to hand the session. */
@@ -255,6 +267,10 @@ export const hostSessionAskRules = {
   entries: 50,
   entry: 20_000,
   folderEntries: 500,
+  gallery: 200,
+  imagePart: 1_000_000,
+  imageParts: 20,
+  images: 8,
   message: 4000,
   path: 1000,
   screen: 200_000,

@@ -42,6 +42,7 @@ interface HostSessionView {
   readonly me: string;
   readonly owner: string;
   readonly working: boolean;
+  readonly place: { readonly host: string; readonly session: string };
 }
 
 type Turn = NonNullable<ChatState["status"]["turn"]>;
@@ -144,6 +145,7 @@ function useSessionOf(route: SessionRoute, place: ChatPlace): HostSessionView {
       me,
       note: noteOf(listed, owner, chat),
       owner,
+      place: { host, session },
       store,
       tabs: tabsOf(route),
     };

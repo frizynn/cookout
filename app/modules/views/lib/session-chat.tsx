@@ -3,9 +3,8 @@ import { Alert } from "../../design-system/content.tsx";
 import type { HostSessionView } from "./use-host-session.ts";
 import { QuietButton } from "../../design-system/controls.tsx";
 import type { ReactNode } from "react";
+import { SessionChatEnd } from "./session-chat-end.tsx";
 import { SessionItem } from "./session-item.tsx";
-import { SessionOutgoing } from "./session-outgoing.tsx";
-import { ThinkingLine } from "../../design-system/agent-page.tsx";
 import { transcriptItems } from "../../format/index.ts";
 import { useMemo } from "react";
 import { useWorkingFor } from "./use-step-span.ts";
@@ -29,9 +28,19 @@ function shownCount(view: HostSessionView): { readonly count: number; readonly t
   return { count: chat.entries.length + Number(thinking) + Number(chat.outgoing !== null), thinking };
 }
 
+function thinkingOf(thinking: boolean, working: string): string | null {
+  if (!thinking) {
+    return null;
+  }
+  return working;
+}
+
 function itemKey(item: ReturnType<typeof transcriptItems>[number]): string {
   if (item.kind === "steps") {
     return item.id;
+  }
+  if (item.kind === "images") {
+    return `${item.id}:images`;
   }
   return item.entry.id;
 }
@@ -55,8 +64,7 @@ export function SessionChat(props: SessionChatProps): ReactNode {
         {items.map((item) => (
           <SessionItem item={item} key={itemKey(item)} view={view} />
         ))}
-        <SessionOutgoing view={view} />
-        {thinking && <ThinkingLine label={working} />}
+        <SessionChatEnd thinking={thinkingOf(thinking, working)} view={view} />
       </TranscriptList>
     </ScrollArea>
   );

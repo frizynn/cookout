@@ -1566,6 +1566,27 @@ interface AgentJoinCalls {
    */
   readonly denyAgentJoin: (userCode: string) => Promise<DenyAgentJoinResponse>;
 }
+/**
+ * An image a session saw (what a Read of an image returned, one pasted or named by the person) or made (a file a tool
+ * call or the agent's text named), by its host's `ref`, which only that host reads (`image` asks for its bytes), and
+ * the name it is shown by.
+ */
+interface HostSessionImage {
+  readonly ref: string;
+  readonly name: string;
+  readonly how: "seen" | "made";
+}
+/** The image types a host sends, by the bytes it read: never SVG, which can carry script. */
+type HostSessionImageType = "image/png" | "image/jpeg" | "image/gif" | "image/webp";
+/** One part of an image's bytes in base64, `part` of `parts`, as a host answers an `image` ask. */
+interface HostSessionImagePart {
+  readonly kind: "image";
+  readonly ref: string;
+  readonly mime: HostSessionImageType;
+  readonly part: number;
+  readonly parts: number;
+  readonly data: string;
+}
 /** One choice of a list, such as a place a hosted agent answers in: what is sent, and what a person reads. */
 interface HostedChoice {
   readonly value: string;
@@ -1783,6 +1804,12 @@ interface HostSessionEntry {
   readonly at?: string;
   /** A `tool` entry's call, when its host reads it; `text` stays its one line for a host or viewer that doesn't. */
   readonly tool?: HostSessionToolCall;
+  /** The images it saw or made, shown under it, when its host reads them. */
+  readonly images?: readonly HostSessionImage[];
+}
+/** An image of a session's gallery: one of its images and the entry it is under. */
+interface HostSessionGalleryImage extends HostSessionImage {
+  readonly entry: HostSessionEntryId;
 }
 /** A question a session asks, under its short header, taking one option or (`multiple`) any of them. */
 interface HostSessionQuestion {
@@ -1818,7 +1845,7 @@ interface HostSessionPrompt {
  * terminal from one of those templates (with its task, if any) beside the session, owned by whoever asked; `shell`, a
  * new shell in the session's folder, owned by whoever asked; `folder`, the entries of one folder inside it (`""` for
  * the session's own); `file`, one file's text inside it, read-only; `stop`, Escape for the turn it runs (refused when
- * none runs); and a bot's asks (`hosted-agents.ts`). The host decides who may read its folders and leaves out its secrets.
+ * none runs); `images`, every image it saw or made, `image` one part of one (part 0 without `part`); and a bot's asks (`hosted-agents.ts`). The host decides who may read its folders and leaves out its secrets.
  */
 type HostSessionAsk = {
   readonly kind: "transcript";
@@ -1856,6 +1883,12 @@ type HostSessionAsk = {
   readonly path: string;
 } | {
   readonly kind: "stop";
+} | {
+  readonly kind: "images";
+} | {
+  readonly kind: "image";
+  readonly ref: string;
+  readonly part?: number;
 } | HostedAsk;
 /**
  * How a session runs, as its host last read it from the session's own record: its model, its effort and its permission
@@ -1918,8 +1951,8 @@ interface HostSessionTemplate {
  * the host can tell; `screen`, its
  * terminal's text; `done`, a message, answer or link carried out; `refused`, why the host didn't (the session is gone,
  * or doesn't take messages); `templates`, the templates it can open; `started`, the session a `run` or `shell` opened;
- * `folder` and `file`, what was read of the session's folder (`clipped` when the host left some out for size); and a
- * bot's answers.
+ * `folder` and `file`, what was read of the session's folder (`clipped` when the host left some out for size);
+ * `images`, its gallery; `image`, one part of an image's bytes in base64, `parts` in all; and a bot's answers.
  */
 type HostSessionAnswer = {
   readonly kind: "transcript";
@@ -1952,7 +1985,10 @@ type HostSessionAnswer = {
   readonly path: string;
   readonly text: string;
   readonly clipped?: boolean;
-} | HostedAnswer;
+} | {
+  readonly kind: "images";
+  readonly images: readonly HostSessionGalleryImage[];
+} | HostSessionImagePart | HostedAnswer;
 interface HostSession extends Omit<ReportedHostSession, "owner"> {
   readonly owner?: string;
 }

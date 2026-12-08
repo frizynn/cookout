@@ -41,6 +41,16 @@ const PathSchema = maybeEmptyOf(hostSessionAskRules.path);
 const Clipped = Schema.optionalKey(Schema.Boolean);
 const CountSchema = Schema.Int.check(Schema.isGreaterThanOrEqualTo(NONE));
 
+const RefSchema = textOf(hostSessionAskRules.path);
+const PartSchema = Schema.Int.check(Schema.isBetween({ maximum: hostSessionAskRules.imageParts, minimum: NONE }));
+const ImageSchema = Schema.Struct({
+  how: Schema.Literals(["seen", "made"]),
+  name: ChoiceSchema,
+  ref: RefSchema,
+});
+const ImagesSchema = Schema.Array(ImageSchema).check(Schema.isMaxLength(hostSessionAskRules.images));
+const GalleryImageSchema = Schema.Struct({ ...ImageSchema.fields, entry: EntryIdSchema });
+
 const PickSchema = Schema.Array(MessageSchema).check(Schema.isMaxLength(PICKS));
 
 const askCases = [
@@ -65,6 +75,8 @@ const askCases = [
   Schema.Struct({ kind: Schema.Literal("folder"), path: PathSchema }),
   Schema.Struct({ kind: Schema.Literal("file"), path: PathSchema }),
   Schema.Struct({ kind: Schema.Literal("stop") }),
+  Schema.Struct({ kind: Schema.Literal("images") }),
+  Schema.Struct({ kind: Schema.Literal("image"), part: Schema.optionalKey(PartSchema), ref: RefSchema }),
 ] as const;
 
 const HostSessionAskSchema = matchesWire<HostSessionAsk>()(Schema.Union([...askCases, HostedAskSchema]));
@@ -80,6 +92,7 @@ const HostSessionToolCallSchema = Schema.Struct({
 const HostSessionEntrySchema = Schema.Struct({
   at: OptionalCursor,
   id: EntryIdSchema,
+  images: Schema.optionalKey(ImagesSchema),
   role: Schema.Literals(["person", "agent", "tool", "note"]),
   text: EntryTextSchema,
   tool: Schema.optionalKey(HostSessionToolCallSchema),
@@ -172,6 +185,18 @@ const answerCases = [
     path: PathSchema,
   }),
   Schema.Struct({ clipped: Clipped, kind: Schema.Literal("file"), path: PathSchema, text: ScreenSchema }),
+  Schema.Struct({
+    images: Schema.Array(GalleryImageSchema).check(Schema.isMaxLength(hostSessionAskRules.gallery)),
+    kind: Schema.Literal("images"),
+  }),
+  Schema.Struct({
+    data: maybeEmptyOf(hostSessionAskRules.imagePart),
+    kind: Schema.Literal("image"),
+    mime: Schema.Literals(["image/png", "image/jpeg", "image/gif", "image/webp"]),
+    part: PartSchema,
+    parts: PartSchema,
+    ref: RefSchema,
+  }),
 ] as const;
 
 const HostSessionAnswerSchema = matchesWire<HostSessionAnswer>()(Schema.Union([...answerCases, HostedAnswerSchema]));

@@ -3,6 +3,7 @@ import type {
   HostSessionEntryId,
   HostSessionToolCall,
 } from "../../agent-sessions/host-session-asks.ts";
+import type { HostSessionImage } from "../../agent-sessions/host-session-images.ts";
 
 type StepKind = "terminal" | "edit" | "search" | "read" | "web" | "mcp" | "agent" | "tool";
 
@@ -16,10 +17,12 @@ interface SessionStep {
   readonly input: string;
   readonly output: string;
   readonly state: StepState;
+  readonly images: readonly HostSessionImage[];
 }
 
 type TranscriptItem =
   | { readonly kind: "entry"; readonly entry: HostSessionEntry }
+  | { readonly kind: "images"; readonly id: HostSessionEntryId; readonly images: readonly HostSessionImage[] }
   | {
       readonly kind: "steps";
       readonly id: HostSessionEntryId;
@@ -45,6 +48,7 @@ const KINDS: readonly (readonly [RegExp, StepKind])[] = [
 ];
 
 const SEPARATOR = " · ";
+const NO_IMAGES = 0;
 const MCP = "mcp";
 const MCP_PARTS = 3;
 const MISSING = -1;
@@ -107,6 +111,7 @@ function stepOf(entry: HostSessionEntry, running: boolean): SessionStep {
   const call = callOf(entry);
   return {
     id: entry.id,
+    images: entry.images ?? [],
     input: call.input ?? "",
     kind: kindOf(call.name),
     output: call.output ?? "",
@@ -148,7 +153,12 @@ function runOf(run: readonly SessionStep[], bounds: Bounds): readonly Transcript
   if (first === null) {
     return [];
   }
-  return [{ id: first.id, kind: "steps", state: runStateOf(run), steps: run, ...bounds }];
+  const steps: TranscriptItem = { id: first.id, kind: "steps", state: runStateOf(run), steps: run, ...bounds };
+  const images = run.flatMap((step) => step.images);
+  if (images.length === NO_IMAGES) {
+    return [steps];
+  }
+  return [steps, { id: first.id, images, kind: "images" }];
 }
 
 interface Gathering {

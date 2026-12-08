@@ -36,6 +36,11 @@
  *   by its edge, shown only on a wide screen.
  * - `OutgoingLine` is a transcript line of a message the viewer just sent, dimmed while it goes, with its state under it
  *   and anything after that, such as a button to send it again.
+ * - `ImageThumb` is an image a session saw or made, 96 px high, a link that opens it full size in a new tab, or a muted
+ *   tile with its state while it has no picture; `ImageStrip` a named row of them under a transcript line, wrapping, and
+ *   `TranscriptImages` such a row as its own line, under a run of steps.
+ * - `TranscriptGallery` is the folded card at a transcript's end of every image in it, opened by its label, in
+ *   `GalleryGroup`s headed by what they are, such as the images the session saw and the ones it made.
  */
 export { AgentBars } from "./lib/agent-bars.tsx";
 export { AgentChatColumn } from "./lib/agent-chat-column.tsx";
@@ -57,11 +62,16 @@ export { AgentWideOnly } from "./lib/agent-wide-only.tsx";
 export { BesideColumn } from "./lib/beside-column.tsx";
 export { CodeView } from "./lib/code-view.tsx";
 export { FileRow } from "./lib/file-row.tsx";
+export { GalleryGroup } from "./lib/gallery-group.tsx";
+export { ImageStrip } from "./lib/image-strip.tsx";
+export { ImageThumb } from "./lib/image-thumb.tsx";
 export { PanelBar } from "./lib/panel-bar.tsx";
 export { PanelEmpty } from "./lib/panel-empty.tsx";
 export { PanelEmptyMenuRow } from "./lib/panel-empty-menu-row.tsx";
 export { PanelEmptyRow } from "./lib/panel-empty-row.tsx";
 export { PopoverPick } from "./lib/popover-pick.tsx";
+export { TranscriptGallery } from "./lib/transcript-gallery.tsx";
+export { TranscriptImages } from "./lib/transcript-images.tsx";
 export type { PanelEdgeParts } from "./lib/panel-edge-parts.ts";
 export { TerminalTab } from "./lib/terminal-tab.tsx";
 export { WorkPanel } from "./lib/work-panel.tsx";

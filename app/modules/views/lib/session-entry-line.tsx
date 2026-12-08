@@ -2,6 +2,7 @@ import type { HostSessionView } from "./use-host-session.ts";
 import { MarkdownText } from "./markdown-text.tsx";
 import type { ReactNode } from "react";
 import type { SaidEntry } from "./session-items.ts";
+import { SessionImages } from "./session-images.tsx";
 import { TranscriptLine } from "../../design-system/layout.tsx";
 import { useMemo } from "react";
 
@@ -21,7 +22,6 @@ interface SessionEntryLineProps {
   readonly entry: SaidEntry;
   readonly view: HostSessionView;
   readonly look?: EntryLook;
-  readonly children?: ReactNode;
 }
 
 function rolesOf(look: EntryLook | null): Roles {
@@ -55,7 +55,7 @@ export function SessionEntryLine(props: SessionEntryLineProps): ReactNode {
   return (
     <TranscriptLine by={by} fresh={fresh} label={label} role={entry.role} text={entry.text}>
       <MarkdownText me={props.view.me} message={message} />
-      {props.children}
+      <SessionImages images={entry.images} place={props.view.place} />
     </TranscriptLine>
   );
 }
