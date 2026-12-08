@@ -1,7 +1,7 @@
 import type { HostedPanelLayout, Layout } from "../../layout/index.ts";
+import { LandingContext, dropFocus } from "../../landing/index.ts";
 import { useCallback, useContext, useSyncExternalStore } from "react";
 import { CARD_BUTTON } from "./hosted-sections.ts";
-import { LandingContext } from "../../landing/index.ts";
 
 interface HostedPanelShown extends HostedPanelLayout {
   readonly show: (section: string) => void;
@@ -24,6 +24,9 @@ function useHostedPanel(layout: Layout): HostedPanelShown {
   const { closeHostedPanel, showHostedSection } = layout;
   const show = useCallback(
     (section: string) => {
+      if (!panel.open) {
+        dropFocus();
+      }
       watch(landingOf(panel, section));
       showHostedSection(section);
     },

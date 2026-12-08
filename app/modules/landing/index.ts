@@ -13,6 +13,8 @@
  * landing is asked for or still watching for its target, so the keymap's focus keeper doesn't land focus meanwhile.
  * `isTouchScreen` says the main pointer is a finger. There a view lands on a heading, never in a text field, since
  * focus in a text field opens the phone's keyboard, and iOS then pans and may zoom the page, before the person asked.
+ * `dropFocus` takes focus off what it is on, for a control that hides rather than goes away when pressed, so a `watch`
+ * that follows lands.
  */
-export { type Landing, LandingContext, createLanding } from "./lib/landing.ts";
+export { type Landing, LandingContext, createLanding, dropFocus } from "./lib/landing.ts";
 export { isTouchScreen } from "./lib/touch-screen.ts";

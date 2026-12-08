@@ -116,4 +116,4 @@ function createLanding(): Landing {
 
 const LandingContext = createContext<Landing>(createLanding());
 
-export { type Landing, LandingContext, createLanding };
+export { type Landing, LandingContext, createLanding, blurred as dropFocus };

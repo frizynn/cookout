@@ -1,12 +1,13 @@
+import { LandingContext, dropFocus } from "../../landing/index.ts";
 import { useCallback, useContext } from "react";
-import { LandingContext } from "../../landing/index.ts";
 import type { Layout } from "../../layout/index.ts";
 
 const PANEL_TOGGLE = "Show or hide the side panel";
 const NONE = 0;
 
-function shownToggle(): HTMLElement | null {
-  for (const button of globalThis.document.querySelectorAll<HTMLElement>(`button[aria-label="${PANEL_TOGGLE}"]`)) {
+function shownToggle(open: boolean): HTMLElement | null {
+  const selector = `button[aria-label="${PANEL_TOGGLE}"][aria-pressed="${String(open)}"]`;
+  for (const button of globalThis.document.querySelectorAll<HTMLElement>(selector)) {
     if (button.getClientRects().length > NONE) {
       return button;
     }
@@ -16,11 +17,13 @@ function shownToggle(): HTMLElement | null {
 
 function useSessionPanelToggle(layout: Layout): () => void {
   const { watch } = useContext(LandingContext);
-  const { toggleSessionPanel } = layout;
+  const { snapshot, toggleSessionPanel } = layout;
   return useCallback(() => {
-    watch(shownToggle);
+    const open = !snapshot().sessionPanel.open;
+    dropFocus();
+    watch(() => shownToggle(open));
     toggleSessionPanel();
-  }, [toggleSessionPanel, watch]);
+  }, [snapshot, toggleSessionPanel, watch]);
 }
 
 export { PANEL_TOGGLE, useSessionPanelToggle };
