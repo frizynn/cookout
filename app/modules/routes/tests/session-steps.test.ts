@@ -17,7 +17,7 @@ const NAMES = [
   "Agent",
   "ToolSearch",
   "mcp__claude_ai_Claude_Docs__batch",
-  "mcp__plugin_slack-awam_slack__conversations_add_message",
+  "mcp__plugin_slack_slack__conversations_add_message",
   "Something",
 ] as const;
 

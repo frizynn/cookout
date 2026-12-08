@@ -66,10 +66,10 @@ it("a session opens beside another, resizes within bounds and closes, and a relo
 
   expect(layout.snapshot().sessionBeside).toBeNull();
 
-  layout.openBeside("rise-l", "t2");
+  layout.openBeside("host-a", "t2");
   layout.resizeBeside(TOO_NARROW);
 
-  expect(layoutOn(storage).snapshot().sessionBeside).toStrictEqual({ host: "rise-l", session: "t2", width: 320 });
+  expect(layoutOn(storage).snapshot().sessionBeside).toStrictEqual({ host: "host-a", session: "t2", width: 320 });
 
   layout.closeBeside();
 
