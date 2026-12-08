@@ -1,3 +1,4 @@
+import { HOVER_FILL, PRESS } from "./hover-look.ts";
 import { useCallback, useMemo } from "react";
 import { AgentIcon } from "./agent-icon.tsx";
 import type { AgentIconName } from "./agent-icon.tsx";
@@ -13,14 +14,13 @@ interface PanelTabParts {
   readonly onPress: (value: string) => void;
 }
 
-const SHAPE =
-  "inline-flex h-[32px] min-w-[32px] shrink-0 items-center justify-center gap-[6px] rounded-[8px] text-[13px] font-medium transition-transform duration-100 ease-out active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-link focus-visible:outline-none max-md:h-[44px] max-md:min-w-[44px] motion-reduce:transition-none";
+const SHAPE = `${PRESS} inline-flex h-[32px] min-w-[32px] shrink-0 items-center justify-center gap-[6px] rounded-[8px] text-[13px] font-medium focus-visible:ring-2 focus-visible:ring-link focus-visible:outline-none max-md:h-[44px] max-md:min-w-[44px]`;
 
 function lookOf(pressed: boolean): string {
   if (pressed) {
     return `${SHAPE} bg-tint pr-[10px] pl-[8px] text-foreground`;
   }
-  return `${SHAPE} text-muted-foreground hover:bg-hover hover:text-foreground`;
+  return `${SHAPE} text-muted-foreground ${HOVER_FILL}`;
 }
 
 export function PanelTab(parts: PanelTabParts): ReactNode {

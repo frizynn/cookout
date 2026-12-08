@@ -1,4 +1,5 @@
 import type { AgentIconName } from "./agent-icon.tsx";
+import { HOVER_ROW } from "./hover-look.ts";
 import type { ReactNode } from "react";
 import { RowIcon } from "./row-icon.tsx";
 import { RowText } from "./row-text.tsx";
@@ -12,8 +13,7 @@ interface ChoiceCardParts {
   readonly checked: boolean;
 }
 
-const LOOK =
-  "flex min-h-[56px] cursor-pointer items-center gap-[12px] rounded-[10px] border border-transparent px-[10px] py-[8px] transition-transform duration-100 ease-out hover:bg-hover active:scale-[0.99] has-checked:border-border has-checked:bg-raised has-checked:shadow-[0_1px_2px_rgb(0_0_0/0.12)] has-focus-visible:ring-2 has-focus-visible:ring-link has-checked:[&_[data-row-icon]]:text-link motion-reduce:transition-none";
+const LOOK = `${HOVER_ROW} flex min-h-[56px] cursor-pointer items-center gap-[12px] rounded-[10px] border border-transparent px-[10px] py-[8px] motion-safe:active:scale-[0.99] has-checked:border-border has-checked:bg-raised has-checked:shadow-[0_1px_2px_rgb(0_0_0/0.12)] has-focus-visible:ring-2 has-focus-visible:ring-link has-checked:[&_[data-row-icon]]:text-link`;
 
 export function ChoiceCard(parts: ChoiceCardParts): ReactNode {
   return (

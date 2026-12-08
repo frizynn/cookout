@@ -1,3 +1,4 @@
+import { HOVER_FILL, PRESS } from "./hover-look.ts";
 import { AgentIcon } from "./agent-icon.tsx";
 import type { ReactNode } from "react";
 
@@ -15,7 +16,7 @@ export function PanelBack(parts: PanelBackParts): ReactNode {
   return (
     <div className="-mx-[8px] flex min-h-[44px] items-center gap-[4px]">
       <button
-        className="inline-flex h-[36px] shrink-0 items-center gap-[2px] rounded-[8px] pr-[8px] pl-[4px] text-[13px] text-muted-foreground transition-transform duration-100 ease-out hover:bg-hover hover:text-foreground active:scale-[0.97] max-md:h-[44px]"
+        className={`${PRESS} ${HOVER_FILL} inline-flex h-[36px] shrink-0 items-center gap-[2px] rounded-[8px] pr-[8px] pl-[4px] text-[13px] text-muted-foreground max-md:h-[44px]`}
         onClick={handleBack}
         type="button"
       >

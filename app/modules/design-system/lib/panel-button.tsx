@@ -1,3 +1,4 @@
+import { HOVER_DANGER, HOVER_FILL, HOVER_RAISED, PRESS } from "./hover-look.ts";
 import { AgentIcon } from "./agent-icon.tsx";
 import type { AgentIconName } from "./agent-icon.tsx";
 import type { ReactNode } from "react";
@@ -13,14 +14,13 @@ interface PanelButtonParts {
   readonly iconOnly?: boolean;
 }
 
-const SHAPE =
-  "inline-flex h-[32px] shrink-0 items-center justify-center gap-[6px] rounded-[9px] border text-[13px] font-medium whitespace-nowrap transition-transform duration-100 ease-out active:scale-[0.97] disabled:opacity-50 max-md:h-[40px] max-md:text-[14px] motion-reduce:transition-none";
+const SHAPE = `${PRESS} inline-flex h-[32px] shrink-0 items-center justify-center gap-[6px] rounded-[9px] border text-[13px] font-medium whitespace-nowrap disabled:opacity-50 max-md:h-[40px] max-md:text-[14px]`;
 
 const TONES: Readonly<Record<PanelButtonTone, string>> = {
-  danger: "border-border text-destructive hover:bg-destructive/10",
-  primary: "border-strong bg-strong text-strong-ink hover:opacity-90",
-  quiet: "border-transparent text-muted-foreground hover:bg-hover hover:text-foreground",
-  secondary: "border-border bg-raised text-foreground hover:bg-hover",
+  danger: `border-border text-destructive ${HOVER_DANGER}`,
+  primary: "border-strong bg-strong text-strong-ink enabled:hover:opacity-85",
+  quiet: `border-transparent text-muted-foreground ${HOVER_FILL}`,
+  secondary: `border-border bg-raised text-foreground ${HOVER_RAISED}`,
 };
 
 function lookOf(tone: PanelButtonTone, iconOnly: boolean): string {

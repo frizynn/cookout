@@ -1,4 +1,5 @@
 import type { AgentIconName } from "./agent-icon.tsx";
+import { HOVER_ROW } from "./hover-look.ts";
 import type { ReactNode } from "react";
 import { RowIcon } from "./row-icon.tsx";
 import { RowText } from "./row-text.tsx";
@@ -22,7 +23,7 @@ export function ToggleRow(parts: ToggleRowParts): ReactNode {
     onTurn(value, !on);
   }, [on, onTurn, value]);
   return (
-    <div className="group flex min-h-[52px] items-center gap-[12px] rounded-[10px] px-[10px] py-[8px] hover:bg-hover">
+    <div className={`group flex min-h-[52px] items-center gap-[12px] rounded-[10px] px-[10px] py-[8px] ${HOVER_ROW}`}>
       <RowIcon icon={parts.icon} />
       <RowText detail={parts.detail} title={parts.title} />
       <span className="flex shrink-0 items-center gap-[2px] opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 max-md:opacity-100">
