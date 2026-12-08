@@ -18,7 +18,7 @@ export function MermaidDiagram(props: MermaidDiagramProps): ReactNode {
   }
   return (
     <span className="block" data-mermaid="drawn">
-      <img alt={TEXT.diagram} className="max-w-none" src={drawing.src} />
+      <img alt={TEXT.diagram} className="h-auto max-w-full" src={drawing.src} />
     </span>
   );
 }
