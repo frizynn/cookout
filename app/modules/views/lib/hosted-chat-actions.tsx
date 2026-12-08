@@ -56,6 +56,7 @@ export function HostedChatActions(props: HostedChatActionsProps): ReactNode {
       {view.pending.length > NONE && view.state.changeRefusal !== null && (
         <Alert>{view.state.changeRefusal.message}</Alert>
       )}
+      {chat.chat.outgoing === null && chat.chat.sendRefusal !== null && <Alert>{chat.chat.sendRefusal.message}</Alert>}
       <PlainComposer
         chips={NO_CHIPS}
         busy={chat.chat.sending}

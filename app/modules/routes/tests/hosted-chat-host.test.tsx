@@ -2,6 +2,7 @@ import { adminClient, newIdentity } from "./identities.ts";
 import { expect, it, onTestFinished } from "vitest";
 import { fireEvent, waitFor } from "@testing-library/react";
 import type { HostSessionId } from "../../presence/index.ts";
+import { alertSaying } from "./alerts.ts";
 import { inPane } from "./regions.ts";
 import { isHostSessionId } from "../../agent-sessions/host-sessions.ts";
 import { openAt } from "./render.tsx";
@@ -17,16 +18,21 @@ interface Hosting {
   readonly host: string;
   readonly agent: string;
   readonly state: "working" | "done";
+  readonly stop: object;
 }
 
 interface Answering {
   readonly host: string;
   readonly token: string;
   readonly heard: (kind: string) => void;
-  readonly open: () => boolean;
+  readonly stop: object;
 }
 
 const REASON = "Sólo van imágenes PNG, JPEG, GIF o WebP: esa no es una.";
+const STOP_REASON = "Eco está haciendo algo que pidió otra persona: lo para sólo quien lo pidió.";
+const STOPPED = { kind: "done" } as const;
+const NOT_STOPPED = { kind: "refused", reason: STOP_REASON } as const;
+const ENDS_THE_HOST = "screen";
 
 const PAGE = {
   settings: {
@@ -47,7 +53,10 @@ function sessionIdOf(value: string): HostSessionId {
   return value;
 }
 
-function answerOf(kind: string): object {
+function answerOf(kind: string, stop: object): object {
+  if (kind === ENDS_THE_HOST) {
+    return { kind: ENDS_THE_HOST, text: "" };
+  }
   if (kind === "transcript") {
     return { entries: [], kind: "transcript" };
   }
@@ -55,7 +64,7 @@ function answerOf(kind: string): object {
     return { kind: "page", page: PAGE };
   }
   if (kind === "stop") {
-    return { kind: "done" };
+    return stop;
   }
   return { kind: "refused", reason: REASON };
 }
@@ -88,7 +97,7 @@ async function answered(heard: Heard, hosting: Answering): Promise<void> {
   hosting.heard(heard.kind);
   await request({
     baseUrl: webTestCookout().url,
-    body: answerOf(heard.kind),
+    body: answerOf(heard.kind, hosting.stop),
     headers: { authorization: `Bearer ${hosting.token}` },
     method: "PUT",
     params: { ask: heard.ask },
@@ -97,9 +106,6 @@ async function answered(heard: Heard, hosting: Answering): Promise<void> {
 }
 
 async function answering(hosting: Answering): Promise<void> {
-  if (!hosting.open()) {
-    return;
-  }
   const collected = await request({
     baseUrl: webTestCookout().url,
     headers: { authorization: `Bearer ${hosting.token}` },
@@ -107,46 +113,48 @@ async function answering(hosting: Answering): Promise<void> {
     params: { host: hosting.host },
     path: "/v1/host-sessions/:host/asks",
   });
+  const asks = asksIn(collected.json);
   await Promise.all(
-    asksIn(collected.json).map(async (heard) => {
+    asks.map(async (heard) => {
       await answered(heard, hosting);
     }),
   );
+  if (asks.some((heard) => heard.kind === ENDS_THE_HOST)) {
+    return;
+  }
   await answering(hosting);
 }
 
-async function hostedAgent({ agent, host, state }: Hosting): Promise<readonly string[]> {
+async function hostedAgent({ agent, host, state, stop }: Hosting): Promise<readonly string[]> {
   const reporter = await newIdentity({ kind: "agent", name: `${agent}-reporter`, owner: "admin" });
   const session = sessionIdOf(agent);
   await reporter.client.reportHostSessions(host, {
     sessions: [{ id: session, kind: "hosted", name: "Eco", owner: "admin", state, team: true }],
   });
   const asked: string[] = [];
-  let open = true;
   const hosting = answering({
     heard: (kind) => {
       asked.push(kind);
     },
     host,
-    open: () => open,
+    stop,
     token: reporter.token,
   });
   const close = openAt({ client: adminClient(), hash: `#/bots/${host}/${agent}` });
   onTestFinished(async () => {
     close();
-    open = false;
-    await adminClient().askHostSession({ host, session }, { kind: "transcript" });
+    await adminClient().askHostSession({ host, session }, { kind: ENDS_THE_HOST });
     await hosting;
   });
   return asked;
 }
 
 it("a hosted agent's chat says why its host refused a message, not only that it wasn't sent", {
-  timeout: 20_000,
+  timeout: 5000,
 }, async () => {
   expect.hasAssertions();
 
-  await hostedAgent({ agent: "web-hosted-refused", host: "web-hosted-refused-host", state: "done" });
+  await hostedAgent({ agent: "web-hosted-refused", host: "web-hosted-refused-host", state: "done", stop: STOPPED });
   const box = await inPane().findByRole("textbox", { name: "Escribile a Eco" });
   fireEvent.change(box, { target: { value: "mirá este dibujo" } });
   fireEvent.click(await inPane().findByRole("button", { name: "Enviar" }));
@@ -155,14 +163,35 @@ it("a hosted agent's chat says why its host refused a message, not only that it 
 });
 
 it("while a hosted agent works, its chat's Stop beside the box asks its host to stop it", {
-  timeout: 20_000,
+  timeout: 5000,
 }, async () => {
   expect.hasAssertions();
 
-  const asked = await hostedAgent({ agent: "web-hosted-stop", host: "web-hosted-stop-host", state: "working" });
+  const asked = await hostedAgent({
+    agent: "web-hosted-stop",
+    host: "web-hosted-stop-host",
+    state: "working",
+    stop: STOPPED,
+  });
   fireEvent.click(await inPane().findByRole("button", { name: "Parar" }));
 
   await waitFor(() => {
     expect(asked).toContain("stop");
   });
+});
+
+it("a Stop its host refuses, as another person's run, says why in the hosted agent's chat", {
+  timeout: 5000,
+}, async () => {
+  expect.hasAssertions();
+
+  await hostedAgent({
+    agent: "web-hosted-not-stopped",
+    host: "web-hosted-not-stopped-host",
+    state: "working",
+    stop: NOT_STOPPED,
+  });
+  fireEvent.click(await inPane().findByRole("button", { name: "Parar" }));
+
+  await expect(alertSaying(STOP_REASON)).resolves.toBeDefined();
 });
