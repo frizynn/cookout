@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { SessionNew } from "./session-new.tsx";
 import { SessionPanelBody } from "./session-panel-body.tsx";
 import type { SessionPanelBodyProps } from "./session-panel-body.tsx";
+import { SessionPanelClose } from "./session-panel-close.tsx";
 import { SessionPanelTabs } from "./session-panel-tabs.tsx";
 import { tabLabel } from "./session-panel-tabs-list.ts";
 import { useMemo } from "react";
@@ -44,6 +45,7 @@ export function SessionPanel(props: SessionPanelProps): ReactNode {
         {panel.tab !== null && <SessionPanelTabs panel={panel} />}
         <span className="flex-1" />
         <SessionNew panel={panel} view={props.view} />
+        <SessionPanelClose layout={layout} />
       </PanelBar>
       <SessionPanelBody keymap={keymap} panel={panel} route={props.route} />
     </WorkPanel>

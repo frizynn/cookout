@@ -1,6 +1,8 @@
 import { AgentChatColumn } from "../../design-system/agent-page.tsx";
 import { Alert } from "../../design-system/content.tsx";
 import { HostedChatActions } from "./hosted-chat-actions.tsx";
+import { HostedHeader } from "./hosted-header.tsx";
+import type { HostedPanelShown } from "./use-hosted-panel.ts";
 import { HostedTranscript } from "./hosted-transcript.tsx";
 import type { HostedView } from "./use-hosted.ts";
 import type { ReactNode } from "react";
@@ -11,6 +13,7 @@ const TEXT = { notices: "Este bot sólo publica avisos: no conversa." } as const
 
 interface HostedChatProps {
   readonly view: HostedView;
+  readonly panel: HostedPanelShown;
 }
 
 function isNotices(view: HostedView): boolean {
@@ -24,6 +27,7 @@ export function HostedChat(props: HostedChatProps): ReactNode {
   useRunRefresh({ refresh: view.store.refresh, working: chat.working });
   return (
     <AgentChatColumn>
+      <HostedHeader panel={props.panel} view={view} />
       <HostedTranscript chat={chat} view={view} />
       {chat.chat.refusal !== null && <Alert>{chat.chat.refusal.message}</Alert>}
       {isNotices(view) && (

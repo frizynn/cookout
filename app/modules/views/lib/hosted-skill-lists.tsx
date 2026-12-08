@@ -1,4 +1,4 @@
-import { AgentSubhead, PanelButton, SettingsCard } from "../../design-system/agent-page.tsx";
+import { PanelButton, SettingsCard } from "../../design-system/agent-page.tsx";
 import { HostedCatalogRow } from "./hosted-catalog-row.tsx";
 import { HostedOwnSkillRow } from "./hosted-own-skill-row.tsx";
 import type { HostedSkills } from "../../agent-sessions/hosted-agents.ts";
@@ -9,7 +9,6 @@ import { useCallback } from "react";
 const TEXT = {
   add: "Nueva skill",
   available: "Catálogo",
-  heading: "Skills",
   none: "Ninguna todavía.",
   own: "Propias",
   used: "En uso",
@@ -29,9 +28,9 @@ export function HostedSkillLists(props: HostedSkillListsProps): ReactNode {
   }, [store]);
   return (
     <div className="flex flex-col gap-[16px]">
-      <AgentSubhead title={TEXT.heading}>
-        <PanelButton icon="plus" label={TEXT.add} onClick={handleNew} tone="primary" />
-      </AgentSubhead>
+      <div className="flex justify-end">
+        <PanelButton icon="plus" label={TEXT.add} onClick={handleNew} tone="secondary" />
+      </div>
       <SettingsCard count={skills.using.length} title={TEXT.used}>
         {skills.using.length === NONE && <p className="px-[10px] py-[10px] text-[13px] text-faint">{TEXT.none}</p>}
         {skills.using.map((skill) => (

@@ -13,6 +13,7 @@ interface SessionWorkspaceProps {
   readonly view: HostSessionView;
   readonly panel: SessionPanelShown;
   readonly keymap: Keymap;
+  readonly children: ReactNode;
 }
 
 export function SessionWorkspace(props: SessionWorkspaceProps): ReactNode {
@@ -21,6 +22,7 @@ export function SessionWorkspace(props: SessionWorkspaceProps): ReactNode {
   return (
     <AgentSplit>
       <AgentChatColumn>
+        {props.children}
         <SessionBody route={props.route} view={view} />
       </AgentChatColumn>
       {beside !== null && (

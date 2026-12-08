@@ -1,14 +1,39 @@
 import type { HostedPanelLayout, Layout } from "../../layout/index.ts";
-import { useSyncExternalStore } from "react";
+import { useCallback, useContext, useSyncExternalStore } from "react";
+import { CARD_BUTTON } from "./hosted-sections.ts";
+import { LandingContext } from "../../landing/index.ts";
 
 interface HostedPanelShown extends HostedPanelLayout {
   readonly show: (section: string) => void;
   readonly close: () => void;
 }
 
+const SHOWN_TAB = "[data-panel-head] [aria-pressed=true]";
+const OPENER = `button[aria-label="${CARD_BUTTON}"]`;
+
+function landingOf(panel: HostedPanelLayout, section: string): string {
+  if (panel.open && panel.section === section) {
+    return OPENER;
+  }
+  return SHOWN_TAB;
+}
+
 function useHostedPanel(layout: Layout): HostedPanelShown {
   const panel = useSyncExternalStore(layout.subscribe, () => layout.snapshot().hostedPanel);
-  return { ...panel, close: layout.closeHostedPanel, show: layout.showHostedSection };
+  const { watch } = useContext(LandingContext);
+  const { closeHostedPanel, showHostedSection } = layout;
+  const show = useCallback(
+    (section: string) => {
+      watch(landingOf(panel, section));
+      showHostedSection(section);
+    },
+    [panel, showHostedSection, watch],
+  );
+  const close = useCallback(() => {
+    watch(OPENER);
+    closeHostedPanel();
+  }, [closeHostedPanel, watch]);
+  return { ...panel, close, show };
 }
 
 export { type HostedPanelShown, useHostedPanel };

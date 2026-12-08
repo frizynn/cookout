@@ -1,14 +1,12 @@
-import { Pane, PaneHeader, PaneTabLinks } from "../../design-system/layout.tsx";
 import type { Keymap } from "../../keymap/index.ts";
 import type { Layout } from "../../layout/index.ts";
+import { Pane } from "../../design-system/layout.tsx";
 import type { ReactNode } from "react";
-import { SessionHeaderTools } from "./session-header-tools.tsx";
+import { SessionHeader } from "./session-header.tsx";
 import type { SessionRoute } from "../../paths/index.ts";
 import { SessionWorkspace } from "./session-workspace.tsx";
 import { useHostSession } from "./use-host-session.ts";
 import { useSessionPanel } from "./use-session-panel.ts";
-
-const TEXT = { tabs: "Session views" } as const;
 
 interface SessionViewProps {
   readonly route: SessionRoute;
@@ -22,11 +20,9 @@ export function SessionView(props: SessionViewProps): ReactNode {
   const panel = useSessionPanel({ keymap, layout, route });
   return (
     <Pane shown={`${route.host}/${route.session}`}>
-      <PaneHeader brief={view.brief} description={view.folder} note={view.note} sans title={view.title}>
-        <PaneTabLinks label={TEXT.tabs} tabs={view.tabs} />
-        <SessionHeaderTools layout={layout} open={panel.open} route={route} view={view} />
-      </PaneHeader>
-      <SessionWorkspace keymap={keymap} panel={panel} route={route} view={view} />
+      <SessionWorkspace keymap={keymap} panel={panel} route={route} view={view}>
+        <SessionHeader layout={layout} open={panel.open} route={route} view={view} />
+      </SessionWorkspace>
     </Pane>
   );
 }

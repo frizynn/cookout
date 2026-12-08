@@ -5,15 +5,18 @@
  *
  * - `AgentHeader` is the page's header: the agent's character, its name as the level-1 heading, and anything after them,
  *   such as its state, a `ConversationPicker` and its `AgentHeaderTools`.
- * - `AgentHeaderTools` is a named toolbar at the header's end; `AgentWideOnly` holds what only a wide screen shows there,
- *   such as one `AgentSectionButton` per section, with a divider after it.
+ * - `AgentHeaderTools` is a named toolbar at the header's end, hidden on a wide screen while `besidePanel` (the panel's own
+ *   head then holds the sections); `AgentWideOnly` holds what only a wide screen shows there, such as one
+ *   `AgentSectionButton` per section, with a divider after it.
  * - `AgentSectionButton` is an icon button named and tooltipped by `label`, pressed while its section shows; with `named`,
  *   its label shows beside the icon while pressed. It is 44 px on a phone.
  * - `AgentIcon` is one of the page's line icons, in the current colour.
- * - `AgentSplit` holds the `AgentChatColumn` and any `AgentPanel` side by side.
+ * - `AgentSplit` holds the `AgentChatColumn` and any `AgentPanel` side by side, each the full height of the pane: the
+ *   chat's header goes inside its column, so the panel's head sits in the same 56 px row and its edge runs top to bottom.
  * - `AgentPanel` is a named side panel, 360 px wide or 480 px while `wide`, that slides in from its edge; on a phone it is a
- *   sheet rising from the bottom over a dimmed page, which a tap on the page closes. `AgentPanelHead` is its header: its
- *   title (on a phone, its `children` instead, such as the row of sections) and a close button; `AgentPanelBody` its
+ *   sheet rising from the bottom over a dimmed page, which a tap on the page closes. `AgentPanelHead` is its header, 56 px
+ *   high on a wide screen: its `children`, such as the row of sections, and a button that hides it (a close button on a
+ *   phone); `AgentPanelBody` its
  *   scrolling body.
  * - `AgentLinkButton` is a small button that reads as a link, such as a section's Editar.
  * - `AgentFact` is one line of a card: a muted label and its value; `AgentSubhead` a small heading with anything on its right;
@@ -26,7 +29,7 @@
  * - `ThinkingLine` is a transcript line of three dots, one after another, and what the agent is doing.
  * - `InfoButton` is a small info icon named `label` that opens `text` in a popover on a click or tap, as a fact's explanation.
  * - `WorkPanel` is a session's side panel, as wide as its `edge` (which resizes it by drag or arrow keys), on a quieter
- *   ground while it shows nothing; on a phone the same sheet as `AgentPanel`. `PanelBar` is its toolbar row, `PanelEmpty`
+ *   ground while it shows nothing; on a phone the same sheet as `AgentPanel`. `PanelBar` is its toolbar row, 56 px high on a wide screen, beside the chat's header, `PanelEmpty`
  *   and `PanelEmptyRow` the list of what it can show, each with its icon and its keys, while it shows nothing;
  *   `PanelEmptyMenuRow` a row of it that opens a list to pick from, such as a session to open beside, where each pick
  *   wrapped in `PopoverPick` closes the list.

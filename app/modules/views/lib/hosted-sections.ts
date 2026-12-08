@@ -16,6 +16,8 @@ const HOSTED_SECTIONS: readonly HostedSectionShown[] = [
   { icon: "activity", id: "activity", label: "Actividad" },
 ];
 
+const CARD_BUTTON = "Ficha del bot";
+
 const HEADER_SECTIONS = HOSTED_SECTIONS.filter((section) => section.id !== "card");
 
 function sectionLabel(id: HostedPanelSection): string {
@@ -56,4 +58,4 @@ function countIn({ id, view }: Counted): number | null {
   return null;
 }
 
-export { HEADER_SECTIONS, HOSTED_SECTIONS, type HostedSectionShown, countIn, sectionLabel };
+export { CARD_BUTTON, HEADER_SECTIONS, HOSTED_SECTIONS, type HostedSectionShown, countIn, sectionLabel };

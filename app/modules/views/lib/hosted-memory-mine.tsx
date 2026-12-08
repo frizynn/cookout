@@ -28,7 +28,7 @@ export function HostedMemoryMine(props: HostedMemoryMineProps): ReactNode {
   return (
     <div className="flex flex-col gap-[6px]">
       <AgentSubhead title={TEXT.mine(memory.files.length)}>
-        <PanelButton icon="plus" label={TEXT.add} onClick={handleNew} tone="primary" />
+        <PanelButton icon="plus" label={TEXT.add} onClick={handleNew} tone="secondary" />
       </AgentSubhead>
       {memory.files.length === NONE && <EmptyState icon="file" text={TEXT.emptyText} title={TEXT.emptyTitle} />}
       {memory.files.length > NONE && (

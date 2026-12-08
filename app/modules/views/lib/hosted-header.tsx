@@ -1,5 +1,5 @@
 import { AgentHeader, AgentHeaderTools, AgentSectionButton } from "../../design-system/agent-page.tsx";
-import { HEADER_SECTIONS } from "./hosted-sections.ts";
+import { CARD_BUTTON, HEADER_SECTIONS } from "./hosted-sections.ts";
 import { HostedConversations } from "./hosted-conversations.tsx";
 import type { HostedPanelShown } from "./use-hosted-panel.ts";
 import { HostedSectionButtons } from "./hosted-section-buttons.tsx";
@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { StatusPill } from "../../design-system/layout.tsx";
 import { stateOf } from "./hosted-state.ts";
 
-const TEXT = { card: "Ficha del bot", tools: "Secciones del bot" } as const;
+const TEXT = { tools: "Secciones del bot" } as const;
 
 interface HostedHeaderProps {
   readonly view: HostedView;
@@ -23,11 +23,11 @@ export function HostedHeader(props: HostedHeaderProps): ReactNode {
     <AgentHeader face={view.face} name={view.title}>
       <StatusPill label={state.label} tone={state.tone} />
       <HostedConversations view={view} />
-      <AgentHeaderTools label={TEXT.tools}>
+      <AgentHeaderTools besidePanel={panel.open} label={TEXT.tools}>
         <HostedSectionButtons panel={panel} sections={HEADER_SECTIONS} wide />
         <AgentSectionButton
           icon="panel"
-          label={TEXT.card}
+          label={CARD_BUTTON}
           onPress={handleShow}
           phoneIcon="info"
           pressed={panel.open && panel.section === "card"}
